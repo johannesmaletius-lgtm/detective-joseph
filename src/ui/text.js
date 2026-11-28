@@ -4,7 +4,7 @@ import { forTouch } from '../core/touch.js';
 
 // Schriften. Die erste Schrift in der Liste, die auf dem Rechner vorhanden ist, wird benutzt.
 const SANS = '"Trebuchet MS", "Avenir Next", "Segoe UI", system-ui, sans-serif';
-const HAND = '"Noteworthy", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive';
+export const HAND = '"Noteworthy", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive';
 
 export const FONTS = {
   speech: `bold 22px ${SANS}`,   // Sprechtexte

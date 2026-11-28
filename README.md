@@ -74,7 +74,7 @@ Das Spiel beginnt mit der Wagenübersicht „Die Ringbahn“: 24 Wagen, jeden Ta
 | Rechtsklick auf einen Gegenstand | anschauen / lesen (mit einem Gegenstand in der Hand: loslassen) |
 | Notizbuch oben rechts oder Taste **N** | Josephs Notizen – hier steht, was er schon weiß (bei vielen Notizen: blättern) |
 | Taste **H** oder „Tipp“ im Notizbuch | nach Rückfrage der komplette Lösungsweg des Wagens (steht in `src/story/solutions.js`) |
-| Zahnrad → „Frühere Wagen ansehen“ | jeden schon gespielten Wagen ansehen (wer und was dort ist, Klick: anschauen) – in der Wagenübersicht und mitten im Wagen; der jetzige Wagen wartet so lange (`src/ui/memory.js`) |
+| Zahnrad → „Wo ich schon war“ | Josephs Bleistiftskizze der Wagen, in denen er schon war, mit Strichmännchen und Namen, wer dort war (`src/ui/memorySketch.js`); Klick auf einen Wagen: ihn noch einmal ansehen (Klick: anschauen) – in der Wagenübersicht und mitten im Wagen; der jetzige Wagen wartet so lange (`src/ui/memory.js`) |
 | **Leertaste** oder Klick | Sprechtext überspringen |
 | In einer Nahansicht (Schloss, Puzzle, Verteilerkasten …) | Linksklick bedient sie, beim Puzzle mit gedrückter Maustaste ziehen |
 | **Esc** oder Rechtsklick | Nahansicht / Notizbuch schließen, Gegenstand loslassen |

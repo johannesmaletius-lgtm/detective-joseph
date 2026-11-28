@@ -1,9 +1,11 @@
 import { Scene } from '../scene/scene.js';
 import { DOORS, doorInfo } from '../advent/doors.js';
 import { TEST_MODE } from '../config.js';
-import { COLORS, outlinedText, roundedRect, wrapText } from './text.js';
+import { COLORS, HAND, outlinedText, roundedRect, wrapText } from './text.js';
+import { drawSketchSheet, sketchCell } from './memorySketch.js';
 
-// Erinnerung: einen früheren Wagen kurz ansehen (Zahnrad → „Frühere Wagen ansehen“).
+// Erinnerung: einen früheren Wagen kurz ansehen (Zahnrad → „Wo ich schon war“).
+// Die Auswahl ist Josephs Skizzenblatt: die Wagen, in denen er schon war, und wer dort war (memorySketch.js).
 //
 // Der laufende Wagen bleibt dabei stehen (Zug, Geschichte, Zeit) und läuft danach genau dort weiter.
 // Gezeigt wird der frühere Wagen so, wie er am Anfang aussah: wer da ist, was da ist. Mit der Maus
@@ -12,7 +14,6 @@ import { COLORS, outlinedText, roundedRect, wrapText } from './text.js';
 const SANS = '"Trebuchet MS", "Avenir Next", "Segoe UI", system-ui, sans-serif';
 const BACK = { x: 1010, y: 14, width: 256, height: 46 };
 const PICKER = { x: 140, y: 70, width: 1000, height: 580 };
-const CELL = { width: 232, height: 52, gap: 12, columns: 4 };
 
 // Unsichtbarer Platzhalter für Joseph (er ist in der Erinnerung nicht zu sehen)
 const NOBODY = { x: -1000, y: 0, draw() {} };
@@ -165,21 +166,16 @@ export class Memory {
   }
 
   // ---------------------------------------------------------------- Zeichnen
+  // Klickflächen auf Josephs Skizzenblatt: ein Feld je Wagen, in dem er schon war
   cells() {
-    const doors = this.doors();
-    const left = PICKER.x + (PICKER.width - (CELL.columns * CELL.width + (CELL.columns - 1) * CELL.gap)) / 2;
-    return doors.map(({ door, wagon }, i) => ({
-      door,
-      wagon,
-      x: left + (i % CELL.columns) * (CELL.width + CELL.gap),
-      y: PICKER.y + 96 + Math.floor(i / CELL.columns) * (CELL.height + CELL.gap * 0.6),
-      width: CELL.width,
-      height: CELL.height,
-    }));
+    return this.doors().map(({ door, wagon }) => {
+      const cell = sketchCell(PICKER, door);
+      return { door, wagon, x: cell.cellX, y: cell.y - 8, width: cell.cellWidth, height: cell.height - 2 };
+    });
   }
 
   backFromPicker() {
-    return { x: PICKER.x + PICKER.width / 2 - 140, y: PICKER.y + PICKER.height - 64, width: 280, height: 44 };
+    return { x: PICKER.x + PICKER.width / 2 - 140, y: PICKER.y + PICKER.height - 58, width: 280, height: 40 };
   }
 
   draw(ctx) {
@@ -255,28 +251,23 @@ export class Memory {
   }
 
   drawPicker(ctx) {
+    const hovered = this.cells().find((cell) => inside(this.mouse, cell))?.door ?? null;
+    drawSketchSheet(ctx, PICKER, { doors: this.doors().map(({ door }) => door), current: this.current, hovered });
+    // Zurück: wie mit Bleistift umrandet
+    const box = this.backFromPicker();
+    const over = inside(this.mouse, box);
     ctx.save();
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
-    ctx.shadowBlur = 24;
-    roundedRect(ctx, PICKER.x, PICKER.y, PICKER.width, PICKER.height, 14);
-    ctx.fillStyle = 'rgba(24, 14, 8, 0.96)';
+    roundedRect(ctx, box.x, box.y, box.width, box.height, 8);
+    ctx.fillStyle = over ? 'rgba(122, 42, 34, 0.22)' : 'rgba(122, 42, 34, 0.1)';
     ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = 'rgba(217, 164, 65, 0.85)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(122, 42, 34, 0.7)';
     ctx.stroke();
-
+    ctx.font = `19px ${HAND}`;
+    ctx.fillStyle = '#7a2a22';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = COLORS.brass;
-    ctx.font = `bold 26px ${SANS}`;
-    ctx.fillText('Frühere Wagen ansehen', 640, PICKER.y + 36);
-    ctx.fillStyle = 'rgba(243, 226, 191, 0.8)';
-    ctx.font = `16px ${SANS}`;
-    ctx.fillText(this.current ? `Nur kurz nachsehen – Wagen ${this.current} wartet so lange und geht danach genau hier weiter.` : 'Alle Wagen, die du schon gespielt hast.', 640, PICKER.y + 66);
-
-    for (const cell of this.cells()) this.drawButton(ctx, cell, `${cell.door} · ${cell.wagon}`, true, 17);
-    this.drawButton(ctx, this.backFromPicker(), this.backLabel);
+    ctx.fillText(this.backLabel, box.x + box.width / 2, box.y + box.height / 2 + 1);
     ctx.restore();
   }
 
