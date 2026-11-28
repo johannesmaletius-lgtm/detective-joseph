@@ -251,7 +251,7 @@ export class Settings {
     ctx.fillStyle = possible ? '#f3e2bf' : 'rgba(243, 226, 191, 0.5)';
     ctx.font = `bold 18px ${SANS}`;
     ctx.textAlign = 'center';
-    ctx.fillText(possible ? row.label : 'Frühere Wagen – gerade nicht möglich', x + w / 2, row.y + 1);
+    ctx.fillText(possible ? row.label : 'Wo ich schon war – gerade nicht', x + w / 2, row.y + 1);
   }
 
   drawButton(ctx, row, hovered, label) {
