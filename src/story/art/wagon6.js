@@ -9,12 +9,14 @@ let shelfImage = null;
 loadImage('assets/scenes/wagon-06/regal.webp').then((image) => { shelfImage = image; });
 
 // ---------------------------------------------------------------- Karteikarten
+// Nur eine Karte nennt Herrn K. beim Namen. Die anderen beschreiben ihn so, wie Joseph ihn aus den
+// Wagen 4 und 5 kennt: Tisch 3 im Speisewagen, Abteil 4 im Schlafwagen, der Freund des Schaffners (Foto).
 export const INDEX_CARDS = [
   { id: 'hat', thing: 'Hut, grau', owner: 'Herr K.', round: 109, place: 'Barwagen', shelf: 7 },
-  { id: 'scarf', thing: 'Schal, rot', owner: 'Herr K.', round: 110, place: 'Tunnel', shelf: 2 },
-  { id: 'glasses', thing: 'Brille, rund', owner: 'Herr K.', round: 112, place: 'Schlafwagen', shelf: 4 },
-  { id: 'cane', thing: 'Spazierstock', owner: 'Herr K.', round: 115, place: 'Bordkino', shelf: 9 },
-  { id: 'needle', thing: 'Stricknadel', owner: 'Frau Ilse', round: 108, place: 'Schlafwagen', shelf: 1 },
+  { id: 'scarf', thing: 'Schal, rot', owner: 'Schlafwagen, Abt. 4', round: 110, place: 'Tunnel', shelf: 2 },
+  { id: 'glasses', thing: 'Brille, rund', owner: 'Speisewagen, Tisch 3', round: 112, place: 'Schlafwagen', shelf: 4 },
+  { id: 'cane', thing: 'Spazierstock', owner: 'Freund des Schaffners', round: 115, place: 'Bordkino', shelf: 9 },
+  { id: 'needle', thing: 'Stricknadel', owner: 'Schlafwagen, Abt. 3', round: 108, place: 'Schlafwagen', shelf: 1 },
   { id: 'teddy', thing: 'Teddybär', owner: 'ein Kind?', round: 99, place: 'Spielzimmer', shelf: 6 },
 ];
 export const K_ORDER = ['hat', 'scarf', 'glasses', 'cane'];
@@ -291,7 +293,8 @@ function paintIndexCard(c, card, index) {
   text(c, card.thing, 10, 45, { font: `bold 15px ${TYPEWRITER}`, color: INK });
   const field = (label, value, y) => {
     text(c, label, 10, y, { font: `9px ${PRINT}`, color: 'rgba(60, 50, 40, 0.7)' });
-    text(c, value, 66, y, { font: `13px ${TYPEWRITER}`, color: INK });
+    // lange Angaben etwas schmaler, damit sie auf die Karte passen
+    text(c, value, 66, y, { font: `${value.length > 16 ? 10.5 : 13}px ${TYPEWRITER}`, color: INK });
   };
   field('BESITZER', card.owner, 67);
   field('GEFUNDEN', `Runde ${card.round}`, 89);

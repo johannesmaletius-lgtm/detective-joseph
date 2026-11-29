@@ -32,8 +32,8 @@ export const SOLUTIONS = {
   4: [
     'Mit Bruno reden („Wer sitzt denn wo?“), bis er sich an alle erinnert; dazu Schal und Fliegerbrille an den Stühlen ansehen.',
     'Tischordnung: 1 hinten links Herr Tick, 2 Mitte links Frau Ilse, 3 vorne links Herr K., 4 hinten rechts Herr Moll, 5 Mitte rechts J., 6 vorne rechts Dame mit Tochter.',
-    'Nach dem ersten Tunnel riecht Glas 3 nach Bittermandel. Bruno serviert „von hinten nach vorne, erst links, dann rechts“, Kakao für die Jungen → Glas 3 geht an Herrn K.',
-    'Nur wenn die Räder quietschen, dreht sich Bruno weg: dann Glas 3 und die Rechnung unter dem Tablett nehmen.',
+    'Nach dem ersten Tunnel riecht Glas 5 nach Bittermandel. Bruno serviert „vorne rechts anfangen, rechts nach hinten, links wieder nach vorne“, Kakao für die Jungen: Dame 1, (J. Kakao), Moll 2, Tick 3, Ilse 4, Herr K. 5 → Bruno sagen: „Das Giftglas ist für Herrn K.“',
+    'Nur wenn die Räder quietschen, dreht sich Bruno weg: dann Glas 5 und die Rechnung unter dem Tablett nehmen.',
     'Kasse: 7 × 14 + 5 × 4 + 2 × 2 = 122 eintippen → die Tür geht auf.',
   ],
   5: [
@@ -42,12 +42,12 @@ export const SOLUTIONS = {
     'Mit der Stricknadel den Schlüssel herausstoßen, er fällt aufs Blatt → Blatt zurückziehen → Abteil 4 aufschließen.',
     'Suchbild Abteil 4: sieben Spuren finden (Hutschachtel, Brille, Schuhe, Fußspuren bis unters Fenster, Fenster einen Spalt offen mit von außen verbogenem Riegel, Uniformknopf, Fahrschein „Runde 108“). Herr K. wurde durchs Fenster geholt, außen am Zug entlang.',
     'Ilse spricht im Schlaf, nach jedem Tunnel ein Stück mehr (über 3 Runden zuhören): „… der Schlüssel liegt, wo der Mond nicht hinkommt.“',
-    'Kofferschlüssel im Schatten unter dem Tischchen am Fenster → Koffer im Bettkasten von Abteil 4 → Foto, Rückseite „24. 12.“',
+    'Kofferschlüssel im Schatten unter dem Tischchen am Fenster → Koffer im Bettkasten von Abteil 4 → Foto, Rückseite „Weihnachtsfeier – an deinem zweiten Abend im Zug“. Fahrgastbuch: Herr K. zugestiegen am 23. 12. abends → zweiter Abend = 24. 12.',
     'Tür: 2412.',
   ],
   6: [
     'Glocke am Tresen läuten: „Nur gegen Fundschein. Fundscheine hinter der Klappe.“',
-    'Kartei: die Karten von Herrn K. nach Runde ordnen (109, 110, 112, 115; zwei fremde Karten bleiben draußen) → Lagernummern 7 – 2 – 4 – 9.',
+    'Kartei: die Karten von Herrn K. finden – „Herr K.“, „Speisewagen, Tisch 3“, „Schlafwagen, Abteil 4“, „Freund des Schaffners“ (Abteil 3 und das Kind bleiben draußen) – und nach Runde ordnen (109, 110, 112, 115) → Lagernummern 7 – 2 – 4 – 9.',
     'Klappe: 7249 → Fundschein.',
     'Am Regal Herrn K.s acht Sachen nach den Beschreibungen finden und an der Glocke abgeben → „Schließfach zwölf“ → Taschenuhr.',
     'Gravur „Stell mich auf die Tunnelzeit“: Uhr auf 12 Uhr stellen und den Tunnel abwarten – der Deckel springt auf.',

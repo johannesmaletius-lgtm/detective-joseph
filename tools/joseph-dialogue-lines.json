@@ -865,7 +865,7 @@
   "kind": "say"
  },
  {
-  "text": "Auf dem Tablett stehen wieder fünf Gläser. Das dritte ist zurück – obwohl ich es bei mir trage.",
+  "text": "Auf dem Tablett stehen wieder fünf Gläser. Das fünfte ist zurück – obwohl ich es bei mir trage.",
   "file": "wagon4.js",
   "kind": "say"
  },
@@ -876,6 +876,11 @@
  },
  {
   "text": "Hundertmal dasselbe Essen. Wie die Runden.",
+  "file": "wagon4.js",
+  "kind": "say"
+ },
+ {
+  "text": "Erst will ich wissen, wer dieses Glas bekommen hätte. Dann zeige ich es Bruno.",
   "file": "wagon4.js",
   "kind": "say"
  },
@@ -910,7 +915,7 @@
   "kind": "say"
  },
  {
-  "text": "Das ist Gift. Jemand hat Glas drei vergiftet – im Dunkeln, im Tunnel.",
+  "text": "Das ist Gift. Jemand hat Glas fünf vergiftet – im Dunkeln, im Tunnel.",
   "file": "wagon4.js",
   "kind": "say"
  },
@@ -921,6 +926,16 @@
  },
  {
   "text": "Rotwein. Riecht ganz normal.",
+  "file": "wagon4.js",
+  "kind": "say"
+ },
+ {
+  "text": "Vorne rechts die Dame: Glas eins. J. kriegt Kakao. Herr Moll: Glas zwei. Dann links nach vorne: Herr Tick drei, Frau Ilse vier …",
+  "file": "wagon4.js",
+  "kind": "say"
+ },
+ {
+  "text": "… und Glas fünf an Tisch drei. Herr K. Das vergiftete Glas ist für Herrn K.!",
   "file": "wagon4.js",
   "kind": "say"
  },
@@ -950,6 +965,11 @@
   "kind": "choice"
  },
  {
+  "text": "Ich weiß, für wen das Giftglas ist.",
+  "file": "wagon4.js",
+  "kind": "choice"
+ },
+ {
   "text": "Wie komme ich durch die Tür nach vorne?",
   "file": "wagon4.js",
   "kind": "choice"
@@ -961,6 +981,41 @@
  },
  {
   "text": "Ich sehe mich weiter um.",
+  "file": "wagon4.js",
+  "kind": "choice"
+ },
+ {
+  "text": "Für Herrn Tick.",
+  "file": "wagon4.js",
+  "kind": "choice"
+ },
+ {
+  "text": "Für Frau Ilse.",
+  "file": "wagon4.js",
+  "kind": "choice"
+ },
+ {
+  "text": "Für Herrn K.",
+  "file": "wagon4.js",
+  "kind": "choice"
+ },
+ {
+  "text": "Für Herrn Moll.",
+  "file": "wagon4.js",
+  "kind": "choice"
+ },
+ {
+  "text": "Für J.",
+  "file": "wagon4.js",
+  "kind": "choice"
+ },
+ {
+  "text": "Für die Dame mit der Tochter.",
+  "file": "wagon4.js",
+  "kind": "choice"
+ },
+ {
+  "text": "Ich zähle lieber noch mal nach.",
   "file": "wagon4.js",
   "kind": "choice"
  },
@@ -2232,16 +2287,6 @@
  {
   "text": "Fump! Die Büchse ist da. Darin: ein Brief. „An J.“",
   "file": "wagon3.js",
-  "kind": "moment"
- },
- {
-  "text": "Glas eins an Tisch eins, Herr Tick. Glas zwei an Frau Ilse. Glas drei an Tisch drei, vorne links …",
-  "file": "wagon4.js",
-  "kind": "moment"
- },
- {
-  "text": "Herr K. Das vergiftete Glas ist für Herrn K.!",
-  "file": "wagon4.js",
   "kind": "moment"
  },
  {
@@ -3925,6 +3970,11 @@
   "kind": "rest"
  },
  {
+  "text": "Ich weiß, wer wo sitzt, wie Bruno serviert und welches Glas vergiftet ist. Damit kann ich ausrechnen, wer Glas fünf bekommt.",
+  "file": "wagon4.js",
+  "kind": "rest"
+ },
+ {
   "text": "Die Summe ist verwischt. Rotwein, wie passend.",
   "file": "wagon4.js",
   "kind": "rest"
@@ -3940,7 +3990,7 @@
   "kind": "rest"
  },
  {
-  "text": "Die Tür ist offen. Aber erst will ich wissen, wem das Gift gilt.",
+  "text": "Die Tür ist offen. Aber erst will ich wissen, wem das Gift gilt – und es Bruno sagen.",
   "file": "wagon4.js",
   "kind": "rest"
  },
@@ -4055,7 +4105,7 @@
   "kind": "rest"
  },
  {
-  "text": "Unter dem Tischchen ist es stockdunkel. Hier fällt nie Mondlicht hin – das Tischchen steht immer im Weg.",
+  "text": "Unter dem Tischchen ist es stockdunkel.",
   "file": "wagon5.js",
   "kind": "rest"
  },
@@ -4065,7 +4115,7 @@
   "kind": "rest"
  },
  {
-  "text": "Mondlicht fällt durch die Fenster auf den Boden. Helle Flecken – nur unter dem Tischchen nicht.",
+  "text": "Mondlicht fällt durch die Fenster auf den Boden. Helle Flecken, die langsam über den Teppich wandern.",
   "file": "wagon5.js",
   "kind": "rest"
  },
@@ -4130,12 +4180,12 @@
   "kind": "rest"
  },
  {
-  "text": "Sie kennen sich. Gut sogar. Auf der Rückseite: „K. und ich – Weihnachtsfeier im Speisewagen. 24. 12. – dein Schaffner.“",
+  "text": "Sie kennen sich. Gut sogar. Auf der Rückseite: „K. und ich – Weihnachtsfeier im Speisewagen, an deinem zweiten Abend im Zug. Dein Schaffner.“",
   "file": "wagon5.js",
   "kind": "rest"
  },
  {
-  "text": "Falsch. Vier Ziffern … ein Datum vielleicht?",
+  "text": "Falsch. Vier Ziffern … ein Datum vielleicht? Wann war die Feier?",
   "file": "wagon5.js",
   "kind": "rest"
  },
@@ -4205,7 +4255,7 @@
   "kind": "rest"
  },
  {
-  "text": "Eine kleine Tischlampe mit Messingschirm. Sie wirft einen dunklen Schatten unter das Tischchen.",
+  "text": "Eine kleine Tischlampe mit Messingschirm. Sie ist aus.",
   "file": "wagon5.js",
   "kind": "rest"
  },
@@ -4330,7 +4380,7 @@
   "kind": "rest"
  },
  {
-  "text": "Runde 109, 110, 112 … Herr K.s Sachen werden alle erst in späteren Runden gefunden.",
+  "text": "Runde 109, 110, 112 … Manche Sachen werden erst in späteren Runden gefunden. Und nur eine Karte nennt Herrn K. beim Namen.",
   "file": "wagon6.js",
   "kind": "rest"
  },
@@ -7110,7 +7160,7 @@
   "kind": "rest"
  },
  {
-  "text": "Das Glas, das für Tisch drei bestimmt war. Es riecht nach Bittermandel. Gift.",
+  "text": "Glas fünf von Brunos Tablett. Es riecht nach Bittermandel. Gift.",
   "file": "wagonItems.js",
   "kind": "rest"
  },

@@ -19,7 +19,7 @@ export const WAGON_ITEMS = {
   poisonGlass: {
     name: 'Weinglas (Bittermandel)',
     icon: (ctx) => wineGlass(ctx, '#7d1430'),
-    look: 'Das Glas, das für Tisch drei bestimmt war. Es riecht nach Bittermandel. Gift.',
+    look: 'Glas fünf von Brunos Tablett. Es riecht nach Bittermandel. Gift.',
   },
   bill: {
     name: 'Rechnung',

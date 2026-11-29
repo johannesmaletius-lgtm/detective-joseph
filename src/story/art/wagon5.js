@@ -19,13 +19,14 @@ export function drawGuestBook(ctx) {
       const rows = [
         ['Abteil 1', '— frei —'],
         ['Abteil 2', '— frei —'],
-        ['Abteil 3', 'Frau Ilse  (bitte nicht wecken!)'],
-        ['Abteil 4', 'Herr K.  (Weckruf: niemals)'],
+        ['Abteil 3', 'Frau Ilse  (bitte nicht wecken!)', 'zugestiegen am 21. 12.'],
+        ['Abteil 4', 'Herr K.  (Weckruf: niemals)', 'zugestiegen am 23. 12., abends'],
       ];
-      rows.forEach(([room, name], i) => {
+      rows.forEach(([room, name, since], i) => {
         const y = 130 + i * 70;
         text(c, room, 40, y, { font: `bold 22px ${PRINT}` });
-        text(c, name, 180, y, { font: `24px ${HAND}`, color: '#27408f' });
+        text(c, name, 180, y - (since ? 8 : 0), { font: `24px ${HAND}`, color: '#27408f' });
+        if (since) text(c, since, 196, y + 13, { font: `17px ${HAND}`, color: '#27408f' });
         c.strokeStyle = 'rgba(43, 33, 24, 0.25)';
         c.lineWidth = 1;
         line(c, 30, y + 18, 590, y + 18);
@@ -199,8 +200,8 @@ export function drawPhoto(ctx) {
     shade: '#dcccaa',
     inner: (c) => {
       text(c, 'K. und ich', 30, 70, { font: `30px ${HAND}`, color: '#27408f' });
-      text(c, 'Weihnachtsfeier im Speisewagen', 30, 120, { font: `24px ${HAND}`, color: '#27408f' });
-      text(c, '24. 12.', 30, 180, { font: `bold 44px ${HAND}`, color: '#27408f' });
+      text(c, 'Weihnachtsfeier im Speisewagen –', 30, 120, { font: `24px ${HAND}`, color: '#27408f' });
+      text(c, 'an deinem zweiten Abend im Zug', 30, 160, { font: `24px ${HAND}`, color: '#27408f' });
       text(c, '– dein Schaffner', 370, 250, { font: `24px ${HAND}`, color: '#27408f', align: 'right' });
       c.strokeStyle = 'rgba(120, 90, 50, 0.4)';
       c.lineWidth = 1;

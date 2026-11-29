@@ -956,7 +956,12 @@
  },
  {
   "speaker": "bruno",
-  "text": "Von hinten nach vorne, erst die linke Seite, dann die rechte. Wer zu jung für Wein ist, kriegt Kakao – der kommt zuletzt.",
+  "text": "Ich fange vorne rechts an und gehe auf der rechten Seite nach hinten. Dann auf der linken Seite wieder nach vorne.",
+  "file": "wagon4.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Wer zu jung für Wein ist, kriegt Kakao – der kommt zuletzt.",
   "file": "wagon4.js"
  },
  {
@@ -1012,6 +1017,16 @@
  {
   "speaker": "bruno",
   "text": "Finger weg von meinem Tablett! Das geht gleich raus!",
+  "file": "wagon4.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Was reden Sie da? So serviere ich nicht. Zählen Sie noch mal nach – vorne rechts fange ich an!",
+  "file": "wagon4.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Für Herrn K.? Aber … warum denn?",
   "file": "wagon4.js"
  },
  {

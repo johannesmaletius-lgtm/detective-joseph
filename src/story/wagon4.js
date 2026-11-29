@@ -1,4 +1,4 @@
-import { CUP_X, GLASS_X, SEAT_SLOTS, drawBill, drawMenu, drawNameCard, drawSeatingPlan, drawTray } from './art/wagon4.js';
+import { CUP_X, GLASS_X, POISON_GLASS, SEAT_SLOTS, drawBill, drawMenu, drawNameCard, drawSeatingPlan, drawTray } from './art/wagon4.js';
 import { finishWagon, hintFor, inTunnel, skipIntro, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
 
 // ============================================================================================
@@ -15,12 +15,13 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tunnels, waitForTunnel, wago
 //         Tisch 1 (hinten links)  Herr Tick      Tisch 4 (hinten rechts)  Herr Moll
 //         Tisch 2 (Mitte links)   Frau Ilse      Tisch 5 (Mitte rechts)   J.
 //         Tisch 3 (vorne links)   Herr K.        Tisch 6 (vorne rechts)   Dame mit Tochter
-//   2. Das vergiftete Glas: Im ersten Tunnel schleicht jemand ans Tablett. Danach riecht Glas 3
-//      nach Bittermandel. Bruno serviert „von hinten nach vorne, erst links, dann rechts“, Kakao
-//      für die, die zu jung für Wein sind (J. an Tisch 5, die Tochter an Tisch 6) → Glas 3 geht an
-//      Tisch 3 = Herrn K.
+//   2. Das vergiftete Glas: Im ersten Tunnel schleicht jemand ans Tablett. Danach riecht Glas 5
+//      nach Bittermandel. Bruno serviert „vorne rechts anfangen, rechts nach hinten, links wieder
+//      nach vorne“, Kakao für die, die zu jung für Wein sind (J. an Tisch 5, die Tochter an Tisch 6):
+//      Glas 1 Dame (6), J. übersprungen, Glas 2 Moll (4), Glas 3 Tick (1), Glas 4 Ilse (2),
+//      Glas 5 Herr K. (3). Das muss man selbst ausrechnen und Bruno sagen („Das Giftglas ist für …“).
 //   3. Bruno lässt niemanden ans Tablett. Nur wenn die Räder in der Kurve quietschen, dreht er sich
-//      zum Herd und hält sich die Ohren zu – dann nimmt Joseph Glas 3 und die Rechnung darunter.
+//      zum Herd und hält sich die Ohren zu – dann nimmt Joseph Glas 5 und die Rechnung darunter.
 //   4. Die Kasse muss stimmen: 7 Personen × (3 + 9 + 2) = 98, Wein 5 × 4 = 20, Kakao 2 × 2 = 4
 //      → 122 an der Registrierkasse → die Tür entriegelt sich.
 //
@@ -30,7 +31,7 @@ const SOLUTION = ['tick', 'ilse', 'k', 'moll', 'j', 'lady']; // Tisch 1 … 6
 const START = ['k', 'j', 'tick', 'lady', 'moll', 'ilse'];    // so liegen die Kärtchen am Anfang
 const NAMES = { tick: 'Herr Tick', ilse: 'Frau Ilse', k: 'Herr K.', moll: 'Herr Moll', j: 'J.', lady: 'Dame mit Tochter' };
 const REGISTER_CODE = '122';
-const POISON = 2; // das dritte Glas (gezählt ab 0)
+const POISON = POISON_GLASS; // das fünfte Glas (gezählt ab 0: 4)
 
 export const wagon4 = {
   flags: {},
@@ -191,7 +192,7 @@ export const wagon4 = {
     if (story.flags.glassTaken && !story.flags.glassBack) {
       story.flags.glassBack = true;
       await story.idle();
-      await story.say('Auf dem Tablett stehen wieder fünf Gläser. Das dritte ist zurück – obwohl ich es bei mir trage.');
+      await story.say('Auf dem Tablett stehen wieder fünf Gläser. Das fünfte ist zurück – obwohl ich es bei mir trage.');
     }
   },
 };
@@ -214,6 +215,7 @@ async function talkToBruno(story) {
     const topics = [
       { id: 'who', text: 'Wer sitzt denn wo?', done: f.cluesHeard >= 6 },
       { id: 'order', text: 'Wie servieren Sie den Wein?', done: f.heardOrder, when: Boolean(f.seatingDone) },
+      { id: 'victim', text: 'Ich weiß, für wen das Giftglas ist.', when: Boolean(f.seatingDone && f.sniffedPoison && f.heardOrder && !f.victimKnown) },
       { id: 'door', text: 'Wie komme ich durch die Tür nach vorne?', done: f.heardRegisterRule },
       { id: 'guests', text: 'Wo sind Ihre Gäste?', done: f.askedGuests },
       { id: 'bye', text: 'Ich sehe mich weiter um.' },
@@ -223,6 +225,7 @@ async function talkToBruno(story) {
     if (topic === 'bye') return;
     if (topic === 'who') await brunoRemembers(story);
     if (topic === 'order') await brunoOrder(story);
+    if (topic === 'victim') await nameVictim(story);
     if (topic === 'door') await brunoDoor(story);
     if (topic === 'guests') await brunoGuests(story);
   }
@@ -278,8 +281,9 @@ async function brunoRemembers(story) {
 async function brunoOrder(story) {
   story.flags.heardOrder = true;
   await story.speakAs('bruno', 'Immer gleich: Die Gläser stehen auf dem Tablett in der Reihenfolge, in der ich sie bringe.');
-  await story.speakAs('bruno', 'Von hinten nach vorne, erst die linke Seite, dann die rechte. Wer zu jung für Wein ist, kriegt Kakao – der kommt zuletzt.');
-  story.note('Bruno serviert die fünf Weingläser vom Tablett der Reihe nach: von hinten nach vorne, erst links, dann rechts. Wer Kakao bekommt, wird beim Wein übersprungen.');
+  await story.speakAs('bruno', 'Ich fange vorne rechts an und gehe auf der rechten Seite nach hinten. Dann auf der linken Seite wieder nach vorne.');
+  await story.speakAs('bruno', 'Wer zu jung für Wein ist, kriegt Kakao – der kommt zuletzt.');
+  story.note('Bruno serviert die fünf Weingläser vom Tablett der Reihe nach: Er fängt vorne rechts an, geht rechts nach hinten und links wieder nach vorne. Wer Kakao bekommt, wird beim Wein übersprungen.');
   await checkVictim(story);
 }
 
@@ -300,6 +304,11 @@ async function brunoGuests(story) {
 async function showGlassToBruno(story) {
   if (story.flags.showedGlass) return story.speakAs('bruno', 'Nehmen Sie das weg! Ich will es nicht sehen!');
   story.flags.showedGlass = true;
+  if (!story.flags.victimKnown) {
+    story.flags.showedGlass = false;
+    await story.say('Erst will ich wissen, wer dieses Glas bekommen hätte. Dann zeige ich es Bruno.');
+    return;
+  }
   await story.say('Bruno, riechen Sie mal. Das ist das Glas für Tisch drei.');
   story.sound('sniff');
   await story.wait(0.8);
@@ -408,8 +417,8 @@ async function clickTray(story, spot, view) {
     f.sniffedPoison = true;
     story.sound('dread');
     await story.say('Rotwein … und noch etwas. Bittermandel!');
-    await story.say('Das ist Gift. Jemand hat Glas drei vergiftet – im Dunkeln, im Tunnel.');
-    story.note('Glas 3 auf Brunos Tablett riecht nach Bittermandel: Gift! Wer bekommt dieses Glas?');
+    await story.say('Das ist Gift. Jemand hat Glas fünf vergiftet – im Dunkeln, im Tunnel.');
+    story.note('Glas 5 auf Brunos Tablett riecht nach Bittermandel: Gift! Wer bekommt dieses Glas?');
     await checkVictim(story);
     return;
   }
@@ -435,17 +444,38 @@ async function takeBill(story) {
   story.note('Ich habe Brunos Rechnung. Die Summe ist verwischt – ich muss sie selbst ausrechnen.');
 }
 
-// Hat Joseph alles beisammen, um zu sagen, wer das Giftglas bekommen hätte?
+// Hat Joseph alles beisammen, um auszurechnen, wer das Giftglas bekommen hätte? Ausrechnen muss er
+// (die Spielerin) es selbst – und es dann Bruno sagen.
 async function checkVictim(story) {
   const f = story.flags;
-  if (f.victimKnown || !f.seatingDone || !f.sniffedPoison || !f.heardOrder) return;
+  if (f.victimReady || f.victimKnown || !f.seatingDone || !f.sniffedPoison || !f.heardOrder) return;
+  f.victimReady = true;
+  await story.say('Ich weiß, wer wo sitzt, wie Bruno serviert und welches Glas vergiftet ist. Damit kann ich ausrechnen, wer Glas fünf bekommt.');
+  story.note('Wer bekommt Glas 5? Tischordnung, Brunos Reihenfolge und den Kakao zusammennehmen – und es dann Bruno sagen.');
+}
+
+// „Das Giftglas ist für …“ – Joseph nennt Bruno einen Namen
+async function nameVictim(story) {
+  const f = story.flags;
+  const people = ['tick', 'ilse', 'k', 'moll', 'j', 'lady'];
+  const choice = await story.choose([
+    'Für Herrn Tick.', 'Für Frau Ilse.', 'Für Herrn K.', 'Für Herrn Moll.', 'Für J.', 'Für die Dame mit der Tochter.',
+    'Ich zähle lieber noch mal nach.',
+  ]);
+  const who = people[choice];
+  if (!who) return;
+  if (who !== 'k') {
+    await story.speakAs('bruno', 'Was reden Sie da? So serviere ich nicht. Zählen Sie noch mal nach – vorne rechts fange ich an!');
+    return;
+  }
   f.victimKnown = true;
   await story.cutscene(async () => {
-    await story.say('Glas eins an Tisch eins, Herr Tick. Glas zwei an Frau Ilse. Glas drei an Tisch drei, vorne links …');
+    await story.say('Vorne rechts die Dame: Glas eins. J. kriegt Kakao. Herr Moll: Glas zwei. Dann links nach vorne: Herr Tick drei, Frau Ilse vier …');
     story.sound('dread');
-    await story.say('Herr K. Das vergiftete Glas ist für Herrn K.!');
+    await story.say('… und Glas fünf an Tisch drei. Herr K. Das vergiftete Glas ist für Herrn K.!');
+    await story.speakAs('bruno', 'Für Herrn K.? Aber … warum denn?');
   });
-  story.note('Das Giftglas (Glas 3) geht an Tisch 3 – an Herrn K. Jemand will Herrn K. loswerden.');
+  story.note('Das Giftglas (Glas 5) geht an Tisch 3 – an Herrn K. Jemand will Herrn K. loswerden.');
 }
 
 async function readMenu(story) {
@@ -503,7 +533,7 @@ async function tryDoor(story) {
     return;
   }
   if (!story.flags.victimKnown) {
-    await story.say('Die Tür ist offen. Aber erst will ich wissen, wem das Gift gilt.');
+    await story.say('Die Tür ist offen. Aber erst will ich wissen, wem das Gift gilt – und es Bruno sagen.');
     return;
   }
   await story.cutscene(async () => {
@@ -549,7 +579,13 @@ function currentGoal(story) {
     ] };
   }
   if (!f.sniffedPoison) return { id: 'sniff', lines: ['Im Tunnel war jemand am Tablett. Ich sollte noch einmal an den Gläsern riechen.', 'Das Tablett ansehen und an den Gläsern riechen.'] };
-  if (!f.heardOrder) return { id: 'order', lines: ['Glas 3 ist vergiftet. Aber wer bekommt es? Bruno fragen, wie er den Wein serviert.', 'Bruno fragen, in welcher Reihenfolge er serviert.'] };
+  if (!f.heardOrder) return { id: 'order', lines: ['Glas 5 ist vergiftet. Aber wer bekommt es? Bruno fragen, wie er den Wein serviert.', 'Bruno fragen, in welcher Reihenfolge er serviert.'] };
+  if (!f.victimKnown) {
+    return { id: 'victim', lines: [
+      'Brunos Weg: vorne rechts anfangen, rechts nach hinten, links wieder nach vorne. Wer Kakao kriegt, wird übersprungen. Wer bekommt das fünfte Glas?',
+      'Tisch 6 (Dame) Glas 1, Tisch 5 (J., Kakao) übersprungen, Tisch 4 Glas 2, Tisch 1 Glas 3, Tisch 2 Glas 4 – und Tisch 3 Glas 5. Das Bruno sagen.',
+    ] };
+  }
   if (!f.billTaken) {
     return { id: 'bill', lines: [
       'Unter dem Tablett liegt Brunos Rechnung. Aber Bruno passt auf.',

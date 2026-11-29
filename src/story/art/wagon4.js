@@ -381,6 +381,7 @@ function paintNameCard(c, label) {
 
 // ---------------------------------------------------------------- Tablett mit Gläsern
 export const GLASS_X = [400, 520, 640, 760, 880];
+export const POISON_GLASS = 4; // das vergiftete Glas (gezählt ab 0): Glas 5
 export const CUP_X = [1010, 1100];
 
 function paintTrayTable(c) {
@@ -498,7 +499,7 @@ export function drawTray(ctx, { taken = false, bill = false, poured = 0 } = {}) 
     ctx.restore();
   }
   GLASS_X.forEach((x, i) => {
-    if (i === 2 && taken) {
+    if (i === POISON_GLASS && taken) {
       // feuchter Ring, wo das Glas stand
       ctx.strokeStyle = 'rgba(120, 30, 50, 0.25)';
       ctx.lineWidth = 3;

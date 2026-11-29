@@ -12,8 +12,10 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tunnels, waitForTunnel, wago
 //   1. Klingel: „Fundsachen nur gegen Fundschein. Fundscheine hinter der Klappe.“ Die Klappe im
 //      Tresen hat ein Vorhängeschloss mit vier Ziffern.
 //   2. Karteikasten: Karten über Fundsachen von Herrn K. – gefunden in Runde 109, 110, 112, 115,
-//      also in der Zukunft! Nach Runde geordnet ergeben die Lagernummern den Code: 7 – 2 – 4 – 9.
-//      (Zwei Karten gehören anderen und bleiben draußen.)
+//      also in der Zukunft! Nur eine Karte nennt ihn beim Namen; die anderen sagen „Speisewagen,
+//      Tisch 3“ (Wagen 4), „Schlafwagen, Abteil 4“ (Wagen 5) und „Freund des Schaffners“ (Foto).
+//      Nach Runde geordnet ergeben die Lagernummern den Code: 7 – 2 – 4 – 9.
+//      (Zwei Karten gehören anderen und bleiben draußen: Abteil 3 = Ilse, ein Kind.)
 //   3. Klappe auf → Fundschein. Am Regal Herrn K.s acht Sachen nach den Beschreibungen finden,
 //      dann an der Glocke abgeben → „Schließfach zwölf“ → eine stehen gebliebene Taschenuhr.
 //   4. Gravur: „Stell mich auf die Tunnelzeit.“ Im Tunnel bleibt die Zeit stehen – auf 00:00
@@ -35,8 +37,7 @@ export const wagon6 = {
     'In jedem Tunnel springt alles zurück – nur was ich bei mir trage, bleibt. Jede Runde verschwindet ein Fahrgast.',
     'Speisewagen: Das vergiftete Glas war für Herrn K. bestimmt. Den Wein brachte jemand, der aussieht wie ich.',
     'Schlafwagen: Herr K. war nicht in seinem Abteil. Seine Spuren führen nach vorne, zum Tunnel. Auf seinem Fahrschein: „Runde 108“.',
-    'Im Koffer von Herrn K.: ein Foto von ihm und dem Schaffner, vor einem Weihnachtsbaum. „24. 12.“',
-    'Wagen 1: Auf dem Kamerabild aus dem Tunnel stand die Uhr still – auf 00:00:00.',
+    'Im Koffer von Herrn K.: ein Foto von ihm und dem Schaffner, vor einem Weihnachtsbaum. Die beiden waren Freunde.',
   ],
 
   async intro(story) {
@@ -200,8 +201,8 @@ async function openIndex(story) {
   if (!solved) {
     if (!story.flags.futureNoticed && !inTunnel(story)) {
       story.flags.futureNoticed = true;
-      await story.say('Runde 109, 110, 112 … Herr K.s Sachen werden alle erst in späteren Runden gefunden.');
-      story.note('Fundkartei: Herrn K.s Sachen werden erst in Runde 109, 110, 112 und 115 gefunden. Jede Karte hat eine Lagernummer.');
+      await story.say('Runde 109, 110, 112 … Manche Sachen werden erst in späteren Runden gefunden. Und nur eine Karte nennt Herrn K. beim Namen.');
+      story.note('Fundkartei: sechs Karten mit Fundsache, Besitzer, Runde, Ort und Lagernummer. Nur eine nennt Herrn K. beim Namen – bei den anderen ist der Besitzer nur beschrieben. Manche Runden liegen in der Zukunft.');
     }
     return;
   }
@@ -395,8 +396,7 @@ function currentGoal(story) {
     if (!f.indexDone) {
       return { id: 'index', lines: [
         '„Der Schlüssel zur Klappe steht in der Kartei.“ Der Karteikasten steht rechts auf dem Tresen.',
-        'Nur Herrn K.s Karten gehören auf die Plätze – in der Reihenfolge, in der seine Sachen gefunden werden (nach Runde).',
-        'Hut (Runde 109), Schal (110), Brille (112), Spazierstock (115). Die Lagernummern der Reihe nach sind der Code.',
+        'Nur Herrn K.s Karten gehören auf die Plätze, nach Runde geordnet. Wer saß im Speisewagen an Tisch 3? Wer schlief in Abteil 4? Und wer war mit dem Schaffner befreundet?',
       ] };
     }
     return { id: 'padlock', lines: ['Die Karteikarten von Herrn K. haben Lagernummern. In der richtigen Reihenfolge …', 'Die Lagernummern der Karten von Herrn K., der Reihe nach: 7, 2, 4, 9 – das Vorhängeschloss an der Klappe.'] };

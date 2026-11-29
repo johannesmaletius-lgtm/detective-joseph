@@ -20,8 +20,10 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tunnels, waitForTunnel, wago
 //   3. Ilse spricht im Schlaf, nach jedem Tunnel ein Stück mehr:
 //      „Er hat den Koffer …“ – „… unter Bett vier …“ – „… der Schlüssel liegt, wo der Mond nicht hinkommt.“
 //   4. Wo der Mond nicht hinkommt: der Schatten unter dem Tischchen am Fenster → Kofferschlüssel →
-//      Koffer im Bettkasten von Abteil 4 → Foto: Herr K. und der Schaffner, Rückseite „24. 12.“
-//   5. Türschloss nach vorne: 2412.
+//      Koffer im Bettkasten von Abteil 4 → Foto: Herr K. und der Schaffner, Rückseite „Weihnachtsfeier
+//      im Speisewagen – an deinem zweiten Abend im Zug“.
+//   5. Türschloss nach vorne: ein Datum. Im Fahrgastbuch: Herr K. zugestiegen am 23. 12., abends →
+//      sein zweiter Abend im Zug ist der 24. 12. → 2412.
 
 const DOOR_CODE = '2412';
 const ILSE = { x: 380, y: 270 }; // hier steht, was Ilse im Schlaf murmelt
@@ -100,10 +102,10 @@ export const wagon5 = {
       use: (story) => readGuestBook(story),
     },
     cup: { look: 'Eine Tasse Tee. Noch warm. Wer hat sie hier abgestellt?', use: 'Fremden Tee trinke ich nicht. Erst recht nicht in diesem Zug.' },
-    lamp: { look: 'Eine kleine Tischlampe mit Messingschirm. Sie wirft einen dunklen Schatten unter das Tischchen.' },
+    lamp: { look: 'Eine kleine Tischlampe mit Messingschirm. Sie ist aus.' },
 
     shadow: {
-      look: (story) => story.say('Unter dem Tischchen ist es stockdunkel. Hier fällt nie Mondlicht hin – das Tischchen steht immer im Weg.'),
+      look: (story) => story.say('Unter dem Tischchen ist es stockdunkel.'),
       use: (story) => searchShadow(story),
       items: {
         flashlight: (story) => searchShadow(story, true),
@@ -113,7 +115,7 @@ export const wagon5 = {
     moonlight: {
       look: async (story) => {
         if (story.isDark) return story.say('Im Tunnel ist es überall dunkel.');
-        await story.say('Mondlicht fällt durch die Fenster auf den Boden. Helle Flecken – nur unter dem Tischchen nicht.');
+        await story.say('Mondlicht fällt durch die Fenster auf den Boden. Helle Flecken, die langsam über den Teppich wandern.');
         story.flags.moonNoticed = true;
       },
     },
@@ -270,7 +272,7 @@ async function readGuestBook(story) {
   await story.card({ draw: drawGuestBook });
   if (!story.flags.bookRead) {
     story.flags.bookRead = true;
-    story.note('Fahrgastbuch: Abteil 3 Frau Ilse („bitte nicht wecken“), Abteil 4 Herr K. Die Notbremse ist außer Betrieb.');
+    story.note('Fahrgastbuch: Abteil 3 Frau Ilse („bitte nicht wecken“, zugestiegen am 21. 12.), Abteil 4 Herr K. (zugestiegen am 23. 12., abends). Die Notbremse ist außer Betrieb.');
   }
   if (story.has('page') || story.flags.pageUnder) return;
   await story.say('Das Papier ist ganz dünn. Hinten sind lauter leere Seiten …');
@@ -426,8 +428,8 @@ async function lookPhoto(story) {
   if (story.flags.photoSeen) return;
   story.flags.photoSeen = true;
   await story.say('Herr K. und der Schaffner. Seite an Seite, vor einem Weihnachtsbaum.');
-  await story.say('Sie kennen sich. Gut sogar. Auf der Rückseite: „K. und ich – Weihnachtsfeier im Speisewagen. 24. 12. – dein Schaffner.“');
-  story.note('Im Koffer von Herrn K.: ein Foto von ihm und dem Schaffner, Seite an Seite vor einem Weihnachtsbaum. Rückseite: „K. und ich – Weihnachtsfeier im Speisewagen. 24. 12. – dein Schaffner.“');
+  await story.say('Sie kennen sich. Gut sogar. Auf der Rückseite: „K. und ich – Weihnachtsfeier im Speisewagen, an deinem zweiten Abend im Zug. Dein Schaffner.“');
+  story.note('Im Koffer von Herrn K.: ein Foto von ihm und dem Schaffner, Seite an Seite vor einem Weihnachtsbaum. Rückseite: „K. und ich – Weihnachtsfeier im Speisewagen – an deinem zweiten Abend im Zug. Dein Schaffner.“');
 }
 
 // ============================================================================================
@@ -448,7 +450,7 @@ async function tryDoor(story) {
   if (!opened) {
     if (tries > 0 && !inTunnel(story)) {
       story.sound('wrong');
-      await story.say(story.flags.photoSeen ? 'Falsch. Vier Ziffern … ein Datum vielleicht?' : 'Falsch. Ich habe noch keine Ahnung, welche Zahl das sein soll.');
+      await story.say(story.flags.photoSeen ? 'Falsch. Vier Ziffern … ein Datum vielleicht? Wann war die Feier?' : 'Falsch. Ich habe noch keine Ahnung, welche Zahl das sein soll.');
     }
     return;
   }
@@ -511,13 +513,13 @@ function currentGoal(story) {
   }
   if (!f.keyFound) {
     return { id: 'shadow', lines: [
-      '„Wo der Mond nicht hinkommt.“ Das Mondlicht malt helle Flecken auf den Boden. Wo nicht?',
+      '„Wo der Mond nicht hinkommt.“ Das Mondlicht malt helle Flecken auf den Boden – und sie wandern. Wo kommen sie nie hin?',
       'Unter das Tischchen am Fenster fällt nie Mondlicht.',
     ] };
   }
   if (!f.suitcaseOpen) return { id: 'suitcase', lines: ['Was hat Ilse im Schlaf über den Koffer gesagt?', '„Den Koffer unter Bett vier.“ In Abteil 4 den Bettkasten unter dem Bett ansehen.'] };
   return { id: 'door', lines: [
-    'Die Tür nach vorne will vier Ziffern. Auf dem Foto steht ein Datum.',
-    'Rückseite des Fotos: 24. 12. – also 2412.',
+    'Die Tür nach vorne will vier Ziffern – Tag und Monat. Wann war die Weihnachtsfeier auf dem Foto? „An deinem zweiten Abend im Zug.“ Wann ist Herr K. eingestiegen?',
+    'Im Fahrgastbuch: Herr K. ist am 23. 12. abends zugestiegen. Sein zweiter Abend im Zug ist der 24. 12. – also 2412.',
   ] };
 }
