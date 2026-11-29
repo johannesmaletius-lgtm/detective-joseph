@@ -16,10 +16,12 @@ import { hintFor, nextLine, nextPreview } from './wagonCommon.js';
 // DAS ZIEL: Die Tür nach vorne hat ein Schloss mit vier Rädchen. Über jedem Rädchen ist ein
 // Zeichen eingraviert – zu jedem gehört eine Ziffer:
 //
-//   Tunnel          5       groß an die Tunnelwand gemalt – zu sehen nur auf dem Bild der Tunnelkamera
+//   Tunnel          9       groß an die Tunnelwand gemalt – zu sehen nur auf dem Bild der Tunnelkamera.
+//                           Die Kamera hängt kopfüber: Auf dem Bild sieht die 9 aus wie eine 6 (Gleis oben!).
 //   Laterne links   7       so viele Laternen stehen pro Runde links …
 //   Laterne rechts  8       … und rechts (zählen – oder im Dunkeln die Kratzer in der Tür finden)
-//   Turm            3       das rote Turmlicht blinkt die Ziffer im Morsecode
+//   Turm            3       das rote Turmlicht blinkt die Ziffer im Morsecode. Auf der Signaltafel ist ihre
+//                           Zeile verwischt – das Muster aus den Zeilen 1, 5, 6, 0 erschließen.
 //
 // DIE RÄTSEL (bis auf den Anfang in beliebiger Reihenfolge):
 //   1. Brief aus dem Schlitz lesen → Rucksack: Taschenlampe (leer) und kleiner Schlüssel
@@ -43,11 +45,11 @@ import { hintFor, nextLine, nextPreview } from './wagonCommon.js';
 
 const NUMBERS = ['null', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'];
 const FIRST_TUNNEL_IN = 60; // Fahrsekunden in der Runde beim Start: der erste Tunnel kommt nach gut einer Minute
-const TUNNEL_DIGIT = 5;     // die Ziffer an der Tunnelwand (Kamerabild)
+const TUNNEL_DIGIT = 9;     // die Ziffer an der Tunnelwand (Kamerabild, steht auf dem Kopf)
 const PIECES = 6;           // in so viele Fetzen ist der Fahrplan zerrissen (siehe src/puzzles/jigsaw.js)
 const LOCK_SYMBOLS = ['tunnel', 'lanternLeft', 'lanternRight', 'tower'];
 
-const feed = new CameraFeed({ digit: TUNNEL_DIGIT }); // das Bild der Tunnelkamera
+const feed = new CameraFeed({ digit: TUNNEL_DIGIT, upsideDown: true }); // das Bild der Tunnelkamera
 
 export const wagon1 = {
   // Merker zu Beginn
@@ -570,7 +572,8 @@ async function openJigsaw(story) {
   await story.say('Ein Fahrplan der Ringbahn. Abfahrt: Ringbahnhof. Ankunft: Ringbahnhof.');
   await story.say('Die Strecke ist ein Kreis – mit einem Turm genau in der Mitte.');
   await story.say('Und rechts eine Tabelle: „Lichtsignale des Turms“. Für jede Ziffer ein Blinkzeichen.');
-  story.note('Der Fahrplan ist zusammengesetzt (Signaltafel im Inventar): Die Ringbahn fährt im Kreis um einen Turm. Der Turm blinkt Ziffern – die Tabelle steht auf der Signaltafel.');
+  await story.say('Nur sind die meisten Zeilen verwischt. Lesbar sind bloß noch die Eins, die Fünf, die Sechs und die Null.');
+  story.note('Der Fahrplan ist zusammengesetzt (Signaltafel im Inventar): Die Ringbahn fährt im Kreis um einen Turm. Der Turm blinkt Ziffern – die Tabelle steht auf der Signaltafel. Lesbar sind nur noch die Zeilen 1, 5, 6 und 0.');
 }
 
 // ============================================================================================
@@ -584,7 +587,7 @@ async function readMagazine(story) {
   story.flags.magazineRead = true;
   await story.say('Alle Rätsel im Heft sind gelöst – in meiner Handschrift.');
   await story.say('Nur das letzte nicht. Drei Felder sind eingekreist, und am Rand steht: „Koffer“.');
-  story.note('Rätselheft, letzte Seite: ein halb gelöstes Zahlenquadrat (1 bis 4, jede Zahl einmal pro Reihe, Spalte und Kästchen). Drei Felder sind eingekreist – ①, ②, ③ – daneben steht „Koffer“.');
+  story.note('Rätselheft, letzte Seite: ein ungelöstes Zahlenquadrat (6 × 6, die Zahlen 1 bis 6 je einmal pro Reihe, Spalte und Kästchen). Drei Felder sind eingekreist – ①, ②, ③ – daneben steht „Koffer“.');
 }
 
 async function openSuitcase(story) {
@@ -727,9 +730,9 @@ async function watchScreen(story) {
   } else if (!story.flags.feedSeen) {
     story.flags.feedSeen = true;
     await story.say('Eine Kamera. Sie hängt in einem Tunnel …');
-    await story.say(`An der Tunnelwand steht eine riesige ${word(TUNNEL_DIGIT, true)}.`);
-    await story.say('Und die Uhr im Bild steht still: 00:00:00.');
-    story.note(`Kamerabild aus dem Tunnel („Im Tunnel wacht ein Auge“): An der Tunnelwand steht groß die Ziffer ${TUNNEL_DIGIT}. Die Uhr im Bild steht auf 00:00:00.`);
+    await story.say('An der Tunnelwand steht eine riesige Ziffer.');
+    await story.say('Komisch. Das Gleis ist oben, die Lampe hängt nach unten … Und die Uhr im Bild steht still: 00:00:00.');
+    story.note('Kamerabild aus dem Tunnel („Im Tunnel wacht ein Auge“): An der Tunnelwand steht groß eine Ziffer. Seltsam: Auf dem Bild ist das Gleis oben und die Lampe hängt nach unten. Die Uhr steht auf 00:00:00.');
   }
   await watching;
 }
@@ -933,8 +936,8 @@ function currentGoal(story) {
     return { id: 'suitcase', lines: [
       'Der rote Koffer auf der Gepäckablage trägt mein Zeichen. Für sein Schloss brauche ich drei Ziffern.',
       'Auf der rechten Sitzbank liegt ein Rätselheft. Auf der letzten Seite steht „Koffer“ – neben drei eingekreisten Feldern.',
-      'Das Zahlenquadrat: In der zweiten Reihe fehlt nur noch die 2, ganz rechts. Dann bleibt rechts oben nur die 3 – und so geht es weiter.',
-      'Die eingekreisten Felder der Reihe nach: ① ist 2, ② ist 4, ③ ist 3.',
+      'Das Zahlenquadrat: Wo passt nur noch eine Zahl hin? In der untersten Reihe fehlen nur 1 und 5 – und in der vierten Spalte steht schon eine 1. Dann geht es Feld für Feld weiter.',
+      'Die eingekreisten Felder der Reihe nach: ① ist 4, ② ist 1, ③ ist 6.',
     ] };
   }
   if (!f.wiresDone) {
@@ -983,10 +986,9 @@ function currentGoal(story) {
     ] };
   }
   return { id: 'door', lines: [
-    'Ich habe alles beisammen: Tunnel, Laterne links, Laterne rechts, Turm. Es steht in meinem Notizbuch – jetzt zur Tür.',
+    'Das Kamerabild: Das Gleis ist oben, die Lampe hängt nach unten. Die Kamera hängt kopfüber – die Ziffer an der Wand steht also auch auf dem Kopf.',
     f.jigsawDone
-      ? 'Das Turmlicht muss ich noch übersetzen: Blinkzeichen aus dem Notizbuch mit der Signaltafel vergleichen (Rechtsklick auf die Signaltafel).'
+      ? 'Das Turmlicht: Seine Zeile auf der Signaltafel ist verwischt. Aber die 1 ist einmal kurz und viermal lang, die 5 fünfmal kurz – dazwischen wird es mit jeder Ziffer ein kurzes Zeichen mehr.'
       : 'Für das Turmlicht brauche ich die Tabelle vom Fahrplan.',
-    `Tunnel: ${TUNNEL_DIGIT}. Laternen links: ${left}. Laternen rechts: ${right}. Und das Turmlicht (${towerSignal(story).flashes.map((flash) => (flash.long ? 'lang' : 'kurz')).join('-')}) ist die ${towerSignal(story).digits}.`,
   ] };
 }

@@ -178,6 +178,31 @@ function drawTimetable(ctx, x, y) {
   ctx.restore();
 }
 
+// Diese Zeilen der Tabelle sind verwischt (Wasserfleck) – wer die Ziffer des Turms lesen will, muss das
+// Muster aus den übrigen Zeilen erschließen (1 = kurz + 4 × lang, 5 = 5 × kurz, 6 = lang + 4 × kurz, 0 = 5 × lang).
+const SMEARED_DIGITS = [2, 3, 4, 7, 8, 9];
+
+// Eine verwischte Zeile: graue Schlieren, darunter ahnt man noch Tinte, aber keine Zeichen mehr
+function drawSmear(ctx, x, y, seed) {
+  ctx.save();
+  const stain = ctx.createRadialGradient(x + 40, y, 4, x + 40, y, 62);
+  stain.addColorStop(0, 'rgba(92, 70, 40, 0.30)');
+  stain.addColorStop(1, 'rgba(92, 70, 40, 0)');
+  ctx.fillStyle = stain;
+  ctx.fillRect(x - 24, y - 18, 130, 36);
+  ctx.fillStyle = 'rgba(40, 30, 20, 0.28)';
+  for (let k = 0; k < 5; k++) {
+    const dx = ((seed * 37 + k * 23) % 17) - 8;
+    ctx.beginPath();
+    ctx.ellipse(x + 8 + k * 16 + dx * 0.3, y + ((seed + k) % 3) - 1, 9 + ((seed + k * 5) % 5), 4, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(40, 30, 20, 0.22)';
+  ctx.lineWidth = 3;
+  line(ctx, x - 2, y + 2, x + 92, y - 3);
+  ctx.restore();
+}
+
 // Die Tabelle: welche Ziffer wie blinkt
 function drawSignalTable(ctx, x, y, width, height) {
   ctx.save();
@@ -204,7 +229,8 @@ function drawSignalTable(ctx, x, y, width, height) {
       ctx.font = `bold 22px ${PRINT}`;
       ctx.textAlign = 'left';
       ctx.fillText(String(digit), left, cy + 1);
-      drawMarks(ctx, MORSE_DIGITS[digit], left + 28, cy, INK);
+      if (SMEARED_DIGITS.includes(digit)) drawSmear(ctx, left + 26, cy, digit);
+      else drawMarks(ctx, MORSE_DIGITS[digit], left + 28, cy, INK);
     });
   });
   ctx.lineWidth = 1;
@@ -271,25 +297,32 @@ export function drawSignalCard(ctx) {
 //  Rätselheft: das letzte, halb gelöste Zahlenquadrat
 // ============================================================================================
 // 0 = leeres Feld. PRINTED = gedruckt, WRITTEN = von Joseph eingetragen, CIRCLES = eingekreiste Felder ①②③.
-// Lösung:  2 4 1 3 / 1 3 4 2 / 4 2 3 1 / 3 1 2 4   →   ① = 2, ② = 4, ③ = 3
+// 6 × 6, Kästchen 2 Reihen × 3 Spalten. Nur mit „einfachen“ Schlüssen (nur eine Zahl passt hier / diese Zahl
+// passt in dieser Reihe nur hierhin) eindeutig lösbar, braucht aber beides.
+// Lösung:  2 1 3 6 4 5 / 6 5 4 3 2 1 / 1 4 6 2 5 3 / 3 2 5 1 6 4 / 5 3 2 4 1 6 / 4 6 1 5 3 2   →   ① = 4, ② = 1, ③ = 6
 const PRINTED = [
-  [0, 4, 1, 0],
-  [1, 0, 4, 0],
-  [4, 0, 3, 0],
-  [0, 0, 0, 0],
+  [2, 0, 0, 0, 0, 5],
+  [0, 0, 0, 0, 0, 0],
+  [1, 0, 6, 0, 0, 3],
+  [0, 0, 0, 1, 0, 4],
+  [0, 0, 2, 0, 0, 0],
+  [4, 6, 0, 0, 3, 2],
 ];
 const WRITTEN = [
-  [2, 0, 0, 0],
-  [0, 3, 0, 0],
-  [0, 0, 0, 0],
-  [0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0],
 ];
 const CIRCLES = [
-  { row: 2, column: 1, label: '①' },
-  { row: 3, column: 3, label: '②' },
-  { row: 3, column: 0, label: '③' },
+  { row: 1, column: 2, label: '①' },
+  { row: 4, column: 4, label: '②' },
+  { row: 0, column: 3, label: '③' },
 ];
-export const SUDOKU_CODE = '243';
+const GRID = 6;
+export const SUDOKU_CODE = '416';
 
 export function drawPuzzlePage(ctx) {
   const width = 580, height = 620;
@@ -322,32 +355,33 @@ export function drawPuzzlePage(ctx) {
   ctx.font = `bold 28px ${PRINT}`;
   ctx.fillText('Zahlenquadrat', 34, 92);
   ctx.font = `14px ${PRINT}`;
-  wrapText(ctx, 'In jede Reihe, in jede Spalte und in jedes der vier dick umrandeten Kästchen gehören die Zahlen 1, 2, 3 und 4 – jede genau einmal.', width - 68)
+  wrapText(ctx, 'In jede Reihe, in jede Spalte und in jedes der sechs dick umrandeten Kästchen gehören die Zahlen 1 bis 6 – jede genau einmal.', width - 68)
     .forEach((row, i) => ctx.fillText(row, 34, 118 + i * 19));
 
   // Das Quadrat
-  const cell = 84, left = 34, top = 176;
+  const cell = 56, left = 34, top = 176;
   ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-  ctx.fillRect(left, top, cell * 4, cell * 4);
+  ctx.fillRect(left, top, cell * GRID, cell * GRID);
   ctx.strokeStyle = INK;
-  for (let i = 0; i <= 4; i++) {
-    ctx.lineWidth = i % 2 === 0 ? 4 : 1.2;
-    line(ctx, left + i * cell, top, left + i * cell, top + cell * 4);
-    line(ctx, left, top + i * cell, left + cell * 4, top + i * cell);
+  for (let i = 0; i <= GRID; i++) {
+    ctx.lineWidth = i % 3 === 0 ? 4 : 1.2; // senkrecht: Kästchen sind 3 Spalten breit
+    line(ctx, left + i * cell, top, left + i * cell, top + cell * GRID);
+    ctx.lineWidth = i % 2 === 0 ? 4 : 1.2; // waagerecht: Kästchen sind 2 Reihen hoch
+    line(ctx, left, top + i * cell, left + cell * GRID, top + i * cell);
   }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  for (let row = 0; row < 4; row++) {
-    for (let column = 0; column < 4; column++) {
+  for (let row = 0; row < GRID; row++) {
+    for (let column = 0; column < GRID; column++) {
       const x = left + column * cell + cell / 2, y = top + row * cell + cell / 2;
       if (PRINTED[row][column]) {
-        ctx.font = `bold 46px ${PRINT}`;
+        ctx.font = `bold 32px ${PRINT}`;
         ctx.fillStyle = INK;
-        ctx.fillText(String(PRINTED[row][column]), x, y + 3);
+        ctx.fillText(String(PRINTED[row][column]), x, y + 2);
       } else if (WRITTEN[row][column]) {
-        ctx.font = `48px ${HAND}`;
+        ctx.font = `34px ${HAND}`;
         ctx.fillStyle = BLUE_INK;
-        ctx.fillText(String(WRITTEN[row][column]), x + 2, y + 2);
+        ctx.fillText(String(WRITTEN[row][column]), x + 1, y + 1);
       }
     }
   }
@@ -356,12 +390,12 @@ export function drawPuzzlePage(ctx) {
   ctx.fillStyle = RED_PENCIL;
   for (const { row, column, label } of CIRCLES) {
     const x = left + column * cell + cell / 2, y = top + row * cell + cell / 2;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
-    ctx.ellipse(x, y, 31, 28, 0.3, 0.3, Math.PI * 2 + 0.7);
+    ctx.ellipse(x, y, 21, 19, 0.3, 0.3, Math.PI * 2 + 0.7);
     ctx.stroke();
-    ctx.font = `bold 19px ${PRINT}`;
-    ctx.fillText(label, x + 29, y - 28);
+    ctx.font = `bold 14px ${PRINT}`;
+    ctx.fillText(label, x + 19, y - 19);
   }
 
   // Rand: Josephs Notizen

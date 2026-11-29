@@ -371,17 +371,10 @@ export function drawCipherLetter(ctx, { turn }) {
     color: '#ece2c8',
     shade: '#d5c49c',
     inner: (c) => {
-      text(c, 'An J.  –  zuzustellen in Runde 108', 40, 48, { font: `bold 22px ${TYPEWRITER}` });
-      text(c, '(Verschiebung: wie die Runde)', 740, 76, { font: `italic 16px ${HAND}`, color: BLUE_INK, align: 'right' });
-      CIPHER.forEach((row, i) => text(c, row, 40, 110 + i * 40, { font: `bold 26px ${TYPEWRITER}` }));
-      c.strokeStyle = 'rgba(39, 64, 143, 0.4)';
-      c.lineWidth = 1;
-      line(c, 30, 320, 750, 320);
-      const decoded = CIPHER.map((row) => shiftText(row, -turn));
-      text(c, 'Mit der Scheibe gelesen:', 40, 348, { font: `16px ${HAND}`, color: BLUE_INK });
-      text(c, `${decoded[1]} ${decoded[2]}`, 40, 378, { font: `bold 18px ${TYPEWRITER}`, color: BLUE_INK });
-      // Das Wort für die Tür liest die Scheibe nicht vor – das muss man selbst Buchstabe für Buchstabe entziffern
-      text(c, decoded[3].replace(/:.*$/, ': _ _ _ _ _'), 40, 404, { font: `bold 18px ${TYPEWRITER}`, color: BLUE_INK });
+      text(c, 'An J.', 40, 48, { font: `bold 22px ${TYPEWRITER}` });
+      text(c, '(Verschiebung: wie die Zustellrunde)', 740, 76, { font: `italic 16px ${HAND}`, color: BLUE_INK, align: 'right' });
+      CIPHER.forEach((row, i) => text(c, row, 40, 120 + i * 48, { font: `bold 28px ${TYPEWRITER}` }));
+      // Die Scheibe ist nur ein Werkzeug: Entziffern muss man selbst – Buchstabe für Buchstabe
     },
   });
   // Chiffrierscheibe

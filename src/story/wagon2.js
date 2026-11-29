@@ -6,17 +6,20 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tunnels, waitForTunnel, wago
 // ============================================================================================
 //
 // DIE RÄTSEL
-//   1. Zwölf Kofferanhänger nach Abfahrtszeit ordnen → Anfangsbuchstaben: WEICHE SIEBEN.
+//   1. Zwölf Kofferanhänger nach Abfahrt ordnen (Datum beachten: nach Mitternacht ist schon der 24.12.;
+//      manche Zeiten stehen in Worten da) → Anfangsbuchstaben: WEICHE SIEBEN.
 //   2. Grüner Koffer mit Buchstabenschloss (6 Rädchen) → WEICHE. Darin Seite 1 der Akte:
 //      Seiten 2 und 3 liegen im untersten Koffer des Stapels; Code der Tür = sein Gewicht.
 //   3. Kofferstapel umschichten (Türme von Hanoi, 5 Koffer, zwei Kreidefelder, nie groß auf klein).
 //      Nach jedem Tunnel steht der Stapel wieder wie vorher.
-//   4. Den untersten Koffer auf die Gepäckwaage: 17,3 kg → Türcode 173. Im Koffer: Seiten 2 und 3.
+//   4. Den untersten Koffer auf die Gepäckwaage. Die Waage ist verstellt: Leer zeigt sie schon 2 kg.
+//      Mit Koffer 19,3 kg → der Koffer wiegt 17,3 kg → Türcode 173. Im Koffer: Seiten 2 und 3.
 //
 // ERGEBNIS: Die Akte ist komplett – „In jeder Runde verschwindet im Tunnel ein Fahrgast.“
 
 const DOOR_CODE = '173';
 const CASE_WEIGHT = 17.3;
+const SCALE_OFFSET = 2;   // die Waage ist verstellt: leer zeigt sie schon 2 kg an
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 export const wagon2 = {
@@ -42,7 +45,7 @@ export const wagon2 = {
 
   hotspots: {
     tags: {
-      look: 'Ein Brett mit zwölf Kofferanhängern. Städte und Abfahrtszeiten – alles durcheinander.',
+      look: 'Ein Brett mit zwölf Kofferanhängern. Städte, Daten und Abfahrtszeiten – alles durcheinander.',
       use: (story) => sortTags(story),
     },
     sign: {
@@ -69,7 +72,7 @@ export const wagon2 = {
       use: (story) => restack(story),
     },
     scale: {
-      look: 'Eine große Gepäckwaage. Die Nadel steht auf null.',
+      look: 'Eine große Gepäckwaage mit Zeiger.',
       use: (story) => openScale(story, false),
       items: { heavyCase: (story) => openScale(story, true) },
     },
@@ -146,7 +149,7 @@ async function sortTags(story) {
   });
   if (!solved) return;
   story.flags.tagsSorted = true;
-  await story.say('Die frühen zuerst … Wien, Essen, Innsbruck, Chur, Hamburg, Erfurt, Stuttgart …');
+  await story.say('Die frühen zuerst … und was nach Mitternacht fährt, ist schon der vierundzwanzigste. Wien, Essen, Innsbruck, Chur …');
   await story.say('Die Anfangsbuchstaben! W-E-I-C-H-E. S-I-E-B-E-N.');
   await story.say('„Weiche sieben“? Eine Weiche ist da, wo sich Gleise teilen. Aber dieser Zug fährt doch nur im Kreis …');
   story.note('Die Kofferanhänger nach Abfahrt geordnet: WEICHE SIEBEN. (Sechs und sechs Buchstaben.)');
@@ -295,7 +298,8 @@ async function restack(story) {
 
 async function openScale(story, withCase) {
   if (inTunnel(story)) return story.say('Im Dunkeln kann ich die Skala nicht lesen.');
-  const state = { shown: 0, loaded: withCase, target: withCase ? CASE_WEIGHT : 0 };
+  // Die Nadel ruht auf 2 kg, auch wenn nichts auf der Waage liegt
+  const state = { shown: SCALE_OFFSET, loaded: withCase, target: SCALE_OFFSET + (withCase ? CASE_WEIGHT : 0) };
   if (withCase) story.sound('thud');
   await story.view('picture', {
     state,
@@ -308,12 +312,11 @@ async function openScale(story, withCase) {
     },
     help: 'Rechtsklick: zurück',
   });
-  if (!withCase) return story.say(story.has('heavyCase') ? 'Leer zeigt sie null. Ich muss den Koffer drauflegen.' : 'Null Kilo. Ich müsste etwas drauflegen.');
-  await story.say('Siebzehn Komma drei Kilo.');
+  if (!withCase) return story.say(story.has('heavyCase') ? 'Da muss der Koffer drauf.' : 'Ich müsste etwas drauflegen.');
+  await story.say('Neunzehn Komma drei Kilo.');
   if (!story.flags.weighed) {
     story.flags.weighed = true;
-    await story.say('„Sein Gewicht ist der Code – ohne Komma.“ Also eins, sieben, drei.');
-    story.note('Der unterste Koffer wiegt 17,3 kg → Türcode 173.');
+    story.note('Der unterste Koffer auf der Gepäckwaage: Die Nadel zeigt 19,3 kg.');
   }
 }
 
@@ -353,7 +356,7 @@ async function tryDoor(story) {
     },
   });
   if (!opened) {
-    if (tries > 0) await story.say(story.flags.weighed ? 'Falsch. Eins, sieben, drei …' : 'Falsch. Drei Ziffern – ich habe noch keine Ahnung, welche.');
+    if (tries > 0) await story.say(story.flags.weighed ? 'Falsch. Wiegt der Koffer wirklich, was die Waage sagt?' : 'Falsch. Drei Ziffern – ich habe noch keine Ahnung, welche.');
     return;
   }
   await ending(story);
@@ -389,8 +392,7 @@ function currentGoal(story) {
     if (!f.tagsSorted) {
       return { id: 'tags', lines: [
         'Der grüne Koffer will ein Wort mit sechs Buchstaben. Das Brett mit den Anhängern links sieht nach einem Rätsel aus.',
-        'Das Schild neben der Tür sagt: Anhänger nach Abfahrt aufhängen – frühe zuerst.',
-        'Die Anhänger nach Uhrzeit sortieren, die früheste nach links. Dann die Anfangsbuchstaben lesen.',
+        'Auf jedem Anhänger stehen Datum und Zeit. Was nach Mitternacht fährt, ist schon der 24.12. – und manche Zeiten stehen in Worten da.',
       ] };
     }
     return { id: 'green', lines: ['Die Anhänger ergeben zwei Wörter. Der grüne Koffer hat ein Schloss mit sechs Buchstaben.', 'WEICHE SIEBEN – sechs Buchstaben für den grünen Koffer: WEICHE.'] };
@@ -405,5 +407,8 @@ function currentGoal(story) {
   }
   if (!f.weighed) return { id: 'weigh', lines: ['Der unterste Koffer ist schwer. Wie schwer genau?', 'Den Koffer wiegen: Koffer im Inventar anklicken, dann die Gepäckwaage.'] };
   if (!f.pagesRead) return { id: 'pages', lines: ['Der Koffer ist gewogen. Jetzt sollte ich hineinschauen.', 'Was ist im Koffer? Rechtsklick auf den Koffer im Inventar.'] };
-  return { id: 'door', lines: ['Das Gewicht des Koffers – vielleicht ist das der Code.', '17,3 kg, ohne Komma: 173 – das ist der Code für die Tür.'] };
+  return { id: 'door', lines: [
+    'Das Gewicht des Koffers ist der Code. Aber zeigt die Waage richtig? Wie steht die Nadel, wenn nichts drauf liegt?',
+    'Leer zeigt die Waage schon 2 kg. Mit Koffer 19,3 kg – der Koffer selbst wiegt also 17,3 kg: 173.',
+  ] };
 }

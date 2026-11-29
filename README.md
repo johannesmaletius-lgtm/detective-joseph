@@ -286,18 +286,18 @@ einfachsten `wires.js` kopieren), in `src/core/game.js` unter `views` eintragen 
 
 ### Lösung von Wagen 1
 
-Die Tür braucht vier Ziffern – in der Reihenfolge der Zeichen auf dem Schloss: **5 – 7 – 8 – 3**.
+Die Tür braucht vier Ziffern – in der Reihenfolge der Zeichen auf dem Schloss: **9 – 7 – 8 – 3**.
 
 | Zeichen | Ziffer | Woher |
 | --- | --- | --- |
-| Tunnel | 5 | Verteilerkasten (links neben der Tür) lösen, dann den Bildschirm ansehen: Die Tunnelkamera zeigt eine große 5 an der Wand. Einstellbar: `TUNNEL_DIGIT` in `wagon1.js`. |
+| Tunnel | 9 | Verteilerkasten (links neben der Tür) lösen, dann den Bildschirm ansehen: Die Tunnelkamera hängt kopfüber (Gleis oben, Lampe unten) – die Ziffer an der Wand sieht aus wie eine 6, ist aber eine 9. Einstellbar: `TUNNEL_DIGIT` in `wagon1.js`, `upsideDown` in `cameraFeed.js`. |
 | Laterne links / rechts | 7 und 8 | Laternen pro Runde zählen – oder im Tunnel mit der Taschenlampe die Kratzer in der Tür finden. Wird aus den Zug-Einstellungen berechnet (`lap`, `tunnel`, `lanternEvery`); wer sie ändert, führt danach `node tools/make-items.mjs` aus, damit die eingeritzten Striche wieder stimmen. |
-| Turm | 3 | Mit dem Fernglas am Fenster das Turmlicht ansehen (kurz, kurz, kurz, lang, lang) und auf der Signaltafel nachschlagen. Einstellbar: `blink.morse` beim Turm in `trainCompartment.js`. |
+| Turm | 3 | Mit dem Fernglas am Fenster das Turmlicht ansehen (kurz, kurz, kurz, lang, lang). Auf der Signaltafel sind die Zeilen 2–4 und 7–9 verwischt (`SMEARED_DIGITS` in `cards.js`): aus 1 (kurz + 4 × lang) und 5 (5 × kurz) das Muster erschließen. Einstellbar: `blink.morse` beim Turm in `trainCompartment.js`. |
 
 Der Weg dorthin: Brief lesen → Rucksack (Taschenlampe, Schlüssel) → Schlüssel an der Werkzeugkiste
 (Taschenmesser, erster Fetzen) → Fetzen sammeln: Boden vorne links (2), unter der Zeitung, unter der Kiste
 vorne rechts, Zigarrenkiste (mit dem Messer aufhebeln) → Rechtsklick auf die Fetzen: zusammensetzen →
-Rätselheft auf der rechten Bank: die eingekreisten Felder sind 2, 4, 3 → Kofferschloss **243** → Fernglas.
+Rätselheft auf der rechten Bank: Zahlenquadrat 6 × 6, die eingekreisten Felder sind 4, 1, 6 → Kofferschloss **416** → Fernglas.
 Für die Taschenlampe: Messer an der Klappe des Schaltpults → Batterie → in die Lampe; auf einer Sitzbank auf
 den Tunnel warten; danach ist die Klappe wieder zu → noch eine Batterie holen → Lampe geht. Im nächsten
 Tunnel die Tür ableuchten.
@@ -312,8 +312,8 @@ Nahansichten: `src/story/art/wagonN.js`, Szenen: `baggageCar`, `postCar`, `green
 
 | Wagen | Ort, Figuren | Rätsel (kurz) | Code(s) |
 | --- | --- | --- | --- |
-| 2 | Gepäckwagen | 12 Kofferanhänger nach Abfahrt ordnen → WEICHE SIEBEN; grüner Koffer **WEICHE** → Aktenseite 1; Kofferstapel umschichten (Türme von Hanoi, nie groß auf klein, zwei Kreidefelder, die vier kleineren am Ende zusammen auf EINEM Feld – 15 Züge); untersten Koffer auf die Gepäckwaage: 17,3 kg; darin Aktenseiten 2 und 3 | Koffer **WEICHE**, Tür **173** |
-| 3 | Postwagen | 8 lose Briefe nach Rundenstempel in die Fächer (römische Zahlen) → leer bleiben I, IV, VI, IX; Schrank **1469** → Dienstanweisung; Rohrpost: Weiche 1, 3 und 4 drehen (nur 1 allein verbiegt die 2), Rohrpost anfordern; Brief an J. „Runde 108“: Chiffrierscheibe um 4 drehen → „Morgen verschwindet jemand. Achte auf die Gläser.“ Das Türwort WXIVR selbst entziffern (innen suchen, außen ablesen) | Schrank **1469**, Tür **STERN** |
+| 2 | Gepäckwagen | 12 Kofferanhänger nach Abfahrt ordnen (Datum 23./24.12. beachten, manche Zeiten in Worten) → WEICHE SIEBEN; grüner Koffer **WEICHE** → Aktenseite 1; Kofferstapel umschichten (Türme von Hanoi, nie groß auf klein, zwei Kreidefelder, die vier kleineren am Ende zusammen auf EINEM Feld – 15 Züge); untersten Koffer auf die Gepäckwaage: 19,3 kg, aber leer zeigt sie schon 2 kg → 17,3 kg; darin Aktenseiten 2 und 3 | Koffer **WEICHE**, Tür **173** |
+| 3 | Postwagen | 8 lose Briefe nach Rundenstempel in die Fächer (römische Zahlen) → leer bleiben I, IV, VI, IX; Schrank **1469** → Dienstanweisung; Rohrpost: alle vier Weichen je einmal drehen (krumm sind 2 und 3), Rohrpost anfordern; Brief an J. „Verschiebung wie die Zustellrunde“ (Runde 108 laut Dienstanweisung) → Scheibe auf 4, die Scheibe liest nichts vor: selbst entziffern → „Morgen verschwindet jemand. Achte auf die Gläser. Das Wort für die Tür: WXIVR“ → STERN | Schrank **1469**, Tür **STERN** |
 | 17 | Gewächshaus | Heizung: Ventil 1 und 2 auf, 3 zu → Scheiben beschlagen, Fingerschrift: Rose genau 4 l; Kannen 3 l + 5 l → 4 l, Rose gießen → winziger Schlüssel; Kiste unter dem Tisch → Liste des anderen Joseph: offen Ilse 5, Tick 11, Moll 12, Mira 15, J. 1 | Tür **44** |
 | 18 | Schaffnerabteil, Stimme | Dienstbuch: J. → Moser → Kern (= Herr K.) tauschen den 24.; Schublade **KERN** → Telegramm + 7 Schlüssel; Schlüssel nach Griffform ans Brett (Haken „Lok“ bleibt leer); Stellwerk: Weiche 1 oben, 2/4/6 rechts → Fahrstraße bis Weiche 7; roter Hebel verplombt („Sicherung gegen Fehlbedienung“ – Weiche 7 braucht ihn und den Hebel in der Lok gleichzeitig) | Schublade **KERN** |
 | 19 | Fotolabor | Kameratasche: fast kein Licht = Blende 2, 1/15 → **215**; Licht aus, Rotlicht an; Schalen: seifig (Lauge) – Essig (Säure) – Schwefel; 6 Negative nach den Lampen, die noch vor der Kamera liegen (5 … 0, zuletzt die Weiche); Vergrößerer: Tunnelfoto, Kilometerstein 24,7 | Tasche **215**, Tür **247** |

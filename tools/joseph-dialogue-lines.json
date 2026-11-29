@@ -3170,6 +3170,11 @@
   "kind": "rest"
  },
  {
+  "text": "Nur sind die meisten Zeilen verwischt. Lesbar sind bloß noch die Eins, die Fünf, die Sechs und die Null.",
+  "file": "wagon1.js",
+  "kind": "rest"
+ },
+ {
   "text": "Alle Rätsel im Heft sind gelöst – in meiner Handschrift.",
   "file": "wagon1.js",
   "kind": "rest"
@@ -3265,7 +3270,12 @@
   "kind": "rest"
  },
  {
-  "text": "Und die Uhr im Bild steht still: 00:00:00.",
+  "text": "An der Tunnelwand steht eine riesige Ziffer.",
+  "file": "wagon1.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Komisch. Das Gleis ist oben, die Lampe hängt nach unten … Und die Uhr im Bild steht still: 00:00:00.",
   "file": "wagon1.js",
   "kind": "rest"
  },
@@ -3595,7 +3605,7 @@
   "kind": "rest"
  },
  {
-  "text": "Die frühen zuerst … Wien, Essen, Innsbruck, Chur, Hamburg, Erfurt, Stuttgart …",
+  "text": "Die frühen zuerst … und was nach Mitternacht fährt, ist schon der vierundzwanzigste. Wien, Essen, Innsbruck, Chur …",
   "file": "wagon2.js",
   "kind": "rest"
  },
@@ -3635,22 +3645,17 @@
   "kind": "rest"
  },
  {
-  "text": "Leer zeigt sie null. Ich muss den Koffer drauflegen.",
+  "text": "Da muss der Koffer drauf.",
   "file": "wagon2.js",
   "kind": "rest"
  },
  {
-  "text": "Null Kilo. Ich müsste etwas drauflegen.",
+  "text": "Ich müsste etwas drauflegen.",
   "file": "wagon2.js",
   "kind": "rest"
  },
  {
-  "text": "Siebzehn Komma drei Kilo.",
-  "file": "wagon2.js",
-  "kind": "rest"
- },
- {
-  "text": "„Sein Gewicht ist der Code – ohne Komma.“ Also eins, sieben, drei.",
+  "text": "Neunzehn Komma drei Kilo.",
   "file": "wagon2.js",
   "kind": "rest"
  },
@@ -3665,7 +3670,7 @@
   "kind": "rest"
  },
  {
-  "text": "Falsch. Eins, sieben, drei …",
+  "text": "Falsch. Wiegt der Koffer wirklich, was die Waage sagt?",
   "file": "wagon2.js",
   "kind": "rest"
  },
@@ -3680,7 +3685,7 @@
   "kind": "rest"
  },
  {
-  "text": "Ein Brett mit zwölf Kofferanhängern. Städte und Abfahrtszeiten – alles durcheinander.",
+  "text": "Ein Brett mit zwölf Kofferanhängern. Städte, Daten und Abfahrtszeiten – alles durcheinander.",
   "file": "wagon2.js",
   "kind": "rest"
  },
@@ -3690,7 +3695,7 @@
   "kind": "rest"
  },
  {
-  "text": "Eine große Gepäckwaage. Die Nadel steht auf null.",
+  "text": "Eine große Gepäckwaage mit Zeiger.",
   "file": "wagon2.js",
   "kind": "rest"
  },
@@ -3790,32 +3795,17 @@
   "kind": "rest"
  },
  {
-  "text": "Jetzt! Vier Buchstaben zurück – hundertacht Runden sind vier ganze Alphabete und noch vier.",
+  "text": "Lauter Buchstabensalat. „Verschiebung: wie die Zustellrunde.“",
   "file": "wagon3.js",
   "kind": "rest"
  },
  {
-  "text": "„Morgen verschwindet jemand. Achte auf die Gläser.“",
+  "text": "Mit der Scheibe kann ich ihn entziffern – wenn ich weiß, wie weit ich sie drehen muss.",
   "file": "wagon3.js",
   "kind": "rest"
  },
  {
-  "text": "„Das Wort für die Tür: W-X-I-V-R.“ Das letzte Wort muss ich selbst entziffern – Buchstabe für Buchstabe.",
-  "file": "wagon3.js",
-  "kind": "rest"
- },
- {
-  "text": "Den Buchstaben aus dem Brief innen auf der roten Scheibe suchen, außen ablesen.",
-  "file": "wagon3.js",
-  "kind": "rest"
- },
- {
-  "text": "Lauter Buchstabensalat. „Verschiebung: wie die Runde“ – und die Runde ist hundertacht.",
-  "file": "wagon3.js",
-  "kind": "rest"
- },
- {
-  "text": "Falsch. W-X-I-V-R, mit der Scheibe zurückgedreht …",
+  "text": "Falsch. Steht das Wort für die Tür vielleicht im Brief?",
   "file": "wagon3.js",
   "kind": "rest"
  },

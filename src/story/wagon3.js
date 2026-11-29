@@ -12,9 +12,11 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tunnels, waitForTunnel, wago
 //   1. 24 Fächer, eins pro Runde (römische Zahlen). Acht lose Briefe nach ihrem Rundenstempel
 //      einsortieren → vier Fächer bleiben leer: I, IV, VI, IX → Code 1469 für den Schrank des Postmeisters.
 //   2. Im Schrank: Dienstanweisung – der Brief an J. steckt in Rohrpost-Leitung 3. Vier Weichen,
-//      jede dreht ihre Nachbarn mit (Lichter-aus-Prinzip). Alle müssen gerade stehen.
-//   3. Der Brief ist verschlüsselt: „Runde 108, Verschiebung wie die Runde“ → 108 = 4 × 26 + 4,
-//      also jeden Buchstaben um 4 zurück. Mit der Chiffrierscheibe lesen.
+//      jede dreht ihre Nachbarn mit (Lichter-aus-Prinzip). Alle müssen gerade stehen. Krumm sind
+//      anfangs 2 und 3 – lösbar nur, wenn man alle vier Weichen je einmal dreht.
+//   3. Der Brief ist verschlüsselt: „Verschiebung wie die Zustellrunde“ – die Zustellrunde (108) steht
+//      nur in der Dienstanweisung. 108 = 4 × 26 + 4, also jeden Buchstaben um 4 zurück. Die Scheibe
+//      liest nichts vor: Man entziffert selbst (innen suchen, außen ablesen).
 //      „Morgen verschwindet jemand. Achte auf die Gläser. Das Wort für die Tür: STERN“
 //   4. Tür: Buchstabenschloss mit 5 Rädchen → STERN.
 
@@ -170,7 +172,7 @@ async function openTubes(story) {
   const f = story.flags;
   if (f.letterArrived) return story.say('Die Leitung ist leer. Den Brief habe ich.');
   if (inTunnel(story)) return story.say('Im Dunkeln sehe ich die Weichen nicht.');
-  f.switches ??= [false, true, true, true]; // eine Lösung: Weiche 1, 3 und 4 je einmal drehen
+  f.switches ??= [true, false, false, true]; // einzige Lösung: alle vier Weichen je einmal drehen
   const state = { open: f.switches, capsule: null };
   await story.view('picture', {
     state,
@@ -224,25 +226,19 @@ async function readLetter(story) {
     draw: (ctx, view) => drawCipherLetter(ctx, view.state),
     spots: DISK_SPOTS,
     help: 'Pfeile: Chiffrierscheibe drehen  ·  Rechtsklick: zurück',
-    onClick: async (spot, view) => {
+    onClick: (spot, view) => {
       const s = view.state;
       s.turn = (s.turn + (spot.id === 'right' ? 1 : 25)) % 26;
       f.turn = s.turn;
       story.sound('wheel');
-      if (s.turn === SHIFT && !f.decoded) {
-        f.decoded = true;
-        await story.wait(0.3);
-        await story.say('Jetzt! Vier Buchstaben zurück – hundertacht Runden sind vier ganze Alphabete und noch vier.');
-        await story.say('„Morgen verschwindet jemand. Achte auf die Gläser.“');
-        await story.say('„Das Wort für die Tür: W-X-I-V-R.“ Das letzte Wort muss ich selbst entziffern – Buchstabe für Buchstabe.');
-        await story.say('Den Buchstaben aus dem Brief innen auf der roten Scheibe suchen, außen ablesen.');
-        story.note('Der Brief an J. (eine Runde vorher eingeworfen, zuzustellen in Runde 108, Scheibe auf 4): „Morgen verschwindet jemand. Achte auf die Gläser. Das Wort für die Tür: WXIVR.“ Das letzte Wort muss ich selbst mit der Scheibe entziffern (innen suchen, außen ablesen).');
-      }
+      if (s.turn === SHIFT) f.decoded = true; // nur für die Tipps: Die Scheibe stand schon einmal richtig
     },
   });
-  if (!f.decoded && !f.letterSeen) {
+  if (!f.letterSeen) {
     f.letterSeen = true;
-    await story.say('Lauter Buchstabensalat. „Verschiebung: wie die Runde“ – und die Runde ist hundertacht.');
+    await story.say('Lauter Buchstabensalat. „Verschiebung: wie die Zustellrunde.“');
+    await story.say('Mit der Scheibe kann ich ihn entziffern – wenn ich weiß, wie weit ich sie drehen muss.');
+    story.note('Der Brief an J. ist verschlüsselt. Am Rand: „Verschiebung: wie die Zustellrunde.“ Chiffrierscheibe: den Buchstaben aus dem Brief innen (rot) suchen, außen ablesen.');
   }
 }
 
@@ -263,13 +259,14 @@ async function tryDoor(story) {
     },
   });
   if (!opened) {
-    if (tries > 0) await story.say(story.flags.decoded ? 'Falsch. W-X-I-V-R, mit der Scheibe zurückgedreht …' : 'Falsch. Fünf Buchstaben.');
+    if (tries > 0) await story.say(story.has('cipherLetter') ? 'Falsch. Steht das Wort für die Tür vielleicht im Brief?' : 'Falsch. Fünf Buchstaben.');
     return;
   }
   await story.cutscene(async () => {
     story.sound('unlock');
     await story.say('S-T-E-R-N. Offen.');
     await story.say('„Morgen verschwindet jemand. Achte auf die Gläser.“ Wer schreibt mir diese Briefe – in meiner eigenen Schrift?');
+    story.note('Der Brief an J., entziffert (Scheibe auf 4): „Morgen verschwindet jemand. Achte auf die Gläser. Das Wort für die Tür: STERN.“');
     story.sound('door');
     await finishWagon(story, {
       number: 3,
@@ -298,20 +295,18 @@ function currentGoal(story) {
   }
   if (!f.letterArrived) {
     return { id: 'tubes', lines: [
-      'Der Brief steckt in der Rohrpost – die Station rechts neben der Tür.',
-      'Alle vier Weichen müssen gerade stehen. Jede Weiche dreht ihre Nachbarn mit – ausprobieren und mitzählen.',
-      'Weiche 1 dreht 1 und 2, Weiche 2 dreht 1 bis 3, Weiche 3 dreht 2 bis 4, Weiche 4 dreht 3 und 4. Nur Weiche 1 ist krumm – aber sie allein zu drehen verbiegt die 2.',
-      'Weiche 1, Weiche 3 und Weiche 4 je einmal drehen. Dann rechts die Rohrpost anfordern.',
+      'Der Brief steckt in der Rohrpost – die Station rechts neben der Tür. Alle vier Weichen müssen gerade stehen, jede dreht ihre Nachbarn mit.',
+      'Weiche 1 dreht 1 und 2, Weiche 2 dreht 1 bis 3, Weiche 3 dreht 2 bis 4, Weiche 4 dreht 3 und 4. Was passiert, wenn ich jede genau einmal drehe?',
     ] };
   }
   if (!f.decoded) {
     return { id: 'decode', lines: [
-      'Der Brief: Rechtsklick auf ihn im Inventar. „Verschiebung: wie die Runde“ – Runde 108.',
-      'Das Alphabet hat 26 Buchstaben. 108 geteilt durch 26 … Rest 4. Die Scheibe um 4 drehen.',
+      'Der Brief: „Verschiebung: wie die Zustellrunde.“ In welcher Runde sollte er zugestellt werden? Das steht in der Dienstanweisung.',
+      'Runde 108. Das Alphabet hat 26 Buchstaben – nach 26 Schritten steht die Scheibe wieder am Anfang. 108 geteilt durch 26 … Rest?',
     ] };
   }
   return { id: 'door', lines: [
-    'Das Wort für die Tür steht verschlüsselt im Brief: W-X-I-V-R. Mit der Scheibe auf 4: den Buchstaben innen (rot) suchen und außen ablesen.',
-    'W wird S, X wird T, I wird E, V wird R, R wird N: STERN.',
+    'Die Scheibe auf 4: jeden Buchstaben aus dem Brief innen (rot) suchen und außen ablesen. Irgendwo im Brief steht das Wort für die Tür.',
+    'Vierte Zeile: „Das Wort für die Tür:“ – W-X-I-V-R. W wird S, X wird T, I wird E, V wird R, R wird N.',
   ] };
 }

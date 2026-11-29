@@ -18,8 +18,9 @@ const FONT = 'bold 10px "Courier New", "Courier", monospace';
 const GREEN = (alpha) => `rgba(110, 255, 150, ${alpha})`;
 
 export class CameraFeed {
-  constructor({ digit }) {
+  constructor({ digit, upsideDown = false }) {
     this.digit = String(digit);
+    this.upsideDown = upsideDown;
     this.canvas = null;
     this.time = 0;
   }
@@ -41,6 +42,13 @@ export class CameraFeed {
     ctx.fillRect(0, 0, FEED.width, FEED.height);
 
     ctx.save();
+    // Die Kamera hängt kopfüber unter der Tunneldecke: das Bild steht auf dem Kopf (Gleis oben, Lampe unten,
+    // die Ziffer an der Wand sieht aus wie ihr Spiegelbild über Kopf – eine 9 wirkt wie eine 6).
+    // Nur die Einblendungen der Kamera (Name, Uhr, REC) stehen richtig herum.
+    if (this.upsideDown) {
+      ctx.translate(FEED.width, FEED.height);
+      ctx.rotate(Math.PI);
+    }
     if (train > 0) ctx.translate(Math.sin(t * 61) * 1.5 * train, Math.sin(t * 47) * 1.5 * train); // alles wackelt
     this.drawTunnel(ctx, t, train);
     if (figure > 0) this.drawFigure(ctx, figure, t);

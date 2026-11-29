@@ -7,19 +7,21 @@ import {
 
 // ---------------------------------------------------------------- Kofferanhänger
 // In zeitlicher Reihenfolge ergeben die Anfangsbuchstaben: W E I C H E S I E B E N
+// Nachtzug über Mitternacht: Die Anhänger tragen Datum und Zeit – manche Zeiten sind in Worten
+// geschrieben. Wer nur nach der Uhrzeit sortiert, stellt die Abfahrten nach Mitternacht falsch nach vorn.
 export const TAGS = [
-  { id: 't1', city: 'Wien', time: '18:05' },
-  { id: 't2', city: 'Essen', time: '18:40' },
-  { id: 't3', city: 'Innsbruck', time: '19:15' },
-  { id: 't4', city: 'Chur', time: '19:50' },
-  { id: 't5', city: 'Hamburg', time: '20:20' },
-  { id: 't6', city: 'Erfurt', time: '20:55' },
-  { id: 't7', city: 'Stuttgart', time: '21:30' },
-  { id: 't8', city: 'Ingolstadt', time: '22:05' },
-  { id: 't9', city: 'Emden', time: '22:40' },
-  { id: 't10', city: 'Bremen', time: '23:10' },
-  { id: 't11', city: 'Eisenach', time: '23:35' },
-  { id: 't12', city: 'Nürnberg', time: '23:58' },
+  { id: 't1', city: 'Wien', date: '23.12.', time: '21:05' },
+  { id: 't2', city: 'Essen', date: '23.12.', time: 'halb zehn abends' },
+  { id: 't3', city: 'Innsbruck', date: '23.12.', time: '21:50' },
+  { id: 't4', city: 'Chur', date: '23.12.', time: '22:15' },
+  { id: 't5', city: 'Hamburg', date: '23.12.', time: '22:40' },
+  { id: 't6', city: 'Erfurt', date: '23.12.', time: 'zehn nach elf abends' },
+  { id: 't7', city: 'Stuttgart', date: '23.12.', time: 'Viertel vor Mitternacht' },
+  { id: 't8', city: 'Ingolstadt', date: '24.12.', time: '00:20' },
+  { id: 't9', city: 'Emden', date: '24.12.', time: '00:55' },
+  { id: 't10', city: 'Bremen', date: '24.12.', time: 'halb zwei nachts' },
+  { id: 't11', city: 'Eisenach', date: '24.12.', time: '02:05' },
+  { id: 't12', city: 'Nürnberg', date: '24.12.', time: '02:40' },
 ];
 export const TAG_ORDER = TAGS.map((tag) => tag.id);
 
@@ -28,7 +30,7 @@ const SHUFFLED = ['t7', 't2', 't11', 't5', 't9', 't1', 't12', 't4', 't3', 't10',
 export function tagTokens() {
   return SHUFFLED.map((id, i) => {
     const tag = TAGS.find((t) => t.id === id);
-    return { id, w: 96, h: 120, label: `${tag.city}, ${tag.time} Uhr`, home: { x: 250 + (i % 6) * 156, y: 170 + Math.floor(i / 6) * 150 }, tag };
+    return { id, w: 96, h: 120, label: `${tag.city}, ${tag.date}, ${/^\d/.test(tag.time) ? `${tag.time} Uhr` : tag.time}`, home: { x: 250 + (i % 6) * 156, y: 170 + Math.floor(i / 6) * 150 }, tag };
   });
 }
 export const TAG_SLOTS = Array.from({ length: 12 }, (_, i) => ({ x: 120 + i * 88, y: 474, w: 82, h: 120, label: String(i + 1) }));
@@ -153,8 +155,16 @@ export function drawTag(ctx, token, x, y) {
   ctx.strokeStyle = 'rgba(80, 60, 30, 0.35)';
   ctx.lineWidth = 1;
   line(ctx, -w / 2 + 10, 12, w / 2 - 10, 12);
-  text(ctx, 'Abfahrt', 0, 28, { font: `12px ${PRINT}`, align: 'center' });
-  text(ctx, tag.time, 0, 50, { font: `bold 20px ${HAND}`, color: '#27408f', align: 'center' });
+  text(ctx, `Abfahrt ${tag.date}`, 0, 27, { font: `12px ${PRINT}`, align: 'center' });
+  if (/^\d/.test(tag.time)) {
+    text(ctx, tag.time, 0, 50, { font: `bold 20px ${HAND}`, color: '#27408f', align: 'center' });
+  } else {
+    // Zeit in Worten, auf zwei Zeilen
+    const words = tag.time.split(' ');
+    const first = words.slice(0, words.length - 1).join(' '), second = words.at(-1);
+    text(ctx, first, 0, 43, { font: `bold 14px ${HAND}`, color: '#27408f', align: 'center' });
+    text(ctx, second, 0, 57, { font: `bold 14px ${HAND}`, color: '#27408f', align: 'center' });
+  }
   ctx.restore();
 }
 
