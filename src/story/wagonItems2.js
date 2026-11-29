@@ -75,7 +75,7 @@ export const WAGON_ITEMS_2 = {
       c.fillStyle = '#f1e5c6';
       for (let i = 0; i < 7; i++) c.fillRect(14, 14 + i * 10, i === 0 ? 72 : 30 + (i * 13) % 34, 4);
     }),
-    look: 'Der Abrieb der Gedenktafel. Rechtsklick zum Lesen.',
+    look: 'Der Abrieb der Gedenktafel. Anklicken zum Lesen.',
   },
   lantern: {
     name: 'Laterne',
@@ -167,7 +167,7 @@ export const WAGON_ITEMS_2 = {
       lines(c, 60, 30, 32, 4, 8);
       lines(c, 8, 70, 84, 2, 8);
     }, '#e8e0cc'),
-    look: 'Die Zeitung vom 25. Dezember: „Weihnachtszug im Tunnel verschollen.“ Rechtsklick zum Lesen.',
+    look: 'Die Zeitung vom 25. Dezember: „Weihnachtszug im Tunnel verschollen.“ Anklicken zum Lesen.',
   },
 
   // ---------------------------------------------------------------- Wagen 15: Spielzimmer

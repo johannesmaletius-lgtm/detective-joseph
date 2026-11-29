@@ -167,7 +167,7 @@ async function develop(story) {
     draw: (ctx, view) => drawChemistry(ctx, view.state),
     spots: () => [...BOTTLE_SPOTS.filter((s) => !state.trays.includes(s.id)), ...TRAY_SPOTS, DEVELOP_SPOT],
     area: { x: 220, y: 60, w: 1020, h: 600 },
-    help: 'Klicken: Flasche nehmen (und riechen), dann in eine Schale gießen  ·  Rechtsklick: zurück',
+    help: 'Klicken: Flasche nehmen (und riechen), dann in eine Schale gießen  ·  ✕: zurück',
     onClick: async (spot, view) => {
       const s = view.state;
       const bottle = BOTTLES.find((b) => b.id === spot.id);
@@ -243,7 +243,7 @@ async function sortNegatives(story) {
     drawBackground: drawContactSheet,
     drawToken: drawNegative,
     check: checkNegatives,
-    help: 'Negative in die Reihe ziehen (oder anklicken, dann Platz anklicken)  ·  Rechtsklick: zurück',
+    help: 'Negative in die Reihe ziehen (oder anklicken, dann Platz anklicken)  ·  ✕: zurück',
   });
   if (!solved) return;
   f.sorted = true;

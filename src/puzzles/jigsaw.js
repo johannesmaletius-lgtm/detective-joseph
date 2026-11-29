@@ -34,7 +34,7 @@ export class Jigsaw extends View {
     this.complete = false;
     this.completeAge = 0;
     this.sheet = null;    // das ganze Blatt als Bild (entsteht beim ersten Öffnen)
-    this.help = 'Fetzen mit gedrückter Maustaste an ihren Platz ziehen  ·  Rechtsklick oder Esc: zurück';
+    this.help = 'Fetzen mit gedrückter Maustaste an ihren Platz ziehen  ·  ✕ oder Esc: zurück';
   }
 
   result() {

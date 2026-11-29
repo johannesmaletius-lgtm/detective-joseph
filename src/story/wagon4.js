@@ -349,7 +349,7 @@ async function openSeating(story) {
     drawBackground: drawSeatingPlan,
     drawToken: drawNameCard,
     check: (placement) => placement.every((id, i) => id === SOLUTION[i]),
-    help: 'Kärtchen auf einen anderen Tisch ziehen oder anklicken, dann Tisch anklicken (sie tauschen)  ·  Rechtsklick: zurück',
+    help: 'Kärtchen auf einen anderen Tisch ziehen oder anklicken, dann Tisch anklicken (sie tauschen)  ·  ✕: zurück',
   });
   if (!solved) return;
   story.flags.seatingDone = true;
@@ -379,7 +379,7 @@ async function openTray(story) {
     draw: (ctx) => drawTray(ctx, { taken: f.glassTaken && !f.glassBack, bill: f.seatingDone && !f.billTaken }),
     spots,
     area: { x: 120, y: 150, w: 1040, h: 470 },
-    help: 'Klicken: an einem Glas riechen oder es nehmen  ·  Rechtsklick: zurück',
+    help: 'Klicken: an einem Glas riechen oder es nehmen  ·  ✕: zurück',
     onClick: (spot, view) => clickTray(story, spot, view),
   });
 }

@@ -36,7 +36,7 @@ import { hintFor, nextLine, nextPreview } from './wagonCommon.js';
 //   9. Vier Ziffern am Türschloss → die Tür geht auf, Ende von Wagen 1
 //
 // Jede anklickbare Stelle (siehe hotspots in src/scene/trainCompartment.js) hat hier ihre Reaktionen:
-//   look  = Rechtsklick (anschauen)    use = Linksklick (benutzen, nehmen, ansprechen)
+//   look  = anschauen (erster Linksklick, Rechtsklick)    use = Linksklick (benutzen, nehmen, ansprechen)
 //   items = was passiert, wenn man einen Gegenstand aus dem Inventar darauf anwendet
 // Eine Reaktion ist ein Satz, eine Liste von Sätzen oder eine Funktion (story) => { … }.
 // Die Befehle für Funktionen (say, note, give, …) erklärt src/story/story.js.
@@ -321,7 +321,7 @@ export const wagon1 = {
 
     window: {
       look: (story) => lookOutside(story),
-      use: (story) => story.say(story.isDark ? 'Draußen nur Tunnelwand.' : 'Die Fenster gehen nicht auf.'),
+      use: (story) => lookOutside(story), // Linksklick schaut immer wieder hinaus (der Turm, der Mond …)
       items: {
         binoculars: (story) => watchTower(story),
         flashlight: 'Die Scheibe spiegelt nur. Draußen ist es zu weit für die kleine Lampe.',
@@ -361,7 +361,7 @@ export const wagon1 = {
     },
   },
 
-  // ---------------------------------------------------------------- Gegenstände (Rechtsklick im Inventar)
+  // ---------------------------------------------------------------- Gegenstände (im Inventar anklicken)
   items: {
     letter: { look: (story) => readLetter(story) },
     pieces: { look: (story) => openJigsaw(story) },
@@ -554,7 +554,7 @@ async function addPieces(story, count, line) {
   }
 }
 
-// Rechtsklick auf die Papierfetzen: das Puzzle
+// Papierfetzen im Inventar anklicken: das Puzzle
 async function openJigsaw(story) {
   story.event('openedJigsaw');
   if (inTunnel(story)) return story.say('Im Dunkeln sehe ich die Fetzen nicht.');
@@ -906,12 +906,12 @@ function currentGoal(story) {
   if (!story.has('letter') && !f.letterRead) {
     return { id: 'letter', lines: ['Am Schaltpult rechts neben der Tür steckt ein Brief. Damit sollte ich anfangen.', 'Auf das Schaltpult rechts neben der Tür klicken und den Brief nehmen.'] };
   }
-  if (!f.letterRead) return { id: 'read', lines: ['Ich habe einen Brief – aber noch gar nicht gelesen.', 'Den Brief sollte ich erst einmal lesen: Rechtsklick auf den Brief im Inventar.'] };
+  if (!f.letterRead) return { id: 'read', lines: ['Ich habe einen Brief – aber noch gar nicht gelesen.', 'Den Brief sollte ich erst einmal lesen: den Brief im Inventar anklicken.'] };
   if (!f.backpackSearched) return { id: 'backpack', lines: ['Was stand noch mal im Brief? Womit soll ich anfangen?', 'Der Brief sagt: Fang beim Rucksack an. Er hängt links an der Wand.'] };
   if (!f.toolboxOpen) {
     return { id: 'toolbox', lines: [
       'Im Rucksack war ein kleiner Schlüssel. Auf dem Anhänger steht „Werkzeug“.',
-      'Links vor dem Sessel steht eine kleine Werkzeugkiste aus Blech. Schlüssel im Inventar anklicken, dann die Kiste.',
+      'Links vor dem Sessel steht eine kleine Werkzeugkiste aus Blech. Schlüssel aus dem Inventar auf die Kiste ziehen.',
     ] };
   }
   if (f.pieces < PIECES) {
@@ -925,7 +925,7 @@ function currentGoal(story) {
   }
   if (!f.jigsawDone) {
     return { id: 'jigsaw', lines: [
-      'Ich habe alle sechs Fetzen. Rechtsklick auf die Papierfetzen im Inventar, dann kann ich sie zusammensetzen.',
+      'Ich habe alle sechs Fetzen. Die Papierfetzen im Inventar anklicken, dann kann ich sie zusammensetzen.',
       'Die Fetzen mit gedrückter Maustaste in den gestrichelten Rahmen ziehen. Am besten mit den Ecken anfangen – die haben zwei gerade Kanten.',
     ] };
   }
@@ -952,15 +952,15 @@ function currentGoal(story) {
   if (!f.towerSeen) {
     return { id: 'tower', lines: [
       'Der Brief sagt: Der Turm spricht. Sein rotes Licht blinkt – mit dem Fernglas könnte ich es genau sehen.',
-      'Fernglas im Inventar anklicken, dann ein Fenster. Und so lange hinsehen, bis das Signal einmal ganz durchgelaufen ist.',
+      'Fernglas aus dem Inventar auf ein Fenster ziehen. Und so lange hinsehen, bis das Signal einmal ganz durchgelaufen ist.',
     ] };
   }
   if (!story.has('flashlight')) {
-    if (story.has('battery')) return { id: 'combine', lines: ['Eine Batterie … und eine Taschenlampe, die nicht leuchtet.', 'Die Batterie gehört in die Taschenlampe: Batterie im Inventar anklicken, dann die Taschenlampe.'] };
+    if (story.has('battery')) return { id: 'combine', lines: ['Eine Batterie … und eine Taschenlampe, die nicht leuchtet.', 'Die Batterie gehört in die Taschenlampe: Batterie aus dem Inventar auf die Taschenlampe ziehen.'] };
     if (!f.batteries) {
       return { id: 'battery1', lines: [
         'Für den dunklen Tunnel brauche ich Licht. Die Taschenlampe braucht Batterien – am Schaltpult ist unten eine Klappe: „Notstrom“.',
-        'Die Messerspitze passt in die Schrauben der Klappe: Taschenmesser im Inventar anklicken, dann das Schaltpult.',
+        'Die Messerspitze passt in die Schrauben der Klappe: Taschenmesser aus dem Inventar auf das Schaltpult ziehen.',
       ] };
     }
     if (f.coverOpen) {
@@ -985,7 +985,7 @@ function currentGoal(story) {
   return { id: 'door', lines: [
     'Ich habe alles beisammen: Tunnel, Laterne links, Laterne rechts, Turm. Es steht in meinem Notizbuch – jetzt zur Tür.',
     f.jigsawDone
-      ? 'Das Turmlicht muss ich noch übersetzen: Blinkzeichen aus dem Notizbuch mit der Signaltafel vergleichen (Rechtsklick auf die Signaltafel).'
+      ? 'Das Turmlicht muss ich noch übersetzen: Blinkzeichen aus dem Notizbuch mit der Signaltafel vergleichen (Signaltafel im Inventar anklicken).'
       : 'Für das Turmlicht brauche ich die Tabelle vom Fahrplan.',
     `Tunnel: ${TUNNEL_DIGIT}. Laternen links: ${left}. Laternen rechts: ${right}. Und das Turmlicht (${towerSignal(story).flashes.map((flash) => (flash.long ? 'lang' : 'kurz')).join('-')}) ist die ${towerSignal(story).digits}.`,
   ] };

@@ -51,6 +51,7 @@ export class Story {
     this.busy = 0;                     // > 0: Joseph antwortet gerade – ein Klick überspringt nur den Satz
     this.scenes = 0;                   // > 0: Zwischensequenz läuft
     this.actionId = 0;                 // zählt Aktionen; eine neue Aktion bricht die alte ab
+    this.looked = new Set();           // Stellen, die Joseph in diesem Wagen schon angeschaut hat
     this.arrival = null;               // wartet darauf, dass Joseph am Ziel ankommt
     this.timers = [];
   }
@@ -290,8 +291,10 @@ export class Story {
   }
 
   // ---------------------------------------------------------------- Was bei Klicks passiert
-  // Rechtsklick auf etwas im Raum: Joseph bleibt stehen, dreht sich hin und sagt etwas dazu.
+  // Anschauen: Joseph bleibt stehen, dreht sich hin und sagt etwas dazu.
+  // (Erster Linksklick auf eine Stelle, die man auch benutzen kann – oder Rechtsklick / lange drücken.)
   async look(hotspot) {
+    this.looked.add(hotspot.id);
     this.cancelAction();
     this.player.movement.stop();
     this.faceToward(Scene.centerOf(hotspot));
@@ -299,8 +302,15 @@ export class Story {
     await this.respond(this.reaction(hotspot.id, 'look') ?? 'Nichts Besonderes.');
   }
 
-  // Linksklick auf etwas im Raum: hinlaufen, dann benutzen / nehmen / ansprechen
+  // Muss Joseph sich das erst ansehen, bevor ein Linksklick es benutzt?
+  wantsLook(hotspot) {
+    const reactions = this.script.hotspots?.[hotspot.id];
+    return Boolean(reactions?.look && reactions?.use) && hotspot.cursor !== 'talk' && !this.looked.has(hotspot.id);
+  }
+
+  // Linksklick auf etwas im Raum: beim ersten Mal anschauen, danach hinlaufen und benutzen / nehmen / ansprechen
   async use(hotspot) {
+    if (this.wantsLook(hotspot)) return this.look(hotspot);
     if (!(await this.approach(hotspot))) return;
     this.event('used');
     const fallback = hotspot.cursor === 'talk' ? ['Hallo?', '…'] : hotspot.cursor === 'look' ? this.reaction(hotspot.id, 'look') : null;
@@ -316,7 +326,7 @@ export class Story {
     await this.respond(reaction ?? pick(NOPE));
   }
 
-  // Rechtsklick auf einen Gegenstand im Inventar
+  // Gegenstand im Inventar antippen (oder Rechtsklick): anschauen, lesen, aufmachen
   async lookItem(item) {
     this.event('lookedItem');
     await this.respond(this.script.items?.[item]?.look ?? ITEMS[item].look);

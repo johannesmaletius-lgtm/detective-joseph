@@ -32,7 +32,7 @@ export class ModelRailwayView extends View {
 
   onOpen(options) {
     this.options = options;
-    this.help = options.help ?? 'Wagen ziehen oder anklicken, dann Zielplatz anklicken (sie tauschen)  ·  Rechtsklick: zurück';
+    this.help = options.help ?? 'Wagen ziehen oder anklicken, dann Zielplatz anklicken (sie tauschen)  ·  ✕: zurück';
     // bleibt beim Schließen erhalten; schon gelöst (Tür noch einmal gespielt) → wieder durcheinander
     if (!this.order || options.check(this.order)) this.order = [...options.start];
     this.time = 0;

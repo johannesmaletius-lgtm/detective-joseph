@@ -67,17 +67,18 @@ Das Spiel beginnt mit der Wagenübersicht „Die Ringbahn“: 24 Wagen, jeden Ta
 | Eingabe | Wirkung |
 | --- | --- |
 | Linksklick auf den Boden | Joseph läuft dorthin (Doppelklick: er rennt) |
-| Linksklick auf etwas | benutzen, nehmen oder ansprechen – Joseph läuft vorher hin |
-| Rechtsklick auf etwas | anschauen (auf dem Mac auch ctrl + Klick oder Klick mit zwei Fingern) |
+| Linksklick auf etwas (Auge) | anschauen – beim ersten Mal |
+| Linksklick auf etwas (Zeigefinger) | benutzen, nehmen oder ansprechen – Joseph läuft vorher hin |
 | Maus an den unteren Rand | Inventar fährt heraus |
-| Linksklick auf einen Gegenstand im Inventar | Joseph nimmt ihn in die Hand – dann auf etwas im Abteil klicken (benutzen) oder auf einen anderen Gegenstand (kombinieren) |
-| Rechtsklick auf einen Gegenstand | anschauen / lesen (mit einem Gegenstand in der Hand: loslassen) |
+| Linksklick auf einen Gegenstand im Inventar | anschauen / lesen / aufmachen |
+| Gegenstand aus dem Inventar ziehen | auf etwas im Abteil: benutzen – auf einen anderen Gegenstand: kombinieren |
+| Rechtsklick (nur Zugabe, nie nötig) | jederzeit anschauen |
 | Notizbuch oben rechts oder Taste **N** | Josephs Notizen – hier steht, was er schon weiß (bei vielen Notizen: blättern) |
 | Taste **H** oder „Tipp“ im Notizbuch | nach Rückfrage der komplette Lösungsweg des Wagens (steht in `src/story/solutions.js`) |
 | Zahnrad → „Frühere Wagen ansehen“ | jeden schon gespielten Wagen ansehen (wer und was dort ist, Klick: anschauen) – in der Wagenübersicht und mitten im Wagen; der jetzige Wagen wartet so lange (`src/ui/memory.js`) |
 | **Leertaste** oder Klick | Sprechtext überspringen |
 | In einer Nahansicht (Schloss, Puzzle, Verteilerkasten …) | Linksklick bedient sie, beim Puzzle mit gedrückter Maustaste ziehen |
-| **Esc** oder Rechtsklick | Nahansicht / Notizbuch schließen, Gegenstand loslassen |
+| ✕ oben links oder **Esc** | Nahansicht / Notizbuch schließen |
 | Taste **M** | Ton an/aus (der Ton startet mit dem ersten Klick) |
 | Taste **D** | Debug-Ansicht: Laufbereich, anklickbare Stellen, Fenster, Koordinaten, Zug (Runde, Tunnel), Merker der Geschichte |
 | Taste **G** | Koordinaten-Raster (50-Pixel-Schritte) |
@@ -250,7 +251,7 @@ Alles, was in Wagen 1 passiert, steht in **`src/story/wagon1.js`** – Texte, R�
 Oben in der Datei ist die Rätselkette beschrieben.
 
 **Ein Text ändern:** Jede anklickbare Stelle hat dort einen Eintrag mit derselben `id` wie in
-`trainCompartment.js`. `look` ist der Rechtsklick (anschauen), `use` der Linksklick, `items` sagt, was
+`trainCompartment.js`. `look` ist der erste Linksklick (anschauen, auch Rechtsklick), `use` jeder weitere Linksklick, `items` sagt, was
 passiert, wenn man einen Gegenstand darauf anwendet:
 
 ```js
@@ -296,7 +297,7 @@ Die Tür braucht vier Ziffern – in der Reihenfolge der Zeichen auf dem Schloss
 
 Der Weg dorthin: Brief lesen → Rucksack (Taschenlampe, Schlüssel) → Schlüssel an der Werkzeugkiste
 (Taschenmesser, erster Fetzen) → Fetzen sammeln: Boden vorne links (2), unter der Zeitung, unter der Kiste
-vorne rechts, Zigarrenkiste (mit dem Messer aufhebeln) → Rechtsklick auf die Fetzen: zusammensetzen →
+vorne rechts, Zigarrenkiste (mit dem Messer aufhebeln) → Fetzen im Inventar anklicken: zusammensetzen →
 Rätselheft auf der rechten Bank: die eingekreisten Felder sind 2, 4, 3 → Kofferschloss **243** → Fernglas.
 Für die Taschenlampe: Messer an der Klappe des Schaltpults → Batterie → in die Lampe; auf einer Sitzbank auf
 den Tunnel warten; danach ist die Klappe wieder zu → noch eine Batterie holen → Lampe geht. Im nächsten
@@ -320,7 +321,7 @@ Nahansichten: `src/story/art/wagonN.js`, Szenen: `baggageCar`, `postCar`, `green
 | 20 | Packwagen, Mira | Pakete nur an der Form den Fahrgästen zuordnen (Aufziehloch, Löffelspitze, Wollfaden, Notenblatt, Hutschachtel, Flaschenhals; der Anhänger „Heizer“ bleibt übrig); Sternenpapier auf die Frachtliste, eins nach rechts → „Paket für Papa – unter dem Boden“; Kisten von der Luke schieben; Bänder: rot, gold, blau, weiß, grün → Kelle + Karte | Tür **2512** |
 | 21 | Kesselwagen, Heizer | Druck von 42 auf genau 25 (rot −8, gelb −5, blau +3): gelb 4×, blau 1×; Pumpe nur bergab (wenn die Kohlen rutschen); Spind-Foto: Dienstnummer am Ärmel | Tür **317** |
 | 22 | Lok, der andere Joseph | Fahrtenschreiber: km 24,7 = 23:43 → Luke **2343**; im Tender warten, um halb zwölf herauskommen (23:30–23:32); Beweise: Familienfoto, Pressefoto, Miras Karte → er nimmt die Mütze ab | Luke **2343** |
-| 23 | Wartungsgang, Herr Tick | Kopfhörer aufsetzen (Rechtsklick im Inventar); Kreidezeichen an sechs Abzweigungen: links, geradeaus, rechts, geradeaus (dunkel – Taschenlampe auf die Wand), links, rechts; Turm = Tor; Zahnrad in die leere Achse | – |
+| 23 | Wartungsgang, Herr Tick | Kopfhörer aufsetzen (im Inventar anklicken); Kreidezeichen an sechs Abzweigungen: links, geradeaus, rechts, geradeaus (dunkel – Taschenlampe auf die Wand), links, rechts; Turm = Tor; Zahnrad in die leere Achse | – |
 | 24 | Heiligabend | Mütze aufsetzen; Lautsprecheranlage: Wagen 4, 5, 7, 12, 15, 21 → Durchsage; Lochzange vom Schreibtisch auf die Plombe; am Fenster bei Kilometerstein 24,7 die Kelle heben (Joseph ruft dabei „Jetzt!“ ins Mikrofon, der andere Joseph hört es in der Lok – vorne ist die Stirnlampe aus); im Schlussbild die letzte Kerze anzünden | – |
 
 ## Wagen 4–8

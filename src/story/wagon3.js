@@ -118,7 +118,7 @@ async function sortLetters(story) {
     drawBackground: drawHoles,
     drawToken: drawLetterToken,
     check: checkHoles,
-    help: 'Briefe in die Fächer ziehen (oder anklicken, dann Fach anklicken)  ·  Rechtsklick: zurück',
+    help: 'Briefe in die Fächer ziehen (oder anklicken, dann Fach anklicken)  ·  ✕: zurück',
   });
   if (!solved) return;
   story.flags.holesSorted = true;
@@ -177,7 +177,7 @@ async function openTubes(story) {
     draw: (ctx, view) => drawTubes(ctx, view.state),
     spots: () => (state.capsule !== null ? [] : [...switchSpots(), { id: 'send', x: 1030, y: 300, w: 80, h: 120, label: 'Rohrpost anfordern' }]),
     area: { x: 150, y: 110, w: 980, h: 500 },
-    help: 'Klicken: Weiche drehen  ·  rechts: Rohrpost anfordern  ·  Rechtsklick: zurück',
+    help: 'Klicken: Weiche drehen  ·  rechts: Rohrpost anfordern  ·  ✕: zurück',
     onClick: async (spot, view) => {
       const s = view.state;
       if (spot.id === 'send') {
@@ -223,7 +223,7 @@ async function readLetter(story) {
     state,
     draw: (ctx, view) => drawCipherLetter(ctx, view.state),
     spots: DISK_SPOTS,
-    help: 'Pfeile: Chiffrierscheibe drehen  ·  Rechtsklick: zurück',
+    help: 'Pfeile: Chiffrierscheibe drehen  ·  ✕: zurück',
     onClick: async (spot, view) => {
       const s = view.state;
       s.turn = (s.turn + (spot.id === 'right' ? 1 : 25)) % 26;
@@ -306,7 +306,7 @@ function currentGoal(story) {
   }
   if (!f.decoded) {
     return { id: 'decode', lines: [
-      'Der Brief: Rechtsklick auf ihn im Inventar. „Verschiebung: wie die Runde“ – Runde 108.',
+      'Der Brief: im Inventar anklicken. „Verschiebung: wie die Runde“ – Runde 108.',
       'Das Alphabet hat 26 Buchstaben. 108 geteilt durch 26 … Rest 4. Die Scheibe um 4 drehen.',
     ] };
   }

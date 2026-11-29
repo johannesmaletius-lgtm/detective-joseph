@@ -2,7 +2,8 @@
 //
 // touch.active ist true, solange zuletzt mit Finger oder Stift bedient wurde – mit Maus oder Trackpad
 // wird es wieder false. Dann gilt:
-//   Tippen = Linksklick   lange drücken = Rechtsklick (anschauen)   Finger ziehen = nur umsehen
+//   Tippen = Linksklick   Gegenstand aus dem Inventar ziehen = benutzen   lange drücken = anschauen (Zugabe)
+//   Finger ziehen = nur umsehen
 //   doppelt tippen = rennen   ✕ oben links = Nahansicht schließen
 //
 // Alle Texte im Spielbild laufen durch forTouch(): aus „Rechtsklick“ wird „lange drücken“,
@@ -15,7 +16,7 @@ export const touch = {
 
 // Ganz bestimmte Sätze zuerst, dann allgemeine Wörter. Jede Ersetzung darf ihr Ergebnis nicht wieder treffen.
 const RULES = [
-  [/Klick: anschauen · Rechtsklick oder Esc: zurück/g, 'Tippen: anschauen'], // Erinnerung (src/ui/memory.js) hat einen eigenen Zurück-Knopf
+  [/Klick: anschauen · Esc: zurück/g, 'Tippen: anschauen'], // Erinnerung (src/ui/memory.js) hat einen eigenen Zurück-Knopf
   [/Klicke auf den Boden – Joseph läuft dorthin\. Doppelklick: Er rennt\./g, 'Tippe auf den Boden – Joseph läuft dorthin. Doppelt tippen: Er rennt.'],
   [/Bewege die Maus durchs Abteil\. Wo sich der Zeiger verändert, gibt es etwas zu entdecken – der Name steht daneben\./g,
     'Fahre mit dem Finger übers Bild, ohne loszulassen: Wo es etwas zu entdecken gibt, steht der Name daneben.'],
@@ -28,6 +29,7 @@ const RULES = [
   [/Notizbuch \(N\)/g, 'Notizbuch'],
   [/Lösungsweg \(H\)/g, 'Lösungsweg'],
   [/mit gedrückter Maustaste /g, 'mit dem Finger '],
+  [/✕ oder Esc: zurück/g, '✕: zurück'],
   [/Rechtsklick( oder Esc)?: zurück/g, '✕: zurück'],
   [/Rechtsklick zum Lesen/g, 'Lange drücken zum Lesen'],
   [/\(Rechtsklick/g, '(lange drücken'],

@@ -10,13 +10,14 @@ import { touch } from './touch.js';
 //   input.on('key', (key) => { ... })
 //   input.on('gesture', () => { ... })        echte Nutzergeste (hier darf der Browser Ton starten)
 //
-// Rechtsklick (click.right = true) heißt im Spiel "anschauen". Auf dem Mac geht auch
-// ctrl + Klick oder ein Klick mit zwei Fingern auf dem Trackpad.
+// Gespielt wird mit der linken Maustaste (bzw. dem Finger). Rechtsklick (click.right = true) heißt
+// zusätzlich "anschauen" – nötig ist er nie.
 //
 // Mit dem Finger (siehe src/core/touch.js):
 //   Tippen = Linksklick (beim Loslassen), lange drücken = Rechtsklick, Finger ziehen = nur umsehen
-//   (der Name unter dem Finger erscheint, die Taschenlampe folgt). Ist eine Nahansicht offen
-//   (dragMode), verhält sich der Finger wie die Maus: Klick sofort beim Aufsetzen, Ziehen zieht.
+//   (der Name unter dem Finger erscheint, die Taschenlampe folgt). Ist eine Nahansicht offen oder
+//   liegt der Finger auf einem Gegenstand im Inventar (dragMode), verhält er sich wie die Maus:
+//   Klick sofort beim Aufsetzen, Ziehen zieht.
 
 const LONG_PRESS = 0.5;   // Sekunden
 const MOVE_SLOP = 12;     // so weit (CSS-Pixel) darf der Finger beim Tippen verrutschen
@@ -28,7 +29,7 @@ export class Input {
     this.lastClick = null; // für die Doppelklick-Erkennung
     this.press = null;     // Finger, der gerade aufliegt
     this.lastTouchUp = -Infinity;
-    this.dragMode = () => false;       // setzt das Spiel: true, solange etwas zum Ziehen offen ist
+    this.dragMode = () => false;       // setzt das Spiel: (Punkt) → true, wenn der Finger dort etwas ziehen soll
     this.allowLongPress = () => true;  // setzt das Spiel: darf langes Drücken „anschauen“ heißen?
 
     canvas.addEventListener('pointermove', (event) => {
@@ -71,7 +72,7 @@ export class Input {
       this.emit('release', { x: this.mouse.x, y: this.mouse.y });
     });
 
-    // Das Rechtsklick-Menü des Browsers ausschalten – die rechte Maustaste brauchen wir zum Anschauen.
+    // Das Rechtsklick-Menü des Browsers ausschalten – die rechte Maustaste schaut (zusätzlich) an.
     canvas.addEventListener('contextmenu', (event) => event.preventDefault());
     // iPad: kein Zoomen per Doppeltippen, keine Lupe und kein Kopieren-Menü beim langen Drücken
     canvas.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });
@@ -93,8 +94,8 @@ export class Input {
     this.mouse = { ...position, inside: true, down: true };
     const press = { id: event.pointerId, clientX: event.clientX, clientY: event.clientY, start: position, time: performance.now(), moved: false, done: false };
     this.press = press;
-    if (this.dragMode()) {
-      // Nahansicht: wie mit der Maus – sofort klicken, Ziehen zieht
+    if (this.dragMode(position)) {
+      // Nahansicht oder Gegenstand in der Inventarleiste: wie mit der Maus – sofort klicken, Ziehen zieht
       press.done = true;
       press.drag = true;
       this.emit('click', { ...position, right: false, double: false });

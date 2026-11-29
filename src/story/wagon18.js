@@ -175,7 +175,7 @@ async function hangKeys(story) {
     drawBackground: drawKeyBoard,
     drawToken: drawKeyToken,
     check: checkKeys,
-    help: 'Schlüssel auf den passenden Umriss ziehen (oder anklicken, dann Umriss anklicken)  ·  Rechtsklick: zurück',
+    help: 'Schlüssel auf den passenden Umriss ziehen (oder anklicken, dann Umriss anklicken)  ·  ✕: zurück',
   });
   if (!solved) return;
   f.keysHung = true;
@@ -205,7 +205,7 @@ async function setRoute(story) {
     draw: (ctx, view) => drawInterlocking(ctx, view.state),
     spots: switchSpots(),
     area: { x: 140, y: 70, w: 1000, h: 580 },
-    help: 'Klicken: Weiche umstellen  ·  Rechtsklick: zurück',
+    help: 'Klicken: Weiche umstellen  ·  ✕: zurück',
     onClick: async (spot, view) => {
       view.state.settings[spot.id] = 1 - view.state.settings[spot.id];
       story.sound('lever');

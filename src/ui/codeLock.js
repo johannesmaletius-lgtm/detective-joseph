@@ -14,7 +14,7 @@ import { drawSymbol } from './symbols.js';
 //   });
 //
 // Pfeile drehen die Rädchen, ein Klick auf den Bügel probiert die Zahl aus.
-// Rechtsklick, Esc oder ein Klick neben das Schloss schließt die Ansicht wieder.
+// ✕, Esc oder ein Klick neben das Schloss schließt die Ansicht wieder.
 
 const CENTER = { x: 640, y: 390 };
 const WHEEL = { width: 66, height: 104, gap: 16 };
@@ -37,7 +37,7 @@ export class CodeLock extends View {
     this.staysInDark = false;
     this.jams = {};       // id → { wrong, until }: kurze Schlösser (≤ 100 Möglichkeiten) klemmen nach 4 Fehlversuchen
     this.id = null;
-    this.help = 'Pfeile oder Rädchen: Zahl drehen  ·  Bügel: öffnen  ·  Rechtsklick: zurück';
+    this.help = 'Pfeile oder Rädchen: Zahl drehen  ·  Bügel: öffnen  ·  ✕: zurück';
   }
 
   onOpen({ id = 'lock', digits = 2, check, symbols = null, style = 'brass', alphabet = '0123456789' }) {
@@ -118,7 +118,7 @@ export class CodeLock extends View {
     }
   }
 
-  // Schon aufgesprungen und dann mit Esc/Rechtsklick geschlossen: zählt trotzdem als offen
+  // Schon aufgesprungen und dann mit ✕/Esc geschlossen: zählt trotzdem als offen
   result() {
     return this.unlocked > 0;
   }

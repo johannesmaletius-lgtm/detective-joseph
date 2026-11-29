@@ -55,7 +55,7 @@ export class Wires extends View {
     this.solved = false;
     this.solvedAge = 0;
     this.time = 0;
-    this.help = 'Klick: Kabelstück drehen  ·  Rechtsklick oder Esc: zurück';
+    this.help = 'Klick: Kabelstück drehen  ·  ✕ oder Esc: zurück';
     this.trace();
   }
 

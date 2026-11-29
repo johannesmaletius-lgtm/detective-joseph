@@ -100,7 +100,7 @@ async function readStrip(story) {
     draw: (ctx, view) => drawStrip(ctx, view.state),
     spots: STRIP_SPOTS,
     area: { x: 120, y: 90, w: 1040, h: 560 },
-    help: 'Pfeile: Streifen rollen  ·  Rechtsklick: zurück',
+    help: 'Pfeile: Streifen rollen  ·  ✕: zurück',
     onClick: async (spot, view) => {
       const s = view.state;
       s.offset = Math.max(0, Math.min(4, s.offset + (spot.id === 'forward' ? 1 : -1)));
@@ -141,7 +141,7 @@ async function hide(story) {
     backdrop: 1,
     draw: (ctx, view) => drawTender(ctx, { ...view.state, background: story.scene.background }),
     spots: [OUT_SPOT],
-    help: 'Warten … und im richtigen Moment herauskommen  ·  Rechtsklick: zurück',
+    help: 'Warten … und im richtigen Moment herauskommen  ·  ✕: zurück',
     update: (dt, view) => {
       const s = view.state;
       s.seconds += dt * 30; // eine Minute alle zwei Sekunden

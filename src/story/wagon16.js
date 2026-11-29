@@ -99,7 +99,7 @@ export const wagon16 = {
     },
     window: {
       look: (story) => lookWindow(story),
-      use: (story) => waitForTunnel(story, 'Ich warte am Fenster auf den Tunnel …'),
+      use: (story) => (!story.isDark && !story.flags.towerSeen && story.player.x < 640 ? lookWindow(story) : waitForTunnel(story, 'Ich warte am Fenster auf den Tunnel …')),
     },
   },
 
@@ -142,7 +142,7 @@ async function turnAntenna(story) {
     draw: (ctx, view) => drawCrank(ctx, f.direction, view.age),
     spots: CRANK_SPOTS,
     area: { x: 240, y: 80, w: 800, h: 580 },
-    help: 'Kurbel anklicken: Antenne ein Stück weiterdrehen  ·  Rechtsklick: zurück',
+    help: 'Kurbel anklicken: Antenne ein Stück weiterdrehen  ·  ✕: zurück',
     onClick: async () => {
       f.direction = (f.direction + 1) % DIRECTIONS.length;
       story.sound('rotate');

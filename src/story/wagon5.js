@@ -339,7 +339,7 @@ async function openCompartment(story) {
     draw: (ctx) => drawCompartment(ctx, f.found),
     spots: COMPARTMENT_SPOTS,
     backdrop: 1,
-    help: 'Spuren suchen: Klicken untersucht  ·  Rechtsklick: zurück',
+    help: 'Spuren suchen: Klicken untersucht  ·  ✕: zurück',
     onClick: (spot) => inspect(story, spot),
   });
 }

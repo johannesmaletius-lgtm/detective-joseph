@@ -251,7 +251,7 @@ async function arrangeFrames(story) {
     drawBackground: drawFilmTable,
     drawToken: drawFrame,
     check: (placement) => placement.every((id, i) => FRAMES.find((f) => f.id === id).step === i),
-    help: 'Bilder auf einen anderen Platz ziehen oder anklicken, dann Platz anklicken (sie tauschen)  ·  Rechtsklick: zurück',
+    help: 'Bilder auf einen anderen Platz ziehen oder anklicken, dann Platz anklicken (sie tauschen)  ·  ✕: zurück',
   });
   if (!solved) {
     if (!story.flags.framesSeen && !inTunnel(story)) {
@@ -293,7 +293,7 @@ async function useProjector(story) {
     draw: (ctx) => drawFocus(ctx, f.focus, stillImage()),
     spots: FOCUS_SPOTS,
     area: { x: 160, y: 50, w: 960, h: 640 },
-    help: 'Räder anklicken: weiterdrehen  ·  Rechtsklick: zurück',
+    help: 'Räder anklicken: weiterdrehen  ·  ✕: zurück',
     onClick: async (spot, view) => {
       story.sound('wheel');
       if (spot.id === 'a') {
@@ -362,7 +362,7 @@ async function lookScreen(story) {
     await story.say(story.flags.reelLoaded ? 'Die Leinwand. Der Projektor ist bereit – ich muss ihn nur noch einschalten.' : 'Eine leere Leinwand.');
     return;
   }
-  await story.view('picture', { draw: drawStill, spots: [], help: 'Rechtsklick: zurück', backdrop: 0.9 });
+  await story.view('picture', { draw: drawStill, spots: [], help: '✕: zurück', backdrop: 0.9 });
   if (!story.flags.edgeRead) {
     story.flags.edgeRead = true;
     await story.say(`Am Filmrand steht etwas: „Kamera Tunnel – Runde ${FILM_ROUND}“.`);
@@ -424,19 +424,19 @@ function currentGoal(story) {
           f.ticketLeftTaken ? 'Die andere Hälfte der Karte … wo stöbert man im Kino herum? In der Popcornmaschine!' : 'Auf einem Sessel links liegt eine abgerissene Kinokarte.',
         ] };
       }
-      return { id: 'combine', lines: ['Ich habe zwei Hälften einer Kinokarte.', 'Die beiden Hälften der Kinokarte zusammensetzen: eine Hälfte im Inventar anklicken, dann die andere.'] };
+      return { id: 'combine', lines: ['Ich habe zwei Hälften einer Kinokarte.', 'Die beiden Hälften der Kinokarte zusammensetzen: eine Hälfte aus dem Inventar auf die andere ziehen.'] };
     }
     return { id: 'canister', lines: ['Auf der Kinokarte stehen Reihe und Platz. Die Filmdose hat ein Zahlenschloss.', 'Auf der Kinokarte stehen Reihe 3 und Platz 12. Das Schloss der Filmdose hat drei Rädchen: 3 – 1 – 2.'] };
   }
   if (!f.framesDone) {
     return { id: 'frames', lines: [
-      'Die acht Filmbilder ordnen: Rechtsklick auf die Filmbilder im Inventar.',
+      'Die acht Filmbilder ordnen: die Filmbilder im Inventar anklicken.',
       'Eine Runde lang wandert der Mond von links nach rechts. Und am Ende jeder Runde kommt der Tunnel.',
       'Das Bild mit dem Mond ganz links kommt zuerst, das mit dem Tunnel zuletzt.',
     ] };
   }
   if (!f.filmShown) {
-    if (!f.reelLoaded) return { id: 'reel', lines: ['Eine Filmrolle … und dort steht ein Projektor.', 'Die Filmrolle in den Projektor einlegen: Filmrolle im Inventar anklicken, dann den Projektor.'] };
+    if (!f.reelLoaded) return { id: 'reel', lines: ['Eine Filmrolle … und dort steht ein Projektor.', 'Die Filmrolle in den Projektor einlegen: Filmrolle aus dem Inventar auf den Projektor ziehen.'] };
     return { id: 'focus', lines: [
       'Der Projektor muss scharf gestellt werden. Das große Rad dreht das kleine mit.',
       `Das Bild wird scharf bei Objektiv ${FOCUS_TARGET.a} und Bildfenster ${FOCUS_TARGET.b}. Das Bildfenster allein springt immer zwei weiter.`,

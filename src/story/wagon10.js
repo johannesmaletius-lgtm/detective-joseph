@@ -135,7 +135,7 @@ async function fuseBox(story) {
     drawBackground: drawFuseBox,
     drawToken: drawFuse,
     check: (placement) => placement.every((id, i) => id === FUSE_ORDER[i]),
-    help: 'Sicherungen in die Fassungen ziehen (oder anklicken, dann Fassung anklicken)  ·  Rechtsklick: zurück',
+    help: 'Sicherungen in die Fassungen ziehen (oder anklicken, dann Fassung anklicken)  ·  ✕: zurück',
   });
   if (!solved) {
     if (!f.fusesSeen && !inTunnel(story)) {
@@ -164,7 +164,7 @@ async function tapeShelf(story) {
     draw: (ctx) => drawTapeShelf(ctx, f.tapeTaken),
     spots: () => tapeSpots().filter((spot) => !(f.tapeTaken && spot.round === 108)),
     area: { x: 170, y: 110, w: 940, h: 560 },
-    help: 'Band anklicken: nehmen  ·  Rechtsklick: zurück',
+    help: 'Band anklicken: nehmen  ·  ✕: zurück',
     onClick: async (spot, view) => {
       if (spot.round === 108) {
         f.tapeTaken = true;
@@ -209,7 +209,7 @@ async function recorder(story) {
     draw: (ctx, view) => drawRecorder(ctx, r, view.age),
     spots: RECORDER_SPOTS,
     area: { x: 250, y: 110, w: 780, h: 600 },
-    help: 'Regler anklicken: umstellen  ·  Rechtsklick: zurück',
+    help: 'Regler anklicken: umstellen  ·  ✕: zurück',
     onClick: async (spot, view) => {
       if (spot.id === 'speed') {
         r.speed = (r.speed + 1) % SPEEDS.length;
@@ -369,7 +369,7 @@ function currentGoal(story) {
       'Herr K. verschwand in Runde 108 – das stand am Filmrand im Bordkino.',
     ] };
   }
-  if (!f.recorder.loaded) return { id: 'load', lines: ['Ein Tonband allein nützt nichts. Ich brauche etwas, das es abspielt.', 'Das Tonband ins Tonbandgerät rechts einlegen: Band im Inventar anklicken, dann das Gerät.'] };
+  if (!f.recorder.loaded) return { id: 'load', lines: ['Ein Tonband allein nützt nichts. Ich brauche etwas, das es abspielt.', 'Das Tonband ins Tonbandgerät rechts einlegen: Band aus dem Inventar auf das Gerät ziehen.'] };
   if (!f.forwardHeard) {
     return { id: 'speed', lines: [
       'Das Band läuft zu langsam. Auf der Hülle stand, mit welcher Geschwindigkeit es aufgenommen wurde.',

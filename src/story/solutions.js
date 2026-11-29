@@ -7,7 +7,7 @@ export const SOLUTIONS = {
     'Brief lesen. Rucksack öffnen → Taschenlampe und Schlüssel.',
     'Schlüssel an der Werkzeugkiste → Taschenmesser und der erste Papierfetzen.',
     'Fetzen sammeln: Boden vorne links (2), unter der Zeitung, unter der Kiste vorne rechts, Zigarrenkiste mit dem Messer aufhebeln.',
-    'Rechtsklick auf die Fetzen: zusammensetzen. Rätselheft auf der rechten Bank: die eingekreisten Felder sind 2, 4, 3 → Kofferschloss 243 → Fernglas.',
+    'Fetzen im Inventar anklicken: zusammensetzen. Rätselheft auf der rechten Bank: die eingekreisten Felder sind 2, 4, 3 → Kofferschloss 243 → Fernglas.',
     'Taschenlampe: Messer an der Klappe des Schaltpults → Batterie → in die Lampe. Auf einer Sitzbank den Tunnel abwarten; danach ist die Klappe wieder zu → noch eine Batterie holen → die Lampe geht.',
     'Tunnel (5): Verteilerkasten links neben der Tür lösen, dann den Bildschirm ansehen – die Tunnelkamera zeigt eine große 5.',
     'Laterne links (7) und rechts (8): Laternen pro Runde zählen – oder im Tunnel die Tür mit der Taschenlampe ableuchten (Kratzer).',
@@ -158,7 +158,7 @@ export const SOLUTIONS = {
     'Beweise in dieser Reihenfolge vorlegen: Familienfoto, Pressefoto, Miras Karte → er nimmt die Mütze ab.',
   ],
   23: [
-    'Kopfhörer aufsetzen (Rechtsklick im Inventar), dann Herrn Tick in den Gang folgen.',
+    'Kopfhörer aufsetzen (im Inventar anklicken), dann Herrn Tick in den Gang folgen.',
     'An den sechs Abzweigungen den Kreidezeichen folgen: links, geradeaus, rechts, geradeaus (dunkel – Taschenlampe auf die Wand), links, rechts. Turm = das Tor.',
     'Herrn Ticks Zahnrad in die leere Achse am Gittertor setzen.',
   ],

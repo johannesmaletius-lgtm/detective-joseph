@@ -23,7 +23,7 @@ export class Crt extends View {
     this.time = 0;
     this.noise = null;
     this.staysInDark = true;
-    this.help = 'Rechtsklick oder Esc: zurück';
+    this.help = '✕ oder Esc: zurück';
   }
 
   onOpen({ mode, picture }) {

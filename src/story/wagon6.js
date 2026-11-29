@@ -195,7 +195,7 @@ async function openIndex(story) {
     drawBackground: drawCardBoard,
     drawToken: drawIndexCard,
     check: (placement) => placement.every((id, i) => id === K_ORDER[i]),
-    help: 'Karten auf die Plätze oben ziehen (oder anklicken, dann Platz anklicken)  ·  Rechtsklick: zurück',
+    help: 'Karten auf die Plätze oben ziehen (oder anklicken, dann Platz anklicken)  ·  ✕: zurück',
   });
   if (!solved) {
     if (!story.flags.futureNoticed && !inTunnel(story)) {
@@ -267,7 +267,7 @@ async function openShelf(story) {
     // Ohne Rahmen und ohne Namen am Mauszeiger – sonst verrät das Suchbild sich selbst
     spots: SHELF_SPOTS.map((spot) => ({ ...spot, name: spot.label, label: '', quiet: true })),
     backdrop: 1,
-    help: 'Herrn K.s Sachen suchen (Beschreibungen: Rechtsklick auf den Fundschein im Inventar)  ·  Rechtsklick: zurück',
+    help: 'Herrn K.s Sachen suchen (Beschreibungen: Fundschein im Inventar anklicken)  ·  ✕: zurück',
     onClick: (spot, view) => pickShelf(story, spot, view),
   });
 }
@@ -304,7 +304,7 @@ async function openLockers(story) {
     draw: (ctx) => drawLockers(ctx, f.watchTaken ? [12] : []),
     spots: LOCKER_SPOTS,
     area: { x: 360, y: 50, w: 560, h: 620 },
-    help: 'Klicken: Schließfach öffnen  ·  Rechtsklick: zurück',
+    help: 'Klicken: Schließfach öffnen  ·  ✕: zurück',
     onClick: async (spot) => {
       const n = Number(spot.id.slice(6));
       if (n !== 12 || !f.lockerOpen) {
@@ -330,7 +330,7 @@ async function openWatch(story) {
     draw: (ctx) => drawWatch(ctx, { hours: f.hours, minutes: f.minutes, open: f.watchOpen, code: DOOR_CODE }),
     spots: f.watchOpen ? [] : WATCH_SPOTS,
     staysInDark: true,
-    help: f.watchOpen ? 'Rechtsklick: zurück' : 'Stellräder anklicken: Uhr stellen  ·  Rechtsklick: zurück',
+    help: f.watchOpen ? '✕: zurück' : 'Stellräder anklicken: Uhr stellen  ·  ✕: zurück',
     onClick: async (spot) => {
       story.sound('wheel');
       if (spot.id === 'hours') f.hours = (f.hours % 12) + 1;
@@ -414,7 +414,7 @@ function currentGoal(story) {
       return { id: 'watch', lines: [
         '„Stell mich auf die Tunnelzeit.“ Welche Uhrzeit ist im Tunnel?',
         'Im ersten Abteil zeigte das Kamerabild aus dem Tunnel eine Uhr, die stillstand: 00:00:00.',
-        'Rechtsklick auf die Taschenuhr, dann an den Rädern drehen, bis sie genau 12 Uhr zeigt.',
+        'Die Taschenuhr im Inventar anklicken, dann an den Rädern drehen, bis sie genau 12 Uhr zeigt.',
       ] };
     }
     return { id: 'wait', lines: ['Die Uhr steht jetzt richtig. Vielleicht passiert etwas im Tunnel.', 'Die Uhr steht auf der Tunnelzeit. Jetzt auf den Tunnel warten – am Fenster.'] };

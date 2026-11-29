@@ -126,7 +126,7 @@ async function clockWall(story) {
     draw: (ctx, view) => drawClockWall(ctx, { progress: roundProgress(story), age: view.age }),
     spots: clockSpots(),
     area: { x: 220, y: 40, w: 840, h: 640 },
-    help: 'Welche Uhr geht mit dem Mond?  ·  Uhr anklicken: genauer ansehen  ·  Rechtsklick: zurück',
+    help: 'Welche Uhr geht mit dem Mond?  ·  Uhr anklicken: genauer ansehen  ·  ✕: zurück',
     onClick: async (spot, view) => {
       if (spot.kind === 'moon') {
         view.close(true);
@@ -177,7 +177,7 @@ async function setClock(story, which) {
     draw: (ctx) => drawSetClock(ctx, which, f.set[which], true),
     spots: SET_SPOTS,
     area: { x: 320, y: 40, w: 640, h: 640 },
-    help: 'Knöpfe anklicken: Minutenzeiger stellen  ·  Rechtsklick: zurück',
+    help: 'Knöpfe anklicken: Minutenzeiger stellen  ·  ✕: zurück',
     onClick: async (spot) => {
       const step = spot.id === 'plus' ? 5 : -5;
       f.set[which] = (f.set[which] + step + MINUTES) % MINUTES;

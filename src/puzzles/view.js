@@ -6,7 +6,7 @@ import { COLORS, FONTS, outlinedText } from '../ui/text.js';
 //   const result = await view.open({ … });   // wartet, bis die Ansicht wieder geschlossen wird
 //
 // Eine Nahansicht liegt über dem Abteil. Solange sie offen ist, gehen alle Klicks an sie.
-// Rechtsklick, Esc oder ein Klick auf den dunklen Rand schließen sie wieder.
+// ✕ oben links, Esc oder ein Klick auf den dunklen Rand schließen sie wieder (Rechtsklick auch).
 //
 // Eine eigene Ansicht überschreibt bei Bedarf:
 //   onOpen(options)        beim Öffnen
@@ -22,7 +22,7 @@ export class View {
     this.onSound = null;     // (name) – Geräusche, siehe soundEffects.js
     this.onSkip = null;      // () – Sprechtext überspringen (setzt das Spiel)
     this.staysInDark = false; // true: bleibt offen, wenn im Tunnel das Licht ausgeht
-    this.help = 'Rechtsklick oder Esc: zurück';
+    this.help = '✕ oder Esc: zurück';
   }
 
   open(options = {}) {

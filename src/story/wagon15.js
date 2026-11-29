@@ -223,7 +223,7 @@ async function railway(story) {
     title: 'Die Modellbahn',
     start: MINI_START,
     check: (order) => order.every((wagon, slot) => wagon === slot),
-    help: 'Wagen ziehen oder anklicken, dann Zielplatz anklicken (sie tauschen)  ·  Rechtsklick: zurück',
+    help: 'Wagen ziehen oder anklicken, dann Zielplatz anklicken (sie tauschen)  ·  ✕: zurück',
   });
   if (!solved) {
     if (!f.railwaySeen && !inTunnel(story)) {
@@ -280,7 +280,7 @@ async function dollhouse(story) {
     drawBackground: drawDollhouseInside,
     drawToken: drawFigure,
     check: figuresCorrect,
-    help: 'Figuren auf den Bahnsteig oder in den Zug ziehen  ·  Rechtsklick: zurück',
+    help: 'Figuren auf den Bahnsteig oder in den Zug ziehen  ·  ✕: zurück',
   });
   if (!solved) {
     if (!f.dollhouseSeen && !inTunnel(story)) {

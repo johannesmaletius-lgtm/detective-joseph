@@ -165,7 +165,7 @@ async function setPressure(story) {
     draw: (ctx, view) => drawBoiler(ctx, view.state),
     spots: valveSpots(),
     area: { x: 220, y: 50, w: 960, h: 620 },
-    help: 'Klicken: Ventil eine Drehung weiter  ·  Rechtsklick: zurück',
+    help: 'Klicken: Ventil eine Drehung weiter  ·  ✕: zurück',
     onClick: async (spot, view) => {
       const s = view.state;
       if (spot.id === 'reset') {

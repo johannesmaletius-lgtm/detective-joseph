@@ -292,7 +292,7 @@ async function turnMirrors(story) {
     draw: (ctx, view) => drawPlan(ctx, f.turns, { time: view.age ?? 0 }),
     spots: planSpots(),
     area: { x: 290, y: 30, w: 700, h: 680 },
-    help: 'Spiegel anklicken: drehen  ·  Rechtsklick: zurück',
+    help: 'Spiegel anklicken: drehen  ·  ✕: zurück',
     onClick: async (spot, view) => {
       f.turns[spot.id] = f.turns[spot.id] === '/' ? '\\' : '/';
       story.sound('mirror');

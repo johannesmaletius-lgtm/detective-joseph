@@ -8,8 +8,8 @@ import { ITEMS } from '../story/items.js';
 // Sie liegt versteckt am unteren Bildrand (nur ihre Oberkante schaut heraus) und fährt herein,
 // sobald die Maus an den unteren Rand kommt – oder kurz, wenn Joseph etwas Neues einsteckt.
 //
-// Linksklick auf einen Gegenstand: Joseph nimmt ihn "in die Hand" (er hängt dann am Mauszeiger).
-// Damit auf etwas im Abteil klicken = benutzen, auf einen anderen Gegenstand klicken = kombinieren.
+// Gegenstand anklicken = anschauen (lesen, aufmachen). Gegenstand ziehen (er hängt dann am Zeiger) und
+// auf etwas im Abteil loslassen = benutzen, auf einem anderen Gegenstand = kombinieren (src/core/game.js).
 
 const BAR = 'assets/ui/inventory-bar.png';
 const WIDTH = 720;                 // Breite der Leiste im Spielbild

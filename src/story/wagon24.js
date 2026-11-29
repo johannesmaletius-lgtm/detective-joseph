@@ -127,7 +127,7 @@ async function announce(story) {
     draw: (ctx, view) => drawPanel(ctx, view.state),
     spots: panelSpots(),
     area: { x: 150, y: 70, w: 980, h: 600 },
-    help: 'Klicken: Wagen ein- oder ausschalten, dann Durchsage sprechen  ·  Rechtsklick: zurück',
+    help: 'Klicken: Wagen ein- oder ausschalten, dann Durchsage sprechen  ·  ✕: zurück',
     onClick: async (spot, view) => {
       const s = view.state;
       if (spot.id === 'speak') {
@@ -234,7 +234,7 @@ async function watchStones(story) {
     backdrop: 1,
     draw: (ctx, view) => drawWindowRun(ctx, view.state),
     spots: () => (state.raised ? [] : [PADDLE_SPOT]),
-    help: 'Kilometersteine zählen – bei 24,7 die Kelle heben und „Jetzt!“ rufen  ·  Rechtsklick: zurück',
+    help: 'Kilometersteine zählen – bei 24,7 die Kelle heben und „Jetzt!“ rufen  ·  ✕: zurück',
     update: (dt, view) => {
       const s = view.state;
       s.t += dt;
@@ -268,7 +268,7 @@ async function watchStones(story) {
       if (view.isOpen) await story.say('Vorne in der Lok hört er mich. Wir ziehen beide – Weiche 7 springt halb um. Der Zug bäumt sich auf, kreischt – und kippt.');
     },
   });
-  // Ein Rechtsklick mitten im Entgleisen hält es nicht mehr auf
+  // Ein Schließen (✕/Esc) mitten im Entgleisen hält es nicht mehr auf
   if (state.derail !== null) return finale(story);
   if (result === false) return;
   story.sound('wrong');

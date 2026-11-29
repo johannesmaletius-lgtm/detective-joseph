@@ -35,7 +35,7 @@ export class PictureView extends View {
     this.running = false;
     this.state = options.state ?? {};
     this.staysInDark = Boolean(options.staysInDark);
-    this.help = options.help ?? 'Klicken: untersuchen  ·  Rechtsklick: zurück';
+    this.help = options.help ?? 'Klicken: untersuchen  ·  ✕: zurück';
   }
 
   // Verdeckt die Ansicht das Abteil ganz (Option opaque)? Dann muss es nicht mitgezeichnet werden.

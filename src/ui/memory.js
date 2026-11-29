@@ -225,7 +225,7 @@ export class Memory {
     ctx.font = `bold 24px ${SANS}`;
     outlinedText(ctx, `Erinnerung – Wagen ${door}: ${name}`, 24, 37, COLORS.brass);
     ctx.font = `16px ${SANS}`;
-    outlinedText(ctx, 'So sah es am Anfang aus. Klick: anschauen · Rechtsklick oder Esc: zurück', 24, 68, '#f3e2bf', 4);
+    outlinedText(ctx, 'So sah es am Anfang aus. Klick: anschauen · Esc: zurück', 24, 68, '#f3e2bf', 4);
     this.drawButton(ctx, BACK, this.backLabel);
 
     if (this.caption) this.drawCaption(ctx);

@@ -142,7 +142,7 @@ async function sortTags(story) {
     drawBackground: drawTagBoard,
     drawToken: drawTag,
     check: (placement) => placement.every((id, i) => id === TAG_ORDER[i]),
-    help: 'Anhänger auf die Haken ziehen (oder anklicken, dann Haken anklicken)  ·  Rechtsklick: zurück',
+    help: 'Anhänger auf die Haken ziehen (oder anklicken, dann Haken anklicken)  ·  ✕: zurück',
   });
   if (!solved) return;
   story.flags.tagsSorted = true;
@@ -230,7 +230,7 @@ async function restack(story) {
     draw: (ctx, view) => drawStack(ctx, { ...view.state, mouse: view.mouse }),
     spots: pileSpots(),
     area: { x: 80, y: 80, w: 1120, h: 580 },
-    help: 'Obersten Koffer anklicken (oder ziehen), dann auf einen anderen Platz klicken  ·  Rechtsklick: zurück',
+    help: 'Obersten Koffer anklicken (oder ziehen), dann auf einen anderen Platz klicken  ·  ✕: zurück',
     onClick: async (spot, view) => {
       const s = view.state;
       const i = Number(spot.id.slice(4));
@@ -306,7 +306,7 @@ async function openScale(story, withCase) {
       const s = view.state;
       s.shown += (s.target - s.shown) * Math.min(1, dt * 2.2);
     },
-    help: 'Rechtsklick: zurück',
+    help: '✕: zurück',
   });
   if (!withCase) return story.say(story.has('heavyCase') ? 'Leer zeigt sie null. Ich muss den Koffer drauflegen.' : 'Null Kilo. Ich müsste etwas drauflegen.');
   await story.say('Siebzehn Komma drei Kilo.');
@@ -403,7 +403,7 @@ function currentGoal(story) {
       'Ziel: Feld links. Kleinster nach rechts, zweiter nach links, kleinster nach links, dritter nach rechts, kleinster auf den Stapel, zweiter nach rechts, kleinster nach rechts, vierter nach links – dann kleinster nach links, zweiter auf den Stapel, kleinster auf den Stapel, dritter nach links, kleinster nach rechts, zweiter nach links, kleinster nach links.',
     ] };
   }
-  if (!f.weighed) return { id: 'weigh', lines: ['Der unterste Koffer ist schwer. Wie schwer genau?', 'Den Koffer wiegen: Koffer im Inventar anklicken, dann die Gepäckwaage.'] };
-  if (!f.pagesRead) return { id: 'pages', lines: ['Der Koffer ist gewogen. Jetzt sollte ich hineinschauen.', 'Was ist im Koffer? Rechtsklick auf den Koffer im Inventar.'] };
+  if (!f.weighed) return { id: 'weigh', lines: ['Der unterste Koffer ist schwer. Wie schwer genau?', 'Den Koffer wiegen: Koffer aus dem Inventar auf die Gepäckwaage ziehen.'] };
+  if (!f.pagesRead) return { id: 'pages', lines: ['Der Koffer ist gewogen. Jetzt sollte ich hineinschauen.', 'Was ist im Koffer? Den Koffer im Inventar anklicken.'] };
   return { id: 'door', lines: ['Das Gewicht des Koffers – vielleicht ist das der Code.', '17,3 kg, ohne Komma: 173 – das ist der Code für die Tür.'] };
 }

@@ -167,7 +167,7 @@ export function drawMiraDrawing(ctx, { back = false } = {}) {
     text(ctx, 'PAPA', w * 0.0, -h / 2 + h * 0.3, { font: `bold 28px ${HAND}`, color: '#fff3c4', align: 'center' });
     ctx.restore();
   }
-  text(ctx, back ? 'Die Rückseite' : 'Rechtsklick: zurück  ·  Klicken: umdrehen', 640, 650, { font: `16px ${PRINT}`, color: '#e9d8b0', align: 'center' });
+  text(ctx, back ? 'Die Rückseite' : '✕: zurück  ·  Klicken: umdrehen', 640, 650, { font: `16px ${PRINT}`, color: '#e9d8b0', align: 'center' });
 }
 
 // kleiner Lichtschein, wenn die Modellbahn fährt

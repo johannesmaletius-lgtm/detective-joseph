@@ -20,16 +20,16 @@ export const TUTORIAL_WAGON1 = [
     duration: 25,
   },
   {
-    text: 'Rechtsklick = anschauen. Schau dir zum Beispiel die Tür genauer an.',
+    text: 'Klicke etwas an: Beim ersten Mal schaut Joseph es sich an (Auge). Schau dir zum Beispiel die Tür genauer an.',
     done: (story) => story.happened('looked'),
     duration: 30,
   },
   {
-    text: 'Linksklick = benutzen, nehmen oder ansprechen. Am Schaltpult rechts neben der Tür steckt ein Brief – nimm ihn.',
+    text: 'Noch ein Klick (Zeigefinger) = benutzen, nehmen oder ansprechen. Am Schaltpult rechts neben der Tür steckt ein Brief – nimm ihn.',
     done: (story) => story.has('letter'),
   },
   {
-    text: 'Fahr mit der Maus an den unteren Bildrand: Dort ist dein Inventar. Rechtsklick auf den Brief = lesen.',
+    text: 'Fahr mit der Maus an den unteren Bildrand: Dort ist dein Inventar. Klicke den Brief an, um ihn zu lesen.',
     done: (story) => story.flags.letterRead,
   },
   {
@@ -42,17 +42,17 @@ export const TUTORIAL_WAGON1 = [
     done: (story) => story.flags.backpackSearched,
   },
   {
-    text: 'Gegenstand benutzen: Klicke im Inventar einen Gegenstand an und dann eine Stelle im Abteil. Wozu passt wohl der kleine Schlüssel?',
+    text: 'Gegenstand benutzen: Zieh ihn aus dem Inventar auf eine Stelle im Abteil. Wozu passt wohl der kleine Schlüssel?',
     show: (story) => story.has('key'),
     done: (story) => story.happened('usedItem') || story.flags.toolboxOpen,
   },
   {
-    text: 'Manche Gegenstände kann man sich genauer vornehmen: Rechtsklick auf die Papierfetzen im Inventar – versuch sie zusammenzusetzen.',
+    text: 'Manche Gegenstände kann man sich genauer vornehmen: Klicke die Papierfetzen im Inventar an – versuch sie zusammenzusetzen.',
     show: (story) => (story.flags.pieces ?? 0) >= 2,
     done: (story) => story.happened('openedJigsaw'),
   },
   {
-    text: 'Kombinieren: Klicke einen Gegenstand im Inventar an und dann einen anderen – zum Beispiel die Batterie und die Taschenlampe.',
+    text: 'Kombinieren: Zieh einen Gegenstand im Inventar auf einen anderen – zum Beispiel die Batterie auf die Taschenlampe.',
     show: (story) => story.has('battery') && (story.has('flashlightEmpty') || story.has('flashlightHalf')),
     done: (story) => story.happened('combined'),
   },

@@ -4,7 +4,7 @@ import { COLORS, FONTS, roundedRect, wrapText } from './text.js';
 // Gesprächsauswahl: unten erscheint eine Liste, was Joseph sagen oder fragen kann.
 //
 //   const choice = await story.choose(['Was kochen Sie?', 'Wer sitzt hier?', 'Tschüss.']);
-//   // choice = 0, 1, 2 … oder -1 (Rechtsklick / Esc: Gespräch beenden)
+//   // choice = 0, 1, 2 … oder -1 (✕ / Esc: Gespräch beenden)
 //
 // Schon gewählte Fragen erscheinen etwas blasser (options als { text, done: true }).
 

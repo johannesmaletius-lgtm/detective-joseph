@@ -129,7 +129,7 @@ async function crossword(story) {
     draw: (ctx) => drawCrossword(ctx, f.fill),
     spots: crosswordSpots(),
     area: { x: 120, y: 60, w: 1040, h: 600 },
-    help: 'Zeile anklicken: nächste Antwort eintragen  ·  Rechtsklick: zurück',
+    help: 'Zeile anklicken: nächste Antwort eintragen  ·  ✕: zurück',
     onClick: async (spot) => {
       // jeder Klick trägt die nächste mögliche Antwort ein
       const row = ROWS[spot.row];
@@ -195,7 +195,7 @@ async function fixNewspaper(story) {
     drawBackground: drawNewspaper,
     drawToken: drawSnippet,
     check: (placement) => placement.every((id, i) => SNIPPETS.find((s) => s.id === id)?.word === HOLES[i].word),
-    help: 'Schnipsel in die Löcher ziehen  ·  Rechtsklick: zurück',
+    help: 'Schnipsel in die Löcher ziehen  ·  ✕: zurück',
   });
   if (!solved) return;
   story.remove('snippets');
@@ -218,7 +218,7 @@ async function readNewspaper(story) {
     draw: drawPressPhoto,
     spots: PHOTO_SPOTS,
     area: PHOTO,
-    help: 'Klicken: genauer ansehen  ·  Rechtsklick: zurück',
+    help: 'Klicken: genauer ansehen  ·  ✕: zurück',
     onClick: async () => {
       if (!story.has('magnifier')) return story.say('Eine Bahnhofsuhr. Viel zu klein – die Zeiger kann ich nicht erkennen. Mit einer Lupe vielleicht.');
       await story.card({ draw: drawMagnified });
@@ -275,7 +275,7 @@ function currentGoal(story) {
   if (!f.paperFixed) {
     if (!f.snippetsTaken) return { id: 'basket', lines: ['In der Zeitung fehlen Wörter. Jemand hat sie ausgeschnitten – aber wohin damit?', 'Die herausgeschnittenen Wörter … im Papierkorb neben dem Lesetisch.'] };
     return { id: 'fix', lines: [
-      'Die Zeitung ansehen (Rechtsklick im Inventar) und die Schnipsel in die Löcher ziehen.',
+      'Die Zeitung ansehen (im Inventar anklicken) und die Schnipsel in die Löcher ziehen.',
       'Große Schrift in die Schlagzeile, kleine in den Text. Zwei Schnipsel gehören nicht dazu.',
       '„WEIHNACHTSZUG IM TUNNEL VERSCHOLLEN“ und „Er wird seitdem vermisst“.',
     ] };

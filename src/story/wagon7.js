@@ -330,7 +330,7 @@ async function openBottles(story) {
     draw: drawBottles,
     spots: BOTTLE_SPOTS,
     area: { x: 110, y: 90, w: 1060, h: 580 },
-    help: 'Klicken: Flasche ansehen und einschenken  ·  Rechtsklick: zurück',
+    help: 'Klicken: Flasche ansehen und einschenken  ·  ✕: zurück',
     onClick: async (spot, view) => {
       if (spot.id === 'emptyGlasses') {
         story.sound('sniff');
@@ -457,14 +457,14 @@ function currentGoal(story) {
         'Ist die Münze verbraucht? Nach dem nächsten Tunnel liegt sie wieder im Aschenbecher. Am Fenster kann ich warten.',
       ] };
     }
-    if (!music) return { id: 'jukebox', lines: ['Ich habe eine Münze. Und hier steht doch eine Musikbox.', 'Die Münze in die Musikbox: Münze im Inventar anklicken, dann die Musikbox.'] };
+    if (!music) return { id: 'jukebox', lines: ['Ich habe eine Münze. Und hier steht doch eine Musikbox.', 'Die Münze in die Musikbox: Münze aus dem Inventar auf die Musikbox ziehen.'] };
     if (!story.has('newspaper')) {
       return { id: 'hide', lines: [
         'Die Musik läuft. Aber wenn Herr K. merkt, dass ich zuhöre, schweigt er. Ich muss mich verstecken.',
         'Auf dem Tresen liegt eine Zeitung. Groß genug, um sich dahinter zu verstecken.',
       ] };
     }
-    return { id: 'listen', lines: ['Hinter einer Zeitung fällt man nicht auf. Wo könnte ich mithören?', 'Musik läuft, Zeitung habe ich: Zeitung im Inventar anklicken, dann den Tisch, an dem Herr K. steht.'] };
+    return { id: 'listen', lines: ['Hinter einer Zeitung fällt man nicht auf. Wo könnte ich mithören?', 'Musik läuft, Zeitung habe ich: Zeitung aus dem Inventar auf den Tisch ziehen, an dem Herr K. steht.'] };
   }
   if (!f.served) {
     if (!f.askedUsual) return { id: 'usual', lines: ['Herr K. will „sein Übliches“. Den Barkeeper fragen, was das ist.', 'Den Barkeeper anklicken und nach dem Üblichen fragen.'] };
@@ -475,9 +475,9 @@ function currentGoal(story) {
         'Der Whisky: „torfig · rauchig“, und es fehlen genau drei Gläser.',
       ] };
     }
-    return { id: 'serve', lines: ['Ich habe Herrn K.s Getränk. Jetzt muss es nur noch zu ihm.', 'Den Whisky Herrn K. geben: Glas im Inventar anklicken, dann Herrn K.'] };
+    return { id: 'serve', lines: ['Ich habe Herrn K.s Getränk. Jetzt muss es nur noch zu ihm.', 'Den Whisky Herrn K. geben: Glas aus dem Inventar auf Herrn K. ziehen.'] };
   }
-  if (!f.coasterRead) return { id: 'coaster', lines: ['Herr K. hat mir seinen Bierdeckel gegeben. Steht etwas darauf?', 'Herrn K.s Bierdeckel ansehen: Rechtsklick auf den Bierdeckel im Inventar.'] };
+  if (!f.coasterRead) return { id: 'coaster', lines: ['Herr K. hat mir seinen Bierdeckel gegeben. Steht etwas darauf?', 'Herrn K.s Bierdeckel ansehen: den Bierdeckel im Inventar anklicken.'] };
   return { id: 'door', lines: [
     'Die Tür hat dieselben vier Zeichen wie der Bierdeckel – aber in anderer Reihenfolge.',
     'Auf der Tür: Turm, Laterne rechts, Tunnel, Laterne links. Auf dem Deckel: Turm 1, Laterne rechts 9, Tunnel 2, Laterne links 6.',

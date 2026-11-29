@@ -126,7 +126,7 @@ async function openHeating(story) {
     draw: (ctx, view) => drawHeating(ctx, view.state),
     spots: VALVE_SPOTS,
     area: { x: 160, y: 80, w: 960, h: 560 },
-    help: 'Klicken: Ventil auf- oder zudrehen  ·  Rechtsklick: zurück',
+    help: 'Klicken: Ventil auf- oder zudrehen  ·  ✕: zurück',
     onClick: async (spot, view) => {
       const i = Number(spot.id.slice(1)) - 1;
       view.state.open[i] = !view.state.open[i];
@@ -170,7 +170,7 @@ async function water(story) {
     draw: (ctx, view) => drawCans(ctx, view.state),
     spots: CAN_SPOTS,
     area: { x: 200, y: 70, w: 880, h: 580 },
-    help: 'Klicken: füllen, ausleeren, umgießen  ·  Rechtsklick: zurück',
+    help: 'Klicken: füllen, ausleeren, umgießen  ·  ✕: zurück',
     onClick: async (spot, view) => {
       const s = view.state;
       story.sound('water');
@@ -303,7 +303,7 @@ function currentGoal(story) {
       'Ventil 1 und 2 auf, Ventil 3 zu.',
     ] };
   }
-  if (!f.planRead) return { id: 'glass', lines: ['Die Scheiben im Dach sind beschlagen. Ob jemand etwas hineingeschrieben hat?', 'Die Scheiben sind beschlagen. Auf einer steht etwas – Rechtsklick auf das Glas oben.'] };
+  if (!f.planRead) return { id: 'glass', lines: ['Die Scheiben im Dach sind beschlagen. Ob jemand etwas hineingeschrieben hat?', 'Die Scheiben sind beschlagen. Auf einer steht etwas – das Glas oben anklicken.'] };
   if (!f.roseOpen) {
     return { id: 'cans', lines: [
       'Genau 4 Liter für die Rose, mit einer 3-Liter- und einer 5-Liter-Kanne.',

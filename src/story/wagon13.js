@@ -142,7 +142,7 @@ async function lightCandles(story) {
     draw: (ctx, view) => drawWreathCard(ctx, f.lit, view.age),
     spots: () => candleSpots().filter((spot) => !f.lit.includes(spot.wagon)),
     area: { x: 160, y: 60, w: 960, h: 620 },
-    help: 'Kerze anklicken: anzünden  ·  Rechtsklick: zurück',
+    help: 'Kerze anklicken: anzünden  ·  ✕: zurück',
     onClick: async (spot, view) => {
       story.sound('match');
       if (spot.wagon !== f.lit.length) {
@@ -210,7 +210,7 @@ async function rubPlaque(story) {
     draw: (ctx) => drawRubbing(ctx, f.rubbed),
     spots: () => rubSpots().filter((spot) => !f.rubbed[spot.band]),
     area: { x: 200, y: 110, w: 880, h: 500 },
-    help: 'Über die Zeilen reiben (anklicken)  ·  Rechtsklick: zurück',
+    help: 'Über die Zeilen reiben (anklicken)  ·  ✕: zurück',
     onClick: async (spot, view) => {
       f.rubbed[spot.band] = true;
       story.sound('rub');

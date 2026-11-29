@@ -166,7 +166,7 @@ async function records(story) {
     draw: (ctx) => drawRecords(ctx, f.sleeveTaken),
     spots: sleeveSpots(),
     area: { x: 160, y: 140, w: 960, h: 420 },
-    help: 'Hülle anklicken: hineinsehen  ·  Rechtsklick: zurück',
+    help: 'Hülle anklicken: hineinsehen  ·  ✕: zurück',
     onClick: async (spot, view) => {
       if (spot.id !== 'xmas') return story.say(`„${spot.title}“. Nur eine zerkratzte Platte.`);
       if (f.sleeveTaken) return story.say('Leer.');
@@ -318,7 +318,7 @@ async function knockRhythm(story) {
     },
     spots: KNOCK_SPOT,
     area: { x: 300, y: 140, w: 680, h: 470 },
-    help: 'Im Takt der Schienenstöße klicken  ·  Rechtsklick: zurück',
+    help: 'Im Takt der Schienenstöße klicken  ·  ✕: zurück',
     onClick: (spot, view) => {
       const t = story.motion.time;
       const nearest = f.joints.reduce((best, j) => (Math.abs(j - t) < Math.abs(best - t) ? j : best), -99);
@@ -380,7 +380,7 @@ async function playEnding(story) {
     draw: (ctx, view) => drawKeyboard(ctx, { pressed, pressAge: view.age - pressedAt, played }),
     spots: keySpots(),
     area: { x: 110, y: 120, w: 1060, h: 520 },
-    help: 'Tasten anklicken: spielen  ·  Rechtsklick: zurück',
+    help: 'Tasten anklicken: spielen  ·  ✕: zurück',
     onClick: (spot, view) => {
       pressed = Number(spot.id.slice(1));
       pressedAt = view.age;
@@ -463,11 +463,11 @@ function currentGoal(story) {
         !f.benchTaken ? 'Das Polster der Klavierbank lässt sich hochklappen.' : !f.carpetTaken ? 'Eine Teppichecke vorne am Gang steht hoch.' : 'Bei den Schallplatten: In einer Hülle steckt keine Platte.',
       ] };
     }
-    return { id: 'combine', lines: ['Ich habe mehrere Stücke eines Notenblatts. Zusammen ergeben sie vielleicht etwas.', 'Die Stücke des Notenblatts zusammensetzen: ein Stück im Inventar anklicken, dann ein anderes.'] };
+    return { id: 'combine', lines: ['Ich habe mehrere Stücke eines Notenblatts. Zusammen ergeben sie vielleicht etwas.', 'Die Stücke des Notenblatts zusammensetzen: ein Stück aus dem Inventar auf ein anderes ziehen.'] };
   }
   if (!f.boxOpen) {
     return { id: 'box', lines: [
-      'Das Notenblatt ansehen (Rechtsklick im Inventar). Über vier Noten stehen Kreuze.',
+      'Das Notenblatt ansehen (im Inventar anklicken). Über vier Noten stehen Kreuze.',
       'Deutsche Notennamen: Die Linie in der Mitte ist das H, darunter A, G, … Das ♭-E heißt „Es“ – also S.',
       'Die Kreuze ergeben H – A – S – E. Das ist das Wort für die Spieldose auf dem Klavier.',
     ] };

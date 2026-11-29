@@ -3,7 +3,7 @@ import { COLORS, roundedRect } from '../ui/text.js';
 // Kleinigkeiten fürs iPad: Schließen-Knopf für Nahansichten, Bildschirm wach halten,
 // Ton trotz Stumm-Schalter, Spielstand vor dem Aufräumen des Browsers schützen.
 
-// Knopf ✕ oben links in jeder Nahansicht (nur mit dem Finger – mit der Maus geht Rechtsklick oder Esc)
+// Knopf ✕ oben links in jeder Nahansicht (mit der Maus geht auch Esc)
 const CLOSE = { x: 16, y: 16, size: 60 };
 
 // So nah am unteren Rand holt ein Tippen die Inventarleiste heraus

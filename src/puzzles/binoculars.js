@@ -28,7 +28,7 @@ export class Binoculars extends View {
     this.trunks = [];       // Baumstämme, die nah am Zug durchs Bild wischen
     this.nextTrunk = 0.6;
     this.stars = makeStars();
-    this.help = 'Punkt = kurzes Licht, Strich = langes Licht  ·  Rechtsklick oder Esc: zurück';
+    this.help = 'Punkt = kurzes Licht, Strich = langes Licht  ·  ✕ oder Esc: zurück';
   }
 
   result() {

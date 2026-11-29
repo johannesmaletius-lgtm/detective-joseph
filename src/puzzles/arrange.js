@@ -35,7 +35,7 @@ export class ArrangeView extends View {
 
   onOpen(options) {
     this.options = options;
-    this.help = options.help ?? 'Kärtchen auf die Plätze ziehen (oder antippen und Platz antippen)  ·  Rechtsklick: zurück';
+    this.help = options.help ?? 'Kärtchen auf die Plätze ziehen (oder antippen und Platz antippen)  ·  ✕: zurück';
     this.solved = 0;
     this.drag = null;
     this.carry = null;
@@ -50,7 +50,7 @@ export class ArrangeView extends View {
     });
   }
 
-  // Schon richtig gelegt und dann mit Esc/Rechtsklick geschlossen: zählt trotzdem als gelöst
+  // Schon richtig gelegt und dann mit ✕/Esc geschlossen: zählt trotzdem als gelöst
   result() {
     return this.solved > 0;
   }

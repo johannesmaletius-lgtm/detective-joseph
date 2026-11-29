@@ -62,6 +62,9 @@ const YAWN_AFTER = 75; // Sekunden ohne Eingabe
 //
 // Ein Klick geht der Reihe nach an: Karte (Titelbild, Brief …) → Nahansicht (Zahlenschloss, Rätsel) →
 // Notizbuch → Zwischensequenz (Klick überspringt nur den Satz) → Notizbuch-Knopf → Inventar → Abteil.
+// So weit (Spielpixel) muss ein Gegenstand gezogen werden, damit es kein Antippen mehr ist
+const DRAG_SLOP = 14;
+
 export class Game {
   constructor(canvas) {
     this.screen = new Screen(canvas);
@@ -119,6 +122,7 @@ export class Game {
 
     this.input.on('click', (click) => this.handleClick(click));
     this.input.on('release', (point) => {
+      this.dropItem(point);
       this.settings.pointerUp();
       this.view?.pointerUp(point);
     });
@@ -129,9 +133,9 @@ export class Game {
       this.effects.prepareSamples();
       keepAwake();
     });
-    // Finger: Ziehen zieht nur in Nahansichten und Einstellungen (Regler), sonst ist es Umsehen.
-    // Langes Drücken = anschauen – nur im Abteil (in Nahansichten schließt der Knopf ✕).
-    this.input.dragMode = () => !this.overlay.blocksInput && (Boolean(this.view) || this.settings.isOpen);
+    // Finger: Ziehen zieht in Nahansichten, Einstellungen (Regler) und aus der Inventarleiste,
+    // sonst ist es Umsehen. Langes Drücken = anschauen (nur als Zugabe, nötig ist es nie).
+    this.input.dragMode = (point) => !this.overlay.blocksInput && (Boolean(this.view) || this.settings.isOpen || this.canDragItem(point));
     this.input.allowLongPress = () => !this.memory.isOpen && !this.inCalendar && !this.view && !this.settings.isOpen && !this.overlay.blocksInput && !this.notebook.isOpen && !this.story?.inCutscene;
   }
 
@@ -310,6 +314,8 @@ export class Game {
     for (const view of Object.values(this.views)) view.update(dt, this.input.mouse);
     this.overlay.update(dt);
     this.inventory.update(dt, this.input.mouse);
+    const drag = this.dragged;
+    if (drag && Math.hypot(this.input.mouse.x - drag.x, this.input.mouse.y - drag.y) >= DRAG_SLOP) drag.moved = true;
     this.settings.update(dt, this.input.mouse);
     this.updateCursor();
     this.debug.update(dt);
@@ -349,7 +355,7 @@ export class Game {
     this.notebook.drawButton(ctx, this.notebook.buttonContains(this.input.mouse));
     this.view?.draw(ctx);
     this.drawTunnelWarning(ctx);
-    if (this.view && touch.active && !this.overlay.blocksInput) drawCloseButton(ctx, this.view.fadeIn);
+    if (this.view && !this.overlay.blocksInput) drawCloseButton(ctx, this.view.fadeIn);
     this.speech.draw(ctx); // über der Nahansicht: Joseph kommentiert, was er dort sieht
     this.notebook.drawPage(ctx);
     this.overlay.draw(ctx);
@@ -407,7 +413,8 @@ export class Game {
     if (hotspot) {
       this.story.event('hovered');
       const label = selected ? `${itemName} mit ${hotspot.name} benutzen` : hotspot.name;
-      return this.cursor.set({ kind: hotspot.cursor ?? 'interact', label, item });
+      const kind = !selected && this.story.wantsLook(hotspot) ? 'look' : hotspot.cursor ?? 'interact'; // erst anschauen (Auge)
+      return this.cursor.set({ kind, label, item });
     }
     this.cursor.set({ kind: 'walk', label: selected ? itemName : '', item });
   }
@@ -422,7 +429,7 @@ export class Game {
     if (this.overlay.blocksInput) return this.overlay.handleClick(click);
     if (this.memory.isOpen) return this.memory.handleClick(click);
     if (this.inCalendar) return this.calendar.isOpen && !click.right ? this.calendar.handleClick(click) : undefined;
-    if (this.view && touch.active && insideCloseButton(click)) return this.view.close();
+    if (this.view && insideCloseButton(click)) return this.view.close();
     if (this.view) return this.view.handleClick(click, click.right);
     if (this.notebook.isOpen) {
       if (this.notebook.handleClick(click) === 'hint') {
@@ -441,7 +448,7 @@ export class Game {
     const hotspot = this.scene.hotspotAt(point);
     const selected = this.inventory.selected;
     if (click.right) {
-      if (selected) this.inventory.selected = null; // Rechtsklick lässt den Gegenstand los
+      if (selected) this.inventory.selected = null; // Rechtsklick lässt einen Gegenstand los
       else if (hotspot) this.story.look(hotspot);
       return;
     }
@@ -456,27 +463,41 @@ export class Game {
     this.story.event('walked');
   }
 
-  // Klick auf die Inventarleiste: nehmen, kombinieren oder (Rechtsklick) anschauen
+  // Inventar: Gegenstand anfassen. Loslassen an derselben Stelle = anschauen (lesen, aufmachen),
+  // auf etwas im Abteil ziehen = benutzen, auf einen anderen Gegenstand ziehen = kombinieren.
   clickInventory(click) {
-    const id = this.inventory.itemAt(click);
-    const selected = this.inventory.selected;
     const arrow = this.inventory.arrowAt(click);
     if (arrow) return this.inventory.scroll(arrow);
+    const id = this.inventory.itemAt(click);
     if (click.right) {
       if (id) this.story.lookItem(id);
-      else this.inventory.selected = null;
       return;
     }
-    if (!id || id === selected) {
-      this.inventory.selected = null;
-      return;
-    }
-    if (!selected) {
-      this.inventory.selected = id;
-      return;
-    }
+    this.inventory.selected = id;
+    this.dragged = id ? { id, x: click.x, y: click.y, moved: false } : null;
+  }
+
+  // Darf der Finger hier einen Gegenstand aus der Leiste ziehen?
+  canDragItem(point) {
+    return Boolean(point) && !this.inCalendar && !this.memory.isOpen && !this.notebook.isOpen && !this.story?.isBusy && !this.inventory.arrowAt(point) && Boolean(this.inventory.itemAt(point));
+  }
+
+  // Maustaste/Finger losgelassen: den gezogenen Gegenstand ablegen
+  dropItem(point) {
+    const drag = this.dragged;
+    this.dragged = null;
+    if (!drag || this.inventory.selected !== drag.id) return;
     this.inventory.selected = null;
-    this.story.combine(selected, id);
+    if (this.view || this.overlay.blocksInput || this.story.isBusy) return;
+    const tap = !drag.moved && Math.hypot(point.x - drag.x, point.y - drag.y) < DRAG_SLOP;
+    if (tap) return this.story.lookItem(drag.id);
+    if (this.inventory.contains(point)) {
+      const target = this.inventory.itemAt(point);
+      if (target && target !== drag.id) this.story.combine(drag.id, target);
+      return;
+    }
+    const hotspot = this.scene.hotspotAt(this.camera.screenToWorld(point));
+    if (hotspot) this.story.useItem(drag.id, hotspot);
   }
 
   handleKey(key) {

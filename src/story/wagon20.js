@@ -144,7 +144,7 @@ async function sortParcels(story) {
     drawBackground: drawParcels,
     drawToken: drawNameTag,
     check: checkNames,
-    help: 'Anhänger unter die Pakete ziehen (oder anklicken, dann Platz anklicken)  ·  Rechtsklick: zurück',
+    help: 'Anhänger unter die Pakete ziehen (oder anklicken, dann Platz anklicken)  ·  ✕: zurück',
   });
   if (!solved) return;
   f.parcelsSorted = true;
@@ -169,7 +169,7 @@ async function readList(story, withStencil) {
     draw: (ctx, view) => drawStencil(ctx, view.state),
     spots: () => (state.laid ? STENCIL_SPOTS : []),
     area: { x: 170, y: 70, w: 940, h: 560 },
-    help: state.laid ? 'Pfeile: Schablone verschieben  ·  Rechtsklick: zurück' : 'Rechtsklick: zurück',
+    help: state.laid ? 'Pfeile: Schablone verschieben  ·  ✕: zurück' : '✕: zurück',
     onClick: async (spot, view) => {
       const s = view.state;
       if (spot.id === 'left') s.dx = Math.max(-1, s.dx - 1);
@@ -207,7 +207,7 @@ async function moveCrates(story) {
     draw: (ctx, view) => drawCrates(ctx, view.state),
     spots: () => crateSpots(state.crates),
     area: { x: BOARD.x - 30, y: BOARD.y - 30, w: BOARD.cell * 5 + 60, h: BOARD.cell * 5 + 90 },
-    help: 'Klicken: Kiste schieben  ·  Rechtsklick: zurück',
+    help: 'Klicken: Kiste schieben  ·  ✕: zurück',
     onClick: async (spot, view) => {
       const crate = view.state.crates.find((c) => c.id === spot.id);
       const mouse = view.mouse;
@@ -251,7 +251,7 @@ async function untie(story) {
     draw: (ctx, view) => drawGiftBox(ctx, view.state),
     spots: () => ribbonSpots(state.left),
     area: { x: 280, y: 90, w: 720, h: 560 },
-    help: 'Klicken: Band lösen (nur das oberste geht)  ·  Rechtsklick: zurück',
+    help: 'Klicken: Band lösen (nur das oberste geht)  ·  ✕: zurück',
     onClick: async (spot, view) => {
       const s = view.state;
       if (s.left[0] !== spot.id) {
@@ -338,6 +338,6 @@ function currentGoal(story) {
       'Die stehende Kiste ganz links oben nach oben, die liegende in der Mitte nach links, die stehende über der Luke-Kiste zweimal nach oben, dann die Kiste auf der Luke zweimal nach rechts.',
     ] };
   }
-  if (!f.opened) return { id: 'ribbons', lines: ['Miras Paket ist mit Bändern verschnürt. Sie gehen nur in einer bestimmten Reihenfolge ab.', 'Miras Paket ansehen (Rechtsklick im Inventar). Nur das oberste Band geht ab: rot, dann gold, blau, weiß, grün.'] };
+  if (!f.opened) return { id: 'ribbons', lines: ['Miras Paket ist mit Bändern verschnürt. Sie gehen nur in einer bestimmten Reihenfolge ab.', 'Miras Paket ansehen (im Inventar anklicken). Nur das oberste Band geht ab: rot, dann gold, blau, weiß, grün.'] };
   return { id: 'door', lines: ['Im Paket war eine Kelle. Steht darauf etwas?', 'Auf der Kelle steht der Code: 2512.'] };
 }

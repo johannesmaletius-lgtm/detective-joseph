@@ -2,7 +2,7 @@
 //
 // name:   so heißt er im Spiel (steht am Mauszeiger)
 // image:  Bild im Inventar (128 × 128, transparenter Hintergrund – siehe tools/make-items.mjs)
-// look:   was Joseph sagt, wenn man ihn anschaut (Rechtsklick im Inventar)
+// look:   was Joseph sagt, wenn man ihn anschaut (im Inventar anklicken)
 // keep:   true = Joseph nimmt ihn in den nächsten Wagen mit (alles andere bleibt im Wagen zurück)
 //
 // Was ein Gegenstand in einer bestimmten Situation bewirkt (z. B. Messer + Klappe), steht in der
