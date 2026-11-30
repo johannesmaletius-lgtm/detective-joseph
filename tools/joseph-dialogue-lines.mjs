@@ -176,6 +176,8 @@ for (const name of ['items.js', 'wagonItems.js', 'wagonItems2.js', 'adventItems.
   });
 }
 
+// Der Einstieg (src/advent/einstieg.js) wird in einem Stück vertont: tools/einstieg-generate.mjs
+
 const list = [...out.values()];
 writeFileSync(new URL('joseph-dialogue-lines.json', import.meta.url), JSON.stringify(list, null, 1));
 for (const kind of ['say', 'choice', 'intro', 'moment', 'door', 'rest']) {
