@@ -323,12 +323,12 @@ function paintWetRing(ctx) {
   ctx.beginPath();
   ctx.arc(RING.x, RING.y, RING.r - 6, 0, Math.PI * 2);
   ctx.clip();
-  ctx.filter = 'blur(9px)';
-  ctx.globalAlpha = 0.55;
-  drawTally(ctx, 540, RING.y, 9, 'rgba(40, 46, 80, 1)', 9);
-  ctx.filter = 'blur(16px)';
-  ctx.globalAlpha = 0.5;
-  ctx.fillStyle = 'rgba(46, 52, 92, 0.8)';
+  ctx.filter = 'blur(7px)';
+  ctx.globalAlpha = 0.6;
+  drawTally(ctx, 540, RING.y, 9, 'rgba(38, 36, 52, 1)', 9);
+  ctx.filter = 'blur(18px)';
+  ctx.globalAlpha = 0.38;
+  ctx.fillStyle = 'rgba(44, 42, 64, 0.8)';
   ctx.beginPath();
   ctx.ellipse(RING.x + 6, RING.y + 4, 60, 26, 0.1, 0, Math.PI * 2);
   ctx.fill();
