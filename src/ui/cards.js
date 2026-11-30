@@ -505,13 +505,13 @@ export function drawCaseFile(ctx) {
     'Im Tunnel hängt eine Kamera – der Verteilerkasten!',
     'Das Fernglas ist für den Turm.',
   ];
-  let y = 364;
+  let y = 354;
   for (const note of notes) {
     for (const row of wrapText(ctx, note, width - 90)) {
       ctx.fillText(row, 46, y);
       y += 32;
     }
-    y += 10;
+    y += 6;
   }
   ctx.font = `20px ${HAND}`;
   ctx.textAlign = 'right';

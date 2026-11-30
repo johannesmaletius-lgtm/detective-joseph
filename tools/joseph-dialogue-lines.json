@@ -1355,6 +1355,11 @@
   "kind": "intro"
  },
  {
+  "text": "Tunnel neun. Sieben Laternen links, acht rechts. Und der Turm sagt: drei.",
+  "file": "wagon1.js",
+  "kind": "moment"
+ },
+ {
   "text": "Ich hab mir den Weg selbst hinterlassen. Ich war also wirklich schon einmal hier …",
   "file": "wagon1.js",
   "kind": "moment"
@@ -3215,6 +3220,31 @@
   "kind": "rest"
  },
  {
+  "text": "Da fehlen noch Stücke. Ich habe erst eins von sechs.",
+  "file": "wagon1.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Da fehlen noch Stücke. Ich habe erst zwei von sechs.",
+  "file": "wagon1.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Da fehlen noch Stücke. Ich habe erst drei von sechs.",
+  "file": "wagon1.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Da fehlen noch Stücke. Ich habe erst vier von sechs.",
+  "file": "wagon1.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Da fehlen noch Stücke. Ich habe erst fünf von sechs.",
+  "file": "wagon1.js",
+  "kind": "rest"
+ },
+ {
   "text": "Ein Fahrplan der Ringbahn. Abfahrt: Ringbahnhof. Ankunft: Ringbahnhof.",
   "file": "wagon1.js",
   "kind": "rest"
@@ -3305,6 +3335,11 @@
   "kind": "rest"
  },
  {
+  "text": "Kurz, kurz, kurz, lang, lang. Immer dasselbe Zeichen.",
+  "file": "wagon1.js",
+  "kind": "rest"
+ },
+ {
   "text": "Das kann ich auf der Signaltafel nachschlagen.",
   "file": "wagon1.js",
   "kind": "rest"
@@ -3341,6 +3376,16 @@
  },
  {
   "text": "Kratzer im Holz. Frisch – im Lampenlicht sieht man sie gar nicht.",
+  "file": "wagon1.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Sieben Striche, ein Pfeil nach links. Acht Striche, ein Pfeil nach rechts.",
+  "file": "wagon1.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Die Laternen: sieben links, acht rechts. Zwei Zeichen vom Türschloss.",
   "file": "wagon1.js",
   "kind": "rest"
  },
