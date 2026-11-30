@@ -1028,14 +1028,24 @@ export function drawGiftBox(ctx, { left }) {
 // ---------------------------------------------------------------- Kelle und Karte
 export function drawPaddleAndCard(ctx) {
   drawPicture(ctx, 'assets/closeups/kelle-karte.webp', 0, 0, 1280, 720);
-  // Kelle: Türcode in Kinderschrift auf dem weißen Kreis
+  // Kelle: „Papa“ und ein Herz in Kinderschrift auf dem weißen Kreis (kein Code – der steckt im P. S.)
   ctx.save();
   ctx.translate(276, 222);
   ctx.rotate(-0.08);
-  text(ctx, '2512', 0, 18, { font: `bold 54px ${HAND}`, color: '#c0302a', align: 'center' });
+  text(ctx, 'Papa', 0, -4, { font: `bold 46px ${HAND}`, color: '#c0302a', align: 'center' });
+  ctx.fillStyle = '#c0302a';
+  ctx.beginPath();
+  ctx.moveTo(0, 62);
+  ctx.bezierCurveTo(-30, 40, -26, 18, -12, 18);
+  ctx.bezierCurveTo(-4, 18, 0, 24, 0, 30);
+  ctx.bezierCurveTo(0, 24, 4, 18, 12, 18);
+  ctx.bezierCurveTo(26, 18, 30, 40, 0, 62);
+  ctx.fill();
   ctx.restore();
   // Karte
-  text(ctx, 'Für Papa.', 648, 300, { font: `bold 40px ${HAND}`, color: RED, align: 'center' });
+  text(ctx, 'Für Papa.', 648, 270, { font: `bold 40px ${HAND}`, color: RED, align: 'center' });
+  // P. S. – daraus ergibt sich der Türcode (erster Weihnachtstag = 25. 12.)
+  ['P. S. Am ersten', 'Weihnachtstag sind', 'wir alle zu Hause!'].forEach((value, i) => text(ctx, value, 652, 372 + i * 38, { font: `bold 26px ${HAND}`, color: RED, align: 'center' }));
   ['Damit du uns', 'nach Hause', 'bringst.', '', 'Deine Mira'].forEach((value, i) => text(ctx, value, 985, 220 + i * 52, { font: `bold 32px ${HAND}`, color: RED, align: 'center' }));
   return INK;
 }

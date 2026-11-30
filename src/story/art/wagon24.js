@@ -4,8 +4,10 @@ import { INK, PRINT, SERIF, drawPicture, glow, line, picture, text } from './com
 // auf die Kilometersteine, das Entgleisen und das Schlussbild (ChatGPT-Bild) mit Wanduhr und Kerze.
 
 // ---------------------------------------------------------------- Lautsprecheranlage
-// In diesen Wagen sitzt noch jemand: Bruno (4), Ilse (5), Barkeeper (7), Moll (12), Mira (15), Heizer (21).
-export const OCCUPIED = [4, 5, 7, 12, 15, 21];
+// In diesen Wagen sitzt noch jemand: Bruno (4), Ilse (5), Barkeeper (7), Moll (12), Heizer (21) – und Mira,
+// die man im Spielzimmer (15) oder im Packwagen (20) rufen kann (eins von beiden genügt, beide gehen auch).
+export const OCCUPIED = [4, 5, 7, 12, 21];
+export const MIRA_WAGONS = [15, 20];
 const NAMES = ['Abteil', 'Gepäck', 'Post', 'Speise', 'Schlaf', 'Fundbüro', 'Bar', 'Kino', 'Spiegel', 'Lautspr.', 'Uhren', 'Musik',
   'Kapelle', 'Zeitung', 'Spielzi.', 'Funk', 'Gewächsh.', 'Schaffner', 'Foto', 'Pack', 'Kessel', 'Lok', 'Gang', '—'];
 
@@ -79,12 +81,15 @@ function paintPanel(ctx, image, on) {
 }
 
 // ---------------------------------------------------------------- Kilometersteine am Fenster
-// t = Sekunden seit Beginn. Alle 1,6 s zieht ein Stein vorbei: 23,9 · 24,1 · … · 24,7 …
-export const STONE_EVERY = 1.6;
+// t = Sekunden seit Beginn. Alle 1,1 s zieht eine Tafel vorbei, alle 100 m: Nur die vollen Kilometer (23, 24)
+// stehen als große Steine mit Zahl da, dazwischen kleine Tafeln ohne Zahl – man muss mitzählen.
+// 23,0 · (neun Tafeln) · 24,0 · 24,1 … 24,7 = die siebte Tafel nach dem Stein „24“.
+export const STONE_EVERY = 1.1;
+export const LAST_CHANCE = 18 * STONE_EVERY + 0.4; // danach ist 24,7 vorbei
 export function stoneAt(t) {
   const index = Math.floor(t / STONE_EVERY);
   const phase = (t % STONE_EVERY) / STONE_EVERY;
-  return { km: (23.9 + index * 0.2).toFixed(1).replace('.', ','), phase };
+  return { km: (23 + index * 0.1).toFixed(1).replace('.', ','), phase, full: index % 10 === 0 };
 }
 
 export const PADDLE_SPOT = { id: 'paddle', x: 960, y: 560, w: 250, h: 120, label: 'Miras Kelle heben!' };
@@ -335,9 +340,10 @@ function drawTunnel(ctx, t, d) {
 
 // Der Kilometerstein, der gerade vorbeizieht (ganz vorn, leicht verwischt)
 function drawStone(ctx, t) {
-  const { km, phase } = stoneAt(t);
+  const { km, phase, full } = stoneAt(t);
   const sx = WIN.x + WIN.w + 90 - phase * (WIN.w + 260);
   const top = WIN.y + 262;
+  if (!full) return drawPost(ctx, sx, top);
   for (let ghost = 3; ghost >= 0; ghost--) {
     ctx.globalAlpha = ghost === 0 ? 1 : 0.12;
     const gx = sx + ghost * 16;
@@ -358,10 +364,30 @@ function drawStone(ctx, t) {
   ctx.strokeStyle = 'rgba(40, 30, 20, 0.5)';
   ctx.lineWidth = 2;
   ctx.strokeRect(sx - 34, top + 44, 68, 40);
-  text(ctx, km, sx, top + 74, { font: `bold 30px ${SERIF}`, color: INK, align: 'center' });
+  text(ctx, km.split(',')[0], sx, top + 76, { font: `bold 34px ${SERIF}`, color: INK, align: 'center' });
   text(ctx, 'km', sx, top + 104, { font: `16px ${SERIF}`, color: 'rgba(43, 33, 24, 0.7)', align: 'center' });
   // Licht der Zugfenster streift den Stein
   glow(ctx, sx, top + 70, 90, '255, 210, 140', 0.18);
+}
+
+// Kleine Tafel alle 100 m: weißer Pfosten mit schwarzem Band, ohne Zahl (verrußt) – nur zum Mitzählen
+function drawPost(ctx, sx, top) {
+  for (let ghost = 3; ghost >= 0; ghost--) {
+    ctx.globalAlpha = ghost === 0 ? 1 : 0.12;
+    const gx = sx + ghost * 16;
+    const body = ctx.createLinearGradient(gx - 14, 0, gx + 14, 0);
+    body.addColorStop(0, '#9c978c');
+    body.addColorStop(0.4, '#ece8dc');
+    body.addColorStop(1, '#a7a296');
+    ctx.fillStyle = body;
+    ctx.fillRect(gx - 14, top + 70, 28, 80);
+    ctx.fillStyle = '#26221e';
+    ctx.fillRect(gx - 14, top + 92, 28, 12);
+  }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = 'rgba(30, 24, 18, 0.35)'; // Ruß obendrauf
+  ctx.fillRect(sx - 14, top + 70, 28, 6);
+  glow(ctx, sx, top + 100, 50, '255, 210, 140', 0.14);
 }
 
 // Funken der Räder beim Entgleisen
@@ -452,8 +478,8 @@ function disc(ctx, x, y, r) {
   ctx.beginPath();
   ctx.arc(x, y, r * 0.42, 0, Math.PI * 2);
   ctx.fill();
-  // Miras Kinderschrift und ein Stern
-  text(ctx, '2512', x, y + 7, { font: `bold ${Math.round(r * 0.32)}px ${PRINT}`, color: '#c4262e', align: 'center' });
+  // Miras Kinderschrift
+  text(ctx, 'Papa', x, y + 6, { font: `bold ${Math.round(r * 0.3)}px ${PRINT}`, color: '#c4262e', align: 'center' });
 }
 
 // ---------------------------------------------------------------- Stille, Schnee

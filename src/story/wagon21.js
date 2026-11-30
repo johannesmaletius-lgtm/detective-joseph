@@ -1,4 +1,4 @@
-import { START_PRESSURE, TARGET, VALVES, drawBoiler, drawLockerPhoto, valveSpots } from './art/wagon21.js';
+import { MAX_TURNS, START_PRESSURE, TARGET, VALVES, drawBoiler, drawLockerPhoto, valveSpots } from './art/wagon21.js';
 import { finishWagon, hintFor, inTunnel, roundProgress, skipIntro, tryCode, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
 
 // ============================================================================================
@@ -7,8 +7,9 @@ import { finishWagon, hintFor, inTunnel, roundProgress, skipIntro, tryCode, tunn
 //
 // DIE RÄTSEL
 //   1. Kesseldruck: Das Manometer steht bei 42 bar (rot). Drei Ventile: rot −8, gelb −5, blau +3.
-//      Genau 25 bar (grün) einstellen. Nur mit Rot und Gelb geht es nicht (17 lässt sich aus 8 und 5 nicht
-//      zusammensetzen) – man braucht Blau: z. B. gelb 4×, blau 1× (42 − 20 + 3 = 25). Erst dann redet der Heizer.
+//      Genau 25 bar (grün) einstellen. Jedes Rad hat nur drei Rasten (MAX_TURNS) – „gelb 4×“ geht also nicht.
+//      Nur mit Rot und Gelb geht es nie (17 lässt sich aus 8 und 5 nicht zusammensetzen), man braucht Blau:
+//      rot 1×, gelb 3×, blau 2× (42 − 8 − 15 + 6) oder rot 2×, gelb 2×, blau 3× (42 − 16 − 10 + 9). Erst dann redet der Heizer.
 //   2. Wasserstand: Die Speisepumpe zieht nur, wenn der Zug bergab fährt. Das merkt man daran, dass
 //      die Kohlen im Bunker nach vorne rutschen (in der zweiten Hälfte der Runde, kurz). Dann pumpen.
 //   3. Spind des Heizers: altes Foto – der Heizer mit einem jungen Schaffner, der aussieht wie Joseph.
@@ -114,7 +115,7 @@ async function talkToHeizer(story) {
       f.metHeizer = true;
       await story.speakAs('heizer', 'Nicht jetzt! Der Kessel fliegt uns gleich um die Ohren!');
       await story.speakAs('heizer', 'Der Druck muss runter auf fünfundzwanzig. Genau fünfundzwanzig! Rot nimmt acht weg, Gelb fünf, Blau gibt drei dazu.');
-      story.note('Heizer: Der Kesseldruck muss auf GENAU 25 bar. Rotes Ventil −8, gelbes −5, blaues +3 je Drehung. Vorher redet er nicht.');
+      story.note('Heizer: Der Kesseldruck muss auf GENAU 25 bar (jetzt 42). Rotes Ventil −8, gelbes −5, blaues +3 je Drehung. Vorher redet er nicht.');
       return;
     }
     return story.speakAs('heizer', 'Erst der Druck! Genau fünfundzwanzig!');
@@ -175,6 +176,11 @@ async function setPressure(story) {
         return;
       }
       const valve = VALVES.find((v) => v.id === spot.id);
+      if ((s.turns[valve.id] ?? 0) >= MAX_TURNS) {
+        story.sound('thud');
+        await story.say('Anschlag. Weiter lässt sich das Rad nicht drehen.');
+        return;
+      }
       s.turns[valve.id] = (s.turns[valve.id] ?? 0) + 1;
       s.pressure += valve.delta;
       story.sound(valve.delta < 0 ? 'hiss' : 'rotate');
@@ -230,8 +236,8 @@ async function lookPhoto(story) {
   if (story.flags.photoSeen) return;
   story.flags.photoSeen = true;
   await story.say('Der Heizer – und ein junger Schaffner. Er sieht aus … wie ich.');
-  await story.say('Auf seinem Ärmel ein Abzeichen mit einer Nummer: 317.');
-  story.note('Foto aus dem Spind: der Heizer mit einem jungen Schaffner, der aussieht wie ich. Dienstnummer am Ärmel: 317.');
+  await story.say('Auf seinem Ärmel ein Abzeichen mit einer Nummer.');
+  story.note('Foto aus dem Spind: der Heizer mit einem jungen Schaffner, der aussieht wie ich. Auf seinem Ärmel ein Abzeichen mit seiner Dienstnummer.');
 }
 
 async function tryDoor(story) {
@@ -262,9 +268,9 @@ function currentGoal(story) {
   const f = story.flags;
   if (!f.pressureOk) {
     return { id: 'pressure', lines: [
-      'Der Heizer redet erst, wenn der Druck genau bei 25 bar steht. Von 42 runter auf 25 – also 17 weniger.',
-      'Mit 8ern und 5ern allein kommt man nie auf genau 17. Blau gibt 3 dazu – dann sind es 20 weniger.',
-      'Gelb viermal (−20), Blau einmal (+3).',
+      'Der Heizer redet erst, wenn der Druck genau bei 25 bar steht. Von 42 runter auf 25 – also 17 weniger. Jedes Rad geht höchstens dreimal.',
+      'Mit 8ern und 5ern allein kommt man nie auf genau 17 – Blau muss mit dazu. Rot einmal und Gelb dreimal sind 23 weniger …',
+      'Rot einmal (−8), Gelb dreimal (−15), Blau zweimal (+6) – oder Rot 2×, Gelb 2×, Blau 3×.',
     ] };
   }
   if (!f.waterAsked) return { id: 'talk', lines: ['Jetzt mit dem Heizer reden.', 'Den Heizer anklicken und mit ihm sprechen.'] };
@@ -275,5 +281,5 @@ function currentGoal(story) {
     ] };
   }
   if (!f.lockerOpen) return { id: 'talk2', lines: ['Noch einmal mit dem Heizer reden.', 'Den Heizer anklicken und mit ihm sprechen.'] };
-  return { id: 'door', lines: ['Auf dem Foto aus dem Spind – am Ärmel steht eine Nummer.', 'Die Dienstnummer am Ärmel auf dem Foto: 317.'] };
+  return { id: 'door', lines: ['Auf dem Foto aus dem Spind – am Ärmel des jungen Schaffners steht eine Nummer. Genau hinsehen.', 'Die Dienstnummer am Ärmel auf dem Foto: 317.'] };
 }

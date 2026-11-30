@@ -1,5 +1,5 @@
 import { drawPicture } from './art/common.js';
-import { DARK_JUNCTION } from '../scene/serviceTunnel.js';
+import { DARK_JUNCTION, SMUDGED } from '../scene/serviceTunnel.js';
 import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCommon.js';
 
 // ============================================================================================
@@ -12,6 +12,9 @@ import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCom
 //   2. Der dunkle Gang verzweigt sich. An jeder Abzweigung hat der andere Joseph ein Kreidezeichen
 //      hinterlassen – die vier Zeichen vom Türschloss aus Wagen 1:
 //      Laterne links = links, Tunnel = geradeaus, Laterne rechts = rechts, Turm = am Ziel (das Tor).
+//      Joseph deutet die Zeichen nicht – man sieht sie an der Wand. An zwei Abzweigungen (SMUDGED) hat
+//      Herr Tick sie mit der Schulter verwischt: Dann hilft nur, was man schon weiß – auf dem richtigen
+//      Weg hängen die Lampen in festen Abständen (wie auf den Filmbildern, Wagen 8), sonst unregelmäßig.
 //      Wer falsch abbiegt, verliert Herrn Tick und muss zurück zum Anfang.
 //   3. Am Gittertor fehlt ein Zahnrad: Herrn Ticks Zahnrad aus Wagen 11 („Das wirst du vorne brauchen“).
 //
@@ -60,10 +63,10 @@ export const wagon23 = {
       use: (story) => story.say(signLine(story)),
       items: { flashlight: (story) => lightChalk(story) },
     },
-    archLeft: { look: 'Ein dunkler Seitengang nach links.', use: (story) => go(story, 'archLeft') },
-    archRight: { look: 'Ein dunkler Seitengang nach rechts.', use: (story) => go(story, 'archRight') },
+    archLeft: { look: 'Ein Seitengang nach links. Weiter hinten brennen Lampen.', use: (story) => go(story, 'archLeft') },
+    archRight: { look: 'Ein Seitengang nach rechts. Weiter hinten brennen Lampen.', use: (story) => go(story, 'archRight') },
     ahead: { look: 'Der Hauptgang führt weiter geradeaus.', use: (story) => go(story, 'ahead') },
-    lamps: { look: 'Tunnellampen, in festen Abständen. Wie auf den Filmbildern im Kino.' },
+    lamps: { look: 'Tunnellampen. Auf den Filmbildern im Kino hingen sie in festen Abständen.' },
     gate: {
       look: (story) => story.say(story.flags.junction >= GATE ? 'Ein Gittertor. Dahinter – Schnee? Im Mechanismus fehlt ein Zahnrad.' : 'Ganz hinten ein Gittertor. Aber dazwischen liegen noch Abzweigungen.'),
       use: (story) => (story.flags.junction >= GATE ? story.say('Es klemmt. Im Mechanismus fehlt ein Zahnrad.') : go(story, 'ahead')),
@@ -127,18 +130,14 @@ async function putOnHeadphones(story) {
 //  Die Abzweigungen
 // ============================================================================================
 
-const SIGN_WORDS = {
-  archLeft: 'eine Laterne mit Pfeil nach links',
-  ahead: 'ein Tunnel',
-  archRight: 'eine Laterne mit Pfeil nach rechts',
-};
-
 function signLine(story) {
   const n = story.flags.junction;
-  if (n >= GATE) return 'Ein Kreidezeichen: der Turm. Das Ziel?';
+  if (n >= GATE) return 'Wieder ein Kreidezeichen. Ein anderes als bisher.';
   if (n === DARK_JUNCTION && story.flags.chalkLit !== n) return 'Hier ist die Lampe kaputt. Die Wand ist stockdunkel – ich sehe kein Zeichen.';
-  const first = n === 0 ? ' Das Zeichen vom Türschloss in Wagen 1.' : '';
-  return `Ein Kreidezeichen: ${SIGN_WORDS[PATH[n]]}.${first}`;
+  if (SMUDGED[n] === 'all') return 'Verwischt. Herr Tick ist mit der Schulter an der Wand entlanggestreift.';
+  if (SMUDGED[n]) return 'Halb verwischt. Die Laterne erkenne ich noch – aber der Rest ist weg.';
+  if (n === 0) return 'Ein Kreidezeichen. Eins von den Zeichen vom Türschloss in Wagen 1!';
+  return 'Wieder ein Kreidezeichen.';
 }
 
 async function lightChalk(story) {
@@ -188,7 +187,7 @@ async function go(story, way) {
     });
     if (!f.lostNoted) {
       f.lostNoted = true;
-      story.note('Im Wartungsgang falsch abgebogen und Herrn Tick verloren. Die Kreidezeichen des anderen Joseph zeigen den Weg – es sind die Zeichen vom Türschloss aus Wagen 1.');
+      story.note('Im Wartungsgang falsch abgebogen und Herrn Tick verloren – in der Sackgasse hingen die Lampen ganz unregelmäßig. Die Kreidezeichen des anderen Joseph zeigen den Weg – es sind die Zeichen vom Türschloss aus Wagen 1.');
     }
     return;
   }
@@ -274,8 +273,8 @@ function currentGoal(story) {
   if (!f.headphonesOn) return { id: 'phones', lines: ['Die Stimme im Tunnel zieht an mir. Ich muss sie irgendwie ausblenden.', 'Die Stimme zieht auch an mir. Etwas, das die Ohren zuhält … die Kopfhörer aus dem Funkraum (Rechtsklick im Inventar).'] };
   if (f.junction < GATE) {
     return { id: 'maze', lines: [
-      'An jeder Abzweigung ist ein Kreidezeichen an der linken Wand – die Zeichen vom Türschloss aus Wagen 1.',
-      'Laterne links: links abbiegen. Tunnel: geradeaus. Laterne rechts: rechts abbiegen. Wo die Lampe kaputt ist: Taschenlampe auf die Wand.',
+      'An jeder Abzweigung ist ein Kreidezeichen an der linken Wand – die Zeichen vom Türschloss aus Wagen 1. Wo es verwischt ist: Wie hingen die Lampen auf den Filmbildern im Kino?',
+      'Laterne links: links abbiegen. Tunnel: geradeaus. Laterne rechts: rechts abbiegen. Wo die Lampe kaputt ist: Taschenlampe auf die Wand. Verwischt: der Gang, in dem die Lampen in gleichen Abständen hängen (in den falschen hängen sie unregelmäßig oder sind kaputt).',
       'Der ganze Weg: links, geradeaus, rechts, geradeaus, links, rechts.',
     ] };
   }

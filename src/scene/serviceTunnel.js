@@ -8,6 +8,11 @@ import { drawSymbol } from '../ui/symbols.js';
 // Ein Zeichen pro Abzweigung (muss zu PATH in src/story/wagon23.js passen), am Ende der Turm = das Tor.
 const SIGNS = ['lanternLeft', 'tunnel', 'lanternRight', 'tunnel', 'lanternLeft', 'lanternRight', 'tower'];
 export const DARK_JUNCTION = 3; // hier ist die Lampe kaputt: das Zeichen sieht man nur mit der Taschenlampe
+// Hier ist Herr Tick mit der Schulter an der Wand entlanggestreift: Das Zeichen ist verwischt.
+// 'all' = ganz weg, 'arrow' = nur die Laterne ist noch zu sehen (links oder rechts?).
+// Dann zeigen nur noch die Lampen den Weg: Im richtigen Gang hängen sie in festen Abständen.
+export const SMUDGED = { 1: 'all', 4: 'arrow' };
+const WAY = { lanternLeft: 'left', tunnel: 'ahead', lanternRight: 'right' };
 
 export const serviceTunnel = {
   id: 'serviceTunnel',
@@ -48,6 +53,7 @@ export const serviceTunnel = {
         if (!dark || scene.flags.chalkLit === junction) {
           ctx.globalAlpha = 0.85;
           drawSymbol(ctx, sign, 300, 320, 90, '#f4f1e8');
+          if (SMUDGED[junction]) smear(ctx, SMUDGED[junction]);
           if (dark) {
             ctx.globalCompositeOperation = 'screen';
             const beam = ctx.createRadialGradient(300, 320, 10, 300, 320, 130);
@@ -58,6 +64,17 @@ export const serviceTunnel = {
           }
         }
         ctx.restore();
+      },
+    },
+    {
+      // Lampen: im richtigen Weg in festen Abständen, in den falschen unregelmäßig (oder kaputt)
+      paint: (ctx, scene) => {
+        const sign = SIGNS[scene.flags.junction ?? 0];
+        if (!sign || sign === 'tower') return;
+        const way = WAY[sign];
+        sideLamps(ctx, 'left', way === 'left');
+        sideLamps(ctx, 'right', way === 'right');
+        if (way !== 'ahead') brokenCorridorLamps(ctx);
       },
     },
     {
@@ -120,3 +137,93 @@ export const serviceTunnel = {
     holes: [],
   },
 };
+
+// ---------------------------------------------------------------- verwischte Kreide und Lampen
+
+// Verwischt: Putzfarbe über das Zeichen, dazu waagerechte Kreideschlieren (eine Schulter hat es abgewischt)
+function smear(ctx, how) {
+  const blobs = how === 'all'
+    ? [[300, 300, 66, 42], [292, 342, 62, 36], [312, 320, 46, 46]]
+    : [[272, 333, 34, 26], [352, 333, 26, 24]]; // nur links und rechts der Laterne – wohin zeigte der Pfeil?
+  ctx.save();
+  ctx.globalAlpha = 1;
+  // erst deckend, dann weich auslaufend – sonst schimmert das Zeichen durch
+  for (const [blur, grow, alpha] of [[3, 0.75, 1], [9, 1.15, 0.85]]) {
+    ctx.filter = `blur(${blur}px)`;
+    ctx.fillStyle = `rgba(200, 130, 70, ${alpha})`;
+    for (const [x, y, rx, ry] of blobs) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx * grow, ry * grow, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.filter = 'blur(3px)';
+  ctx.strokeStyle = 'rgba(244, 241, 232, 0.2)';
+  ctx.lineCap = 'round';
+  const streaks = how === 'all' ? [[232, 298, 378, 290], [236, 324, 372, 318], [244, 350, 364, 346]] : [[244, 328, 296, 324], [332, 334, 372, 330]];
+  streaks.forEach(([x0, y0, x1, y1], i) => {
+    ctx.lineWidth = 9 - i * 2;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+// Lampen tief im Seitengang (links; rechts gespiegelt). Fest = gleiche Abstände (in Perspektive),
+// unregelmäßig = zwei dicht beieinander, dann eine große Lücke.
+const REGULAR = [0, 0.45, 0.72, 0.88];
+const IRREGULAR = [0, 0.14, 0.82];
+function sideLamps(ctx, side, regular) {
+  const near = { x: 58, y: 252 }, far = { x: 128, y: 334 };
+  ctx.save();
+  if (side === 'right') {
+    ctx.translate(1280, 0);
+    ctx.scale(-1, 1);
+  }
+  for (const u of regular ? REGULAR : IRREGULAR) {
+    const x = near.x + (far.x - near.x) * u, y = near.y + (far.y - near.y) * u;
+    const size = 1 - u * 0.78;
+    const halo = ctx.createRadialGradient(x, y, 1, x, y, 26 * size);
+    halo.addColorStop(0, 'rgba(255, 196, 110, 0.55)');
+    halo.addColorStop(1, 'rgba(255, 160, 60, 0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(x - 30 * size, y - 30 * size, 60 * size, 60 * size);
+    ctx.strokeStyle = 'rgba(30, 20, 12, 0.9)';
+    ctx.lineWidth = Math.max(1, 2 * size);
+    ctx.beginPath();
+    ctx.moveTo(x - 7 * size, y - 9 * size);
+    ctx.lineTo(x, y - 6 * size);
+    ctx.stroke();
+    ctx.fillStyle = '#ffd98a';
+    ctx.beginPath();
+    ctx.ellipse(x, y, 3.6 * size + 0.8, 4.6 * size + 0.8, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// Geht es nicht geradeaus, sind im Hauptgang zwei Lampen kaputt – die übrigen hängen unregelmäßig.
+function brokenCorridorLamps(ctx) {
+  ctx.save();
+  for (const [x, y, rx, ry] of [[360, 212, 15, 22], [850, 252, 12, 17]]) {
+    const shade = ctx.createRadialGradient(x, y, 4, x, y, rx * 3.4);
+    shade.addColorStop(0, 'rgba(20, 10, 4, 0.55)');
+    shade.addColorStop(1, 'rgba(20, 10, 4, 0)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(x - rx * 3.4, y - rx * 3.4, rx * 6.8, rx * 6.8);
+    ctx.fillStyle = 'rgba(28, 24, 20, 0.92)';
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(200, 190, 170, 0.35)'; // Sprung im Glas
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x - rx * 0.5, y - ry * 0.6);
+    ctx.lineTo(x + rx * 0.1, y);
+    ctx.lineTo(x - rx * 0.2, y + ry * 0.5);
+    ctx.stroke();
+  }
+  ctx.restore();
+}

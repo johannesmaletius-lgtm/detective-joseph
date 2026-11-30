@@ -12,6 +12,7 @@ export const VALVES = [
   { id: 'blue', name: 'blaues Ventil', delta: 3, color: '#3a6ab0', cx: 938, cy: 565 },
 ];
 export const START_PRESSURE = 42;
+export const MAX_TURNS = 3; // jedes Rad hat nur drei Rasten
 export const TARGET = 25;
 
 export function valveSpots() {
@@ -70,15 +71,24 @@ export function drawBoiler(ctx, { pressure, turns }) {
       ctx.drawImage(image, (v.cx - rr) * k, (v.cy - rr) * k, rr * 2 * k, rr * 2 * k, -rr, -rr, rr * 2, rr * 2);
       ctx.restore();
     }
-    // Zähler rechts unten neben dem Rad (ganz unten steht die Hilfezeile)
+    // Rasten rechts unten neben dem Rad: drei Kerben, jede Drehung füllt eine (ganz unten steht die Hilfezeile)
     ctx.fillStyle = 'rgba(20, 10, 4, 0.78)';
-    ctx.fillRect(v.cx + 82, v.cy + 78, 52, 26);
-    text(ctx, `${t}×`, v.cx + 108, v.cy + 97, { font: `bold 18px ${PRINT}`, color: '#f1e0b8', align: 'center' });
+    ctx.fillRect(v.cx + 74, v.cy + 78, 68, 26);
+    for (let k = 0; k < MAX_TURNS; k++) {
+      ctx.fillStyle = k < t ? v.color : 'rgba(241, 224, 184, 0.25)';
+      ctx.beginPath();
+      ctx.arc(v.cx + 90 + k * 18, v.cy + 91, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(241, 224, 184, 0.8)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
   });
   ctx.fillStyle = 'rgba(20, 10, 4, 0.75)';
-  ctx.fillRect(20, 20, 400, 34);
+  ctx.fillRect(20, 20, 400, 58);
   const step = (v) => `${v.delta > 0 ? '+' : '−'}${Math.abs(v.delta)}`;
   text(ctx, `Rot: ${step(VALVES[0])} · Gelb: ${step(VALVES[1])} · Blau: ${step(VALVES[2])} (je Drehung)`, 220, 44, { font: `italic 18px ${SERIF}`, color: '#f1e0b8', align: 'center' });
+  text(ctx, `Jedes Rad: höchstens ${MAX_TURNS} Rasten`, 220, 68, { font: `italic 16px ${SERIF}`, color: 'rgba(241, 224, 184, 0.8)', align: 'center' });
   ctx.fillStyle = '#4a3420';
   ctx.fillRect(1100, 640, 150, 46);
   text(ctx, 'zurückdrehen', 1175, 670, { font: `bold 16px ${PRINT}`, color: '#f1e0b8', align: 'center' });
@@ -92,7 +102,7 @@ export function drawLockerPhoto(ctx) {
   ctx.save();
   ctx.translate(cx + (0.684 - 0.5) * w * 0.92, cy + (0.318 - 0.5) * h * 0.92);
   ctx.rotate(-0.25);
-  text(ctx, '317', 0, 5, { font: `bold 14px ${SERIF}`, color: '#3a2412', align: 'center' });
+  text(ctx, '317', 0, 5, { font: `bold 15px ${SERIF}`, color: '#3a2412', align: 'center' });
   ctx.restore();
   return RED;
 }

@@ -16,7 +16,8 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTun
 //      „Paket für Papa – unter dem Boden“.
 //   3. Kisten von der Bodenluke schieben (Schiebepuzzle). Darunter: Miras Paket.
 //   4. Fünf Bänder übereinander – nur das oberste lässt sich lösen (rot, gold, blau, weiß, grün).
-//      Darin: eine selbstgebastelte Schaffnerkelle (Türcode 2512 in Kinderschrift) und eine Karte.
+//      Darin: eine selbstgebastelte Schaffnerkelle und eine Karte mit P. S. „Am ersten Weihnachtstag sind wir
+//      alle zu Hause!“ → erster Weihnachtstag = 25. 12. → Türcode 2512 (Joseph sagt die Zahl nicht vor).
 //
 // ERGEBNIS: „Frohe Weihnachten, Papa.“ – „Ich bin siebzehn. Die Kleine ist verrückt.“
 // Joseph behält die Kelle (für den 24.).
@@ -275,14 +276,14 @@ async function untie(story) {
   await story.card({ draw: drawPaddleAndCard });
   await story.cutscene(async () => {
     await story.say('„Für Papa. Damit du uns nach Hause bringst. Deine Mira.“');
-    await story.say('Auf der Kelle steht in Kinderschrift: zwei, fünf, eins, zwei.');
+    await story.say('Und unten auf der Karte noch ein P. S., ganz klein geschrieben.');
     await story.speakAs('mira', 'Frohe Weihnachten, Papa.');
     await story.say('Papa? Ich bin siebzehn. Ich kann niemandes Vater sein.');
     await story.say('Die Kleine ist verrückt.');
     await story.say('… Aber warum tut es dann so weh, wenn sie das sagt?');
     await story.speakAs('mira', 'Behalt sie. Du brauchst sie noch.');
   });
-  story.note('In Miras Paket: eine selbstgebastelte Schaffnerkelle (darauf „2512“) und eine Karte: „Für Papa. Damit du uns nach Hause bringst. Deine Mira.“ Sie hat „Frohe Weihnachten, Papa“ zu mir gesagt. Ich behalte die Kelle.');
+  story.note('In Miras Paket: eine selbstgebastelte Schaffnerkelle und eine Karte: „Für Papa. Damit du uns nach Hause bringst. Deine Mira.“ P. S. „Am ersten Weihnachtstag sind wir alle zu Hause!“ Sie hat „Frohe Weihnachten, Papa“ zu mir gesagt. Ich behalte die Kelle.');
 }
 
 // ============================================================================================
@@ -292,7 +293,7 @@ async function untie(story) {
 async function tryDoor(story) {
   const opened = await tryCode(story, {
     id: 'door20', code: '2512',
-    wrong: (s) => (s.flags.opened ? 'Falsch. Was steht auf der Kelle?' : 'Falsch. Vier Ziffern.'),
+    wrong: (s) => (s.flags.opened ? 'Falsch. Vier Ziffern … steht auf Miras Karte ein Tag?' : 'Falsch. Vier Ziffern.'),
   });
   if (!opened) return;
   await story.cutscene(async () => {
@@ -339,5 +340,5 @@ function currentGoal(story) {
     ] };
   }
   if (!f.opened) return { id: 'ribbons', lines: ['Miras Paket ist mit Bändern verschnürt. Sie gehen nur in einer bestimmten Reihenfolge ab.', 'Miras Paket ansehen (Rechtsklick im Inventar). Nur das oberste Band geht ab: rot, dann gold, blau, weiß, grün.'] };
-  return { id: 'door', lines: ['Im Paket war eine Kelle. Steht darauf etwas?', 'Auf der Kelle steht der Code: 2512.'] };
+  return { id: 'door', lines: ['Miras Karte noch einmal lesen (Rechtsklick auf die Kelle im Inventar) – das P. S. nennt einen Tag.', 'Der erste Weihnachtstag ist der 25. Dezember: Tag und Monat → 2512.'] };
 }

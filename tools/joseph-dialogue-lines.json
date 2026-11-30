@@ -535,7 +535,7 @@
   "kind": "say"
  },
  {
-  "text": "Auf der Kelle steht in Kinderschrift: zwei, fünf, eins, zwei.",
+  "text": "Und unten auf der Karte noch ein P. S., ganz klein geschrieben.",
   "file": "wagon20.js",
   "kind": "say"
  },
@@ -576,6 +576,11 @@
  },
  {
   "text": "Ich bin siebzehn!",
+  "file": "wagon21.js",
+  "kind": "say"
+ },
+ {
+  "text": "Anschlag. Weiter lässt sich das Rad nicht drehen.",
   "file": "wagon21.js",
   "kind": "say"
  },
@@ -831,6 +836,16 @@
  },
  {
   "text": "Zu spät! Der Stein ist vorbei.",
+  "file": "wagon24.js",
+  "kind": "say"
+ },
+ {
+  "text": "Falsch! Ich habe zu früh „Jetzt!“ gerufen.",
+  "file": "wagon24.js",
+  "kind": "say"
+ },
+ {
+  "text": "Falsch! Ich habe zu spät „Jetzt!“ gerufen.",
   "file": "wagon24.js",
   "kind": "say"
  },
@@ -2010,11 +2025,6 @@
   "kind": "moment"
  },
  {
-  "text": "Am Gleis ein Kilometerstein: 24,7.",
-  "file": "wagon19.js",
-  "kind": "moment"
- },
- {
   "text": "Zwei, vier, sieben. Offen.",
   "file": "wagon19.js",
   "kind": "moment"
@@ -2035,7 +2045,12 @@
   "kind": "moment"
  },
  {
-  "text": "Blende 2, eine Fünfzehntelsekunde. Auf! Darin: ein Film. Nicht entwickelt.",
+  "text": "Ausgerechnet diese Zeile ist abgerissen.",
+  "file": "wagon19.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Blende 2, eine Dreißigstelsekunde. Auf! Darin: ein Film. Nicht entwickelt.",
   "file": "wagon19.js",
   "kind": "moment"
  },
@@ -2840,7 +2855,7 @@
   "kind": "door"
  },
  {
-  "text": "Falsch. Fast kein Licht … welche Blende, welche Zeit?",
+  "text": "Falsch. Fast kein Licht … wie geht die Tabelle weiter?",
   "file": "wagon19.js",
   "kind": "door"
  },
@@ -6555,7 +6570,7 @@
   "kind": "rest"
  },
  {
-  "text": "Falsch. Der Kilometerstein …",
+  "text": "Falsch. Drei Ziffern – wo auf dem Foto stehen Zahlen?",
   "file": "wagon19.js",
   "kind": "rest"
  },
@@ -6635,7 +6650,7 @@
   "kind": "rest"
  },
  {
-  "text": "Falsch. Was steht auf der Kelle?",
+  "text": "Falsch. Vier Ziffern … steht auf Miras Karte ein Tag?",
   "file": "wagon20.js",
   "kind": "rest"
  },
@@ -6690,7 +6705,7 @@
   "kind": "rest"
  },
  {
-  "text": "Auf seinem Ärmel ein Abzeichen mit einer Nummer: 317.",
+  "text": "Auf seinem Ärmel ein Abzeichen mit einer Nummer.",
   "file": "wagon21.js",
   "kind": "rest"
  },
@@ -6845,7 +6860,7 @@
   "kind": "rest"
  },
  {
-  "text": "Falsch. Welche Uhrzeit steht bei Kilometer 24,7?",
+  "text": "Falsch. Wann genau war der Zug an Weiche 7?",
   "file": "wagon22.js",
   "kind": "rest"
  },
@@ -6930,12 +6945,12 @@
   "kind": "rest"
  },
  {
-  "text": "Ein dunkler Seitengang nach links.",
+  "text": "Ein Seitengang nach links. Weiter hinten brennen Lampen.",
   "file": "wagon23.js",
   "kind": "rest"
  },
  {
-  "text": "Ein dunkler Seitengang nach rechts.",
+  "text": "Ein Seitengang nach rechts. Weiter hinten brennen Lampen.",
   "file": "wagon23.js",
   "kind": "rest"
  },
@@ -6945,7 +6960,7 @@
   "kind": "rest"
  },
  {
-  "text": "Tunnellampen, in festen Abständen. Wie auf den Filmbildern im Kino.",
+  "text": "Tunnellampen. Auf den Filmbildern im Kino hingen sie in festen Abständen.",
   "file": "wagon23.js",
   "kind": "rest"
  },
@@ -6955,12 +6970,32 @@
   "kind": "rest"
  },
  {
-  "text": "Ein Kreidezeichen: der Turm. Das Ziel?",
+  "text": "Wieder ein Kreidezeichen. Ein anderes als bisher.",
   "file": "wagon23.js",
   "kind": "rest"
  },
  {
   "text": "Hier ist die Lampe kaputt. Die Wand ist stockdunkel – ich sehe kein Zeichen.",
+  "file": "wagon23.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Verwischt. Herr Tick ist mit der Schulter an der Wand entlanggestreift.",
+  "file": "wagon23.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Halb verwischt. Die Laterne erkenne ich noch – aber der Rest ist weg.",
+  "file": "wagon23.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Ein Kreidezeichen. Eins von den Zeichen vom Türschloss in Wagen 1!",
+  "file": "wagon23.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Wieder ein Kreidezeichen.",
   "file": "wagon23.js",
   "kind": "rest"
  },
@@ -7015,7 +7050,12 @@
   "kind": "rest"
  },
  {
-  "text": "Es fehlt noch jemand. Ein Wagen – ich darf niemanden zurücklassen.",
+  "text": "Nein. In einem dieser Wagen sitzt niemand mehr.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Es fehlt noch jemand. Ich darf niemanden zurücklassen.",
   "file": "wagon24.js",
   "kind": "rest"
  },

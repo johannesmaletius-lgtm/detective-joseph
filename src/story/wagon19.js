@@ -10,14 +10,15 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTun
 //
 // DIE RÄTSEL
 //   1. Kameratasche des Bordfotografen: Zahlenschloss. Im Deckel die Belichtungstabelle, dazu die
-//      Notiz „Tunnel, fast kein Licht“ → Blende 2, Zeit 1/15 → 215. Darin ein unentwickelter Film.
+//      Notiz „Tunnel, fast kein Licht“. Genau diese Zeile ist abgerissen: Die Reihe fortsetzen
+//      (Blende 16, 8, 4 → 2; Zeit 1/250, 1/125, 1/60 → 1/30) → 230. Darin ein unentwickelter Film.
 //   2. Dunkelkammer: Licht aus, Rotlicht an. Sonst ist der
 //      Film verdorben – nach dem Tunnel liegt er wieder in der Tasche (Zeitschleife).
 //   3. Drei unbeschriftete Flaschen nach Geruch und halb zerrissener Anleitung in die Schalen:
 //      Entwickler = Lauge (seifig) – Stoppbad = Säure (Essig) – Fixierer (Schwefel). Dann entwickeln.
 //   4. Kontaktbogen: sechs Negative nach den vorbeigezogenen Tunnellampen ordnen → das letzte Bild
 //      kommt in den Vergrößerer: eine Gestalt mit Josephs Mütze allein in der Lok, an Weiche 7,
-//      Kilometerstein 24,7 → Türcode 247.
+//      Kilometerstein 24,7 → Türcode 247 (Joseph liest ihn nicht vor – man muss selbst hinsehen).
 //
 // ERGEBNIS: Der Zug ist nicht verunglückt, er ist an Weiche 7 abgebogen. Den Lok-Schlüssel hat der andere Joseph.
 
@@ -118,17 +119,18 @@ async function openBag(story) {
     f.tableSeen = true;
     await story.card({ draw: drawExposureTable });
     await story.say('Eine Belichtungstabelle. Und: „Letzte Aufnahme: Tunnel, fast kein Licht.“');
-    story.note('Kameratasche: Belichtungstabelle im Deckel. Schloss = Blende, dann Zeit (ohne „1/“). Letzte Aufnahme: Tunnel, fast kein Licht.');
+    await story.say('Ausgerechnet diese Zeile ist abgerissen.');
+    story.note('Kameratasche: Belichtungstabelle im Deckel (pralle Sonne 16 · 1/250, bewölkt 8 · 1/125, Abend 4 · 1/60, die Zeile „fast kein Licht“ ist abgerissen). Schloss = Blende, dann Zeit (ohne „1/“). Letzte Aufnahme: Tunnel, fast kein Licht.');
   }
   const opened = await tryCode(story, {
-    id: 'bag19', code: '215', style: 'steel',
-    wrong: 'Falsch. Fast kein Licht … welche Blende, welche Zeit?',
+    id: 'bag19', code: '230', style: 'steel',
+    wrong: 'Falsch. Fast kein Licht … wie geht die Tabelle weiter?',
   });
   if (!opened) return;
   f.bagOpen = true;
   story.sound('unlock');
   story.give('film');
-  await story.say('Blende 2, eine Fünfzehntelsekunde. Auf! Darin: ein Film. Nicht entwickelt.');
+  await story.say('Blende 2, eine Dreißigstelsekunde. Auf! Darin: ein Film. Nicht entwickelt.');
 }
 
 // ============================================================================================
@@ -263,9 +265,8 @@ async function enlarge(story) {
     await story.say('Die Lok im Tunnel. Die Gleise teilen sich – Weiche 7. Der Zug biegt ab.');
     await story.say('Er ist nicht verunglückt. Er ist abgebogen!');
     await story.say('Und im Führerstand … jemand mit meiner Mütze. Allein am Hebel. Der Lok-Schlüssel steckt.');
-    await story.say('Am Gleis ein Kilometerstein: 24,7.');
   });
-  story.note('Vergrößertes Tunnelfoto: Der Zug ist an Weiche 7 abgebogen, nicht verunglückt. Im Führerstand eine Gestalt mit meiner Mütze, der Lok-Schlüssel steckt. Kilometerstein 24,7.');
+  story.note('Vergrößertes Tunnelfoto: Der Zug ist an Weiche 7 abgebogen, nicht verunglückt. Im Führerstand eine Gestalt mit meiner Mütze, der Lok-Schlüssel steckt. Unten am Gleis ein Kilometerstein.');
 }
 
 // ============================================================================================
@@ -275,9 +276,10 @@ async function enlarge(story) {
 async function tryDoor(story) {
   const opened = await tryCode(story, {
     id: 'door19', code: '247',
-    wrong: (s) => (s.flags.enlarged ? 'Falsch. Der Kilometerstein …' : 'Falsch. Drei Ziffern.'),
+    wrong: (s) => (s.flags.enlarged ? 'Falsch. Drei Ziffern – wo auf dem Foto stehen Zahlen?' : 'Falsch. Drei Ziffern.'),
   });
   if (!opened) return;
+  story.note('Weiche 7 liegt bei Kilometer 24,7 – das stand auf dem Kilometerstein im Tunnelfoto (Tür 247).');
   await story.cutscene(async () => {
     story.sound('unlock');
     await story.say('Zwei, vier, sieben. Offen.');
@@ -300,8 +302,9 @@ function currentGoal(story) {
   const f = story.flags;
   if (!f.bagOpen && !f.developed) {
     return { id: 'bag', lines: [
-      'Die Kameratasche an der Wand: Im Deckel steht eine Belichtungstabelle.',
-      '„Fast kein Licht“: Blende 2, Zeit 1/15. Ohne „1/“ → 2, 1, 5.',
+      'Die Kameratasche an der Wand: Im Deckel steht eine Belichtungstabelle. Die Zeile „fast kein Licht“ ist abgerissen – aber die Reihe hat ein Muster.',
+      'Von Zeile zu Zeile halbiert sich die Blende (16, 8, 4) und die Zeit verdoppelt sich (1/250, 1/125, 1/60).',
+      '„Fast kein Licht“: Blende 2, Zeit 1/30. Ohne „1/“ → 2, 3, 0.',
     ] };
   }
   if (!f.developed) {
@@ -322,5 +325,5 @@ function currentGoal(story) {
     'Erst das Bild mit fünf Lampen vorn, dann vier, drei, zwei, eine – zuletzt keine (dort teilt sich das Gleis).',
   ] };
   if (!f.enlarged) return { id: 'enlarge', lines: ['Von einem Negativ fehlt noch ein Bild. Wie wird hier aus einem Negativ ein Foto?', 'Das letzte Negativ in den Vergrößerer: den Vergrößerer links benutzen.'] };
-  return { id: 'door', lines: ['Auf dem vergrößerten Foto steht eine Zahl – am Kilometerstein.', 'Der Kilometerstein auf dem Foto: 24,7 → 247.'] };
+  return { id: 'door', lines: ['Auf dem vergrößerten Foto steht irgendwo eine Zahl. Genau hinsehen – unten am Gleis.', 'Der Kilometerstein auf dem Foto: 24,7 → 247.'] };
 }

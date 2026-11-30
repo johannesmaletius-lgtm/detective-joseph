@@ -1,5 +1,5 @@
 import { ENDING } from '../audio/music.js';
-import { CANDLE_SPOT, OCCUPIED, PADDLE_SPOT, drawFinal, drawPanel, drawSnow, drawWindowRun, panelSpots, stoneAt } from './art/wagon24.js';
+import { CANDLE_SPOT, LAST_CHANCE, MIRA_WAGONS, OCCUPIED, PADDLE_SPOT, drawFinal, drawPanel, drawSnow, drawWindowRun, panelSpots, stoneAt } from './art/wagon24.js';
 import { preloadConductorCap } from '../player/conductorCap.js';
 import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCommon.js';
 
@@ -10,11 +10,13 @@ import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCom
 // DIE RÄTSEL
 //   1. Mütze aufsetzen (die Mütze des Schaffners an der Garderobe).
 //   2. Letzte Durchsage: an der Lautsprecheranlage nur die Wagen einschalten, in denen noch jemand
-//      sitzt – Bruno (4), Ilse (5), Barkeeper (7), Moll (12), Mira (15), Heizer (21) – und dann selbst
-//      den Ruf sprechen. Alle gehen ruhig hinaus, Mira als Letzte: „Kommst du nach, Papa?“
+//      sitzt – Bruno (4), Ilse (5), Barkeeper (7, Herr K. ist schon fort), Moll (12), Mira (15 oder 20),
+//      Heizer (21) – und dann selbst den Ruf sprechen. Joseph sagt nur, OB etwas nicht stimmt, nicht was.
+//      Alle gehen ruhig hinaus, Mira als Letzte: „Kommst du nach, Papa?“
 //   3. Die Plombe am roten Hebel („Sicherung gegen Fehlbedienung“) mit der Lochzange vom Schreibtisch öffnen.
 //      Weiche 7 braucht zwei Hebel gleichzeitig: diesen und den in der Lok (mit dem Lok-Schlüssel).
-//   4. Am Fenster die Kilometersteine zählen und genau bei 24,7 Miras Kelle heben und gleichzeitig ins
+//   4. Am Fenster die Kilometersteine zählen (Zahlen nur an den vollen Kilometern, dazwischen alle 100 m eine
+//      Tafel ohne Zahl – die siebte nach „24“) und genau bei 24,7 Miras Kelle heben und gleichzeitig ins
 //      Mikrofon der Lautsprecheranlage „Jetzt!“ rufen – der andere Joseph sieht vorne keinen Stein (die
 //      Stirnlampe der Lok ist im Tunnel aus), er hört den Ruf in der Lok. Vorne zieht er, hinten Joseph –
 //      Weiche 7 springt halb um, der Zug entgleist.
@@ -131,16 +133,16 @@ async function announce(story) {
     onClick: async (spot, view) => {
       const s = view.state;
       if (spot.id === 'speak') {
-        const missing = OCCUPIED.filter((n) => !s.on.includes(n));
-        const wrong = s.on.filter((n) => !OCCUPIED.includes(n));
+        const missing = OCCUPIED.some((n) => !s.on.includes(n)) || !MIRA_WAGONS.some((n) => s.on.includes(n));
+        const wrong = s.on.some((n) => !OCCUPIED.includes(n) && !MIRA_WAGONS.includes(n));
         if (!s.on.length) return story.say('Erst die Wagen einschalten, in denen noch jemand sitzt.');
-        if (wrong.length) {
+        if (wrong) {
           story.sound('wrong');
-          return story.say(`In Wagen ${wrong[0]} sitzt doch niemand mehr. Wen soll ich da rufen?`);
+          return story.say('Nein. In einem dieser Wagen sitzt niemand mehr.');
         }
-        if (missing.length) {
+        if (missing) {
           story.sound('wrong');
-          return story.say(`Es fehlt noch jemand. ${missing.length === 1 ? 'Ein Wagen' : `${missing.length} Wagen`} – ich darf niemanden zurücklassen.`);
+          return story.say('Es fehlt noch jemand. Ich darf niemanden zurücklassen.');
         }
         view.close(true);
         return;
@@ -252,7 +254,7 @@ async function watchStones(story) {
         if (s.derail > 3.3) view.close('ok');
         return;
       }
-      if (s.t > 8.4 && !s.raised) view.close('missed');
+      if (s.t > LAST_CHANCE && !s.raised) view.close('missed');
     },
     onClick: async (spot, view) => {
       const s = view.state;
@@ -272,7 +274,7 @@ async function watchStones(story) {
   if (state.derail !== null) return finale(story);
   if (result === false) return;
   story.sound('wrong');
-  await story.say(result === 'missed' ? 'Zu spät! Der Stein ist vorbei.' : `Bei ${result.slice(6)}? Falsch! Ich habe zu ${Number(result.slice(6).replace(',', '.')) < 24.7 ? 'früh' : 'spät'} „Jetzt!“ gerufen.`);
+  await story.say(result === 'missed' ? 'Zu spät! Der Stein ist vorbei.' : `Falsch! Ich habe zu ${Number(result.slice(6).replace(',', '.')) < 24.7 ? 'früh' : 'spät'} „Jetzt!“ gerufen.`);
   story.sound('speaker');
   await story.speak('Ruhig, Junge. Noch wird es hell. Noch eine Runde. Bei 24,7.', { at: SPEAKER, color: VOICE });
 }
@@ -377,9 +379,13 @@ function currentGoal(story) {
     return { id: 'announce', lines: [
       'An der Lautsprecheranlage (der Trichter oben links) nur die Wagen einschalten, in denen noch jemand sitzt.',
       'Wer ist noch im Zug? Koch Bruno, Oma Ilse, der Barkeeper, Herr Moll, Mira und der Heizer. Herr K. und Herr Tick sind schon draußen.',
-      'Wagen 4, 5, 7, 12, 15 und 21.',
+      'Wagen 4, 5, 7, 12, 15 (oder 20) und 21.',
     ] };
   }
   if (!f.sealCut) return { id: 'seal', lines: ['Weiche 7 braucht zwei Hebel gleichzeitig – den in der Lok stellt der andere Joseph, den roten hier ich. Erst muss die Plombe ab.', 'Die Plombe am roten Hebel: Die Lochzange liegt auf dem Schreibtisch. Lochzange nehmen, dann auf den Hebel anwenden.'] };
-  return { id: 'paddle', lines: ['Bei Kilometer 24,7 liegt Weiche 7. Vorne in der Lok sieht er die Steine nicht – die Stirnlampe ist aus. Ich muss ihm Bescheid geben.', 'Am roten Hebel oder am Fenster die Kilometersteine zählen, genau bei 24,7 die Kelle heben – dann hört er mein „Jetzt!“ über die Lautsprecheranlage.'] };
+  return { id: 'paddle', lines: [
+    'Bei Kilometer 24,7 liegt Weiche 7. Vorne in der Lok sieht er die Steine nicht – die Stirnlampe ist aus. Ich muss ihm Bescheid geben.',
+    'Am Fenster: Nur an den vollen Kilometern steht eine Zahl. Die kleinen Tafeln dazwischen stehen alle 100 Meter – von 23 bis 24 sind es neun.',
+    'Nach dem Stein „24“ die kleinen Tafeln zählen: Bei der siebten die Kelle heben.',
+  ] };
 }

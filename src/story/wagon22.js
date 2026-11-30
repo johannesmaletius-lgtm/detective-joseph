@@ -6,8 +6,9 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTun
 // ============================================================================================
 //
 // DIE RÄTSEL
-//   1. Fahrtenschreiber: Der Papierstreifen der Unglücksnacht. Bei Kilometer 24,7 (Weiche 7, vom
-//      Tunnelfoto) steht die Uhrzeit 23:43 → 2343 öffnet die Luke zum Kohlentender.
+//   1. Fahrtenschreiber: Der Papierstreifen der Unglücksnacht. Darauf stehen nur volle Kilometer mit
+//      Uhrzeit (km 24 = 23:43, km 25 = 23:44), konstant 60 km/h, ein Kästchen = 100 m. Weiche 7 liegt bei
+//      Kilometer 24,7 (Tunnelfoto, Wagen 19 – hier sagt es niemand mehr) → 23:43 und 42 Sekunden → Luke 2343.
 //   2. Im Tender verstecken und durch den Spalt warten, bis es halb zwölf ist. Um 23:30 kommt er
 //      herein, um 23:31 steht er am Pult – beides gilt. Wer zu früh herauskommt, verscheucht ihn; wer zu spät
 //      kommt, verpasst ihn. Dann: nächste Runde, noch einmal.
@@ -25,7 +26,7 @@ export const wagon22 = {
   flags: {},
   startItems: ['flashlight', 'paddle', 'familyPhoto', 'pressPhoto'],
   recap: [
-    'Der Weihnachtszug ist an Weiche 7 abgebogen (Kilometer 24,7). Den Lok-Schlüssel hat der andere Joseph.',
+    'Der Weihnachtszug ist an Weiche 7 abgebogen – das Tunnelfoto aus dem Fotolabor. Den Lok-Schlüssel hat der andere Joseph.',
     'Der Heizer: „Herr Schaffner, Sie kommen doch jede Runde um halb zwölf hier vorbei, mit dem Lok-Schlüssel um den Hals, und gehen nach vorne in die Lok.“',
     'Beweise: das Familienfoto aus der Kapelle, das Pressefoto vom Bahnsteig, Miras Karte.',
     'Der Tunnel: zweiundzwanzig Ticks. Noch drei.',
@@ -110,7 +111,7 @@ async function readStrip(story) {
   if (story.flags.stripRead) return;
   story.flags.stripRead = true;
   await story.say('Der Streifen aus der Weihnachtsnacht. Die Geschwindigkeit bleibt die ganze Zeit oben – niemand hat gebremst.');
-  story.note('Fahrtenschreiber vom 24.12.: Kilometer und Uhrzeit, niemand hat gebremst. (Weiche 7 lag bei Kilometer 24,7.)');
+  story.note('Fahrtenschreiber vom 24.12.: konstant 60 km/h, niemand hat gebremst. Uhrzeiten stehen nur bei den vollen Kilometern.');
 }
 
 async function openHatch(story) {
@@ -118,7 +119,7 @@ async function openHatch(story) {
   if (f.hatchOpen) return hide(story);
   const opened = await tryCode(story, {
     id: 'hatch22', code: HATCH_CODE, style: 'steel',
-    wrong: (s) => (s.flags.stripRead ? 'Falsch. Welche Uhrzeit steht bei Kilometer 24,7?' : 'Falsch. Vier Ziffern – eine Uhrzeit?'),
+    wrong: (s) => (s.flags.stripRead ? 'Falsch. Wann genau war der Zug an Weiche 7?' : 'Falsch. Vier Ziffern – eine Uhrzeit?'),
   });
   if (!opened) return;
   f.hatchOpen = true;
@@ -288,9 +289,9 @@ function currentGoal(story) {
   const f = story.flags;
   if (!f.hatchOpen) {
     return { id: 'hatch', lines: [
-      'Die Luke zum Kohlentender will vier Ziffern. Der Fahrtenschreiber zeigt Kilometer und Uhrzeiten aus jener Nacht.',
-      'Weiche 7 lag bei Kilometer 24,7 (das Tunnelfoto). Welche Uhrzeit steht dort? Den Streifen weiterrollen.',
-      '23:43 → 2343.',
+      'Die Luke zum Kohlentender will vier Ziffern. Der Fahrtenschreiber zeigt Kilometer und Uhrzeiten aus jener Nacht – wann war der Zug an Weiche 7?',
+      'Weiche 7 lag bei Kilometer 24,7 (das Tunnelfoto im Fotolabor). Auf dem Streifen stehen nur volle Kilometer: km 24 um 23:43, km 25 um 23:44.',
+      '60 km/h sind ein Kilometer pro Minute: 24,7 ist 42 Sekunden nach 23:43 – es ist noch 23:43 → 2343.',
     ] };
   }
   if (!f.caught) {

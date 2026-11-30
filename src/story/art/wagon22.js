@@ -6,12 +6,9 @@ import {
 // Kohlentender, die Beweise (Familienfoto, Pressefoto, Miras Karte).
 
 // ---------------------------------------------------------------- Fahrtenschreiber
-// Der Streifen lässt sich abrollen (offset). Kilometer mit Uhrzeit darunter.
-export const MARKS = [
-  { km: '23,9', time: '23:39' }, { km: '24,1', time: '23:40' }, { km: '24,3', time: '23:41' },
-  { km: '24,5', time: '23:42' }, { km: '24,7', time: '23:43' }, { km: '24,9', time: '23:44' },
-  { km: '25,1', time: '23:45' }, { km: '25,3', time: '23:46' },
-];
+// Der Streifen lässt sich abrollen (offset). Nur volle Kilometer mit Uhrzeit darunter; ein Kästchen = 100 m.
+// Konstant 60 km/h (niemand bremst) = ein Kilometer pro Minute → bei 24,7 ist es 23:43 und 42 Sekunden.
+export const MARKS = [20, 21, 22, 23, 24, 25, 26, 27].map((km) => ({ km: String(km), time: `23:${19 + km}` }));
 export const STRIP_SPOTS = [
   { id: 'back', x: 160, y: 560, w: 120, h: 60, label: 'Streifen zurückrollen' },
   { id: 'forward', x: 1000, y: 560, w: 120, h: 60, label: 'Streifen weiterrollen' },
@@ -52,19 +49,19 @@ export function drawStrip(ctx, { offset }) {
   for (const [v, y] of [[100, 228], [80, 252], [60, 300], [40, 348], [20, 396], [0, 444]]) {
     text(ctx, String(v), 206, y + 4, { font: `11px ${PRINT}`, color: 'rgba(150, 60, 50, 0.8)' });
   }
-  // Geschwindigkeit (konstant hoch – niemand bremst)
+  // Geschwindigkeit (konstant 60 km/h – niemand bremst)
   ctx.strokeStyle = '#a8201a';
   ctx.lineWidth = 2.5;
   ctx.beginPath();
   for (let x = 230; x <= 1080; x += 6) {
-    const y = 252 + Math.sin((x + shift) * 0.05) * 3 + Math.sin((x + shift) * 0.21) * 1.2;
+    const y = 300 + Math.sin((x + shift) * 0.05) * 2 + Math.sin((x + shift) * 0.21) * 1;
     if (x === 230) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   }
   ctx.stroke();
-  text(ctx, '80 km/h', 236, 240, { font: `bold 13px ${PRINT}`, color: '#a8201a' });
+  text(ctx, '60 km/h', 236, 290, { font: `bold 13px ${PRINT}`, color: '#a8201a' });
   MARKS.forEach((mark, i) => {
-    const x = 260 + i * step - shift;
+    const x = 320 + i * step - shift; // auf einer dicken Rasterlinie: zehn Kästchen = ein Kilometer
     ctx.strokeStyle = 'rgba(43, 33, 24, 0.7)';
     ctx.lineWidth = 2;
     line(ctx, x, 270, x, 486);
@@ -75,6 +72,7 @@ export function drawStrip(ctx, { offset }) {
     ctx.lineTo(x, 280);
     ctx.fill();
     text(ctx, `km ${mark.km}`, x + 8, 378, { font: `bold 20px ${TYPEWRITER}`, color: '#2b2118' });
+    text(ctx, ',0', x + 8 + ctx.measureText(`km ${mark.km}`).width, 378, { font: `bold 20px ${TYPEWRITER}`, color: 'rgba(43, 33, 24, 0.55)' });
     text(ctx, mark.time, x + 8, 466, { font: `bold 22px ${TYPEWRITER}`, color: '#2b2118' });
   });
   ctx.restore();
@@ -86,6 +84,8 @@ export function drawStrip(ctx, { offset }) {
     ctx.fillStyle = g;
     ctx.fillRect(Math.min(x0, x0 + dir * 50), 180, 50, 320);
   }
+  // Legende des Schreibers
+  text(ctx, 'Weg: 1 Kästchen = 100 m', 1080, 520, { font: `bold 14px ${PRINT}`, color: '#e8dcc0', align: 'right' });
   // Schreibstift oben rechts
   ctx.strokeStyle = '#8a6a2a';
   ctx.lineWidth = 6;

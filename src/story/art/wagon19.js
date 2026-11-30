@@ -72,29 +72,65 @@ function center(points) {
 
 // ---------------------------------------------------------------- Kameratasche
 export function drawExposureTable(ctx) {
-  sheet(ctx, 300, 90, 680, 520, {
-    color: '#e9e2cc',
-    inner: (c) => {
-      text(c, 'Belichtungstabelle', 340, 52, { font: `bold 28px ${SERIF}`, align: 'center' });
-      text(c, '(Film 100 ASA)', 340, 82, { font: `italic 18px ${SERIF}`, align: 'center' });
-      const rows = [
-        ['Licht', 'Blende', 'Zeit'],
-        ['pralle Sonne', '16', '1/250 s'],
-        ['bewölkt', '8', '1/125 s'],
-        ['Abend, Laterne', '4', '1/30 s'],
-        ['fast kein Licht', '2', '1/15 s'],
-      ];
-      rows.forEach((row, i) => {
-        const y = 140 + i * 56;
-        row.forEach((cell, j) => text(c, cell, [60, 330, 490][j], y, { font: `${i ? '' : 'bold '}24px ${TYPEWRITER}` }));
-        c.strokeStyle = 'rgba(43, 33, 24, 0.3)';
-        c.lineWidth = 1;
-        line(c, 40, y + 18, 640, y + 18);
-      });
-      text(c, 'Schloss: Blende, dann Zeit (ohne „1/“)', 60, 440, { font: `italic 18px ${SERIF}`, color: RED });
-      text(c, 'Letzte Aufnahme: Tunnel, fast kein Licht.  – der Bordfotograf', 60, 480, { font: `20px ${HAND}`, color: BLUE_INK });
-    },
+  // Die untere rechte Ecke ist abgerissen: Für „fast kein Licht“ fehlen Blende und Zeit –
+  // man muss die Reihe fortsetzen (Blende halbiert sich, die Zeit verdoppelt sich) → 2 und 1/30.
+  const x0 = 300, y0 = 90, w = 680;
+  const edge = [[680, 344], [610, 352], [548, 340], [486, 358], [420, 346], [352, 362], [318, 352], [300, 392], [312, 430], [282, 468], [298, 500], [268, 520]];
+  const outline = () => {
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(w, 0);
+    edge.forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.lineTo(0, 520);
+    ctx.closePath();
+  };
+  ctx.save();
+  ctx.translate(x0, y0);
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 8;
+  const paper = ctx.createLinearGradient(0, 0, w, 520);
+  paper.addColorStop(0, '#e9e2cc');
+  paper.addColorStop(1, '#ddc999');
+  ctx.fillStyle = paper;
+  outline();
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  // ausgefranste Papierfasern an der Rissstelle
+  ctx.strokeStyle = 'rgba(250, 244, 226, 0.9)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  edge.forEach(([x, y], i) => (i ? ctx.lineTo(x - 2, y - 2) : ctx.moveTo(x - 2, y - 2)));
+  ctx.stroke();
+  ctx.save();
+  outline();
+  ctx.clip();
+  text(ctx, 'Belichtungstabelle', 340, 52, { font: `bold 28px ${SERIF}`, align: 'center' });
+  text(ctx, '(Film 100 ASA)', 340, 80, { font: `italic 18px ${SERIF}`, align: 'center' });
+  text(ctx, 'Schloss: Blende, dann Zeit (ohne „1/“)', 340, 112, { font: `italic 18px ${SERIF}`, color: RED, align: 'center' });
+  const rows = [
+    ['Licht', 'Blende', 'Zeit'],
+    ['pralle Sonne', '16', '1/250 s'],
+    ['bewölkt', '8', '1/125 s'],
+    ['Abend, Laterne', '4', '1/60 s'],
+    ['fast kein Licht', '', ''],
+  ];
+  rows.forEach((row, i) => {
+    const y = 164 + i * 52;
+    row.forEach((cell, j) => text(ctx, cell, [60, 330, 490][j], y, { font: `${i ? '' : 'bold '}24px ${TYPEWRITER}` }));
+    ctx.strokeStyle = 'rgba(43, 33, 24, 0.3)';
+    ctx.lineWidth = 1;
+    line(ctx, 40, y + 18, 640, y + 18);
   });
+  // senkrechte Spaltenlinien – sie laufen bis an den Riss
+  ctx.strokeStyle = 'rgba(43, 33, 24, 0.22)';
+  line(ctx, 310, 140, 310, 400);
+  line(ctx, 470, 140, 470, 400);
+  text(ctx, 'Letzte Aufnahme:', 40, 430, { font: `20px ${HAND}`, color: BLUE_INK });
+  text(ctx, 'Tunnel, fast kein Licht.', 40, 458, { font: `20px ${HAND}`, color: BLUE_INK });
+  text(ctx, '– der Bordfotograf', 60, 494, { font: `18px ${HAND}`, color: BLUE_INK });
+  ctx.restore();
+  ctx.restore();
 }
 
 // ---------------------------------------------------------------- Chemie
@@ -793,5 +829,5 @@ export function drawEnlargement(ctx) {
   ctx.rotate(-0.04);
   text(ctx, '24,7', 0, 0, { font: `bold 22px ${SERIF}`, color: '#1a1a1a', align: 'center' });
   ctx.restore();
-  text(ctx, 'Letztes Bild des Films · Weiche 7', 640, 700, { font: `italic 16px ${SERIF}`, color: '#bbb', align: 'center' });
+  text(ctx, 'Letztes Bild des Films · Weiche 7', 640, 34, { font: `italic 16px ${SERIF}`, color: '#bbb', align: 'center' });
 }
