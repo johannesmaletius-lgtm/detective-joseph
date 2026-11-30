@@ -12,7 +12,7 @@
 export const TUTORIAL_WAGON1 = [
   {
     text: 'Klicke auf den Boden – Joseph läuft dorthin. Doppelklick: Er rennt.',
-    done: (story) => story.happened('walked'),
+    done: (story) => story.happened('walked') || story.happened('used'), // auch, wenn Joseph zu etwas hinläuft
   },
   {
     text: 'Bewege die Maus durchs Abteil. Wo sich der Zeiger verändert, gibt es etwas zu entdecken – der Name steht daneben.',

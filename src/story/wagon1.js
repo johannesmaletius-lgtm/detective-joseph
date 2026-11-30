@@ -43,11 +43,28 @@ import { hintFor, nextLine, nextPreview } from './wagonCommon.js';
 // Eine Reaktion ist ein Satz, eine Liste von Sätzen oder eine Funktion (story) => { … }.
 // Die Befehle für Funktionen (say, note, give, …) erklärt src/story/story.js.
 
-const NUMBERS = ['null', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'];
 const FIRST_TUNNEL_IN = 60; // Fahrsekunden in der Runde beim Start: der erste Tunnel kommt nach gut einer Minute
 const TUNNEL_DIGIT = 9;     // die Ziffer an der Tunnelwand (Kamerabild, steht auf dem Kopf)
 const PIECES = 6;           // in so viele Fetzen ist der Fahrplan zerrissen (siehe src/puzzles/jigsaw.js)
 const LOCK_SYMBOLS = ['tunnel', 'lanternLeft', 'lanternRight', 'tower'];
+
+// Sätze mit den Zahlen dieses Wagens – ausgeschrieben, damit sie vertont werden können (tools/joseph-dialogue-lines.mjs).
+// Sie passen zu den Laternen der Strecke (7 links, 8 rechts, siehe trainCompartment.js), zum Turmsignal (3 = kurz, kurz,
+// kurz, lang, lang) und zu den Strichen im Bild scratches.png. Ändert sich dort etwas, auch hier ändern.
+const TOWER_LINE = 'Kurz, kurz, kurz, lang, lang. Immer dasselbe Zeichen.';
+const SCRATCH_LINES = [
+  'Sieben Striche, ein Pfeil nach links. Acht Striche, ein Pfeil nach rechts.',
+  'Die Laternen: sieben links, acht rechts. Zwei Zeichen vom Türschloss.',
+];
+const DOOR_LINE = 'Tunnel neun. Sieben Laternen links, acht rechts. Und der Turm sagt: drei.';
+const PIECES_MISSING = [
+  null, // ohne Fetzen gibt es nichts zusammenzusetzen
+  'Da fehlen noch Stücke. Ich habe erst eins von sechs.',
+  'Da fehlen noch Stücke. Ich habe erst zwei von sechs.',
+  'Da fehlen noch Stücke. Ich habe erst drei von sechs.',
+  'Da fehlen noch Stücke. Ich habe erst vier von sechs.',
+  'Da fehlen noch Stücke. Ich habe erst fünf von sechs.',
+];
 
 const feed = new CameraFeed({ digit: TUNNEL_DIGIT, upsideDown: true }); // das Bild der Tunnelkamera
 
@@ -431,12 +448,6 @@ function tunnelsSince(story, flag) {
   return tunnels(story) + 1 - story.flags[flag];
 }
 
-// "sieben" / "Sieben"
-function word(count, capital = false) {
-  const text = NUMBERS[count] ?? String(count);
-  return capital ? text[0].toUpperCase() + text.slice(1) : text;
-}
-
 // Das Turmsignal (siehe blink.morse in src/scene/trainCompartment.js)
 function towerSignal(story) {
   return story.scene.outside.signals.tower;
@@ -499,8 +510,7 @@ async function tryLock(story) {
 async function openDoor(story) {
   await story.cutscene(async () => {
     story.flags.doorOpen = true;
-    const left = story.motion.lanternCount('left'), right = story.motion.lanternCount('right');
-    await story.say(`Tunnel ${word(TUNNEL_DIGIT)}. ${word(left, true)} Laternen links, ${word(right)} rechts. Und der Turm sagt: ${word(Number(towerSignal(story).digits))}.`);
+    await story.say(DOOR_LINE);
     await story.say('Ich hab mir den Weg selbst hinterlassen. Ich war also wirklich schon einmal hier …');
     story.sound('door');
     await story.wait(1);
@@ -563,7 +573,7 @@ async function openJigsaw(story) {
   story.sound('paper');
   const complete = await story.view('jigsaw', { count: story.flags.pieces });
   if (!complete) {
-    if (story.flags.pieces < PIECES && !inTunnel(story)) await story.say(`Da fehlen noch Stücke. Ich habe erst ${word(story.flags.pieces)} von ${word(PIECES)}.`);
+    if (story.flags.pieces < PIECES && !inTunnel(story)) await story.say(PIECES_MISSING[story.flags.pieces]);
     return;
   }
   if (story.flags.jigsawDone) return;
@@ -659,7 +669,7 @@ async function watchTower(story) {
   story.flags.towerSeen = true;
   const marks = signal.flashes.map((flash) => (flash.long ? 'lang' : 'kurz'));
   story.note(`Turmlicht durchs Fernglas: ${marks.join(' – ')}. Dann eine Pause, dann wieder von vorn.`);
-  await story.say(`${marks.join(', ')}. Immer dasselbe Zeichen.`.replace(/^./, (letter) => letter.toUpperCase()));
+  await story.say(TOWER_LINE);
   await story.say(story.flags.jigsawDone
     ? 'Das kann ich auf der Signaltafel nachschlagen.'
     : 'Das ist ein Signal. Aber ohne Tabelle kann ich es nicht lesen.');
@@ -782,12 +792,12 @@ async function openCover(story) {
 async function readScratches(story) {
   const left = story.motion.lanternCount('left'), right = story.motion.lanternCount('right');
   await story.say('Kratzer im Holz. Frisch – im Lampenlicht sieht man sie gar nicht.');
-  await story.say(`${word(left, true)} Striche, ein Pfeil nach links. ${word(right, true)} Striche, ein Pfeil nach rechts.`);
+  await story.say(SCRATCH_LINES[0]);
   if (!story.flags.seenScratches) {
     story.flags.seenScratches = true;
     story.note(`In die Tür geritzt: ${left} Striche mit Pfeil nach links, ${right} Striche mit Pfeil nach rechts. Die Laternen!`);
   }
-  await story.say(`Die Laternen: ${word(left)} links, ${word(right)} rechts. Zwei Zeichen vom Türschloss.`);
+  await story.say(SCRATCH_LINES[1]);
   if (story.has('knife')) await story.say('Und die Spitze meines Messers ist stumpf … Das hab ich selbst geritzt.');
 }
 
@@ -816,7 +826,9 @@ async function firstTunnel(story) {
     await story.wait(0.3);
     await story.say('Was …?! Das Licht!');
     story.sound('footsteps');
+    const backingOff = stepAwayFromScreen(story);
     await story.wait(2.2);
+    await backingOff;
     story.sound('latch');
   });
   story.sound('tv');
@@ -826,6 +838,15 @@ async function firstTunnel(story) {
   await skull;
   story.flags.sawSkull = true;
   story.note('Im Tunnel ging das Licht aus. Jemand ist im Dunkeln an mir vorbei, Richtung Tür. Und auf dem Bildschirm: ein Totenkopf.');
+}
+
+// Steht Joseph vor dem Bildschirm, würde sein Kopf den Totenkopf verdecken: Er weicht erschrocken einen Schritt zurück
+// und sieht dann zum Bildschirm hin.
+async function stepAwayFromScreen(story) {
+  const { x, y } = story.player;
+  if (x < 690 || x > 960 || y > 480) return;
+  await story.walkTo(680, 488);
+  story.faceToward({ x: 846, y: 205 });
 }
 
 // Eine kurze Szene nach dem Tunnel: Sie wartet, bis Joseph wirklich nichts mehr tut (nicht läuft,
