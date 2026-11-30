@@ -1,4 +1,4 @@
-import { CUP_X, GLASS_X, POISON_GLASS, SEAT_SLOTS, drawBill, drawMenu, drawNameCard, drawSeatingPlan, drawTray } from './art/wagon4.js';
+import { BILL_SPOT, CUP_X, GLASS_BASE, GLASS_X, POISON_GLASS, drawRegister, registerSpots, SEAT_SLOTS, drawBill, drawMenu, drawNameCard, drawSeatingPlan, drawTray } from './art/wagon4.js';
 import { finishWagon, hintFor, inTunnel, skipIntro, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
 
 // ============================================================================================
@@ -89,7 +89,7 @@ export const wagon4 = {
 
     register: {
       look: async (story) => {
-        await story.say('Eine prächtige Registrierkasse aus Messing. Drei Zahlenrädchen, eine Kurbel.');
+        await story.say('Eine prächtige Registrierkasse aus Messing. Drei Reihen Tasten, eine Kurbel.');
         if (story.flags.registerOpen) await story.say('Die Kasse stimmt. Die Tür ist entriegelt.');
         else if (story.flags.heardRegisterRule) await story.say('„Die Tür geht erst auf, wenn die Kasse stimmt“, sagt Bruno.');
       },
@@ -380,14 +380,14 @@ async function openTray(story) {
   if (inTunnel(story)) return story.say('Im Dunkeln stoße ich nur die Gläser um.');
   const f = story.flags;
   const spots = () => [
-    ...GLASS_X.map((x, i) => (i === POISON && f.glassTaken && !f.glassBack ? null : { id: `glass${i}`, x: x - 46, y: 290, w: 92, h: 190, label: `Glas ${i + 1}` })).filter(Boolean),
-    ...CUP_X.map((x, i) => ({ id: `cup${i}`, x: x - 44, y: 400, w: 96, h: 90, label: 'Kakao' })),
-    ...(f.seatingDone && !f.billTaken ? [{ id: 'bill', x: 640, y: 470, w: 100, h: 50, label: 'Rechnung' }] : []),
+    ...GLASS_X.map((x, i) => (i === POISON && f.glassTaken && !f.glassBack ? null : { id: `glass${i}`, x: x - 46, y: GLASS_BASE - 184, w: 92, h: 190, label: `Glas ${i + 1}` })).filter(Boolean),
+    ...CUP_X.map((x, i) => ({ id: `cup${i}`, x: x - 50, y: 470 + i * 6, w: 104, h: 96, label: 'Kakao' })),
+    ...(f.seatingDone && !f.billTaken ? [{ id: 'bill', ...BILL_SPOT, label: 'Rechnung' }] : []),
   ];
   await story.view('picture', {
     draw: (ctx) => drawTray(ctx, { taken: f.glassTaken && !f.glassBack, bill: f.seatingDone && !f.billTaken }),
     spots,
-    area: { x: 120, y: 150, w: 1040, h: 470 },
+    area: { x: 40, y: 40, w: 1200, h: 650 },
     help: 'Klicken: an einem Glas riechen oder es nehmen  ·  Rechtsklick: zurück',
     onClick: (spot, view) => clickTray(story, spot, view),
   });
@@ -502,28 +502,61 @@ async function readBill(story) {
 
 async function useRegister(story) {
   if (story.flags.registerOpen) return story.say('Die Kasse stimmt schon. Die Tür ist offen.');
-  if (inTunnel(story)) return story.say('Im Dunkeln sehe ich die Rädchen nicht.');
+  if (inTunnel(story)) return story.say('Im Dunkeln sehe ich die Tasten nicht.');
+  const f = story.flags;
+  f.registerDigits ??= [0, 0, 0];
   let tries = 0;
-  const opened = await story.codeLock({
-    id: 'register',
-    digits: 3,
-    check: (code) => {
+  const opened = await story.view('picture', {
+    state: { digits: f.registerDigits, crank: 0, turning: 0, shake: 0, drawer: 0 },
+    draw: (ctx, view) => drawRegister(ctx, view.state, story.scene.background),
+    spots: registerSpots(),
+    update: (dt, view) => {
+      const s = view.state;
+      s.shake = Math.max(0, s.shake - dt * 2.5);
+      if (s.turning > 0) {
+        s.crank = Math.min(1, s.crank + dt * 1.6);
+        if (s.crank >= 1) s.turning = 0;
+      }
+      if (s.opening) s.drawer = Math.min(1, s.drawer + dt * 4);
+    },
+    help: 'Tasten: Betrag einstellen  ·  Kurbel: abrechnen  ·  Rechtsklick: zurück',
+    opaque: true,
+    onClick: async (spot, view) => {
+      const s = view.state;
+      if (s.opening) return;
+      if (spot.id.startsWith('key')) {
+        const row = Number(spot.id[3]), digit = Number(spot.id[4]);
+        s.digits[row] = digit;
+        story.sound('click');
+        return;
+      }
+      // Kurbel: einmal herumdrehen, dann zeigt sich, ob die Kasse stimmt
+      s.crank = 0;
+      s.turning = 1;
+      story.sound('wheel');
+      await story.wait(0.65);
       tries += 1;
-      return code === REGISTER_CODE;
+      if (s.digits.join('') === REGISTER_CODE) {
+        s.opening = true;
+        story.sound('register');
+        await story.wait(1.1);
+        view.close(true);
+      } else {
+        s.shake = 1;
+        story.sound('wrong');
+      }
     },
   });
   if (opened) {
-    story.flags.registerOpen = true;
-    story.sound('register');
-    await story.wait(0.8);
+    f.registerOpen = true;
+    await story.wait(0.3);
     story.sound('unlock');
     await story.speakAs('bruno', 'Hundertzweiundzwanzig Mark! Die Kasse stimmt! Hören Sie? Die Tür ist auf.');
     story.note('Die Kasse stimmt: 122 Mark. Die Tür nach vorne ist entriegelt.');
     return;
   }
   if (tries === 0 || inTunnel(story)) return;
-  story.sound('wrong');
-  await story.speakAs('bruno', story.flags.billRead ? 'Falsch! Rechnen Sie noch mal nach – für jeden Gast!' : 'Was tippen Sie da? Erst die Rechnung, dann die Kasse!');
+  await story.speakAs('bruno', f.billRead ? 'Falsch! Rechnen Sie noch mal nach – für jeden Gast!' : 'Was tippen Sie da? Erst die Rechnung, dann die Kasse!');
 }
 
 async function tryDoor(story) {
