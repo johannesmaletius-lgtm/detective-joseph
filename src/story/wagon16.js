@@ -294,7 +294,7 @@ async function tryDoor(story) {
   const opened = await tryCode(story, {
     id: 'door16',
     code: DOOR_CODE,
-    dark: 'Im Dunkeln sehe ich die Tasten nicht.',
+    dark: 'Im Dunkeln sehe ich die Rädchen nicht.',
     wrong: (s) => (s.flags.messageHeard ? 'Falsch. Die vier Morsezeichen vom Ende des Funkspruchs …' : 'Falsch. Vier Ziffern …'),
   });
   if (!opened) return;

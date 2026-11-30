@@ -332,7 +332,7 @@ async function tryDoor(story) {
   const opened = await tryCode(story, {
     id: 'door15',
     code: DOOR_CODE,
-    dark: 'Im Dunkeln sehe ich die Tasten nicht.',
+    dark: 'Im Dunkeln sehe ich die Rädchen nicht.',
     wrong: (s) => (s.flags.backSeen ? 'Falsch. Miras Geburtstag … Tag und Monat, vier Ziffern.' : 'Falsch. Vier Ziffern …'),
   });
   if (!opened) return;

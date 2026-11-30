@@ -700,9 +700,6 @@ export function drawBill(ctx) {
         'Für jeden: Suppe, Braten, Pudding.',
         'Für jeden ein Getränk:',
         'Wein – oder Kakao (siehe Karte!).',
-        '',
-        'Gläser: von hinten nach vorne,',
-        'erst links, dann rechts.',
       ];
       lines.forEach((value, i) => text(c, value, 34, 108 + i * 34, { font: `22px ${HAND}` }));
       text(c, 'Summe:', 34, 492, { font: `bold 26px ${HAND}` });

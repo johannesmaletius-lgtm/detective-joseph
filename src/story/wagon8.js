@@ -109,7 +109,7 @@ export const wagon8 = {
     },
 
     door: {
-      look: 'Die Tür nach vorne. Ein Tastenfeld mit vier Ziffern.',
+      look: 'Die Tür nach vorne. Ein Zahlenschloss mit vier Rädchen.',
       use: (story) => tryDoor(story),
     },
     panel: { look: 'Schalter und Lämpchen. „Saallicht“, „Vorhang“, „Ton“.' },
@@ -384,7 +384,7 @@ async function lookScreen(story) {
 // ============================================================================================
 
 async function tryDoor(story) {
-  if (inTunnel(story)) return story.say('Im Dunkeln sehe ich die Tasten nicht.');
+  if (inTunnel(story)) return story.say('Im Dunkeln sehe ich die Rädchen nicht.');
   let tries = 0;
   const opened = await story.codeLock({
     id: 'door8',

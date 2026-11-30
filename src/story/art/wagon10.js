@@ -747,8 +747,65 @@ function dial(ctx, cx, cy, labels, index, title) {
 }
 
 // Lämpchen im Wagen, sobald Strom da ist
+// Ohne Strom: Das Hintergrundbild zeigt fünf Sicherungen im Kasten – die malen wir weg (leere Fassungen).
 export function drawPower(ctx, on, time) {
-  if (!on) return;
+  if (!on) {
+    drawEmptyFuseBox(ctx);
+    return;
+  }
   glow(ctx, 846, 204, 60, '120, 255, 150', 0.25 + 0.05 * Math.sin(time * 5));
   glow(ctx, 1000, 300, 30, '255, 200, 90', 0.4);
+}
+
+// Der offene Kasten links im Wagen, ohne Sicherungen: dunkle Rückwand, je Reihe zwei leere Messingklemmen
+const BOX_INNER = { x: 104, y: 271, w: 87, h: 180 };
+const BOX_ROWS = [297, 332, 367, 401, 434];
+function drawEmptyFuseBox(ctx) {
+  const { x, y, w, h } = BOX_INNER;
+  ctx.save();
+  const back = ctx.createLinearGradient(x, y, x + w, y + h);
+  back.addColorStop(0, '#120e0b');
+  back.addColorStop(1, '#2a2119');
+  ctx.fillStyle = back;
+  rrect(ctx, x, y, w, h, 4);
+  ctx.fill();
+  // Schatten vom Rahmen oben und links
+  const shade = ctx.createLinearGradient(x, y, x + 14, y + 14);
+  shade.addColorStop(0, 'rgba(0, 0, 0, 0.6)');
+  shade.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(x, y, w, 14);
+  ctx.fillRect(x, y, 10, h);
+  grain(ctx, x, y, w, h, { seed: 7, count: 160, alpha: 0.1, light: true });
+  ctx.lineJoin = 'round';
+  for (const cy of BOX_ROWS) {
+    // schmale Porzellanleiste, halb im Schatten – darauf liegt nichts mehr
+    ctx.fillStyle = '#7d7466';
+    rrect(ctx, x + 12, cy - 3, w - 24, 7, 3);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(10, 6, 3, 0.9)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 245, 220, 0.25)';
+    ctx.fillRect(x + 14, cy - 2, w - 28, 1.5);
+    // zwei leere, aufgebogene Federklemmen aus Messing (ein Spalt in der Mitte)
+    for (const cx of [x + 17, x + w - 17]) {
+      for (const dx of [-4, 4]) {
+        ctx.fillStyle = '#b8862f';
+        ctx.beginPath();
+        ctx.moveTo(cx + dx - 2, cy + 3);
+        ctx.lineTo(cx + dx * 1.6 - 2, cy - 11);
+        ctx.lineTo(cx + dx * 1.6 + 2, cy - 11);
+        ctx.lineTo(cx + dx + 2, cy + 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#2a1a08';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+    }
+    // Kabelschraube in der Mitte
+    screw(ctx, x + w / 2, cy, 2.5);
+  }
+  ctx.restore();
 }

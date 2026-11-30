@@ -660,7 +660,9 @@ export const FOCUS_SPOTS = [
 export function blurAmount({ a, b }) {
   const da = Math.min(Math.abs(a - FOCUS_TARGET.a), 8 - Math.abs(a - FOCUS_TARGET.a));
   const db = Math.min(Math.abs(b - FOCUS_TARGET.b), 8 - Math.abs(b - FOCUS_TARGET.b));
-  return da + db;
+  // Das Objektiv (großes Rad) zählt doppelt: So wird das Bild auf dem richtigen Weg (erst groß, dann klein)
+  // mit jedem Klick schärfer – auch während das große Rad das kleine mitdreht.
+  return 2 * da + db;
 }
 
 let blurCanvas = null;
@@ -672,7 +674,7 @@ export function drawBlurred(ctx, image, x, y, w, h, amount) {
     return;
   }
   blurCanvas ??= document.createElement('canvas');
-  const factor = 1 + amount * 2.2;
+  const factor = 1 + amount * 1.5;
   blurCanvas.width = Math.max(4, Math.round(w / factor));
   blurCanvas.height = Math.max(3, Math.round(h / factor));
   const small = blurCanvas.getContext('2d');

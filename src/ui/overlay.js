@@ -224,13 +224,16 @@ function drawEnd(ctx, { title, lines, preview, age }) {
   ctx.fillText(title, 640, top);
   ctx.font = FONTS.subtitle;
   ctx.fillStyle = '#c9b48f';
-  lines.forEach((line, i) => ctx.fillText(line, 640, top + 80 + i * 42));
-  if (preview) drawPreview(ctx, preview, age, top + 80 + lines.length * 42);
+  // lange Zeilen umbrechen statt am Bildrand abschneiden
+  const rows = lines.flatMap((line) => wrapText(ctx, line, 1120));
+  const gap = preview && rows.length > 3 ? 36 : 42;
+  rows.forEach((line, i) => ctx.fillText(line, 640, top + 80 + i * gap));
+  if (preview) drawPreview(ctx, preview, age, top + 80 + rows.length * gap);
 }
 
 // Vorschau auf den nächsten Wagen: ein dunkler Ausschnitt, der langsam aus dem Schwarz auftaucht und ein wenig wandert
 function drawPreview(ctx, { canvas, text, label }, age, below) {
-  const w = 640, h = 240, x = 320, y = Math.max(below + 10, 330);
+  const w = 640, h = 240, x = 320, y = Math.min(Math.max(below + 10, 330), 390);
   const show = Math.min(1, Math.max(0, (age - 0.5) / 2.5));
   const drift = Math.sin(age * 0.25) * 0.5 + 0.5;
   const zoom = 1.08;

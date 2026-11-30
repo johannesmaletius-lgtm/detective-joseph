@@ -216,6 +216,12 @@ function stackedAway(piles) {
   return piles[1].length === 4 || piles[2].length === 4;
 }
 
+// Genau die Hälfte des richtigen Wegs: der zweitgrößte Koffer allein auf einem Feld, die drei kleinen
+// geordnet auf dem anderen – da soll Joseph nicht „Durcheinander“ rufen.
+function halfway(piles) {
+  return [1, 2].some((i) => piles[i].length === 1 && piles[i][0] === 4 && piles[3 - i].join() === '3,2,1');
+}
+
 async function restack(story) {
   const f = story.flags;
   if (f.caseFree) return story.say('Den untersten Koffer habe ich schon.');
@@ -275,7 +281,7 @@ async function restack(story) {
       if (stackedAway(s.piles)) {
         await story.wait(0.4);
         view.close(true);
-      } else if (!f.messNoted) {
+      } else if (!f.messNoted && !halfway(s.piles)) {
         f.messNoted = true;
         await story.say('Der unterste ist frei … aber so ein Durcheinander? Die Akte sagt: die vier anderen ordentlich auf EIN Feld.');
       }

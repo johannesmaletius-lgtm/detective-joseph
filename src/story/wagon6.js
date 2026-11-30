@@ -87,7 +87,7 @@ export const wagon6 = {
       },
     },
     door: {
-      look: (story) => story.say(story.flags.flapOpen ? 'Die Tür nach vorne. Ein Tastenfeld mit vier Ziffern.' : 'Die Tür nach vorne – hinter dem Tresen. Ohne die Klappe komme ich nicht hin.'),
+      look: (story) => story.say(story.flags.flapOpen ? 'Die Tür nach vorne. Ein Zahlenschloss mit vier Rädchen.' : 'Die Tür nach vorne – hinter dem Tresen. Ohne die Klappe komme ich nicht hin.'),
       use: (story) => tryDoor(story),
     },
     keypads: { look: 'Schalttafeln mit Knöpfen. Die Beschriftung ist abgegriffen.' },
@@ -135,7 +135,8 @@ export const wagon6 = {
       story.note(`Im Tunnel sprang der Deckel der Taschenuhr auf (sie stand auf 12 Uhr). Innen eingraviert: „Tür – ${DOOR_CODE.split('').join(' ')}“.`);
     } else if (!f.watchSet && !f.watchTunnelHint) {
       f.watchTunnelHint = true;
-      await story.say('Die Taschenuhr tickt kurz – und steht wieder. Sie steht wohl auf der falschen Zeit.');
+      await story.say('Die Taschenuhr leuchtet im Dunkeln. Beide Zeiger zittern nach oben, ganz nach oben … und fallen zurück. Sie steht wohl auf der falschen Zeit.');
+      story.note('Im Tunnel zitterten die Zeiger der Taschenuhr ganz nach oben – und fielen zurück. Sie steht auf der falschen Zeit.');
     }
   },
 };
@@ -354,7 +355,7 @@ async function openWatch(story) {
 async function tryDoor(story) {
   const f = story.flags;
   if (!f.flapOpen) return story.say('Die Tür ist hinter dem Tresen. Erst muss die Klappe auf.');
-  if (inTunnel(story)) return story.say('Im Dunkeln sehe ich die Tasten nicht.');
+  if (inTunnel(story)) return story.say('Im Dunkeln sehe ich die Rädchen nicht.');
   let tries = 0;
   const opened = await story.codeLock({
     id: 'door6',
@@ -413,7 +414,7 @@ function currentGoal(story) {
     if (!f.watchSet) {
       return { id: 'watch', lines: [
         '„Stell mich auf die Tunnelzeit.“ Welche Uhrzeit ist im Tunnel?',
-        'Im ersten Abteil zeigte das Kamerabild aus dem Tunnel eine Uhr, die stillstand: 00:00:00.',
+        'Im Tunnel zittern die Zeiger der Taschenuhr ganz nach oben. Und im ersten Abteil stand die Uhr auf dem Kamerabild aus dem Tunnel still: 00:00:00.',
         'Rechtsklick auf die Taschenuhr, dann an den Rädern drehen, bis sie genau 12 Uhr zeigt.',
       ] };
     }

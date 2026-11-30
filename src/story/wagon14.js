@@ -242,7 +242,7 @@ async function readNewspaper(story) {
 // ============================================================================================
 
 async function tryDoor(story) {
-  if (inTunnel(story)) return story.say('Im Dunkeln sehe ich die Tasten nicht.');
+  if (inTunnel(story)) return story.say('Im Dunkeln sehe ich die Rädchen nicht.');
   let last = null;
   const opened = await story.codeLock({
     id: 'door14',
