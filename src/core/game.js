@@ -85,7 +85,7 @@ export class Game {
     this.lastTime = 0;
 
     // Wagenübersicht und Spielstand
-    this.calendar = new Calendar();
+    this.calendar = new Calendar(this.voices);
     this.save = new SaveGame();
     this.door = null;     // Tür, die gerade gespielt wird
     this.finished = null; // beendet den laufenden Wagen (setzt playDoor)
@@ -491,6 +491,7 @@ export class Game {
     }
     if (this.inCalendar) {
       if (key === KEYS.toggleSound) this.sound.toggleMute();
+      else if (this.calendar.einstieg.isOpen) this.calendar.einstieg.handleKey(key);
       return;
     }
     if (key === KEYS.toggleDebug && DEBUG_ALLOWED) this.debug.toggle();

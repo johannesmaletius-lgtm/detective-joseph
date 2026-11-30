@@ -1,5 +1,6 @@
 import { DOORS, dateText, daysUntil, isUnlocked, previousMissing } from './doors.js';
 import { COLORS, FONTS, outlinedText, roundedRect } from '../ui/text.js';
+import { Einstieg, BUTTON as EINSTIEG_BUTTON, drawButton as drawEinstiegButton } from './einstieg.js';
 
 // Die Wagenübersicht von Detective Joseph: Die Ringbahn von oben – 24 Wagen auf einem Gleiskreis, in der Mitte der Turm.
 // Jeder Wagen ist eine Tür. Gesperrte Wagen sind dunkel, offene leuchten, geschaffte tragen einen Stern.
@@ -12,7 +13,8 @@ const HIT_RADIUS = 40;
 const RESET = { x: 1080, y: 672, width: 180, height: 32 };
 
 export class Calendar {
-  constructor() {
+  constructor(voices) {
+    this.einstieg = new Einstieg(voices); // Knopf „Einstieg“ in der Mitte: Joseph erklärt das Spiel
     this.isOpen = false;
     this.age = 0;
     this.hovered = null;   // Tür unter der Maus
@@ -34,6 +36,7 @@ export class Calendar {
     this.isOpen = true;
     this.message = null;
     this.resetArmed = 0;
+    this.einstieg.close();
     return new Promise((resolve) => {
       this.resolve = resolve;
     });
@@ -65,7 +68,9 @@ export class Calendar {
         flake.x = Math.random() * 1280;
       }
     }
-    this.hovered = mouse.inside ? this.doorAt(mouse) : null;
+    this.einstieg.update(dt);
+    this.onButton = !this.einstieg.isOpen && mouse.inside && inside(mouse, EINSTIEG_BUTTON);
+    this.hovered = mouse.inside && !this.einstieg.isOpen && !this.onButton ? this.doorAt(mouse) : null;
   }
 
   doorAt(point) {
@@ -82,6 +87,8 @@ export class Calendar {
 
   // Text neben dem Mauszeiger
   get label() {
+    if (this.einstieg.isOpen) return '';
+    if (this.onButton) return 'Joseph erklärt, wie alles funktioniert';
     if (this.test && inside(this.mouse ?? { x: -1, y: -1 }, RESET)) return '';
     const door = this.hovered;
     if (!door) return '';
@@ -94,6 +101,11 @@ export class Calendar {
 
   handleClick(point) {
     this.mouse = point;
+    if (this.einstieg.isOpen) return this.einstieg.handleClick(point);
+    if (inside(point, EINSTIEG_BUTTON)) {
+      this.message = null;
+      return this.einstieg.open();
+    }
     if (this.test && inside(point, RESET)) {
       if (this.resetArmed > 0) {
         this.save.reset();
@@ -138,6 +150,7 @@ export class Calendar {
     }
     drawSnow(ctx, this.snow);
     if (this.test) this.drawTestBar(ctx, mouse);
+    this.einstieg.draw(ctx);
   }
 
   drawWagon(ctx, { door, x, y, angle, scale }) {
@@ -239,19 +252,21 @@ export class Calendar {
     ctx.fillStyle = '#e8d6ad';
     ctx.fillText(this.statusText(), 640, 372);
 
+    drawEinstiegButton(ctx, this.onButton, this.age);
+
     if (this.message) {
       ctx.save();
       ctx.globalAlpha = Math.min(1, this.message.age / 0.2, (4 - this.message.age) / 0.5);
       ctx.font = FONTS.speech;
       const width = ctx.measureText(this.message.text).width + 40;
       ctx.fillStyle = 'rgba(20, 12, 7, 0.88)';
-      roundedRect(ctx, 640 - width / 2, 536, width, 44, 10);
+      roundedRect(ctx, 640 - width / 2, 588, width, 44, 10);
       ctx.fill();
       ctx.strokeStyle = 'rgba(217, 164, 65, 0.8)';
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.fillStyle = COLORS.joseph;
-      ctx.fillText(this.message.text, 640, 559);
+      ctx.fillText(this.message.text, 640, 611);
       ctx.restore();
     }
   }
@@ -260,7 +275,7 @@ export class Calendar {
     const done = this.save.doneCount;
     if (done === 24) return 'Alle 24 Wagen geschafft. Frohe Weihnachten!';
     const current = this.current;
-    if (current) return current === 1 && done === 0 ? 'Steig ein: Klick auf Wagen 1.' : `Heute wartet Wagen ${current} auf dich.`;
+    if (current) return current === 1 && done === 0 ? 'Neu hier? Erst „Einstieg“ – dann Klick auf Wagen 1.' : `Heute wartet Wagen ${current} auf dich.`;
     const next = DOORS.find(({ door }) => !this.unlocked(door));
     if (!next) return '';
     const days = daysUntil(next.door, this.now);

@@ -210,7 +210,7 @@ export class Music {
 
 // Was gerade passiert – danach richtet sich, wie leise die Musik wird
 function mood(game) {
-  if (game.inCalendar) return 'free';
+  if (game.inCalendar) return game.calendar.einstieg.isOpen && game.voices.playing ? 'talking' : 'free';
   const line = game.speech.line;
   const story = game.story;
   if (game.views.dialogue?.isOpen) return 'important';
