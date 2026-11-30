@@ -334,6 +334,86 @@ export function drawEyeGlow(ctx, strength, time) {
 
 // ---------------------------------------------------------------- Kratzer
 // mirrored = true: so wie sie in der Wand stehen (Spiegelschrift); false: im Spiegel gelesen
+// Ritzschrift: jeder Buchstabe als Striche (wie mit einem Messer gezogen), Kasten 0 … w × 0 … 1
+const GLYPHS = {
+  E: { w: 0.58, s: [[[0.58, 0], [0, 0.02], [0.02, 1], [0.6, 0.98]], [[0.01, 0.5], [0.44, 0.48]]] },
+  R: { w: 0.6, s: [[[0.02, 1], [0, 0], [0.44, 0.02], [0.6, 0.16], [0.58, 0.36], [0.42, 0.5], [0.02, 0.5]], [[0.3, 0.5], [0.62, 1]]] },
+  I: { w: 0.1, s: [[[0.05, 0], [0.06, 1]]] },
+  S: { w: 0.58, s: [[[0.58, 0.12], [0.44, 0], [0.14, 0.01], [0, 0.16], [0.02, 0.36], [0.16, 0.49], [0.44, 0.52], [0.6, 0.66], [0.58, 0.86], [0.44, 1], [0.12, 0.99], [0, 0.88]]] },
+  T: { w: 0.66, s: [[[0, 0.01], [0.66, 0]], [[0.34, 0], [0.33, 1]]] },
+  N: { w: 0.6, s: [[[0, 1], [0.01, 0], [0.59, 1], [0.6, 0]]] },
+  U: { w: 0.6, s: [[[0, 0], [0.01, 0.8], [0.16, 1], [0.44, 1], [0.6, 0.8], [0.6, 0]]] },
+  D: { w: 0.6, s: [[[0.01, 0], [0, 1], [0.34, 0.99], [0.6, 0.76], [0.6, 0.24], [0.34, 0.01], [0.01, 0]]] },
+  Z: { w: 0.6, s: [[[0, 0.01], [0.6, 0], [0, 1], [0.62, 0.99]]] },
+  P: { w: 0.58, s: [[[0.01, 1], [0, 0], [0.42, 0.01], [0.58, 0.15], [0.57, 0.35], [0.42, 0.5], [0.01, 0.5]]] },
+  Ä: { w: 0.64, s: [[[0, 1], [0.32, 0], [0.64, 1]], [[0.13, 0.62], [0.52, 0.61]], [[0.17, -0.24], [0.2, -0.13]], [[0.44, -0.24], [0.47, -0.13]]] },
+  ' ': { w: 0.32, s: [] },
+};
+const LETTER_GAP = 0.26;
+
+// Breite einer Zeile (in Buchstabenhöhen)
+function scratchWidth(row) {
+  return [...row].reduce((sum, ch) => sum + (GLYPHS[ch]?.w ?? 0.5) + LETTER_GAP, -LETTER_GAP);
+}
+
+// Eine Kerbe entlang der Punkte: tiefe dunkle Rinne, helles Holz an der Kante, Nachritzer, Splitter an den Enden
+function gouge(ctx, points, random, size) {
+  const jitter = (p, a) => [p[0] + (random() - 0.5) * a, p[1] + (random() - 0.5) * a];
+  const path = (pts) => {
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  };
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  // Schatten der Kerbe (Tiefe)
+  ctx.strokeStyle = 'rgba(18, 6, 0, 0.8)';
+  ctx.lineWidth = size * 0.11;
+  path(points.map((p) => [p[0] + size * 0.02, p[1] + size * 0.03]));
+  ctx.stroke();
+  // frisches helles Holz am Grund
+  ctx.strokeStyle = 'rgba(236, 196, 140, 0.9)';
+  ctx.lineWidth = size * 0.045;
+  path(points);
+  ctx.stroke();
+  // zwei, drei schnelle Nachritzer daneben – nicht ganz parallel
+  for (let k = 0; k < 2; k++) {
+    ctx.strokeStyle = `rgba(250, 222, 176, ${0.35 + random() * 0.3})`;
+    ctx.lineWidth = size * (0.012 + random() * 0.012);
+    path(points.map((p) => jitter(p, size * 0.06)));
+    ctx.stroke();
+  }
+  // Splitter an Anfang und Ende
+  for (const [p, q] of [[points[0], points[1]], [points.at(-1), points.at(-2)]]) {
+    const dx = p[0] - q[0], dy = p[1] - q[1], l = Math.hypot(dx, dy) || 1;
+    for (let k = 0; k < 2; k++) {
+      const a = Math.atan2(dy, dx) + (random() - 0.5) * 1.4;
+      const len = size * (0.05 + random() * 0.08);
+      ctx.strokeStyle = 'rgba(240, 210, 160, 0.6)';
+      ctx.lineWidth = size * 0.012;
+      ctx.beginPath();
+      ctx.moveTo(p[0], p[1]);
+      ctx.lineTo(p[0] + Math.cos(a) * len, p[1] + Math.sin(a) * len);
+      ctx.stroke();
+    }
+    void l;
+  }
+}
+
+// Eine Zeile Ritzschrift, Mitte bei (0, 0), Buchstabenhöhe size
+function scratchRow(ctx, row, size, random) {
+  let x = -scratchWidth(row) * size / 2;
+  for (const ch of row) {
+    const glyph = GLYPHS[ch] ?? GLYPHS[' '];
+    const tilt = (random() - 0.5) * 0.08;
+    for (const stroke of glyph.s) {
+      const pts = stroke.map(([gx, gy]) => [x + (gx + gy * tilt) * size + (random() - 0.5) * size * 0.03, (gy - 0.5) * size + (random() - 0.5) * size * 0.03]);
+      gouge(ctx, pts, random, size);
+    }
+    x += (glyph.w + LETTER_GAP) * size;
+  }
+}
+
+
 function paintScratchWall(c, mirrored) {
   plank(c, 0, 0, 1280, 720, { tone: [46, 28, 18], seed: 91, vertical: true, knots: 0 });
   vignette(c, 0, 0, 1280, 720, 0.7);
@@ -344,71 +424,251 @@ function paintScratchWall(c, mirrored) {
   c.fillStyle = '#3a2410';
   c.fillRect(330, 150, 620, 420);
   c.restore();
-  // Wandbretter (senkrecht), im Spiegel etwas kühler und dunkler
+  // Wandbretter (senkrecht)
   for (let k = 0; k < 5; k++) plank(c, 340 + k * 120, 160, 120, 400, { tone: [118, 70, 34], seed: 92 + k, vertical: true, knots: 1 });
   for (let k = 1; k < 5; k++) {
     c.fillStyle = 'rgba(30, 14, 4, 0.6)';
     c.fillRect(340 + k * 120, 160, 2, 400);
   }
   fineGrain(c, 340, 160, 600, 400, { seed: 97, count: 0.003 });
+  // die Ritzschrift (an der Wand in Spiegelschrift, im Spiegel richtig herum)
+  c.save();
+  c.beginPath();
+  c.rect(340, 160, 600, 400);
+  c.clip();
+  c.translate(640, 0);
+  if (mirrored) c.scale(-1, 1);
+  const random = seeded(404);
+  SCRATCH_TEXT.forEach((row, i) => {
+    c.save();
+    c.translate((random() - 0.5) * 30, 262 + i * 104);
+    c.rotate(-0.05 + i * 0.035);
+    scratchRow(c, row, 66, random);
+    c.restore();
+  });
+  // ein paar wilde Striche, wie im Zorn gezogen
+  for (let i = 0; i < 6; i++) {
+    const x = -270 + random() * 540, y = 190 + random() * 340, len = 30 + random() * 50, a = -0.9 + random() * 0.5;
+    gouge(c, [[x, y], [x + Math.cos(a) * len * 0.5, y + Math.sin(a) * len * 0.5 + 2], [x + Math.cos(a) * len, y + Math.sin(a) * len]], random, 40);
+  }
+  c.restore();
   if (!mirrored) {
-    // Spiegelglas: leicht bläulich, mit Glanzstreifen und blinden Stellen
-    c.fillStyle = 'rgba(160, 190, 210, 0.12)';
-    c.fillRect(340, 160, 600, 400);
-    const sheen = c.createLinearGradient(340, 160, 700, 560);
-    sheen.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
-    sheen.addColorStop(0.3, 'rgba(255, 255, 255, 0)');
-    sheen.addColorStop(0.6, 'rgba(255, 255, 255, 0.06)');
-    sheen.addColorStop(0.7, 'rgba(255, 255, 255, 0)');
-    c.fillStyle = sheen;
-    c.fillRect(340, 160, 600, 400);
-    for (const [x, y] of [[360, 540], [920, 180], [900, 540]]) glow(c, x, y, 50, '200, 200, 190', 0.25);
-    // Goldrahmen mit Profil
-    const fg = c.createLinearGradient(330, 150, 950, 570);
-    fg.addColorStop(0, '#f2d98c');
-    fg.addColorStop(0.5, '#a8822e');
-    fg.addColorStop(1, '#5a3e12');
-    c.strokeStyle = fg;
-    c.lineWidth = 18;
-    c.strokeRect(337, 157, 606, 406);
-    c.strokeStyle = 'rgba(60, 40, 8, 0.7)';
-    c.lineWidth = 2;
-    c.strokeRect(346, 166, 588, 388);
-    c.strokeStyle = 'rgba(255, 240, 190, 0.5)';
-    c.strokeRect(329, 149, 622, 422);
-    for (const [x, y] of [[337, 157], [943, 157], [337, 563], [943, 563]]) rivet(c, x, y, 6, [190, 150, 70]);
+    paintMirrorGlass(c, 340, 160, 600, 400);
+    paintBaroqueFrame(c, 340, 160, 600, 400);
   } else {
     vignette(c, 340, 160, 600, 400, 0.35);
   }
 }
 
+// Altes Spiegelglas: leicht kühl, Glanzstreifen, blinde, fleckige Ränder
+function paintMirrorGlass(c, x, y, w, h) {
+  c.save();
+  c.beginPath();
+  c.rect(x, y, w, h);
+  c.clip();
+  c.fillStyle = 'rgba(150, 180, 200, 0.14)';
+  c.fillRect(x, y, w, h);
+  const sheen = c.createLinearGradient(x, y, x + 360, y + 400);
+  sheen.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+  sheen.addColorStop(0.3, 'rgba(255, 255, 255, 0)');
+  sheen.addColorStop(0.6, 'rgba(255, 255, 255, 0.07)');
+  sheen.addColorStop(0.7, 'rgba(255, 255, 255, 0)');
+  c.fillStyle = sheen;
+  c.fillRect(x, y, w, h);
+  // blinde Stellen am Rand (Silberschicht löst sich)
+  const r = seeded(77);
+  for (let i = 0; i < 26; i++) {
+    const edge = r() * 4 | 0;
+    const px = edge === 0 ? x + r() * w : edge === 1 ? x + w - r() * 30 : edge === 2 ? x + r() * w : x + r() * 30;
+    const py = edge === 0 ? y + r() * 30 : edge === 2 ? y + h - r() * 30 : y + r() * h;
+    const g = c.createRadialGradient(px, py, 0, px, py, 10 + r() * 26);
+    g.addColorStop(0, 'rgba(60, 56, 44, 0.45)');
+    g.addColorStop(1, 'rgba(60, 56, 44, 0)');
+    c.fillStyle = g;
+    c.fillRect(px - 40, py - 40, 80, 80);
+  }
+  vignette(c, x, y, w, h, 0.4);
+  c.restore();
+}
+
+// Goldfarbener Strich mit dunkler Kontur und Glanzkante (für Ranken und Leisten)
+function goldStroke(c, path, width) {
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  c.strokeStyle = '#3a2404';
+  c.lineWidth = width + 4;
+  path();
+  c.stroke();
+  c.strokeStyle = '#b8862c';
+  c.lineWidth = width;
+  path();
+  c.stroke();
+  c.save();
+  c.translate(-width * 0.18, -width * 0.22);
+  c.strokeStyle = 'rgba(255, 236, 170, 0.85)';
+  c.lineWidth = Math.max(1, width * 0.3);
+  path();
+  c.stroke();
+  c.restore();
+}
+
+// Barockrahmen: profilierte Goldleiste mit Perlstab, Eckranken, Muschelkrone oben, Kartusche unten
+function paintBaroqueFrame(c, x, y, w, h) {
+  const cx = x + w / 2, cy = y + h / 2;
+  // Leiste: mehrere Profilstufen
+  c.save();
+  c.shadowColor = 'rgba(0, 0, 0, 0.7)';
+  c.shadowBlur = 22;
+  c.shadowOffsetY = 10;
+  c.strokeStyle = '#6a4a12';
+  c.lineWidth = 40;
+  c.strokeRect(x - 20, y - 20, w + 40, h + 40);
+  c.restore();
+  const band = (inset, width, stops) => {
+    const g = c.createLinearGradient(x - 40, y - 40, x + w + 40, y + h + 40);
+    stops.forEach(([o, col]) => g.addColorStop(o, col));
+    c.strokeStyle = g;
+    c.lineWidth = width;
+    c.strokeRect(x - inset, y - inset, w + inset * 2, h + inset * 2);
+  };
+  band(33, 14, [[0, '#f4d98a'], [0.5, '#a8782a'], [1, '#5a3a0c']]);
+  band(20, 12, [[0, '#7a5414'], [0.5, '#d9ae52'], [1, '#6a4610']]);
+  band(8, 10, [[0, '#f8e4a0'], [0.5, '#b88a34'], [1, '#5e3e0e']]);
+  c.strokeStyle = '#2e1c04';
+  c.lineWidth = 2;
+  for (const inset of [40, 26, 13, 2]) c.strokeRect(x - inset, y - inset, w + inset * 2, h + inset * 2);
+  // Perlstab auf der mittleren Stufe
+  const bead = (px, py) => {
+    const g = c.createRadialGradient(px - 1.5, py - 1.5, 0.5, px, py, 4);
+    g.addColorStop(0, '#fff2c0');
+    g.addColorStop(1, '#8a5e18');
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(px, py, 3.6, 0, Math.PI * 2);
+    c.fill();
+  };
+  for (let px = x - 18; px <= x + w + 18; px += 11) { bead(px, y - 20); bead(px, y + h + 20); }
+  for (let py = y - 18; py <= y + h + 18; py += 11) { bead(x - 20, py); bead(x + w + 20, py); }
+
+  // Ecken: große C-Ranken mit Akanthusblatt (eine Ecke zeichnen, dreimal gespiegelt)
+  const corner = () => {
+    goldStroke(c, () => {
+      c.beginPath();
+      c.moveTo(0, 70);
+      c.bezierCurveTo(-30, 40, -40, -10, -10, -30);
+      c.bezierCurveTo(14, -44, 30, -20, 14, -8);
+      c.bezierCurveTo(4, 0, -6, -10, 2, -16);
+    }, 9);
+    goldStroke(c, () => {
+      c.beginPath();
+      c.moveTo(70, 0);
+      c.bezierCurveTo(40, -30, -10, -40, -30, -10);
+    }, 9);
+    // Akanthusblatt
+    goldStroke(c, () => {
+      c.beginPath();
+      c.moveTo(-6, -6);
+      c.bezierCurveTo(-30, -20, -44, -44, -30, -58);
+      c.moveTo(-6, -6);
+      c.bezierCurveTo(-20, -30, -14, -54, 0, -60);
+      c.moveTo(-6, -6);
+      c.bezierCurveTo(-34, -10, -56, -22, -60, -36);
+    }, 6);
+    // Rosette
+    const g = c.createRadialGradient(-4, -4, 1, 0, 0, 11);
+    g.addColorStop(0, '#fff0b8');
+    g.addColorStop(1, '#7a5214');
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(0, 0, 11, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = '#2e1c04';
+    c.lineWidth = 2;
+    c.stroke();
+  };
+  for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    c.save();
+    c.translate(cx + sx * (w / 2 + 26), cy + sy * (h / 2 + 26));
+    c.scale(-sx, -sy);
+    corner();
+    c.restore();
+  }
+  // Muschelkrone oben
+  c.save();
+  c.translate(cx, y - 40);
+  c.scale(1.35, 1.35);
+  const shell = c.createLinearGradient(0, -80, 0, 0);
+  shell.addColorStop(0, '#fbe6a2');
+  shell.addColorStop(1, '#8a5e18');
+  c.fillStyle = shell;
+  c.strokeStyle = '#2e1c04';
+  c.lineWidth = 2.5;
+  c.beginPath();
+  c.moveTo(-46, 0);
+  for (let k = 0; k <= 8; k++) {
+    const a = Math.PI + (k / 8) * Math.PI;
+    const r = k % 2 ? 66 : 58;
+    c.lineTo(Math.cos(a) * r * 0.9, Math.sin(a) * r);
+  }
+  c.lineTo(46, 0);
+  c.closePath();
+  c.fill();
+  c.stroke();
+  c.strokeStyle = 'rgba(70, 44, 8, 0.8)';
+  c.lineWidth = 2;
+  for (let k = 1; k < 8; k++) {
+    const a = Math.PI + (k / 8) * Math.PI;
+    line(c, 0, -4, Math.cos(a) * 50, Math.sin(a) * 52);
+  }
+  for (const side of [-1, 1]) {
+    goldStroke(c, () => {
+      c.beginPath();
+      c.moveTo(side * 44, -4);
+      c.bezierCurveTo(side * 80, -10, side * 110, 10, side * 130, 8);
+      c.bezierCurveTo(side * 150, 6, side * 150, -16, side * 134, -14);
+    }, 7);
+  }
+  c.restore();
+  // Kartusche unten
+  c.save();
+  c.translate(cx, y + h + 40);
+  for (const side of [-1, 1]) {
+    goldStroke(c, () => {
+      c.beginPath();
+      c.moveTo(0, 22);
+      c.bezierCurveTo(side * 30, 30, side * 60, 10, side * 90, 2);
+      c.bezierCurveTo(side * 110, -2, side * 110, 18, side * 96, 18);
+    }, 7);
+  }
+  const k = c.createRadialGradient(-4, 4, 2, 0, 10, 22);
+  k.addColorStop(0, '#fff0b8');
+  k.addColorStop(1, '#7a5214');
+  c.fillStyle = k;
+  c.beginPath();
+  c.ellipse(0, 12, 20, 16, 0, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = '#2e1c04';
+  c.lineWidth = 2;
+  c.stroke();
+  c.restore();
+  // seitliche Ranken in der Mitte
+  for (const side of [-1, 1]) {
+    c.save();
+    c.translate(side < 0 ? x - 40 : x + w + 40, cy);
+    c.scale(side, 1);
+    goldStroke(c, () => {
+      c.beginPath();
+      c.moveTo(0, -40);
+      c.bezierCurveTo(22, -30, 24, -6, 10, 0);
+      c.bezierCurveTo(24, 6, 22, 30, 0, 40);
+    }, 6);
+    c.restore();
+  }
+}
+
 export function drawScratches(ctx, mirrored) {
   ctx.drawImage(cachedLayer(`w9-scratch-${mirrored ? 'wall' : 'mirror'}`, (c) => paintScratchWall(c, mirrored)), 0, 0, 1280, 720);
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(340, 160, 600, 400);
-  ctx.clip();
-  ctx.translate(640, 0);
-  if (mirrored) ctx.scale(-1, 1);
-  ctx.font = `bold 62px ${HAND}`;
-  ctx.textAlign = 'center';
-  const carve = (dx, dy, color, width) => {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = width;
-    SCRATCH_TEXT.forEach((row, i) => {
-      ctx.save();
-      ctx.translate(dx, 270 + i * 92 + dy);
-      ctx.rotate(-0.04 + i * 0.03);
-      ctx.strokeText(row, 0, 0);
-      ctx.restore();
-    });
-    for (let i = 0; i < 9; i++) line(ctx, -260 + i * 60 + dx, 190 + (i % 3) * 120 + dy, -210 + i * 58 + dx, 230 + (i % 3) * 120 + dy);
-  };
-  // Kerbe: dunkle Tiefe, helles frisches Holz an der Kante
-  carve(1.5, 2, 'rgba(20, 8, 2, 0.75)', 5);
-  carve(0, 0, 'rgba(245, 220, 170, 0.85)', 2.5);
-  ctx.restore();
-  text(ctx, mirrored ? 'Tief in die Holzwand geritzt.' : 'Im Spiegel gegenüber: die Kratzer, richtig herum.', 640, 610, { font: `18px ${PRINT}`, color: '#e9d8b0', align: 'center' });
+  text(ctx, mirrored ? 'Tief in die Holzwand geritzt.' : 'Im Spiegel gegenüber: die Kratzer, richtig herum.', 640, 690, { font: `18px ${PRINT}`, color: '#e9d8b0', align: 'center' });
 }
 
 // ---------------------------------------------------------------- Lichtplan
