@@ -6,13 +6,14 @@ import {
 // Gezeichnetes für Wagen 7 (Barwagen): Flaschenregal mit Gläsern, Bierdeckel, Zeitung.
 
 // ---------------------------------------------------------------- Flaschen
-// level = Füllstand in Strichen (voll = 10), color = Inhalt
+// level = Füllstand in Strichen (voll = 10, „ein Strich, ein Glas“), color = Inhalt.
+// Bernsteinfarben: Whisky und Rum. Drei Striche fehlen: Rotwein, Kirschwasser, Whisky → nur Whisky passt zu beidem.
 export const BOTTLES = [
   { id: 'redwine', name: 'Rotwein', label: 'ROTWEIN', color: 'rgba(110, 14, 34, 0.95)', level: 7, glass: '#26331f' },
   { id: 'herbal', name: 'Kräuterlikör', label: 'KRÄUTER', color: 'rgba(40, 70, 30, 0.95)', level: 9, glass: '#1d2a18' },
-  { id: 'kirsch', name: 'Kirschwasser', label: 'KIRSCH', color: 'rgba(230, 240, 245, 0.35)', level: 6, glass: '#8aa0a8' },
-  { id: 'whisky', name: 'Whisky', label: 'WHISKY', sub: 'torfig · rauchig', color: 'rgba(196, 118, 32, 0.92)', level: 7, glass: '#6e5a3a' },
-  { id: 'rum', name: 'Rum', label: 'RUM', sub: 'süß · Vanille', color: 'rgba(150, 70, 20, 0.92)', level: 9, glass: '#5a3a24' },
+  { id: 'kirsch', name: 'Kirschwasser', label: 'KIRSCH', color: 'rgba(230, 240, 245, 0.35)', level: 7, glass: '#8aa0a8' },
+  { id: 'whisky', name: 'Whisky', label: 'WHISKY', color: 'rgba(196, 118, 32, 0.92)', level: 7, glass: '#6e5a3a' },
+  { id: 'rum', name: 'Rum', label: 'RUM', color: 'rgba(178, 98, 30, 0.92)', level: 8, glass: '#5a3a24' },
   { id: 'eggnog', name: 'Eierlikör', label: 'EIERLIKÖR', color: 'rgba(240, 210, 90, 0.97)', level: 4, glass: '#c9b98a' },
 ];
 const BOTTLE_X = (i) => 230 + i * 150;
@@ -45,11 +46,41 @@ export function drawBottles(ctx) {
   shelf(ctx, 480);
   shelf(ctx, 640);
   BOTTLES.forEach((bottle, i) => drawBottle(ctx, BOTTLE_X(i), 480, bottle));
+  brassPlate(ctx, 1095, 512, 'Ein Strich', 'ein Glas');
   // drei leere Gläser (Tumbler) mit bernsteinfarbenem Rest
   for (let i = 0; i < 3; i++) tumbler(ctx, 480 + i * 160, 640);
   ctx.strokeStyle = '#2a160a';
   ctx.lineWidth = 6;
   ctx.strokeRect(110, 90, 1060, 580);
+}
+
+// Messingschild unter dem Regal: wie der Barkeeper ausschenkt
+function brassPlate(ctx, x, y, top, bottom) {
+  ctx.save();
+  ctx.strokeStyle = '#3a2410';
+  ctx.lineWidth = 2;
+  line(ctx, x - 34, y - 26, x - 26, y - 8);
+  line(ctx, x + 34, y - 26, x + 26, y - 8);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.fillRect(x - 58, y - 4, 120, 56);
+  const g = ctx.createLinearGradient(0, y - 8, 0, y + 48);
+  g.addColorStop(0, '#f1d58a');
+  g.addColorStop(0.45, '#c9a24c');
+  g.addColorStop(1, '#8a6a2a');
+  ctx.fillStyle = g;
+  ctx.fillRect(x - 60, y - 8, 120, 56);
+  ctx.strokeStyle = '#5a3e14';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x - 55, y - 3, 110, 46);
+  for (const [sx, sy] of [[x - 52, y], [x + 52, y], [x - 52, y + 40], [x + 52, y + 40]]) {
+    ctx.fillStyle = '#6a4a1a';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  text(ctx, top, x, y + 15, { font: `bold 15px ${SERIF}`, color: '#2a1806', align: 'center' });
+  text(ctx, bottom, x, y + 35, { font: `bold 15px ${SERIF}`, color: '#2a1806', align: 'center' });
+  ctx.restore();
 }
 
 function shelf(ctx, y) {
@@ -167,10 +198,16 @@ function drawBottle(ctx, x, base, bottle) {
   ctx.ellipse(x, liquidTop, width / 2 - 4, 4, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
-  // Messstriche am Glas
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
-  ctx.lineWidth = 1.5;
-  for (let i = 1; i < 10; i++) line(ctx, x + width / 2 - 12, bodyBottom - i * step, x + width / 2 - 2, bodyBottom - i * step);
+  // Messstriche am Glas (1 bis 10, der oberste an der Schulter = voll), dunkel unterlegt, damit man sie überall zählen kann
+  for (let i = 1; i <= 10; i++) {
+    const ty = bodyBottom - i * step;
+    ctx.strokeStyle = 'rgba(20, 10, 4, 0.7)';
+    ctx.lineWidth = 4;
+    line(ctx, x + width / 2 - 18, ty, x + width / 2 - 2, ty);
+    ctx.strokeStyle = 'rgba(255, 250, 235, 0.95)';
+    ctx.lineWidth = 2;
+    line(ctx, x + width / 2 - 17, ty, x + width / 2 - 3, ty);
+  }
   // Etikett mit Rahmen
   const lh = bottle.sub ? 58 : 42;
   const label = ctx.createLinearGradient(0, top + 168, 0, top + 168 + lh);
@@ -270,17 +307,45 @@ function paintBarCounter(c) {
   c.beginPath();
   c.arc(cx, cy, r - 32, 0, Math.PI * 2);
   c.stroke();
-  // Glasrand vom Whiskyglas
-  c.strokeStyle = 'rgba(140, 90, 40, 0.28)';
-  c.lineWidth = 7;
-  c.beginPath();
-  c.arc(cx + 70, cy - 60, 90, 0.2, Math.PI * 1.85);
-  c.stroke();
-  c.strokeStyle = 'rgba(140, 90, 40, 0.14)';
-  c.lineWidth = 3;
-  c.beginPath();
-  c.arc(cx + 66, cy - 56, 82, 0, Math.PI * 2);
-  c.stroke();
+}
+
+// Ein nasser Glasrand genau über der Strichliste der Laterne rechts: Die Tinte ist verlaufen.
+const RING = { x: 612, y: 406, r: 84 };
+function paintWetRing(ctx) {
+  ctx.save();
+  // durchgeweichte Pappe
+  smudge(ctx, RING.x, RING.y, RING.r + 6, RING.r - 10, 'rgba(150, 105, 50, 0.22)');
+  ctx.beginPath();
+  ctx.arc(RING.x, RING.y, RING.r, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(160, 110, 50, 0.14)';
+  ctx.fill();
+  // verlaufene Tinte: dieselben Striche, aber zerflossen zu einem Fleck
+  ctx.beginPath();
+  ctx.arc(RING.x, RING.y, RING.r - 6, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.filter = 'blur(9px)';
+  ctx.globalAlpha = 0.55;
+  drawTally(ctx, 540, RING.y, 9, 'rgba(40, 46, 80, 1)', 9);
+  ctx.filter = 'blur(16px)';
+  ctx.globalAlpha = 0.5;
+  ctx.fillStyle = 'rgba(46, 52, 92, 0.8)';
+  ctx.beginPath();
+  ctx.ellipse(RING.x + 6, RING.y + 4, 60, 26, 0.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  // der Rand selbst: dunkler Ring mit einer kleinen Nase, wo das Glas verrutscht ist
+  ctx.save();
+  ctx.strokeStyle = 'rgba(120, 72, 28, 0.42)';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(RING.x, RING.y, RING.r, 0.15, Math.PI * 1.9);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(120, 72, 28, 0.2)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(RING.x - 5, RING.y + 4, RING.r - 7, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
 }
 
 export function drawCoaster(ctx) {
@@ -290,14 +355,15 @@ export function drawCoaster(ctx) {
   COASTER_TALLY.forEach(({ symbol, count }, i) => {
     const y = cy - 110 + i * 78;
     drawSymbol(ctx, symbol, cx - 150, y, 52, INK);
-    drawTally(ctx, cx - 100, y, count);
+    if (symbol !== 'lanternRight') drawTally(ctx, cx - 100, y, count);
   });
+  paintWetRing(ctx);
   text(ctx, 'K.', cx + 170, cy + 200, { font: `32px ${HAND}`, color: INK, align: 'center' });
 }
 
-function drawTally(ctx, x, y, count) {
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 4;
+function drawTally(ctx, x, y, count, color = INK, width = 4) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
   let px = x;
   for (let group = 0; group < Math.ceil(count / 5); group++) {
     const n = Math.min(5, count - group * 5);
@@ -334,7 +400,8 @@ export function drawPaper(ctx) {
       lines.forEach((value, i) => text(c, value, 40, 230 + i * 34, { font: `20px ${SERIF}` }));
       c.fillStyle = '#9c9890';
       c.fillRect(40, 450, 270, 140);
-      text(c, '(groß genug, um sich dahinter zu verstecken)', 470, 520, { font: `italic 16px ${SERIF}`, align: 'center', color: 'rgba(43,33,24,0.7)' });
+      text(c, 'Wetter auf der Strecke:', 470, 500, { font: `italic 18px ${SERIF}`, align: 'center', color: 'rgba(43,33,24,0.8)' });
+      text(c, 'Schnee, wie jede Runde.', 470, 530, { font: `italic 18px ${SERIF}`, align: 'center', color: 'rgba(43,33,24,0.8)' });
     },
   });
 }

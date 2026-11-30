@@ -1,5 +1,5 @@
 import {
-  HAND, INK, PRINT, TYPEWRITER, cachedLayer, drawPicture, glow, grain, line, picture, rrect, screw, seeded, sheet, text, wood,
+  HAND, INK, PRINT, TYPEWRITER, brassPlate, cachedLayer, drawPicture, glow, grain, line, picture, rrect, screw, seeded, sheet, text, wood,
 } from './common.js';
 
 // Gezeichnetes für Wagen 10 (Lautsprecherwagen): Sicherungskasten, Tonbandregal, Tonbandgerät.
@@ -27,6 +27,8 @@ export function drawFuseBox(ctx) {
 // Kennmelder-Farben wie bei echten Schmelzsicherungen
 const FUSE_COLORS = { 6: '#3f9a4a', 10: '#c8312a', 16: '#8d8f93', 20: '#2f5fb0', 25: '#e3c12f' };
 const CABLE_COLORS = ['#2a2420', '#6a2418', '#3a3a3a', '#5a3a18', '#2a2a40'];
+const WORN = [1.5, 2.5, 4];   // abgegriffene Kabelschilder
+const cableWidth = (size) => 4 + size * 4.4;   // so dick wird das Kabel gezeichnet
 
 function paintFuseBox(ctx) {
   // Wand: grob verputzt, dahinter der Wagen
@@ -97,7 +99,7 @@ function paintFuseBox(ctx) {
   CABLES.forEach((size, i) => {
     const s = FUSE_SLOTS[i];
     const cy = s.y + s.h / 2;
-    const width = 4 + size * 3.6;
+    const width = cableWidth(size);
     const path = (c) => {
       c.beginPath();
       c.moveTo(112, cy - 16 + i * 3);
@@ -136,8 +138,8 @@ function paintFuseBox(ctx) {
     ctx.strokeStyle = '#d8884a';
     ctx.lineWidth = Math.max(2, width * 0.45);
     line(ctx, s.x - 14, cy, s.x - 2, cy);
-    // Kabelschild (Messing) mit Querschnitt – zwei sind abgegriffen
-    const worn = size === 2.5 || size === 4;
+    // Kabelschild (Messing) mit Querschnitt – nur das dünnste und das dickste sind noch lesbar
+    const worn = WORN.includes(size);
     const tx = s.x - 128, ty = cy + width / 2 + 4;
     ctx.strokeStyle = '#9a8a6a';
     ctx.lineWidth = 1;
@@ -202,7 +204,7 @@ function paintFuseBox(ctx) {
   // Gummitüllen, durch die die Kabel ins Gehäuse kommen
   CABLES.forEach((size, i) => {
     const cy = FUSE_SLOTS[i].y + FUSE_SLOTS[i].h / 2;
-    const r = (4 + size * 3.6) / 2 + 6;
+    const r = cableWidth(size) / 2 + 6;
     ctx.fillStyle = '#141414';
     ctx.beginPath();
     ctx.ellipse(BX + 13, cy, 9, r, 0, 0, Math.PI * 2);
@@ -355,13 +357,21 @@ function paintFuse(ctx, fuse) {
 // ---------------------------------------------------------------- Tonbandregal
 // Ein Schrank mit zwei Böden. In jeder Schachtel liegt eine Tonbandspule, bei vielen schaut sie oben
 // heraus. „110“ ist eine leere Spule ohne Schachtel.
+// Der Schaffner beschriftet sein Archiv mit römischen Zahlen (wie die Fächer im Postwagen):
+// Band 108 steht als „CVIII“ im Regal – gleich daneben „CIII“ und „CVII“.
 export const TAPES = [1, 12, 27, 50, 64, 81, 99, 104, 105, 106, 107, 108, 110, 103];
+export function roman(n) {
+  const table = [[100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+  let out = '';
+  for (const [value, sign] of table) while (n >= value) { out += sign; n -= value; }
+  return out;
+}
 const BOX_W = 112, BOX_H = 136, SHELF_TOP = [304, 546];
 export function tapeSpots() {
   return TAPES.map((round, i) => ({
     id: `tape${round}`, round,
     x: 212 + (i % 7) * 124, y: SHELF_TOP[Math.floor(i / 7)] - BOX_H - 26, w: BOX_W, h: BOX_H + 26,
-    label: `Tonband „${round}“`,
+    label: `Tonband „${roman(round)}“`,
   }));
 }
 
@@ -449,7 +459,7 @@ function paintTapeShelf(ctx, taken) {
     ctx.fill();
     ctx.fillStyle = '#f1e5c6';
     ctx.fillRect(lx + 6, ly + 3, 128, 12);
-    text(ctx, row ? 'Runden 100 –' : 'Runden 1 – 99', 640, ly + 13, { font: `bold 10px ${TYPEWRITER}`, align: 'center' });
+    text(ctx, row ? 'Runden C –' : 'Runden I – XCIX', 640, ly + 13, { font: `bold 10px ${TYPEWRITER}`, align: 'center' });
     screw(ctx, lx + 3, ly + 9, 2.2);
     screw(ctx, lx + 137, ly + 9, 2.2);
   });
@@ -465,7 +475,7 @@ function paintTapeShelf(ctx, taken) {
     inner: (c) => text(c, 'Archiv – Bänder nicht vertauschen!', 120, 25, { font: `15px ${HAND}`, color: INK, align: 'center' }),
   });
   grain(ctx, X - 14, Y - 14, W + 28, H + 14, { seed: 10, count: 1800, alpha: 0.1 });
-  text(ctx, 'Für jede Runde ein Band. Manche Nummern fehlen.', 640, 676, { font: `16px ${PRINT}`, color: '#e9d8b0', align: 'center' });
+  text(ctx, 'Für jede Runde ein Band. Manche fehlen.', 640, 676, { font: `16px ${PRINT}`, color: '#e9d8b0', align: 'center' });
 }
 
 // Spule von vorn: Flansch mit drei Fenstern, dahinter das braune Band
@@ -607,7 +617,8 @@ function paintTapeBox(ctx, spot) {
   ctx.lineWidth = 1;
   line(ctx, -42, -12, 42, -12);
   text(ctx, 'Runde', 0, -15, { font: `10px ${TYPEWRITER}`, color: '#5a4a38', align: 'center' });
-  text(ctx, String(spot.round), 0, 16, { font: `bold 26px ${TYPEWRITER}`, color: INK, align: 'center' });
+  const numeral = roman(spot.round);
+  text(ctx, numeral, 0, 15, { font: `bold ${numeral.length > 5 ? 17 : numeral.length > 4 ? 20 : 24}px ${TYPEWRITER}`, color: INK, align: 'center' });
   ctx.restore();
   ctx.restore();
 }
@@ -625,7 +636,7 @@ function paintEmptyReel(ctx, spot) {
   ctx.rotate(-0.06);
   ctx.fillStyle = '#e8dcb4';
   ctx.fillRect(-26, -10, 52, 20);
-  text(ctx, '110', 0, 6, { font: `bold 15px ${TYPEWRITER}`, color: INK, align: 'center' });
+  text(ctx, roman(spot.round), 0, 6, { font: `bold 15px ${TYPEWRITER}`, color: INK, align: 'center' });
   ctx.restore();
 }
 
@@ -679,12 +690,41 @@ export function drawRecorder(ctx, state, time) {
   dial(ctx, 643, 574, ['vor', 'zurück'], state.direction === 'back' ? 1 : 0, 'Richtung');
   if (state.playing) glow(ctx, 834, 570, 90, '255, 120, 90', 0.45);
   text(ctx, state.playing ? 'läuft' : 'Start', 834, 669, { font: `bold 15px ${PRINT}`, color: '#e9d8b0', align: 'center' });
+  speedPlate(ctx);
   if (state.loaded) {
     ctx.fillStyle = '#f1e5c6';
-    ctx.fillRect(585, 400, 100, 34);
-    text(ctx, 'Band 108', 635, 424, { font: `bold 17px ${TYPEWRITER}`, align: 'center' });
+    ctx.fillRect(578, 402, 114, 32);
+    text(ctx, 'Band CVIII', 635, 424, { font: `bold 17px ${TYPEWRITER}`, align: 'center' });
+    sleeve(ctx);
   }
   if (state.power) glow(ctx, 1020, 80, 30, '120, 255, 140', 0.7);
+}
+
+// Messingschild zwischen den Spulen: So schnell laufen die Durchsagen sonst (Hinweis 1 von 2)
+function speedPlate(ctx) {
+  brassPlate(ctx, 558, 98, 164, 68);
+  text(ctx, 'DURCHSAGEN', 640, 120, { font: `bold 12px ${PRINT}`, color: '#3a2608', align: 'center' });
+  text(ctx, 'stets mit 9½ cm/s', 640, 140, { font: `bold 15px ${PRINT}`, color: '#2a1a04', align: 'center' });
+  text(ctx, 'aufnehmen', 640, 157, { font: `bold 12px ${PRINT}`, color: '#3a2608', align: 'center' });
+}
+
+// Die Hülle von Band CVIII liegt vor dem Gerät – der Schaffner hat notiert, wie er aufgenommen hat (Hinweis 2 von 2)
+function sleeve(ctx) {
+  sheet(ctx, 14, 452, 214, 150, {
+    angle: -0.07,
+    color: '#efe3c2',
+    inner: (c) => {
+      c.fillStyle = 'rgba(179, 38, 30, 0.75)';
+      c.fillRect(0, 0, 214, 6);
+      text(c, 'Runde CVIII', 107, 32, { font: `bold 17px ${TYPEWRITER}`, color: INK, align: 'center' });
+      c.strokeStyle = 'rgba(80, 60, 30, 0.35)';
+      c.lineWidth = 1;
+      line(c, 16, 42, 198, 42);
+      text(c, 'Ruf K. – doppelt so', 107, 68, { font: `19px ${HAND}`, color: '#27408f', align: 'center' });
+      text(c, 'schnell aufgenommen.', 107, 92, { font: `19px ${HAND}`, color: '#27408f', align: 'center' });
+      text(c, 'Nachsatz wie immer.', 107, 126, { font: `19px ${HAND}`, color: '#27408f', align: 'center' });
+    },
+  });
 }
 
 // Zeiger auf einem Knopf des Bilds, Beschriftung im Bogen darüber

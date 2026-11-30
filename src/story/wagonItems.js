@@ -203,12 +203,12 @@ export const WAGON_ITEMS = {
   ticketLeft: {
     name: 'Halbe Kinokarte',
     icon: (ctx) => ticket(ctx, 'left'),
-    look: 'Die linke Hälfte einer Kinokarte. „Bordkino Ringbahn – Reihe …“',
+    look: 'Die linke Hälfte einer Kinokarte. Ein halber Saalplan.',
   },
   ticketRight: {
     name: 'Halbe Kinokarte',
     icon: (ctx) => ticket(ctx, 'right'),
-    look: 'Die rechte Hälfte einer Kinokarte. „… Platz …“',
+    look: 'Die rechte Hälfte einer Kinokarte. Ein Loch ist hineingestanzt.',
   },
   ticket: {
     name: 'Kinokarte',
@@ -250,7 +250,7 @@ export const WAGON_COMBINATIONS = [
   {
     items: ['ticketLeft', 'ticketRight'],
     result: 'ticket',
-    say: ['Die beiden Hälften passen genau aneinander.', '„Bordkino Ringbahn. Die letzte Runde. Reihe 3, Platz 12.“'],
+    say: ['Die beiden Hälften passen genau aneinander.', 'Eine Dienstkarte für den Vorführer. Reihe und Platz sind nicht ausgefüllt … aber im Saalplan ist ein Platz gelocht.'],
   },
 ];
 

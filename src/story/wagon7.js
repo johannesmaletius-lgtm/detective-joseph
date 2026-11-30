@@ -8,16 +8,19 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tunnels, waitForTunnel, wago
 // Endlich: Herr K. Er steht am hinteren Tisch und wartet. Mit Joseph will er nicht reden.
 //
 // DIE RÄTSEL
-//   1. Unauffällig lauschen: Herr K. redet nur, wenn Musik läuft – und nur, wenn ihm niemand
-//      zusieht. Münze aus dem Aschenbecher → Musikbox. Zeitung vom Tresen → am hinteren Tisch
-//      dahinter verstecken. Dann hört Joseph, was Herr K. dem Barkeeper erzählt.
+//   1. Unauffällig lauschen: Herr K. redet nur mit dem Barkeeper, „wenn keiner mithören kann“.
+//      Selbst erschließen: Lärm (Münze aus dem Aschenbecher → Musikbox) und verstecken (ohne
+//      Versteck merkt er es und schweigt → Zeitung vom Tresen, am hinteren Tisch dahinter).
+//      Dabei sagt der Barkeeper: „Achtzehn Striche hat er schon, Ihr Deckel.“
 //   2. Das Übliche: Der Barkeeper hat vergessen, was Herr K. jede Runde trinkt. Drei leere Gläser
-//      von den letzten drei Runden (bernsteinfarbener Rest, riecht rauchig) und die Flaschen:
-//      Nur beim Whisky („torfig · rauchig“) fehlen genau drei Gläser → Whisky für Herrn K.
+//      von den letzten drei Runden (bernsteinfarbener Rest) + „ein Strich, ein Glas“: Die Flaschen
+//      haben keine Geschmacksangaben mehr, Joseph zählt nicht vor. Bernsteinfarben sind Whisky und
+//      Rum; drei Striche fehlen bei Rotwein, Kirschwasser und Whisky → nur Whisky passt zu beidem.
 //   3. Dafür bekommt Joseph Herrn K.s Bierdeckel: Strichlisten neben den vier Zeichen vom
-//      Türschloss aus Wagen 1 (Tunnel 2, Laterne links 6, Laterne rechts 9, Turm 1). Das Schloss
-//      der Tür hat dieselben Zeichen, aber in anderer Reihenfolge: Turm, Laterne rechts, Tunnel,
-//      Laterne links → 1 9 2 6.
+//      Türschloss aus Wagen 1 (Tunnel 2, Laterne links 6, Turm 1). Bei der Laterne rechts ist die
+//      Tinte unter einem Glasrand verlaufen → 18 − 2 − 6 − 1 = 9. Das Schloss der Tür hat dieselben
+//      Zeichen, aber in anderer Reihenfolge (nur im Schloss zu sehen): Turm, Laterne rechts,
+//      Tunnel, Laterne links → 1 9 2 6.
 //   4. Kaum ist die Tür offen, ruft der Schaffner: „Fahrgast K., bitte zum Tunnel.“ Herr K. geht.
 //      Joseph kann ihn nicht halten – im Dunkeln ist er fort.
 
@@ -103,7 +106,7 @@ export const wagon7 = {
       use: async (story) => {
         story.flags.newspaperTaken = true;
         story.give('newspaper');
-        await story.say('Die nehme ich mal mit. Groß genug, um sich dahinter zu verstecken.');
+        await story.say('Der „Ringbahn-Kurier“. Die nehme ich mal mit.');
       },
     },
     bottles: {
@@ -136,7 +139,7 @@ export const wagon7 = {
     stools: { look: 'Barhocker mit rotem Polster.', use: 'Wenn ich mich hier hinsetze, sieht mich Herr K. genau.' },
     bar: { look: 'Ein langer Tresen aus poliertem Holz.', use: 'Ich lehne mich an den Tresen. Der Barkeeper nickt mir zu.' },
     door: {
-      look: 'Die Tür nach vorne. Ein Schloss mit vier Rädchen – darüber Zeichen: ein Turm, eine Laterne mit Pfeil nach rechts, ein Tunnel, eine Laterne mit Pfeil nach links.',
+      look: 'Die Tür nach vorne. Ein Schloss mit vier Rädchen – über jedem ist ein kleines Zeichen eingraviert.',
       use: (story) => tryDoor(story),
     },
     window: {
@@ -224,11 +227,11 @@ async function serveDrink(story) {
   await story.say('Ihr Übliches, Herr K.');
   await story.speakAs('k', 'Whisky. Rauchig. Wie jede Runde.');
   await story.speakAs('k', 'Du bist hartnäckig, Junge. Das mag ich.');
-  await story.speakAs('k', 'Hier – mein Deckel. Hundertacht Runden hab ich darauf gezählt. Mit den Zeichen von der Tür im ersten Wagen.');
+  await story.speakAs('k', 'Hier – mein Deckel. Gezählt hab ich darauf mit den Zeichen von der Tür im ersten Wagen.');
   await story.speakAs('k', 'Die Tür da vorne kennt dieselben Zeichen. Du wirst sie brauchen.');
   f.served = true;
   story.give('coaster');
-  story.note('Herr K. hat mir für den Whisky seinen Bierdeckel gegeben: Strichlisten neben den vier Zeichen vom Türschloss aus Wagen 1. „Die Tür da vorne kennt dieselben Zeichen.“');
+  story.note('Herr K. hat mir für den Whisky seinen Bierdeckel gegeben: „Gezählt hab ich darauf mit den Zeichen von der Tür im ersten Wagen. Die Tür da vorne kennt dieselben Zeichen.“');
 }
 
 // ============================================================================================
@@ -250,14 +253,15 @@ async function talkToBarkeeper(story) {
     if (topic === 'k') {
       f.askedK = true;
       await story.speakAs('barkeeper', 'Herr K.? Kommt jede Runde. Steht da, wartet, trinkt sein Übliches.');
-      await story.speakAs('barkeeper', 'Reden tut er nur, wenn Musik läuft. Und nur mit mir. Wenn ihm einer zuguckt, macht er den Mund nicht auf.');
-      story.note('Barkeeper: Herr K. redet nur, wenn Musik läuft – und nur, wenn ihm niemand zusieht.');
+      await story.speakAs('barkeeper', 'Reden tut er nur mit mir. Und nur, wenn keiner mithören kann.');
+      story.note('Barkeeper: Herr K. redet nur mit ihm – und nur, wenn keiner mithören kann.');
     }
     if (topic === 'usual') {
       f.askedUsual = true;
       await story.speakAs('barkeeper', 'Sein Übliches … ach du liebe Zeit. Ich weiß es nicht mehr. Jede Runde vergesse ich es.');
-      await story.speakAs('barkeeper', 'Da stehen noch seine drei Gläser von den letzten drei Runden. Und hinten die Flaschen. Bedienen Sie sich – ich hab die Hände voll.');
-      story.note('Barkeeper weiß nicht mehr, was Herr K. trinkt. Hinweise: die drei leeren Gläser auf dem Tresen und die Flaschen im Regal.');
+      await story.speakAs('barkeeper', 'Seine Gläser von den letzten drei Runden stehen noch da. Und hinten die Flaschen – ich schenk nach Strich aus: ein Strich, ein Glas.');
+      await story.speakAs('barkeeper', 'Bedienen Sie sich. Ich hab die Hände voll.');
+      story.note('Der Barkeeper weiß nicht mehr, was Herr K. trinkt. Seine Gläser von den letzten drei Runden stehen noch auf dem Tresen. An den Flaschen gilt: ein Strich, ein Glas.');
     }
     if (topic === 'music') {
       f.askedMusic = true;
@@ -290,7 +294,7 @@ async function eavesdrop(story, hidden) {
   if (inTunnel(story)) return story.say('Im Dunkeln ist es still.');
   if (!musicOn(story)) {
     await story.say('Ich stelle mich neben den Tisch. Herr K. sagt kein Wort. Der Barkeeper auch nicht.');
-    if (f.askedK) await story.say('Ohne Musik redet er nicht.');
+    if (f.askedK) await story.say('So still, wie es hier ist, hört man jedes Glas klirren.');
     return;
   }
   if (!hidden) {
@@ -308,6 +312,7 @@ async function eavesdrop(story, hidden) {
     await story.say('Ich setze mich und schlage die Zeitung auf. Ich bin gar nicht da …');
     await story.speakAs('barkeeper', 'Das Übliche, Herr K.?');
     await story.speakAs('k', 'Wie jede Runde. Und schreib’s auf meinen Deckel.');
+    await story.speakAs('barkeeper', 'Achtzehn Striche hat er schon, Ihr Deckel. Bald passt nichts mehr drauf.');
     await story.speakAs('barkeeper', 'Der Junge mit der Fliegerbrille fragt nach Ihnen.');
     await story.speakAs('k', 'Ich weiß. Er will mich retten. Er versteht es noch nicht.');
     await story.speakAs('k', 'Heute ruft er mich. Ich spür’s. Und wenn der Schaffner ruft, dann gehe ich.');
@@ -316,7 +321,7 @@ async function eavesdrop(story, hidden) {
     await story.speakAs('k', 'Einmal hab ich ihn im Stich gelassen. In jener Nacht. Ein zweites Mal nicht.');
     await story.say('Nach Hause? Durch den Tunnel?');
   });
-  story.note('Belauscht: Herr K. weiß, dass ihn der Schaffner heute ruft – und er will gehen. „Er war mein Freund. Er bringt uns nach Hause. Einmal hab ich ihn im Stich gelassen. In jener Nacht.“ Sein Übliches lässt er auf seinen Bierdeckel schreiben.');
+  story.note('Belauscht: Herr K. weiß, dass ihn der Schaffner heute ruft – und er will gehen. „Er war mein Freund. Er bringt uns nach Hause. Einmal hab ich ihn im Stich gelassen. In jener Nacht.“ Sein Übliches lässt er auf seinen Bierdeckel schreiben – Barkeeper: „Achtzehn Striche hat er schon, Ihr Deckel.“');
 }
 
 // ============================================================================================
@@ -334,12 +339,11 @@ async function openBottles(story) {
     onClick: async (spot, view) => {
       if (spot.id === 'emptyGlasses') {
         story.sound('sniff');
-        await story.say('Drei leere Gläser von Herrn K. Bernsteinfarbener Rest. Riecht rauchig. Drei Runden, drei Gläser.');
+        await story.say('Herrn K.s leere Gläser. Am Boden ein bernsteinfarbener Rest. Riecht rauchig.');
         return;
       }
       const bottle = BOTTLES.find((b) => b.id === spot.id);
-      const missing = 10 - bottle.level;
-      await story.say(`${bottle.name}. Bis zum ${bottle.level}. Strich voll – ${missing === 1 ? 'ein Glas fehlt' : `${missing} Gläser fehlen`}.`);
+      await story.say(`${bottle.name}.`);
       if (!f.askedUsual) return;
       if (story.has('drink') || f.served) return story.say('Herr K. hat sein Glas schon.');
       const choice = await story.choose([`${bottle.name} für Herrn K. einschenken.`, 'Lieber nicht.']);
@@ -352,7 +356,7 @@ async function openBottles(story) {
       }
       story.sound('glass');
       story.give('drink');
-      await story.say('Rauchig, bernsteinfarben, drei Gläser fehlen. Das muss es sein: Whisky.');
+      await story.say('Bernsteinfarben, und drei Striche fehlen – drei Runden, drei Gläser. Whisky.');
       view.close();
     },
   });
@@ -368,8 +372,9 @@ async function lookCoaster(story) {
   await story.card({ draw: drawCoaster });
   if (story.flags.coasterRead) return;
   story.flags.coasterRead = true;
-  await story.say('Die Zeichen vom Türschloss aus dem ersten Wagen! Tunnel: zwei Striche. Laterne links: sechs. Laterne rechts: neun. Turm: einer.');
-  story.note('Herr K.s Bierdeckel: Tunnel 2, Laterne links 6, Laterne rechts 9, Turm 1.');
+  await story.say('Die Zeichen vom Türschloss aus dem ersten Wagen – und daneben Striche.');
+  await story.say('Nur bei der Laterne rechts ist die Tinte verlaufen. Da hat ein nasses Glas draufgestanden.');
+  story.note('Herr K.s Bierdeckel: Strichlisten neben Tunnel, Laterne links, Laterne rechts und Turm. Bei der Laterne rechts ist die Tinte unter einem Glasrand verlaufen – nicht mehr zu zählen.');
 }
 
 // ============================================================================================
@@ -392,7 +397,7 @@ async function tryDoor(story) {
   if (!opened) {
     if (tries > 0 && !inTunnel(story)) {
       story.sound('wrong');
-      await story.say(story.flags.coasterRead ? 'Falsch. Die Zeichen auf der Tür stehen in einer anderen Reihenfolge als auf dem Deckel.' : 'Falsch. Vier Zeichen – wie im ersten Wagen. Aber andere Zahlen.');
+      await story.say(story.flags.coasterRead ? 'Falsch. Habe ich jedes Rädchen dem richtigen Zeichen zugeordnet?' : 'Falsch. Vier Zeichen – wie im ersten Wagen. Aber andere Zahlen.');
     }
     return;
   }
@@ -452,16 +457,17 @@ function currentGoal(story) {
     const music = musicOn(story);
     if (!music && !story.has('coin')) {
       return { id: 'coin', lines: [
-        'Herr K. redet nur bei Musik. Die Musikbox will eine Münze.',
-        'Die Gäste lassen manchmal Kleingeld liegen. Der Aschenbecher auf dem Tisch vorne links …',
-        'Ist die Münze verbraucht? Nach dem nächsten Tunnel liegt sie wieder im Aschenbecher. Am Fenster kann ich warten.',
+        'Herr K. redet nur, wenn keiner mithören kann. Hier ist es still – was könnte hier Lärm machen?',
+        story.flags.coinTaken
+          ? 'Die Münze ist verbraucht. Nach dem nächsten Tunnel liegt sie wieder da, wo ich sie gefunden habe.'
+          : 'Die Musikbox will eine Münze. Die Gäste lassen Kleingeld liegen – vielleicht da, wo sonst nur Asche liegt.',
       ] };
     }
     if (!music) return { id: 'jukebox', lines: ['Ich habe eine Münze. Und hier steht doch eine Musikbox.', 'Die Münze in die Musikbox: Münze im Inventar anklicken, dann die Musikbox.'] };
     if (!story.has('newspaper')) {
       return { id: 'hide', lines: [
-        'Die Musik läuft. Aber wenn Herr K. merkt, dass ich zuhöre, schweigt er. Ich muss mich verstecken.',
-        'Auf dem Tresen liegt eine Zeitung. Groß genug, um sich dahinter zu verstecken.',
+        'Die Musik läuft. Aber sobald Herr K. merkt, dass ich zuhöre, schweigt er. Wie sitzt man irgendwo, ohne aufzufallen?',
+        'Auf dem Tresen liegt eine Zeitung.',
       ] };
     }
     return { id: 'listen', lines: ['Hinter einer Zeitung fällt man nicht auf. Wo könnte ich mithören?', 'Musik läuft, Zeitung habe ich: Zeitung im Inventar anklicken, dann den Tisch, an dem Herr K. steht.'] };
@@ -470,17 +476,16 @@ function currentGoal(story) {
     if (!f.askedUsual) return { id: 'usual', lines: ['Herr K. will „sein Übliches“. Den Barkeeper fragen, was das ist.', 'Den Barkeeper anklicken und nach dem Üblichen fragen.'] };
     if (!story.has('drink')) {
       return { id: 'bottle', lines: [
-        'Die drei leeren Gläser auf dem Tresen: Wie sieht der Rest aus, wie riecht er? Und welche Flasche passt dazu?',
-        'Der Rest ist bernsteinfarben und riecht rauchig. Drei Runden, drei Gläser – bei welcher Flasche fehlen genau drei?',
-        'Der Whisky: „torfig · rauchig“, und es fehlen genau drei Gläser.',
+        'Herrn K.s Gläser: Welche Farbe hat der Rest? Und an den Flaschen: ein Strich, ein Glas – wie viele fehlen jeweils bis oben?',
+        'Bernsteinfarben sind nur zwei Flaschen. Drei Runden, drei Gläser – bei welcher der beiden fehlen genau drei Striche?',
       ] };
     }
     return { id: 'serve', lines: ['Ich habe Herrn K.s Getränk. Jetzt muss es nur noch zu ihm.', 'Den Whisky Herrn K. geben: Glas im Inventar anklicken, dann Herrn K.'] };
   }
   if (!f.coasterRead) return { id: 'coaster', lines: ['Herr K. hat mir seinen Bierdeckel gegeben. Steht etwas darauf?', 'Herrn K.s Bierdeckel ansehen: Rechtsklick auf den Bierdeckel im Inventar.'] };
   return { id: 'door', lines: [
-    'Die Tür hat dieselben vier Zeichen wie der Bierdeckel – aber in anderer Reihenfolge.',
-    'Auf der Tür: Turm, Laterne rechts, Tunnel, Laterne links. Auf dem Deckel: Turm 1, Laterne rechts 9, Tunnel 2, Laterne links 6.',
+    'Die Rädchen der Tür haben dieselben Zeichen wie der Deckel, nur in anderer Reihenfolge. Und unter dem Glasrand: Wusste jemand, wie viele Striche insgesamt auf dem Deckel stehen?',
+    'Beim Lauschen sagte der Barkeeper: achtzehn Striche. Was bei Tunnel, Laterne links und Turm steht, abziehen – der Rest gehört zur Laterne rechts.',
   ] };
 }
 

@@ -12,33 +12,114 @@ export const stillImage = () => still;
 export const FILM_ROUND = '0108'; // steht am Filmrand des letzten Bildes – der Türcode
 
 // ---------------------------------------------------------------- Kinokarte
+// Dienstkarte des Vorführers: Reihe und Platz sind nicht ausgefüllt, dafür ist im Saalplan ein Platz
+// gelocht – Reihe 3 (ab der Leinwand gezählt), ganz rechts. Die Plätze sind quer durch den Saal
+// durchnummeriert (vorne 1–4, dann 5 …) → Platz 12. Der Riss läuft genau durch den Mittelgang.
+export const SEAT_PLAN = { rows: 4, perRow: 4, punched: { row: 2, seat: 3 } }; // gezählt ab 0
+const PLAN = { top: 150, rowGap: 34, seatX: [208, 250, 350, 392], seatW: 30, seatH: 24 };
+
 export function drawTicket(ctx) {
-  sheet(ctx, 340, 230, 600, 260, {
+  sheet(ctx, 340, 170, 600, 360, {
     angle: -0.03,
     color: '#f0e3bd',
     shade: '#dcc795',
     inner: (c) => {
+      fineGrain(c, 0, 0, 600, 360, { seed: 81, count: 0.006, dark: 0.08, light: 0.15, size: 1.4 });
+      // Kopf
       c.fillStyle = '#9b2b1e';
       c.fillRect(0, 0, 600, 56);
+      c.fillStyle = '#c9a44a';
+      c.fillRect(0, 56, 600, 3);
       text(c, 'BORDKINO RINGBAHN', 300, 38, { font: `bold 30px ${SERIF}`, color: '#f0e3bd', align: 'center' });
-      text(c, '„Die letzte Runde“', 300, 110, { font: `italic 30px ${SERIF}`, align: 'center' });
-      text(c, 'Reihe 3', 150, 180, { font: `bold 38px ${PRINT}`, align: 'center' });
-      text(c, 'Platz 12', 450, 180, { font: `bold 38px ${PRINT}`, align: 'center' });
-      text(c, 'Vorstellung jede Runde · Einlass bis zum Tunnel', 300, 232, { font: `16px ${SERIF}`, align: 'center' });
-      // Riss in der Mitte
+      text(c, '„Die letzte Runde“', 300, 92, { font: `italic 26px ${SERIF}`, align: 'center' });
+      text(c, 'DIENSTKARTE  ·  VORFÜHRER', 300, 118, { font: `bold 14px ${PRINT}`, color: '#9b2b1e', align: 'center' });
+      // Zierspulen links und rechts vom Saalplan
+      for (const x of [96, 504]) ornamentReel(c, x, 212);
+      // Saalplan: Leinwand oben, vier Reihen, Mittelgang
+      c.fillStyle = '#3a2a1c';
+      c.fillRect(196, 134, 208, 7);
+      text(c, 'LEINWAND', 300, 129, { font: `bold 9px ${PRINT}`, color: '#6a5034', align: 'center' });
+      for (let row = 0; row < SEAT_PLAN.rows; row++) {
+        for (let seat = 0; seat < SEAT_PLAN.perRow; seat++) {
+          const x = PLAN.seatX[seat], y = PLAN.top + row * PLAN.rowGap;
+          planSeat(c, x, y);
+          const number = row * SEAT_PLAN.perRow + seat + 1;
+          if (row === 0 || number === 5) text(c, String(number), x + PLAN.seatW / 2, y + 17, { font: `bold 13px ${PRINT}`, color: '#4a3622', align: 'center' });
+        }
+      }
+      text(c, 'EINGANG', 300, PLAN.top + SEAT_PLAN.rows * PLAN.rowGap + 8, { font: `bold 9px ${PRINT}`, color: '#6a5034', align: 'center' });
+      // Felder – nicht ausgefüllt
+      text(c, 'Reihe', 60, 318, { font: `bold 20px ${PRINT}`, align: 'left' });
+      text(c, 'Platz', 352, 318, { font: `bold 20px ${PRINT}`, align: 'left' });
+      c.strokeStyle = 'rgba(43, 33, 24, 0.7)';
+      c.lineWidth = 1.2;
+      c.setLineDash([3, 3]);
+      line(c, 122, 320, 240, 320);
+      line(c, 410, 320, 540, 320);
+      c.setLineDash([]);
+      text(c, 'Vorstellung jede Runde · Einlass bis zum Tunnel', 300, 346, { font: `14px ${SERIF}`, color: '#5a4630', align: 'center' });
+      // Das Loch der Lochzange: durch die Karte sieht man den dunklen Tisch
+      const { row, seat } = SEAT_PLAN.punched;
+      const hx = PLAN.seatX[seat] + PLAN.seatW / 2, hy = PLAN.top + row * PLAN.rowGap + PLAN.seatH / 2;
+      c.fillStyle = 'rgba(120, 90, 50, 0.35)';
+      c.beginPath();
+      c.arc(hx + 1, hy + 1, 10, 0, Math.PI * 2);
+      c.fill();
+      const hole = c.createRadialGradient(hx - 2, hy - 2, 1, hx, hy, 9);
+      hole.addColorStop(0, '#1d140c');
+      hole.addColorStop(1, '#0c0805');
+      c.fillStyle = hole;
+      c.beginPath();
+      c.arc(hx, hy, 8.5, 0, Math.PI * 2);
+      c.fill();
+      // Riss in der Mitte (genau im Mittelgang)
       c.strokeStyle = 'rgba(120, 90, 50, 0.7)';
       c.lineWidth = 2;
       c.beginPath();
-      for (let y = 0; y <= 260; y += 10) c.lineTo(300 + ((y / 10) % 2 ? 5 : -5), y);
+      for (let y = 0; y <= 360; y += 10) c.lineTo(300 + ((y / 10) % 2 ? 5 : -5), y);
       c.stroke();
     },
   });
 }
 
+// Ein Sessel im Saalplan: Umriss mit Lehne
+function planSeat(c, x, y) {
+  c.strokeStyle = '#6a5034';
+  c.lineWidth = 1.5;
+  roundedRect(c, x, y, PLAN.seatW, PLAN.seatH, 4);
+  c.stroke();
+  c.fillStyle = 'rgba(155, 43, 30, 0.12)';
+  c.fill();
+  c.fillStyle = 'rgba(106, 80, 52, 0.55)';
+  c.fillRect(x + 3, y + PLAN.seatH - 5, PLAN.seatW - 6, 2.5);
+}
+
+// Kleine gedruckte Filmspule als Verzierung
+function ornamentReel(c, x, y) {
+  c.strokeStyle = 'rgba(155, 43, 30, 0.6)';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.arc(x, y, 30, 0, Math.PI * 2);
+  c.stroke();
+  c.beginPath();
+  c.arc(x, y, 6, 0, Math.PI * 2);
+  c.stroke();
+  for (let k = 0; k < 5; k++) {
+    const a = (k / 5) * Math.PI * 2 - Math.PI / 2;
+    c.beginPath();
+    c.arc(x + Math.cos(a) * 18, y + Math.sin(a) * 18, 6, 0, Math.PI * 2);
+    c.stroke();
+  }
+}
+
 // ---------------------------------------------------------------- Die acht Filmbilder
 // Der Zug von außen, eine Runde lang: Der Mond wandert von links nach rechts über den Himmel,
 // im letzten Bild verschwindet der Zug im Tunnel. Reihenfolge der Bilder = Wert von "step".
-export const FRAMES = [5, 2, 7, 0, 4, 6, 1, 3].map((step, i) => ({ id: `frame${i}`, step }));
+// Drei Bilder (4, 5, 6) liegen verkehrt herum auf dem Glas: Randschrift in Spiegelschrift, der Zug
+// fährt nach links – und ihr Mond steht scheinbar genau dort, wo er auf Bild 3, 2 und 1 steht.
+// Man muss sie in Gedanken umdrehen.
+const MIRRORED = [4, 5, 6];
+export const FRAMES = [5, 2, 7, 0, 4, 6, 1, 3].map((step, i) => ({ id: `frame${i}`, step, mirrored: MIRRORED.includes(step) }));
 export const FRAME_SLOTS = Array.from({ length: 8 }, (_, i) => ({
   x: 132 + (i % 4) * 258,
   y: 130 + Math.floor(i / 4) * 230,
@@ -199,6 +280,11 @@ export function drawFrame(ctx, token, x, y) {
   const index = FRAMES.indexOf(frame);
   ctx.save();
   ctx.translate(x - 120, y - 75);
+  if (frame.mirrored) {
+    // verkehrt herum aufgelegt: das ganze Stück Film seitenverkehrt
+    ctx.translate(240, 0);
+    ctx.scale(-1, 1);
+  }
   ctx.drawImage(cached(`w8-strip-${index % 4}`, 264, 174, (c) => paintStrip(c, index % 4)), -12, -10);
   drawFrameScene(ctx, IMAGE.x, IMAGE.y, IMAGE.w, IMAGE.h, frame.step);
   ctx.drawImage(cached('w8-strip-gloss', 240, 150, paintStripGloss), 0, 0);
@@ -772,12 +858,75 @@ export function drawStill(ctx) {
     ctx.fillRect(1154, y, 16, 12);
   }
   if (still) ctx.drawImage(still, 150, 70, 980, 551);
-  // Filmrand-Beschriftung
-  text(ctx, `RINGBAHN · KAMERA TUNNEL · RUNDE ${FILM_ROUND}`, 640, 654, { font: `bold 18px ${TYPEWRITER}`, color: '#e8dcc0', align: 'center' });
+  // Filmrand-Beschriftung unten: das Ende der Rundennummer steckt unter dem Klebeband
+  // (hier ist das Bild an die Filmbilder geklebt)
+  const label = `RINGBAHN · KAMERA TUNNEL · RUNDE ${FILM_ROUND}`;
+  ctx.font = `bold 18px ${TYPEWRITER}`;
+  const start = 640 - ctx.measureText(label).width / 2;
+  text(ctx, label, start, 654, { font: `bold 18px ${TYPEWRITER}`, color: '#e8dcc0' });
+  const hidden = ctx.measureText(FILM_ROUND.slice(2)).width;
+  spliceTape(ctx, start + ctx.measureText(label).width - hidden - 8, 628, hidden + 70, 46);
+  // … und die Randnummer links noch einmal – dort ist der Anfang abgekratzt
   ctx.save();
   ctx.translate(140, 360);
   ctx.rotate(-Math.PI / 2);
-  text(ctx, `${FILM_ROUND} ▸`, 0, 0, { font: `bold 16px ${TYPEWRITER}`, color: '#e8dcc0', align: 'center' });
+  const side = `${FILM_ROUND} ▸`;
+  ctx.font = `bold 16px ${TYPEWRITER}`;
+  const sw = ctx.measureText(side).width, head = ctx.measureText(FILM_ROUND.slice(0, 2)).width;
+  text(ctx, side, -sw / 2, 0, { font: `bold 16px ${TYPEWRITER}`, color: '#e8dcc0' });
+  scrape(ctx, -sw / 2 - 4, -15, head + 7, 20);
   ctx.restore();
+}
+
+// Ein Stück vergilbtes Klebeband, leicht schief, mit Luftblasen und Knitter
+function spliceTape(ctx, x, y, w, h) {
+  ctx.save();
+  ctx.translate(x + w / 2, y + h / 2);
+  ctx.rotate(-0.04);
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetY = 2;
+  const tape = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+  tape.addColorStop(0, 'rgba(214, 196, 140, 0.97)');
+  tape.addColorStop(0.5, 'rgba(232, 216, 165, 0.97)');
+  tape.addColorStop(1, 'rgba(200, 180, 125, 0.97)');
+  ctx.fillStyle = tape;
+  ctx.beginPath();
+  ctx.moveTo(-w / 2, -h / 2);
+  ctx.lineTo(w / 2, -h / 2 + 1);
+  for (let k = 0; k <= 6; k++) ctx.lineTo(w / 2 + (k % 2 ? -3 : 0), -h / 2 + (k / 6) * h);   // abgerissene Kante
+  ctx.lineTo(-w / 2, h / 2);
+  for (let k = 6; k >= 0; k--) ctx.lineTo(-w / 2 + (k % 2 ? 3 : 0), -h / 2 + (k / 6) * h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  // Knitter und Glanz
+  ctx.strokeStyle = 'rgba(120, 100, 60, 0.35)';
+  ctx.lineWidth = 1;
+  line(ctx, -w / 2 + 12, -h / 2 + 6, -w / 2 + 30, h / 2 - 4);
+  line(ctx, w / 2 - 28, -h / 2 + 3, w / 2 - 18, h / 2 - 8);
+  ctx.fillStyle = 'rgba(255, 255, 240, 0.35)';
+  ctx.fillRect(-w / 2 + 4, -h / 2 + 5, w - 8, 3);
+  for (const [bx, by, br] of [[-8, 4, 3], [14, -6, 2], [28, 8, 2.4]]) {
+    ctx.beginPath();
+    ctx.arc(bx, by, br, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// Abgekratzte Schicht auf dem Filmrand: helle Kratzer, darunter nichts mehr zu lesen
+function scrape(ctx, x, y, w, h) {
+  ctx.fillStyle = '#0d0b09';
+  ctx.fillRect(x, y, w, h);
+  const r = seeded(808);
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 16; i++) {
+    ctx.strokeStyle = `rgba(232, 220, 192, ${0.15 + r() * 0.35})`;
+    const sx = x + r() * w;
+    line(ctx, sx, y + r() * 4, sx + (r() - 0.5) * 6, y + h - r() * 4);
+  }
+  ctx.fillStyle = 'rgba(232, 220, 192, 0.25)';
+  for (let i = 0; i < 20; i++) ctx.fillRect(x + r() * w, y + r() * h, 1.5, 1.5);
 }
 

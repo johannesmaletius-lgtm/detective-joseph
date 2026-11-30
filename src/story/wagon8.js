@@ -13,17 +13,25 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tunnels, waitForTunnel, wago
 //
 // DIE RÄTSEL
 //   1. Eine abgerissene Kinokarte auf einem Sessel, die andere Hälfte ganz unten in der
-//      Popcornmaschine. Zusammengesetzt: „Reihe 3, Platz 12“ → Schloss der Filmdose: 312.
+//      Popcornmaschine. Zusammengesetzt: die Dienstkarte des Vorführers. „Reihe … Platz …“ ist leer,
+//      dafür ist im Saalplan ein Platz gelocht: dritte Reihe ab der Leinwand, ganz rechts. Die Plätze
+//      sind quer durch den Saal durchnummeriert (vorne 1–4, dann 5 …) → Platz 12.
+//      Filmdose („Nur für den Platz des Vorführers“): Reihe + Platz → 312.
 //   2. In der Dose: acht auseinandergeschnittene Filmbilder. Der Zug von außen, eine Runde lang:
 //      Der Mond wandert von links nach rechts, im letzten Bild fährt der Zug in den Tunnel.
+//      Drei Bilder liegen verkehrt herum (Randschrift in Spiegelschrift, Zug fährt nach links) –
+//      ihr Mond steht scheinbar dort, wo er auf anderen Bildern steht. In Gedanken umdrehen.
 //      Richtig geordnet → Filmrolle.
 //   3. Projektor scharf stellen: zwei Zahnräder. Das Objektiv dreht das Bildfenster mit
 //      (Objektiv +1 → beide +1, Bildfenster +1 → nur es selbst +2). Ziel: Objektiv 3, Bildfenster 7.
 //      Lösung z. B.: Objektiv dreimal (3/3), dann Bildfenster zweimal (3/7).
 //   4. Der Film läuft – und das letzte Bild zeigt eine Gestalt mit Josephs Mütze, Brille und
-//      Schal, die Herrn K. in den Tunnel führt. Am Filmrand: „Runde 0108“ = Türcode.
+//      Schal, die Herrn K. in den Tunnel führt. Am Filmrand unten „Runde 01…“, der Rest steckt unter
+//      dem Klebeband; links am Rand steht die Nummer noch einmal, dort ist der Anfang abgekratzt
+//      („…08“). Zusammen: 0108 = Türcode.
 
 const CANISTER_CODE = '312';
+const TICKET_NOTE = 'Die Kinokarte, zusammengesetzt: eine Dienstkarte für den Vorführer („Die letzte Runde“). Reihe und Platz sind nicht ausgefüllt – aber im Saalplan ist ein Platz gelocht.';
 const DOOR_CODE = FILM_ROUND;
 
 export const wagon8 = {
@@ -59,14 +67,15 @@ export const wagon8 = {
       use: async (story) => {
         story.flags.ticketLeftTaken = true;
         story.give('ticketLeft');
-        await story.say('Eine halbe Kinokarte: „Bordkino Ringbahn – Die letzte Runde – Reihe 3 …“ Der Rest fehlt.');
-        story.note('Auf einem Kinosessel lag eine halbe Kinokarte: „Reihe 3 …“ – die andere Hälfte fehlt.');
+        await story.say('Eine halbe Kinokarte. Darauf ein halber Saalplan. Der Rest fehlt.');
+        story.note('Auf einem Kinosessel lag eine halbe Kinokarte mit einem halben Saalplan – die andere Hälfte fehlt.');
       },
     },
-    ticketA: seatTicket('Reihe 1, Platz 4. Entwertet in Runde 105.'),
-    ticketB: seatTicket('Reihe 4, Platz 1. Entwertet in Runde 99.'),
-    ticketC: seatTicket('Reihe 1, Platz 9. Entwertet in Runde 107. Eine Kinderkarte.'),
-    ticketD: seatTicket('Reihe 2, Platz 11. Entwertet in Runde 102.'),
+    // passen zur Nummerierung im Saalplan (vier Plätze je Reihe, durchgezählt)
+    ticketA: seatTicket('Reihe 1, Platz 2. Entwertet in Runde 105.'),
+    ticketB: seatTicket('Reihe 4, Platz 13. Entwertet in Runde 99.'),
+    ticketC: seatTicket('Reihe 2, Platz 7. Entwertet in Runde 107. Eine Kinderkarte.'),
+    ticketD: seatTicket('Reihe 2, Platz 8. Entwertet in Runde 102.'),
 
     popcorn: {
       look: 'Eine Popcornmaschine. Das Popcorn darin ist steinhart.',
@@ -75,7 +84,7 @@ export const wagon8 = {
         await story.say('Ich wühle im Popcorn … ganz unten … da ist was!');
         story.flags.ticketRightTaken = true;
         story.give('ticketRight');
-        await story.say('Die andere Hälfte einer Kinokarte. „… Platz 12“.');
+        await story.say('Die andere Hälfte einer Kinokarte. Da ist ein Loch hineingestanzt.');
       },
     },
 
@@ -121,7 +130,7 @@ export const wagon8 = {
         await story.card({ draw: drawTicket });
         if (!story.flags.ticketRead) {
           story.flags.ticketRead = true;
-          story.note('Die Kinokarte, zusammengesetzt: „Die letzte Runde – Reihe 3, Platz 12“.');
+          story.note(TICKET_NOTE);
         }
       },
     },
@@ -131,7 +140,7 @@ export const wagon8 = {
   async onCombine(story, result) {
     if (result === 'ticket' && !story.flags.ticketRead) {
       story.flags.ticketRead = true; // sonst steht dieselbe Notiz beim Lesen der Karte ein zweites Mal im Notizbuch
-      story.note('Die Kinokarte, zusammengesetzt: „Die letzte Runde – Reihe 3, Platz 12“.');
+      story.note(TICKET_NOTE);
     }
   },
 
@@ -229,7 +238,7 @@ async function openCanister(story) {
   if (!opened) {
     if (tries > 0 && !inTunnel(story)) {
       story.sound('wrong');
-      await story.say(story.flags.ticketRead ? 'Falsch. „Nur für den Platz des Vorführers“ … Reihe und Platz?' : '„Nur für den Platz des Vorführers.“ Welcher Platz?');
+      await story.say(story.flags.ticketRead ? 'Falsch. „Nur für den Platz des Vorführers“ … Welcher Platz ist gelocht?' : '„Nur für den Platz des Vorführers.“ Welcher Platz?');
     }
     return;
   }
@@ -256,17 +265,17 @@ async function arrangeFrames(story) {
   if (!solved) {
     if (!story.flags.framesSeen && !inTunnel(story)) {
       story.flags.framesSeen = true;
-      await story.say('Der Zug von außen, bei Nacht. Auf jedem Bild steht der Mond woanders.');
-      story.note('Die Filmbilder zeigen den Zug von außen. Auf jedem Bild steht der Mond an einer anderen Stelle – und auf einem fährt der Zug in einen Tunnel.');
+      await story.say('Der Zug von außen, bei Nacht. Der Mond steht mal hier, mal da … auf manchen Bildern sogar an derselben Stelle.');
+      story.note('Die Filmbilder zeigen den Zug von außen, bei Nacht – auf einem fährt er in einen Tunnel. Der Mond steht mal hier, mal da, auf manchen Bildern sogar an derselben Stelle.');
     }
     return;
   }
   story.flags.framesDone = true;
   story.game.inventory.replace('frames', 'reel');
   story.sound('combine');
-  await story.say('Der Mond wandert von links nach rechts, die Laternen ziehen vorbei – und am Ende der Tunnel. Eine ganze Runde.');
+  await story.say('Drei Bilder lagen verkehrt herum auf dem Glas – darum die Spiegelschrift. Umgedreht passt alles: Der Mond wandert von links nach rechts, und am Ende kommt der Tunnel.');
   await story.say('Zusammengeklebt. Jetzt ist es eine Filmrolle.');
-  story.note('Die Filmbilder sind geordnet (eine Runde: der Mond wandert von links nach rechts, zuletzt der Tunnel) und zu einer Filmrolle zusammengeklebt.');
+  story.note('Die Filmbilder sind geordnet (drei lagen verkehrt herum; eine Runde: der Mond wandert von links nach rechts, zuletzt der Tunnel) und zu einer Filmrolle zusammengeklebt.');
 }
 
 // ============================================================================================
@@ -365,8 +374,8 @@ async function lookScreen(story) {
   await story.view('picture', { draw: drawStill, spots: [], help: 'Rechtsklick: zurück', backdrop: 0.9 });
   if (!story.flags.edgeRead) {
     story.flags.edgeRead = true;
-    await story.say(`Am Filmrand steht etwas: „Kamera Tunnel – Runde ${FILM_ROUND}“.`);
-    story.note(`Am Rand des letzten Filmbilds: „Ringbahn · Kamera Tunnel · Runde ${FILM_ROUND}“.`);
+    await story.say('Am Filmrand steht etwas. Aber genau da klebt das Klebeband drüber.');
+    story.note(`Am Rand des letzten Filmbilds: „Ringbahn · Kamera Tunnel · Runde ${FILM_ROUND.slice(0, 2)} …“ – der Rest steckt unter dem Klebeband.`);
   }
 }
 
@@ -426,24 +435,28 @@ function currentGoal(story) {
       }
       return { id: 'combine', lines: ['Ich habe zwei Hälften einer Kinokarte.', 'Die beiden Hälften der Kinokarte zusammensetzen: eine Hälfte im Inventar anklicken, dann die andere.'] };
     }
-    return { id: 'canister', lines: ['Auf der Kinokarte stehen Reihe und Platz. Die Filmdose hat ein Zahlenschloss.', 'Auf der Kinokarte stehen Reihe 3 und Platz 12. Das Schloss der Filmdose hat drei Rädchen: 3 – 1 – 2.'] };
+    return { id: 'canister', lines: [
+      'Die Filmdose: „Nur für den Platz des Vorführers“. Die Kinokarte ist seine Dienstkarte – Reihe und Platz sind leer, aber im Saalplan ist ein Platz gelocht.',
+      'Die Reihen zählen ab der Leinwand. Die Plätze sind quer durch den Saal durchnummeriert: vorne 1 bis 4, in der nächsten Reihe geht es mit 5 weiter. Dann Reihe und Platz hintereinander.',
+    ] };
   }
   if (!f.framesDone) {
     return { id: 'frames', lines: [
-      'Die acht Filmbilder ordnen: Rechtsklick auf die Filmbilder im Inventar.',
-      'Eine Runde lang wandert der Mond von links nach rechts. Und am Ende jeder Runde kommt der Tunnel.',
-      'Das Bild mit dem Mond ganz links kommt zuerst, das mit dem Tunnel zuletzt.',
+      'Die Filmbilder ordnen (Rechtsklick auf die Filmbilder im Inventar): Eine Runde lang wandert der Mond. Und am Ende jeder Runde kommt der Tunnel.',
+      'Auf drei Bildern steht die Randschrift in Spiegelschrift, und der Zug fährt nach links: Sie liegen verkehrt herum. Umgedreht stünde ihr Mond auf der anderen Seite.',
     ] };
   }
   if (!f.filmShown) {
     if (!f.reelLoaded) return { id: 'reel', lines: ['Eine Filmrolle … und dort steht ein Projektor.', 'Die Filmrolle in den Projektor einlegen: Filmrolle im Inventar anklicken, dann den Projektor.'] };
     return { id: 'focus', lines: [
-      'Der Projektor muss scharf gestellt werden. Das große Rad dreht das kleine mit.',
-      `Das Bild wird scharf bei Objektiv ${FOCUS_TARGET.a} und Bildfenster ${FOCUS_TARGET.b}. Das Bildfenster allein springt immer zwei weiter.`,
-      'Von 0/0 aus: dreimal das Objektiv (3/3), dann zweimal das Bildfenster (3/7).',
+      'Der Projektor muss scharf gestellt werden. Das große Rad dreht das kleine mit, das kleine allein springt immer zwei weiter. Erst das große Rad einstellen, dann das kleine.',
+      `Das Bild wird scharf bei Objektiv ${FOCUS_TARGET.a} und Bildfenster ${FOCUS_TARGET.b}.`,
     ] };
   }
   if (!f.edgeRead) return { id: 'edge', lines: ['Das letzte Bild auf der Leinwand genauer ansehen – vielleicht steht am Filmrand etwas.', 'Auf das letzte Bild auf der Leinwand klicken und den Rand absuchen.'] };
-  return { id: 'door', lines: ['Am Filmrand stand eine Zahl.', `Am Filmrand stand „Runde ${FILM_ROUND}“. Die Tür will vier Ziffern.`] };
+  return { id: 'door', lines: [
+    'Unten am Filmrand steht „Runde 01 …“, der Rest ist unter dem Klebeband. Aber ein Filmrand ist an mehr als einer Stelle bedruckt.',
+    'Links am Rand des letzten Bildes steht die Nummer noch einmal – dort ist nur der Anfang abgekratzt. Beides zusammen ergibt vier Ziffern.',
+  ] };
 }
 

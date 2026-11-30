@@ -54,10 +54,10 @@ export const SOLUTIONS = {
     'Tür: 0612.',
   ],
   7: [
-    'Münze aus dem Aschenbecher → in die Musikbox.',
-    'Zeitung vom Tresen nehmen und am hinteren Tisch dahinter lauschen, was Herr K. dem Barkeeper erzählt.',
-    'Sein Übliches: Nur beim Whisky („torfig · rauchig“) fehlen genau drei Gläser → Whisky für Herrn K.',
-    'Dafür gibt er seinen Bierdeckel: Strichlisten neben den vier Zeichen (Tunnel 2, Laterne links 6, Laterne rechts 9, Turm 1).',
+    'Herr K. redet nur, „wenn keiner mithören kann“: Münze aus dem Aschenbecher → in die Musikbox (Lärm).',
+    'Daneben stehen bemerkt er – also Zeitung vom Tresen nehmen und am hinteren Tisch dahinter lauschen. Der Barkeeper sagt dabei: „Achtzehn Striche hat er schon, Ihr Deckel.“',
+    'Sein Übliches: Der Rest in seinen drei Gläsern ist bernsteinfarben (Whisky oder Rum); ein Strich an der Flasche = ein Glas, drei Runden = drei Striche. Beim Rum fehlen zwei, beim Whisky drei → Whisky für Herrn K.',
+    'Dafür gibt er seinen Bierdeckel: Strichlisten neben den vier Zeichen – Tunnel 2, Laterne links 6, Turm 1; bei der Laterne rechts ist die Tinte verlaufen → 18 − 2 − 6 − 1 = 9.',
     'Das Türschloss hat die Zeichen in anderer Reihenfolge: Turm, Laterne rechts, Tunnel, Laterne links → 1926.',
   ],
   8: [
@@ -68,15 +68,16 @@ export const SOLUTIONS = {
     'Am Filmrand steht „Runde 0108“. Tür: 0108.',
   ],
   9: [
-    'Die Kratzer an der Wand im Spiegel gegenüber lesen: „Er ist eine Runde zu spät.“',
-    'In einer Runde den rechten Hebel ziehen und sich die Zeit merken.',
-    'Nach dem Tunnel zur selben Zeit wieder rechts ziehen – genau dann zieht das Spiegelbild links → beide Hebel unten.',
-    'Lichtstrahl über die vier Standspiegel ins Glasauge der Tür: A \\, B \\, C /, D / → die Tür geht auf.',
+    'Die Kratzer an der Wand im Spiegel gegenüber lesen: „Er ist eine Runde zu spät.“ Gemeint ist das Spiegelbild.',
+    'In einer Runde den rechten Hebel ziehen und sich die Zeit merken. In der nächsten Runde geht zur selben Zeit der LINKE Hebel von allein runter – im Spiegel daneben zieht Joseph.',
+    'Also nach dem Tunnel wieder am rechten Hebel stehen und ziehen, sobald links das Spiegelbild zieht → beide Hebel unten.',
+    'Lichtstrahl: Im Plan sieht man nur den Lichtfleck. Weg: Lampe über der Tür → hinunter zu C → links zu B → hoch zu A → quer zu D → hoch ins Glasauge. Stellungen: A /, B \\, C /, D / → die Tür geht auf.',
   ],
   10: [
-    'Sicherungen nach Kabeldicke einsetzen (dickes Kabel = große Sicherung): 1 → 6 A, 1,5 → 10 A, 2,5 → 16 A, 4 → 20 A, 6 → 25 A.',
-    'Tonband der Runde, in der Herr K. verschwand: Band 108.',
-    'Am Tonbandgerät 19 cm/s einstellen und abspielen, dann Richtung „zurück“: „… wie die anderen. Elf ist der Nächste.“',
+    'Sicherungen nach Kabeldicke einsetzen (dickes Kabel = große Sicherung). Lesbar sind nur 1 mm² und 6 mm², die drei abgegriffenen nach Dicke ordnen. Von oben: 20 A, 6 A, 25 A, 10 A, 16 A.',
+    'Tonband der Runde, in der Herr K. verschwand (108) – das Archiv ist römisch beschriftet: Band „CVIII“ (nicht CIII oder CVII).',
+    'Am Tonbandgerät: Hülle „Ruf K. – doppelt so schnell aufgenommen“ + Schild „Durchsagen stets mit 9½ cm/s“ → vorwärts bei 19 abspielen.',
+    'Der Nachsatz „wie immer“ = 9½ cm/s: Richtung „zurück“, 9½ → „… wie die anderen. Elf ist der Nächste.“',
     'Schrank unter dem Mischpult: 11 → Schalter „Tür“.',
   ],
   11: [

@@ -6,12 +6,12 @@ const INK = '#2b1c10';
 export const WAGON_ITEMS_2 = {
   // ---------------------------------------------------------------- Wagen 10: Lautsprecherwagen
   tape108: {
-    name: 'Tonband „108“',
+    name: 'Tonband „CVIII“',
     icon: (ctx) => {
       reel(ctx, 64, 60, 42, '#8a6a3c');
-      label(ctx, 40, 98, 48, 20, '108');
+      label(ctx, 30, 98, 68, 20, 'CVIII');
     },
-    look: 'Das Tonband aus Runde 108. Die Runde, in der Herr K. verschwand.',
+    look: 'Das Tonband „CVIII“ – Runde 108. Auf der Hülle steht: „Ruf K. – doppelt so schnell aufgenommen. Nachsatz wie immer.“',
   },
 
   // ---------------------------------------------------------------- Wagen 11: Uhrenwagen

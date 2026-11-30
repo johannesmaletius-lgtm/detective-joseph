@@ -277,30 +277,34 @@ export function drawScratches(ctx, mirrored) {
 }
 
 // ---------------------------------------------------------------- Lichtplan
-// Der Wagen von oben: Lichtstrahl von der Deckenlampe über die vier Standspiegel ins Glasauge.
-// Gitter 5 × 5, Zeile 0 = an der Tür. '/' und '\' = Stellung des Spiegels.
+// Der Wagen von oben: Die Lampe über der Tür wirft ihren Strahl in den Wagen hinein; über die vier
+// Standspiegel soll er zurück ins Glasauge der Tür. Gitter 5 × 5, Zeile 0 = an der Tür.
+// '/' und '\' = Stellung des Spiegels. Lösung: A /, B \, C /, D / (Lampe → C → B → A → D → Auge;
+// der Strahl kreuzt dabei seinen eigenen Weg).
+// Den Strahl selbst sieht man im Plan nicht – nur den Lichtfleck, wo er landet. Erst wenn er das
+// Auge trifft, leuchtet der ganze Weg auf.
 export const GRID = { x: 390, y: 112, cell: 100, cols: 5, rows: 5 };
 export const PLAN_MIRRORS = [
-  { id: 'A', col: 2, row: 3 },
+  { id: 'A', col: 0, row: 1 },
   { id: 'B', col: 0, row: 3 },
-  { id: 'C', col: 0, row: 1 },
-  { id: 'D', col: 2, row: 1 },
+  { id: 'C', col: 2, row: 3 },
+  { id: 'D', col: 3, row: 1 },
 ];
-export const PLAN_START = { col: 2, row: 4, dx: 0, dy: -1 }; // der Strahl kommt von unten
-export const PLAN_EYE = { col: 2, row: -1 };
+export const PLAN_START = { col: 2, row: 0, dx: 0, dy: 1 }; // die Lampe über der Tür strahlt in den Wagen
+export const PLAN_EYE = { col: 3, row: -1 };
 
 // Verfolgt den Strahl. Ergebnis: Punkte (Mitten der Zellen) und ob er das Auge trifft.
 export function traceBeam(turns) {
-  const points = [{ col: PLAN_START.col, row: PLAN_START.row + 0.6 }];
+  const points = [{ col: PLAN_START.col, row: PLAN_START.row - 0.72 }];
   let { col, row, dx, dy } = PLAN_START;
   for (let steps = 0; steps < 40; steps++) {
     if (row < 0) {
       points.push({ col, row: -0.4 });
-      return { points, hit: col === PLAN_EYE.col };
+      return { points, hit: col === PLAN_EYE.col, end: true };
     }
     if (col < 0 || col >= GRID.cols || row >= GRID.rows) {
       points.push({ col: col - dx * 0.4, row: row - dy * 0.4 });
-      return { points, hit: false };
+      return { points, hit: false, end: true };
     }
     const mirror = PLAN_MIRRORS.find((m) => m.col === col && m.row === row);
     if (mirror) {
@@ -311,7 +315,7 @@ export function traceBeam(turns) {
     col += dx;
     row += dy;
   }
-  return { points, hit: false };
+  return { points, hit: false, end: false };
 }
 
 const cellCenter = (col, row) => ({ x: GRID.x + (col + 0.5) * GRID.cell, y: GRID.y + (row + 0.5) * GRID.cell });
@@ -332,10 +336,12 @@ export function drawPlan(ctx, turns, { lit = true, time = 0 } = {}) {
   ctx.drawImage(cachedLayer('w9-plan', paintPlanPaper), 0, 0, 1280, 720);
   const eye = cellCenter(PLAN_EYE.col, 0);
 
-  // Strahl
+  // Strahl: Zu sehen ist nur der Schein unter der Lampe und der Lichtfleck, wo er landet.
+  // Trifft er das Auge, leuchtet der ganze Weg auf.
   const beam = traceBeam(turns);
-  if (lit) {
-    const pts = beam.points.map((p, i) => (i === 0 ? { x: cellCenter(p.col, p.row).x, y: y + H + 22 } : cellCenter(p.col, p.row)));
+  const pts = beam.points.map((p) => cellCenter(p.col, p.row));
+  const lamp = pts[0];
+  if (lit && beam.hit) {
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -366,7 +372,34 @@ export function drawPlan(ctx, turns, { lit = true, time = 0 } = {}) {
       ctx.fill();
     }
     ctx.restore();
-    if (beam.hit) glow(ctx, eye.x, y - 22, 70, '255, 245, 200', 0.6 + 0.2 * Math.sin(time * 6));
+    glow(ctx, eye.x, y - 22, 70, '255, 245, 200', 0.6 + 0.2 * Math.sin(time * 6));
+  } else if (lit) {
+    // Schein unter der Lampe: ein kurzer, schnell verblassender Kegel in den Wagen hinein
+    ctx.save();
+    const cone = ctx.createLinearGradient(lamp.x, lamp.y, lamp.x, lamp.y + 70);
+    cone.addColorStop(0, 'rgba(255, 226, 150, 0.55)');
+    cone.addColorStop(1, 'rgba(255, 226, 150, 0)');
+    ctx.fillStyle = cone;
+    ctx.beginPath();
+    ctx.moveTo(lamp.x - 7, lamp.y);
+    ctx.lineTo(lamp.x + 7, lamp.y);
+    ctx.lineTo(lamp.x + 16, lamp.y + 70);
+    ctx.lineTo(lamp.x - 16, lamp.y + 70);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    // der Lichtfleck, wo der Strahl auf Wand, Tür oder Boden trifft
+    if (beam.end) {
+      const spot = pts[pts.length - 1];
+      const pulse = 0.85 + 0.15 * Math.sin(time * 4);
+      glow(ctx, spot.x, spot.y, 46, '255, 220, 140', 0.55 * pulse);
+      glow(ctx, spot.x, spot.y, 18, '255, 248, 215', 0.9 * pulse);
+      ctx.strokeStyle = 'rgba(255, 250, 230, 0.8)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(spot.x, spot.y, 7, 0, Math.PI * 2);
+      ctx.stroke();
+    }
   }
 
   // Standspiegel von oben: Messingfuß mit drei Beinen, darauf der drehbare Spiegel
@@ -587,8 +620,8 @@ function paintPlanPaper(ctx) {
   wall(x - 16, y - 16, 16, H + 32);
   wall(x + W, y - 16, 16, H + 32);
   wall(x, y + H, W, 16);
-  wall(x, y - 16, cell * 1.9, 16);
-  wall(x + cell * 3.1, y - 16, cell * 1.9, 16);
+  wall(x, y - 16, cell * 1.95, 16);
+  wall(x + cell * 4.05, y - 16, cell * 0.95, 16);
   // Wandspiegel: ovale Rahmen an beiden Längswänden, dazwischen Kerzenleuchter
   for (const side of [0, 1]) {
     const wx = side ? x + W : x;
@@ -622,15 +655,16 @@ function paintPlanPaper(ctx) {
       ctx.fill();
     }
   }
-  // Tür mit Glasauge
+  // Tür (zwei Flügel) mit Glasauge rechts, darüber links die Lampe – von dort kommt der Strahl
   const eye = cellCenter(PLAN_EYE.col, 0);
+  const doorX = x + cell * 2 + 4, doorW = cell * 2 - 8;
   ctx.strokeStyle = SEPIA;
   ctx.lineWidth = 2;
   ctx.fillStyle = 'rgba(110, 74, 40, 0.55)';
-  ctx.fillRect(eye.x - 60, y - 40, 120, 30);
-  ctx.strokeRect(eye.x - 60, y - 40, 120, 30);
+  ctx.fillRect(doorX, y - 40, doorW, 30);
+  ctx.strokeRect(doorX, y - 40, doorW, 30);
   ctx.lineWidth = 1;
-  line(ctx, eye.x, y - 40, eye.x, y - 10);
+  line(ctx, x + cell * 3, y - 40, x + cell * 3, y - 10);
   const lens = ctx.createRadialGradient(eye.x - 3, y - 25, 1, eye.x, y - 22, 13);
   lens.addColorStop(0, '#ffffff');
   lens.addColorStop(0.5, '#9fd6c8');
@@ -644,9 +678,8 @@ function paintPlanPaper(ctx) {
   ctx.beginPath();
   ctx.arc(eye.x, y - 22, 11, 0, Math.PI * 2);
   ctx.fill();
-  text(ctx, '← Tür mit Glasauge', eye.x + 72, y - 22, { font: `italic 15px ${SERIF}`, color: SEPIA });
-  // Deckenlampe (unten) – von dort kommt der Strahl
-  const lampX = cellCenter(PLAN_START.col, PLAN_START.row).x, lampY = y + H + 22;
+  text(ctx, '← Glasauge', x + cell * 4 + 14, y - 34, { font: `italic 15px ${SERIF}`, color: SEPIA });
+  const lampX = cellCenter(PLAN_START.col, 0).x, lampY = y - 22;
   ctx.fillStyle = '#c99a3c';
   ctx.strokeStyle = SEPIA;
   ctx.lineWidth = 1.5;
@@ -662,7 +695,8 @@ function paintPlanPaper(ctx) {
   ctx.beginPath();
   ctx.arc(lampX, lampY, 6, 0, Math.PI * 2);
   ctx.fill();
-  text(ctx, 'Lichtstrahl der Deckenlampe', lampX, y + H + 56, { font: `italic 15px ${SERIF}`, color: SEPIA, align: 'center' });
+  text(ctx, 'Lampe →', x + cell * 2 - 10, y - 34, { font: `italic 15px ${SERIF}`, color: SEPIA, align: 'right' });
+  text(ctx, 'Licht sieht man nur, wo es auftrifft.', x + W / 2, y + H + 44, { font: `italic 15px ${SERIF}`, color: SEPIA, align: 'center' });
   // Titelschild
   ctx.save();
   ctx.translate(PX + 104, PY + 44);

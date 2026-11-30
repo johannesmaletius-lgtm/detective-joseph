@@ -1,6 +1,6 @@
 import {
   FUSES, FUSE_HOMES, FUSE_ORDER, FUSE_SLOTS, RECORDER_SPOTS, SPEEDS, drawFuse, drawFuseBox, drawPower,
-  drawRecorder, drawTapeShelf, tapeSpots,
+  drawRecorder, drawTapeShelf, roman, tapeSpots,
 } from './art/wagon10.js';
 import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
 
@@ -11,16 +11,20 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTun
 // Von hier aus spricht der Schaffner. Hier liegen die Tonbänder aller Runden.
 //
 // DIE RÄTSEL
-//   1. Kein Strom: Die fünf Sicherungen liegen lose daneben. Dickes Kabel = große Sicherung
-//      (1 → 6 A, 1,5 → 10 A, 2,5 → 16 A, 4 → 20 A, 6 → 25 A).
-//   2. Das Tonband der Runde, in der Herr K. verschwand: 108 (Filmrand im Bordkino).
-//   3. Tonbandgerät: Auf der Hülle steht „aufgenommen bei 19“. Bei 19 cm/s: „Fahrgast K., bitte zum
-//      Tunnel …“ – und ein Stück, das rückwärts klingt. Richtung „zurück“: „… wie die anderen.
-//      Elf ist der Nächste.“
-//   4. Schrank unter dem Mischpult: Vorhängeschloss mit zwei Ziffern → 11. Darin der Schalter „Tür“.
+//   1. Kein Strom: Die fünf Sicherungen liegen lose daneben. Nur die Schilder am dünnsten (1 mm²) und
+//      am dicksten Kabel (6 mm²) sind lesbar, der Zettel nennt nur 1 → 6 A und 1,5 → 10 A. Die drei
+//      abgegriffenen Kabel nach Dicke ordnen (1 → 6 A, 1,5 → 10 A, 2,5 → 16 A, 4 → 20 A, 6 → 25 A).
+//   2. Das Tonband der Runde, in der Herr K. verschwand: 108 (Filmrand im Bordkino). Das Archiv ist
+//      römisch beschriftet (wie die Fächer im Postwagen): CVIII – daneben stehen CIII und CVII.
+//   3. Tonbandgerät: Auf der Hülle: „Ruf K. – doppelt so schnell aufgenommen. Nachsatz wie immer.“
+//      Schild am Gerät: „Durchsagen stets mit 9½ cm/s aufnehmen“. Also vorwärts bei 19:
+//      „Fahrgast K., bitte zum Tunnel …“ – am Ende Gebrabbel (rückwärts gesprochen). Der Nachsatz
+//      wurde normal aufgenommen: rückwärts bei 9½ → „… wie die anderen. Elf ist der Nächste.“
+//   4. Schrank unter dem Mischpult (Regler je Wagen 1–24): Vorhängeschloss mit zwei Ziffern → 11.
 
 const CABINET_CODE = '11';
-const RIGHT_SPEED = 2; // 19 cm/s
+const CALL_SPEED = 2;  // 19 cm/s – der Ruf: doppelt so schnell wie Durchsagen sonst
+const CODA_SPEED = 1;  // 9½ cm/s – der Nachsatz: „wie immer“
 
 export const wagon10 = {
   flags: {},
@@ -58,7 +62,7 @@ export const wagon10 = {
       use: (story) => fuseBox(story),
     },
     tapes: {
-      look: 'Ein Regal voller Tonbänder. Auf jeder Hülle steht eine Rundennummer.',
+      look: 'Ein Regal voller Tonbänder. Auf jeder Hülle steht eine Runde – in römischen Zahlen.',
       use: (story) => tapeShelf(story),
     },
     boxes: { look: 'Kisten mit Ersatzröhren und Kabeln.' },
@@ -141,7 +145,7 @@ async function fuseBox(story) {
     if (!f.fusesSeen && !inTunnel(story)) {
       f.fusesSeen = true;
       await story.say('Fünf Kabel, alle verschieden dick. Und fünf Sicherungen von 6 bis 25 Ampere.');
-      story.note('Sicherungskasten: Fünf Kabel verschiedener Dicke, fünf lose Sicherungen. Zettel (halb abgerissen): „1 mm² → 6 A, 1,5 mm² → 10 A …“ Zwei Kabelschilder sind abgegriffen.');
+      story.note('Sicherungskasten: Fünf Kabel verschiedener Dicke, fünf lose Sicherungen. Zettel (halb abgerissen): „1 mm² → 6 A, 1,5 mm² → 10 A …“ Drei Kabelschilder sind abgegriffen.');
     }
     return;
   }
@@ -171,18 +175,18 @@ async function tapeShelf(story) {
         story.give('tape108');
         story.sound('pickup');
         view.close(true);
-        await story.say('Runde 108. Die Runde, in der Herr K. verschwand.');
-        story.note('Im Regal: das Tonband aus Runde 108.');
+        await story.say('C, V, drei I – hundertacht. Die Runde, in der Herr K. verschwand.');
+        story.note('Im Regal (römisch beschriftet): das Tonband „CVIII“ – Runde 108.');
         return;
       }
-      if (spot.round === 110) return story.say('„Runde 110“ – eine leere Spule. Noch nicht aufgenommen.');
-      if (spot.round < 100) return story.say(`Runde ${spot.round}. So lange fährt dieser Zug schon im Kreis …`);
-      return story.say(`Runde ${spot.round}. Nicht die, die ich suche.`);
+      if (spot.round === 110) return story.say('Eine leere Spule. Noch nicht aufgenommen.');
+      if (spot.round < 100) return story.say('So lange fährt dieser Zug schon im Kreis …');
+      return story.say(`„${roman(spot.round)}“ … Nein. Nicht die, die ich suche.`);
     },
   });
   if (!f.shelfSeen && !f.tapeTaken && !inTunnel(story)) {
     f.shelfSeen = true;
-    story.note('Tonbandregal: ein Band für jede Runde. Welche Runde suche ich?');
+    story.note('Tonbandregal: ein Band für jede Runde, die Nummern in römischen Zahlen. Welche Runde suche ich?');
   }
 }
 
@@ -195,8 +199,8 @@ async function loadTape(story) {
   story.remove('tape108');
   f.recorder.loaded = true;
   story.sound('snap');
-  await story.say('Band 108 eingelegt. Auf der Hülle stand: „aufgenommen bei 19“.');
-  story.note('Tonband 108 liegt im Gerät. Auf der Hülle: „aufgenommen bei 19“.');
+  await story.say('Eingelegt. Auf die Hülle hat jemand etwas geschrieben.');
+  story.note('Tonband CVIII liegt im Gerät. Auf der Hülle: „Ruf K. – doppelt so schnell aufgenommen. Nachsatz wie immer.“');
   await recorder(story);
 }
 
@@ -237,14 +241,19 @@ async function playTape(story, view) {
   try {
     if (r.direction === 'back') {
       await story.wait(0.6);
-      if (r.speed !== RIGHT_SPEED) {
-        await voice(r.speed === 0 ? '„… uuuhhh … wwwoooo …“' : '„… uh … wo … ni …“');
-        await story.say('Rückwärts – und zu langsam.');
+      if (r.speed === 0) {
+        await voice('„… uuuhhh … wwwoooo …“');
+        await story.say('Rückwärts – und viel zu langsam.');
+        return;
+      }
+      if (r.speed === CALL_SPEED) {
+        await voice('„… uh … wo … ni …“');
+        await story.say('Der Ruf läuft verdreht – und das Ende rauscht nur so vorbei.');
         return;
       }
       if (!f.forwardHeard) {
-        await voice('„… nerednA eid eiw …“');
-        await story.say('Rückwärts ergibt es keinen Sinn … oder doch?');
+        await voice('„… wie die anderen.“');
+        await story.say('Wie die anderen? Ich sollte mir das Band erst einmal richtig herum anhören.');
         return;
       }
       await voice('„… wie die anderen.“');
@@ -253,7 +262,7 @@ async function playTape(story, view) {
       r.playing = false;
       f.reversedHeard = true;
       view.close(true);
-      await story.say('„Elf ist der Nächste.“ Wagen elf. Der nächste Fahrgast sitzt im nächsten Wagen!');
+      await story.say('„Wie die anderen.“ Herr K. war nicht der Erste. Und er ist nicht der Letzte.');
       await story.say('Und das ist SEINE Stimme. Die Stimme des Schaffners. Er ruft sie.');
       await story.wait(0.6);
       story.sound('speaker');
@@ -261,7 +270,7 @@ async function playTape(story, view) {
       await story.speak('„Du verstehst das noch nicht. Geh zurück in dein Abteil und schlaf.“', { at: { x: 640, y: 150 }, color: '#f5d7a1' });
       story.sound('dread');
       await story.say('Das war kein Band. Das war jetzt. Er sieht mich.');
-      story.note('Tonband 108 rückwärts: „… wie die anderen. Elf ist der Nächste.“ Der Schaffner ruft die Fahrgäste. Als Nächstes ist jemand in Wagen 11 dran. Dann sprach er live aus den Trichtern – zu mir: „Lass die Bänder liegen, Junge. Geh zurück in dein Abteil und schlaf.“');
+      story.note('Tonband CVIII, der Nachsatz rückwärts: „… wie die anderen. Elf ist der Nächste.“ Der Schaffner ruft die Fahrgäste. Dann sprach er live aus den Trichtern – zu mir: „Lass die Bänder liegen, Junge. Geh zurück in dein Abteil und schlaf.“');
       return;
     }
     await story.wait(0.6);
@@ -270,7 +279,7 @@ async function playTape(story, view) {
       await story.say('Viel zu langsam. Wie ein Brummbär.');
       return;
     }
-    if (r.speed === 1) {
+    if (r.speed === CODA_SPEED) {
       await voice('„Faaahrgaaast Kaaa … biiitte …“');
       await story.say('Immer noch zu langsam.');
       return;
@@ -281,8 +290,8 @@ async function playTape(story, view) {
     if (!f.forwardHeard) {
       f.forwardHeard = true;
       await story.say('„Fahrgast K., bitte zum Tunnel.“ Das ist der Ruf, dem Herr K. gefolgt ist.');
-      await story.say('Aber das Letzte … das klingt, als liefe es rückwärts.');
-      story.note('Tonband 108 bei 19 cm/s: „Fahrgast K., bitte zum Tunnel … Haben Sie keine Angst. Sie kommen nach Hause.“ Am Ende ein Stück, das rückwärts klingt.');
+      await story.say('Und dieses Gebrabbel am Ende … was soll das sein?');
+      story.note('Tonband CVIII bei 19 cm/s: „Fahrgast K., bitte zum Tunnel … Haben Sie keine Angst. Sie kommen nach Hause.“ Am Ende ein Nachsatz, nur Gebrabbel: „… nerednA eid eiw … etshcäN red tsi flE …“');
     }
   } finally {
     r.playing = false;
@@ -358,30 +367,29 @@ function currentGoal(story) {
   const f = story.flags;
   if (!f.power) {
     return { id: 'fuses', lines: [
-      'Hier ist nirgends Strom. Der Sicherungskasten links ist offen.',
-      'Dünnes Kabel – kleine Sicherung, dickes Kabel – große Sicherung.',
-      'Von oben nach unten: 4 mm² → 20 A, 1 → 6 A, 6 → 25 A, 1,5 → 10 A, 2,5 → 16 A.',
+      'Hier ist nirgends Strom. Im Sicherungskasten links sind die Kabel verschieden dick – und der Zettel zeigt, wie es losgeht.',
+      'Dünnstes Kabel – kleinste Sicherung, dickstes Kabel – größte. Die drei abgegriffenen Kabel dazwischen nach ihrer Dicke ordnen.',
     ] };
   }
   if (!f.tapeTaken) {
     return { id: 'tape', lines: [
-      'Im Regal liegt für jede Runde ein Tonband. Welche Runde ist wichtig?',
-      'Herr K. verschwand in Runde 108 – das stand am Filmrand im Bordkino.',
+      'Im Regal liegt für jede Runde ein Tonband, römisch beschriftet – wie die Fächer im Postwagen. Welche Runde ist wichtig?',
+      'Herr K. verschwand in Runde 108. Römisch: C = 100, V = 5, I = 1.',
     ] };
   }
   if (!f.recorder.loaded) return { id: 'load', lines: ['Ein Tonband allein nützt nichts. Ich brauche etwas, das es abspielt.', 'Das Tonband ins Tonbandgerät rechts einlegen: Band im Inventar anklicken, dann das Gerät.'] };
   if (!f.forwardHeard) {
     return { id: 'speed', lines: [
-      'Das Band läuft zu langsam. Auf der Hülle stand, mit welcher Geschwindigkeit es aufgenommen wurde.',
-      '„Aufgenommen bei 19“ – den linken Regler auf 19 stellen, Richtung „vor“, dann abspielen.',
+      'Auf der Hülle steht, wie der Ruf aufgenommen wurde. Und am Gerät steht, wie schnell Durchsagen sonst laufen.',
+      'Durchsagen laufen mit 9½ cm/s, der Ruf doppelt so schnell. Richtung „vor“.',
     ] };
   }
   if (!f.reversedHeard) {
     return { id: 'reverse', lines: [
-      'Das Ende klang rückwärts. Das Gerät kann auch rückwärts abspielen.',
-      'Mittlerer Regler auf „zurück“, Geschwindigkeit 19 lassen, abspielen.',
+      'Lies das Gebrabbel am Ende einmal von hinten. Und auf der Hülle steht, wie der Nachsatz aufgenommen wurde.',
+      'Der Nachsatz läuft rückwärts – und „wie immer“ heißt: wie alle Durchsagen, nicht doppelt so schnell.',
     ] };
   }
-  if (!f.cabinetOpen) return { id: 'cabinet', lines: ['Was hat die Stimme auf dem Band gesagt? Darin kam eine Zahl vor.', '„Elf ist der Nächste.“ Das Schloss am Schrank unter dem Mischpult hat zwei Rädchen: 1 – 1.'] };
+  if (!f.cabinetOpen) return { id: 'cabinet', lines: ['Der Schrank unter dem Mischpult will zwei Ziffern. Auf dem Mischpult hat jeder Wagen seine Nummer.', 'Wer ist der Nächste? Der Nachsatz auf dem Band hat es gesagt.'] };
   return { id: 'door', lines: ['Der Schalter im Schrank öffnet die Tür. Dann hindurch.', 'Auf den Schalter im offenen Schrank klicken, dann zur Tür gehen.'] };
 }

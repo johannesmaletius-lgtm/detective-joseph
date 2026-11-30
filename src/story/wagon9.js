@@ -11,17 +11,22 @@ import { SPRITE_HEIGHT } from '../player/player.js';
 // DIE RÄTSEL
 //   1. Zwei Hebel, links und rechts an der Stirnwand – zu weit auseinander für einen allein.
 //      Zieht Joseph einen, springt er zurück. In der NÄCHSTEN Runde, im selben Augenblick, zieht
-//      sein Spiegelbild den anderen Hebel (spiegelverkehrt). Die Kratzer an der Wand sagen es in
-//      Spiegelschrift: „Er ist eine Runde zu spät.“ (lesbar im Spiegel gegenüber)
+//      sein Spiegelbild den anderen Hebel (spiegelverkehrt). Die Kratzer an der Wand sagen in
+//      Spiegelschrift: „Er ist eine Runde zu spät.“ (lesbar im Spiegel gegenüber). Wer „er“ ist und
+//      was daraus folgt, sagt Joseph NICHT – das muss man aus den Kratzern und dem, was man am Hebel
+//      sieht (der ANDERE Hebel geht von allein runter), selbst zusammensetzen.
 //   2. Also: in einer Runde einen Hebel ziehen, nach dem Tunnel zur selben Zeit wieder dort stehen
 //      und ziehen, wenn das Spiegelbild den anderen zieht → beide unten → die Standspiegel lassen
 //      sich drehen, die Lampe über der Tür klappt auf.
-//   3. Lichtstrahl über die vier Standspiegel ins Glasauge der Tür. Lösung: A \, B \, C /, D /.
+//   3. Lichtstrahl von der Lampe über der Tür über alle vier Standspiegel zurück ins Glasauge der
+//      Tür. Im Plan sieht man den Strahl NICHT, nur den Lichtfleck, wo er landet – den Weg muss man
+//      sich überlegen: Lampe → C → B → A → D → Auge (der Strahl kreuzt seinen eigenen Weg).
+//      Lösung: A /, B \, C /, D /.
 //   4. Die Tür geht auf. Im großen Spiegel steht für einen Augenblick jemand hinter Joseph.
 
 const HOLD = 3.5; // so lange hält Joseph einen Hebel unten
 const GHOST_HOLD = 7; // so lange hält das Spiegelbild – Zeit genug, um zum eigenen Hebel zu laufen
-const SOLUTION = { A: '\\', B: '\\', C: '/', D: '/' };
+const SOLUTION = { A: '/', B: '\\', C: '/', D: '/' }; // siehe traceBeam
 
 export const wagon9 = {
   flags: {},
@@ -195,7 +200,7 @@ async function noticeGhost(story) {
   const side = f.ghost.side === 'left' ? 'linke' : 'rechte';
   await story.say(`Da! Der ${side} Hebel geht runter – von ganz allein!`);
   await story.say('Und im Spiegel daneben … stehe ich. Und ziehe. Aber ich stehe doch hier!');
-  story.note(`Runde ${story.lap}: Der ${side} Hebel ging von allein nach unten – im Spiegel daneben stand ich und zog. Genau wie ich es in der Runde davor am anderen Hebel gemacht habe.`);
+  story.note(`Runde ${story.lap}: Der ${side} Hebel ging von allein nach unten – im Spiegel daneben stand ich und zog. Dabei habe ich ihn gar nicht angefasst.`);
 }
 
 function lookLever(story) {
@@ -221,10 +226,8 @@ async function pullLever(story, side) {
   if (f.pullCount === 1) {
     await story.say('Er springt zurück. Allein schaffe ich das nicht. Auf dem Kasten steht: „Beide zugleich“.');
     story.note('Spiegelwagen: zwei Hebel, links und rechts der Tür. „Beide zugleich“ – aber sie sind zu weit auseinander für einen allein.');
-  } else if (!f.ghostSeen) {
-    await story.say('Wieder zurückgesprungen.');
   } else {
-    await story.say('Zurückgesprungen. Ich war nicht im selben Augenblick wie mein Spiegelbild.');
+    await story.say('Wieder zurückgesprungen.');
   }
 }
 
@@ -258,7 +261,7 @@ async function readScratches(story, mirrored) {
   if (!mirrored && !f.scratchesRead) {
     f.scratchesRead = true;
     await story.say(`„${SCRATCH_TEXT.join(' ')}“.`);
-    await story.say('Wer ist eine Runde zu spät? … Mein Spiegelbild?');
+    await story.say('Das ist meine Handschrift. Aber wer ist „er“?');
     story.note(`Die Kratzer, im Spiegel gelesen: „${SCRATCH_TEXT.join(' ')}.“ Meine Schrift.`);
   }
 }
@@ -292,7 +295,7 @@ async function turnMirrors(story) {
     draw: (ctx, view) => drawPlan(ctx, f.turns, { time: view.age ?? 0 }),
     spots: planSpots(),
     area: { x: 290, y: 30, w: 700, h: 680 },
-    help: 'Spiegel anklicken: drehen  ·  Rechtsklick: zurück',
+    help: 'Spiegel anklicken: drehen  ·  Lichtfleck: dort landet der Strahl  ·  Rechtsklick: zurück',
     onClick: async (spot, view) => {
       f.turns[spot.id] = f.turns[spot.id] === '/' ? '\\' : '/';
       story.sound('mirror');
@@ -306,15 +309,15 @@ async function turnMirrors(story) {
   if (!solved) {
     if (!f.planSeen && !inTunnel(story)) {
       f.planSeen = true;
-      await story.say('Der Strahl kommt von der Lampe und springt von Spiegel zu Spiegel. Er muss das Glasauge in der Tür treffen.');
-      story.note('Die vier Standspiegel drehen, bis der Lichtstrahl der Lampe ins Glasauge der Tür fällt.');
+      await story.say('Den Strahl selbst sehe ich nicht. Nur den Lichtfleck, wo er landet – und der muss ins Glasauge.');
+      story.note('Die vier Standspiegel so drehen, dass der Strahl der Lampe über der Tür ins Glasauge fällt. Im Plan sehe ich nur, wo das Licht landet – den Weg muss ich mir überlegen.');
     }
     return;
   }
   f.eyeLit = true;
   story.sound('unlock');
   await story.say('Der Strahl trifft das Glasauge! Es leuchtet – und in der Tür klickt es.');
-  story.note('Der Lichtstrahl trifft das Glasauge (A \\, B \\, C /, D /). Die Tür ist offen.');
+  story.note('Der Lichtstrahl trifft das Glasauge (A /, B \\, C /, D /). Die Tür ist offen.');
 }
 
 // ============================================================================================
@@ -359,29 +362,33 @@ async function leaveWagon(story) {
 function currentGoal(story) {
   const f = story.flags;
   if (!f.leversDone) {
-    if (!f.pullCount) return { id: 'pull', lines: ['An der Stirnwand sind zwei Hebel. Was passiert, wenn ich einen ziehe?', 'Einen der beiden Hebel an der Stirnwand ziehen und dann in den Spiegel schauen.'] };
+    if (!f.pullCount) {
+      return { id: 'pull', lines: [
+        'An der Stirnwand sind zwei Hebel, zu weit auseinander für einen allein. Was passiert, wenn ich einen ziehe?',
+        'Einen Hebel ziehen. Danach die Hebel und die Spiegel daneben im Auge behalten.',
+      ] };
+    }
     if (!f.scratchesRead) {
       return { id: 'scratches', lines: [
         'Rechts an der Wand sind Kratzer. Was steht da?',
-        'Die Kratzer sind in Spiegelschrift. Im Spiegel gegenüber (linke Wand) kann man sie lesen.',
+        'Die Kratzer sind in Spiegelschrift. In einem Spiegel gegenüber stehen sie richtig herum.',
       ] };
     }
     if (!f.ghostSeen) {
       return { id: 'ghost', lines: [
-        '„Er ist eine Runde zu spät.“ Was macht mein Spiegelbild in der nächsten Runde?',
-        'Einen Hebel ziehen, dann bis nach dem nächsten Tunnel warten (z. B. auf dem Teppich) und genau zur selben Zeit die Hebel beobachten.',
+        '„Er ist eine Runde zu spät.“ Wer könnte „er“ sein – in einem Wagen voller Spiegel?',
+        'Einen Hebel ziehen, dann den Tunnel abwarten (z. B. auf dem Teppich) und in der nächsten Runde die Hebel und die Spiegel daneben beobachten.',
       ] };
     }
     return { id: 'both', lines: [
-      'Das Spiegelbild zieht in der nächsten Runde den ANDEREN Hebel – genau in dem Augenblick, in dem ich in der Runde davor gezogen habe.',
-      'In einer Runde den rechten Hebel ziehen und merken, wann. Nach dem Tunnel rechtzeitig wieder am rechten Hebel stehen: Wenn der linke von allein runtergeht, sofort rechts ziehen.',
+      'Welcher Hebel ging von allein runter – und welchen hatte ich in der Runde davor gezogen? Und wann?',
+      'Mein Spiegelbild macht eine Runde später dasselbe wie ich, nur spiegelverkehrt. Nach dem Tunnel am selben Hebel warten wie in der Runde davor – und ziehen, sobald der andere runtergeht.',
     ] };
   }
   if (!f.eyeLit) {
     return { id: 'beam', lines: [
-      'Die Standspiegel lassen sich jetzt drehen. Der Lichtstrahl soll ins Glasauge der Tür.',
-      'Vom Licht aus: A schickt den Strahl nach links zu B, B nach oben zu C, C nach rechts zu D, D nach oben ins Auge.',
-      'A und B wie „\\“, C und D wie „/“.',
+      'Im Plan sehe ich nur, wo das Licht landet. Von der Lampe aus überlegen: Wohin schickt jeder Spiegel den Strahl?',
+      'Der Strahl muss über alle vier: von der Lampe hinunter zu C, dann zu B, hoch zu A, quer zu D und von dort ins Auge.',
     ] };
   }
   return { id: 'door', lines: ['Die Tür ist offen. Hindurchgehen.', 'Einfach durch die Tür nach vorne gehen.'] };
