@@ -97,7 +97,7 @@ export const SOLUTIONS = {
     'Die verrußte Gedenktafel abreiben (… Mira … und J.).',
     'Laterne am Kranz anzünden und über den Abrieb halten → rote Punkte auf H, E, I, M.',
     'Opferstock: HEIM → Familienfoto.',
-    'Glocken G – A – H läuten (groß, rechts, links) → die Tür geht auf.',
+    'Glocken: Molls Schluss war D – H – A – G, der Anfang ist derselbe rückwärts: G – A – H läuten (groß, rechts, links) → die Tür geht auf.',
   ],
   14: [
     'Kreuzworträtsel: ILSE und KLAVIER eintragen, LOKFÜHRER zu SCHAFFNER verbessern → die gelben Kästchen ergeben WEICHE.',

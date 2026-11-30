@@ -303,10 +303,13 @@ function drawLanternDots(ctx, time) {
     const letter = ctx.measureText(value[index]).width;
     const x = 240 + 400 - full / 2 + before + letter / 2;
     const y = 140 + 30 + row * 66 + 34;
-    glow(ctx, x, y, 34, '255, 40, 30', 0.55 + 0.1 * Math.sin(time * 5 + row));
-    ctx.fillStyle = 'rgba(255, 60, 40, 0.45)';
+    // Joseph liest das Wort nicht vor – also muss jeder Punkt genau EINEN Buchstaben treffen
+    // (schmal wie der Buchstabe, damit beim „I“ nicht auch N und E rot werden)
+    const rx = Math.max(7, letter * 0.5 + 2);
+    glow(ctx, x, y, rx + 10, '255, 40, 30', 0.5 + 0.1 * Math.sin(time * 5 + row));
+    ctx.fillStyle = 'rgba(255, 60, 40, 0.5)';
     ctx.beginPath();
-    ctx.arc(x, y, 16, 0, Math.PI * 2);
+    ctx.ellipse(x, y, rx, 17, 0, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();

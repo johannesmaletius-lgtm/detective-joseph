@@ -135,7 +135,7 @@ async function clockWall(story) {
       }
       const lines = {
         stopped: 'Die steht still.',
-        ticking: 'Die tickt ganz normal. Eine Sekunde pro Sekunde. Mit dem Mond hat die nichts zu tun.',
+        ticking: 'Die tickt ganz normal. Eine Sekunde pro Sekunde.',
         backward: 'Die läuft rückwärts!',
         fast: 'Die rast. Einmal herum in zehn Sekunden.',
       };

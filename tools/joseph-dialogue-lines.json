@@ -2795,11 +2795,6 @@
   "kind": "door"
  },
  {
-  "text": "Falsch. Vier Buchstaben.",
-  "file": "wagon13.js",
-  "kind": "door"
- },
- {
   "text": "Ein Schloss mit sechs Buchstaben-Rädchen.",
   "file": "wagon14.js",
   "kind": "door"
@@ -5280,7 +5275,7 @@
   "kind": "rest"
  },
  {
-  "text": "Die tickt ganz normal. Eine Sekunde pro Sekunde. Mit dem Mond hat die nichts zu tun.",
+  "text": "Die tickt ganz normal. Eine Sekunde pro Sekunde.",
   "file": "wagon11.js",
   "kind": "rest"
  },
@@ -5356,11 +5351,6 @@
  },
  {
   "text": "Über vier Noten hat jemand mit Bleistift kleine Kreuze gemacht. In meiner Schrift steht daneben: „H statt B! Es = S“.",
-  "file": "wagon12.js",
-  "kind": "rest"
- },
- {
-  "text": "Deutsche Notennamen … aus Noten kann man Wörter machen.",
   "file": "wagon12.js",
   "kind": "rest"
  },
@@ -5605,11 +5595,6 @@
   "kind": "rest"
  },
  {
-  "text": "H … E … I … M. HEIM.",
-  "file": "wagon13.js",
-  "kind": "rest"
- },
- {
   "text": "Im Dunkeln sehe ich den Zettel nicht.",
   "file": "wagon13.js",
   "kind": "rest"
@@ -5671,6 +5656,16 @@
  },
  {
   "text": "Ich setze mich in die Bank und warte auf den Tunnel …",
+  "file": "wagon13.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Falsch. Welche Buchstaben haben die roten Punkte getroffen – von oben nach unten?",
+  "file": "wagon13.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Falsch. Vier Buchstaben.",
   "file": "wagon13.js",
   "kind": "rest"
  },

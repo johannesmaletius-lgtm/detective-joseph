@@ -18,10 +18,11 @@ import { LETTERS, finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, w
 //      seinen Bahnhof nie erreichte.“ Namen: Bruno, Ilse, K., Tick, Moll, Lokführer, Funker, Mira …
 //      und J.
 //   3. Die Laterne vom Ständer am Kranz anzünden und über den Abrieb halten: Durch winzige Löcher im
-//      roten Glas fallen vier Lichtpunkte auf H – E – I – M.
+//      roten Glas fallen vier Lichtpunkte auf H – E – I – M (Joseph liest das Wort nicht vor).
 //   4. Opferstock: Buchstabenschloss HEIM → das Familienfoto des Schaffners.
 //   5. Drei Glocken (groß = G, links klein = H, rechts klein = A) im Anfang von Molls Lied:
-//      G – A – H → die Tür geht auf.
+//      G – A – H → die Tür geht auf. Die Töne stehen nicht mehr im Rückblick: Im Notizbuch steht nur der
+//      Schluss aus Wagen 12 (D – H – A – G), der Anfang ist derselbe rückwärts.
 
 const BELL_SONG = ['G', 'A', 'H'];
 
@@ -31,7 +32,7 @@ export const wagon13 = {
   recap: [
     'In jedem Tunnel springt alles zurück – nur was ich bei mir trage, bleibt. Jede Runde verschwindet ein Fahrgast.',
     'Eine Gestalt mit meinen Sachen führt die Fahrgäste in den Tunnel. Der Schaffner ruft sie. Herrn Tick habe ich gerettet.',
-    'Musiksalon: Herr Moll hat sein Lied (G A H D …) an einem Weihnachtsabend hier im Zug gespielt – für die Frau und die kleine Tochter des Schaffners. „Seitdem fährt der Zug im Kreis.“',
+    'Musiksalon: Herr Moll hat sein Lied an einem Weihnachtsabend hier im Zug gespielt – für die Frau und die kleine Tochter des Schaffners. „Seitdem fährt der Zug im Kreis.“',
     'Der Tunnel dauert jetzt dreizehn Ticks. Er wird jede Runde länger.',
   ],
 
@@ -265,8 +266,7 @@ async function lanternOnRubbing(story) {
   if (!f.wordFound) {
     f.wordFound = true;
     await story.say('Ich halte die Laterne über den Abrieb … vier rote Punkte. Auf genau vier Buchstaben.');
-    await story.say('H … E … I … M. HEIM.');
-    story.note('Die Laterne über dem Abrieb: Vier rote Lichtpunkte fallen auf H – E – I – M. „HEIM“.');
+    story.note('Die Laterne über dem Abrieb: Vier rote Lichtpunkte fallen auf vier Buchstaben der Inschrift.');
   }
 }
 
@@ -283,7 +283,7 @@ async function openOffering(story) {
     alphabet: LETTERS,
     style: 'steel',
     dark: 'Im Dunkeln sehe ich die Buchstaben nicht.',
-    wrong: 'Falsch. Vier Buchstaben.',
+    wrong: (s) => (s.flags.wordFound ? 'Falsch. Welche Buchstaben haben die roten Punkte getroffen – von oben nach unten?' : 'Falsch. Vier Buchstaben.'),
   });
   if (!opened) return;
   f.offeringOpen = true;
@@ -389,10 +389,11 @@ function currentGoal(story) {
     }
     return { id: 'dots', lines: ['Auf dem Abrieb fehlt noch etwas. Vielleicht sieht man es erst mit Licht.', 'Die brennende Laterne an der Tafel benutzen – über dem Abrieb.'] };
   }
-  if (!f.offeringOpen) return { id: 'offering', lines: ['Die roten Punkte bilden ein Wort. Wo passt ein Wort mit vier Buchstaben?', 'Die roten Punkte ergaben HEIM. Der Opferstock hat ein Schloss mit vier Buchstaben.'] };
+  if (!f.offeringOpen) return { id: 'offering', lines: ['Die roten Punkte treffen vier Buchstaben – von oben nach unten gelesen ein Wort. Wo passt ein Wort mit vier Buchstaben?', 'Die roten Punkte ergeben HEIM. Der Opferstock hat ein Schloss mit vier Buchstaben.'] };
   if (!f.doorOpen) {
     return { id: 'bells', lines: [
-      'Am Glockenbalken hängt ein Zettel: „Lasst sie klingen wie das Lied der Feier.“ Das Lied von Herrn Moll beginnt mit G – A – H.',
+      'Am Glockenbalken hängt ein Zettel: „Lasst sie klingen wie das Lied der Feier.“ Herrn Molls Lied endete mit D – H – A – G – und es endet, wie es anfängt, nur rückwärts.',
+      'Der Anfang ist G – A – H.',
       'Die große Glocke ist die tiefste (G). Von den kleinen ist die rechte A, die linke H. Also: groß, rechts, links.',
     ] };
   }

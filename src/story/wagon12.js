@@ -188,7 +188,6 @@ async function showScore(story) {
   if (!f.scoreRead) {
     f.scoreRead = true;
     await story.say('Über vier Noten hat jemand mit Bleistift kleine Kreuze gemacht. In meiner Schrift steht daneben: „H statt B! Es = S“.');
-    await story.say('Deutsche Notennamen … aus Noten kann man Wörter machen.');
     story.note('Notenblatt: Bleistiftkreuze über vier Noten. Am Rand, in meiner Schrift: „H statt B! Es = S“ und „Im Takt der Räder spielen.“ Der letzte Takt ist verwischt.');
   }
 }
@@ -406,6 +405,7 @@ async function playEnding(story) {
 async function theStory(story) {
   const f = story.flags;
   f.endingPlayed = true;
+  story.note('Den Schluss von Herrn Molls Lied am Klavier gespielt: D – H – A – G. „Es endet, wie es anfängt. Nur rückwärts.“');
   await story.cutscene(async () => {
     const moll = story.character('moll');
     moll.pose = 'front';
