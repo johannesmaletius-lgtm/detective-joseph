@@ -29,7 +29,7 @@ export class Settings {
       { kind: 'slider', key: 'musicVolume', label: 'Musik' },
       { kind: 'slider', key: 'effects', label: 'Effekte' },
     );
-    if (this.game.memory.doors().length) rows.push({ kind: 'memory', label: 'Frühere Wagen ansehen' });
+    if (this.game.memory.doors().length) rows.push({ kind: 'memory', label: 'Wo ich schon war' });
     if (!this.game.inCalendar) rows.push({ kind: 'leave', label: 'Zur Wagenübersicht' });
     let y = PANEL.y + 64;
     for (const row of rows) {
@@ -251,7 +251,7 @@ export class Settings {
     ctx.fillStyle = possible ? '#f3e2bf' : 'rgba(243, 226, 191, 0.5)';
     ctx.font = `bold 18px ${SANS}`;
     ctx.textAlign = 'center';
-    ctx.fillText(possible ? row.label : 'Frühere Wagen – gerade nicht möglich', x + w / 2, row.y + 1);
+    ctx.fillText(possible ? row.label : 'Wo ich schon war – gerade nicht', x + w / 2, row.y + 1);
   }
 
   drawButton(ctx, row, hovered, label) {
