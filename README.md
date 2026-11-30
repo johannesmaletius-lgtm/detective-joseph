@@ -51,6 +51,36 @@ Beenden: das Terminal-Fenster schließen (oder dort `ctrl + C`).
 > Browser laden Module nicht direkt von der Festplatte – ein Doppelklick auf `index.html` reicht deshalb nicht.
 > Der Server (`server.js`) braucht nur Node.js, keine weiteren Pakete.
 
+## Offen vor dem 1. Dezember (für Johannes bzw. sein Claude)
+
+Wagen 1 ist geprüft und nachgebessert (Branch `claude/zen-lamport-gy3db1`). Es fehlen noch zwei Schritte:
+
+1. **Fehlende Sätze vertonen** – 9 Sätze aus Wagen 1 (u. a. Josephs Satz beim Öffnen der Tür
+   „Tunnel neun. Sieben Laternen links, acht rechts …“, das Turmsignal und die Kratzer) und je einer aus Wagen 4 und 6,
+   zusammen ≈ 700 Zeichen. In der Cloud geht das nicht (ElevenLabs gesperrt), also auf dem Mac im Projektordner:
+
+   ```bash
+   git fetch origin claude/zen-lamport-gy3db1 && git checkout claude/zen-lamport-gy3db1
+   ELEVENLABS_API_KEY=dein-schlüssel node tools/voice-generate.mjs joseph
+   ```
+
+   Es braucht den eigenen Schlüssel (nicht den des kostenlosen Accounts), und die Stimme Ben
+   (`aTTiK3YzK3dXETpuDE2h`) muss in „My Voices“ sein. Schon Vertontes wird übersprungen. Danach
+   prüfen, dass nichts mehr fehlt (Ausgabe `0`):
+
+   ```bash
+   node -e 'const m=require("./assets/voices/manifest.json");console.log(require("./tools/joseph-dialogue-lines.json").filter(l=>!m[l.text]).length)'
+   ```
+
+   Neue Dateien unter `assets/voices/joseph/` und `assets/voices/manifest.json` committen.
+2. **Online stellen** – den Branch in `main` übernehmen und pushen, sonst ist nichts davon online:
+
+   ```bash
+   git checkout main && git pull && git merge claude/zen-lamport-gy3db1 && git push
+   ```
+
+Danach diesen Abschnitt löschen.
+
 ## Die 24 Wagen
 
 Das Spiel beginnt mit der Wagenübersicht „Die Ringbahn“: 24 Wagen, jeden Tag vom 1. bis 24. Dezember 2026
