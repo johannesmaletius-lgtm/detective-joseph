@@ -16,6 +16,9 @@ const HALF_WIDTH = 118;             // halbe Tunnelbreite ganz vorne
 const FLOOR = 82;                   // Boden unter dem Fluchtpunkt (ganz vorne)
 const FONT = 'bold 10px "Courier New", "Courier", monospace';
 const GREEN = (alpha) => `rgba(110, 255, 150, ${alpha})`;
+const SCALE = 2;                    // doppelt so fein gerastert wie die Bildmaße
+const RINGS = 12;                   // so viele Gewölbe-Ringe bis zum dunklen Ende
+const LAMPS = [0.4, 3, 6];            // an diesen Ringen hängt eine Lampe von der Decke
 
 export class CameraFeed {
   constructor({ digit, upsideDown = false }) {
@@ -32,17 +35,17 @@ export class CameraFeed {
   render({ train = 0, figure = 0 } = {}) {
     if (!this.canvas) {
       this.canvas = document.createElement('canvas');
-      this.canvas.width = FEED.width;
-      this.canvas.height = FEED.height;
+      this.canvas.width = FEED.width * SCALE;
+      this.canvas.height = FEED.height * SCALE;
     }
     const ctx = this.canvas.getContext('2d');
     const t = this.time;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
     ctx.fillStyle = '#021208';
     ctx.fillRect(0, 0, FEED.width, FEED.height);
 
     ctx.save();
-    // Die Kamera hängt kopfüber unter der Tunneldecke: das Bild steht auf dem Kopf (Gleis oben, Lampe unten,
+    // Die Kamera hängt kopfüber unter der Tunneldecke: das Bild steht auf dem Kopf (Gleis oben, Lampen unten,
     // die Ziffer an der Wand sieht aus wie ihr Spiegelbild über Kopf – eine 9 wirkt wie eine 6).
     // Nur die Einblendungen der Kamera (Name, Uhr, REC) stehen richtig herum.
     if (this.upsideDown) {
@@ -69,90 +72,150 @@ export class CameraFeed {
     }
     ctx.textAlign = 'right';
     ctx.fillText('REC', FEED.width - 10, 7);
+    // Ecken des Sucherrahmens
+    ctx.strokeStyle = GREEN(0.6);
+    ctx.lineWidth = 1;
+    for (const [x, y, dx, dy] of [[6, 22, 1, 1], [FEED.width - 6, 22, -1, 1], [6, FEED.height - 22, 1, -1], [FEED.width - 6, FEED.height - 22, -1, -1]]) {
+      ctx.beginPath();
+      ctx.moveTo(x, y + dy * 10);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + dx * 14, y);
+      ctx.stroke();
+    }
 
-    // Bildstörungen: ein paar helle Punkte und ein wandernder Streifen
+    // Bildstörungen: helle Punkte, Rauschen und ein wandernder Streifen
     ctx.fillStyle = GREEN(0.5);
-    for (let i = 0; i < 26; i++) ctx.fillRect(Math.random() * FEED.width, Math.random() * FEED.height, 1, 1);
+    for (let i = 0; i < 60; i++) ctx.fillRect(Math.random() * FEED.width, Math.random() * FEED.height, 0.5, 0.5);
     const bar = ((t * 38) % (FEED.height + 60)) - 30;
     ctx.fillStyle = GREEN(0.06);
     ctx.fillRect(0, bar, FEED.width, 22);
     return this.canvas;
   }
 
-  // Die Röhre: Bögen, die nach hinten kleiner werden, Gleis, eine Wandlampe und die große Ziffer an der Wand
+  // Die Röhre: gemauertes Gewölbe in Perspektive, Hängelampen, Kabel, Gleis, die große Ziffer an der Wand
   drawTunnel(ctx, t, train) {
-    // Decke und Wände: nach hinten immer dunkler
-    for (let k = 9; k >= 0; k--) {
-      const s = 1 / (1 + k * 0.42);
-      ctx.fillStyle = `rgb(${Math.round(4 + 10 * s)}, ${Math.round(26 + 58 * s)}, ${Math.round(14 + 26 * s)})`;
+    const flicker = 0.8 + 0.2 * Math.sin(t * 23) * Math.sin(t * 7.1);
+    // Ringe des Gewölbes: vorne hell, nach hinten dunkler
+    for (let k = RINGS; k >= 0; k--) {
+      const s = ringScale(k);
+      const lit = 1 / (1 + k * 0.35);
+      ctx.fillStyle = `rgb(${Math.round(3 + 9 * lit)}, ${Math.round(22 + 60 * lit)}, ${Math.round(10 + 28 * lit)})`;
       arch(ctx, s);
       ctx.fill();
     }
-    ctx.fillStyle = '#010703'; // das schwarze Loch am Ende
-    arch(ctx, 0.2);
+    ctx.fillStyle = '#010502'; // das schwarze Loch am Ende
+    arch(ctx, ringScale(RINGS + 2));
     ctx.fill();
-    // Fugen der Bögen
-    ctx.lineWidth = 1;
-    for (let k = 0; k < 7; k++) {
-      const s = 1 / (1 + k * 0.42);
-      ctx.strokeStyle = GREEN(0.1 + 0.3 * s);
-      arch(ctx, s);
+    // Licht der Hängelampen auf dem Gewölbe
+    LAMPS.forEach((k) => {
+      const s = ringScale(k);
+      const p = archPoint(s, 0.5);
+      const g = ctx.createRadialGradient(p.x, p.y + 14 * s, 0, p.x, p.y + 14 * s, 70 * s);
+      g.addColorStop(0, GREEN(0.32 * flicker));
+      g.addColorStop(1, GREEN(0));
+      ctx.fillStyle = g;
+      ctx.fillRect(p.x - 80 * s, p.y - 60 * s, 160 * s, 160 * s);
+    });
+    // Ziegel: Fugen quer (Ringe) und längs (zum Fluchtpunkt), versetzt
+    ctx.lineWidth = 0.5;
+    for (let k = 0; k < RINGS; k++) {
+      const s0 = ringScale(k), s1 = ringScale(k + 1);
+      ctx.strokeStyle = GREEN(0.08 + 0.3 / (1 + k * 0.4));
+      arch(ctx, s0, true);
       ctx.stroke();
+      const n = 26;
+      for (let i = 1; i < n; i++) {
+        const u = (i + (k % 2) * 0.5) / n;
+        if (u >= 1) continue;
+        const a = archPoint(s0, u), b = archPoint(s1, u);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
     }
-    // Boden
-    ctx.fillStyle = 'rgba(2, 16, 8, 0.65)';
+    // Kabelbündel an der rechten Wand, mit Schellen
+    ctx.strokeStyle = GREEN(0.45);
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(VP.x - HALF_WIDTH, VP.y + FLOOR);
-    ctx.lineTo(VP.x, VP.y + 2);
-    ctx.lineTo(VP.x + HALF_WIDTH, VP.y + FLOOR);
-    ctx.lineTo(VP.x + HALF_WIDTH, FEED.height);
-    ctx.lineTo(VP.x - HALF_WIDTH, FEED.height);
-    ctx.fill();
-    // Gleis: zwei Schienen und Schwellen
-    ctx.strokeStyle = GREEN(0.75);
-    ctx.lineWidth = 1.5;
-    for (const side of [-1, 1]) {
-      ctx.beginPath();
-      ctx.moveTo(VP.x + side * 4, VP.y + 5);
-      ctx.lineTo(VP.x + side * 62 * 1.25, VP.y + FLOOR * 1.25);
-      ctx.stroke();
+    for (let k = 0; k <= RINGS; k++) {
+      const p = archPoint(ringScale(k), 0.66);
+      if (k === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
     }
-    ctx.strokeStyle = GREEN(0.3);
-    for (let k = 0; k < 9; k++) {
-      const s = 1.25 / (1 + k * 0.38);
-      ctx.beginPath();
-      ctx.moveTo(VP.x - 70 * s, VP.y + FLOOR * s);
-      ctx.lineTo(VP.x + 70 * s, VP.y + FLOOR * s);
-      ctx.stroke();
-    }
-    // Kabel an der rechten Wand
-    ctx.strokeStyle = GREEN(0.35);
-    ctx.beginPath();
-    ctx.moveTo(VP.x + 6, VP.y - 2);
-    ctx.lineTo(VP.x + HALF_WIDTH * 1.2, VP.y - 34);
     ctx.stroke();
-    // Wandlampe rechts hinten – flackert
-    const flicker = 0.75 + 0.25 * Math.sin(t * 23) * Math.sin(t * 7.1);
-    const lamp = { x: VP.x + HALF_WIDTH * 0.42, y: VP.y - 14 };
-    const glow = ctx.createRadialGradient(lamp.x, lamp.y, 0, lamp.x, lamp.y, 34);
-    glow.addColorStop(0, GREEN(0.85 * flicker));
-    glow.addColorStop(0.2, GREEN(0.3 * flicker));
-    glow.addColorStop(1, GREEN(0));
-    ctx.fillStyle = glow;
-    ctx.fillRect(lamp.x - 34, lamp.y - 34, 68, 68);
+    // Boden: Schotter, Schwellen, Schienen
+    ctx.fillStyle = 'rgba(2, 14, 7, 0.85)';
+    ctx.beginPath();
+    const fl = archPoint(1.3, 0), fr = archPoint(1.3, 1), bl = archPoint(ringScale(RINGS + 2), 0), br = archPoint(ringScale(RINGS + 2), 1);
+    ctx.moveTo(fl.x, fl.y);
+    ctx.lineTo(bl.x, bl.y);
+    ctx.lineTo(br.x, br.y);
+    ctx.lineTo(fr.x, fr.y);
+    ctx.lineTo(FEED.width, FEED.height);
+    ctx.lineTo(0, FEED.height);
+    ctx.closePath();
+    ctx.fill();
+    for (let i = 0; i < 160; i++) {
+      const k = Math.pow(((i * 0.6180339) % 1), 1.6) * RINGS;
+      const s = ringScale(k);
+      const x = VP.x + (((i * 0.4142) % 1) - 0.5) * 2 * HALF_WIDTH * 0.8 * s, y = VP.y + FLOOR * s;
+      ctx.fillStyle = GREEN(0.12 + 0.2 * s);
+      ctx.fillRect(x, y - 1, 1.2 * s + 0.4, 0.8 * s + 0.3);
+    }
+    for (let k = 0; k < 24; k++) {
+      const s = 1.3 / (1 + k * 0.22);
+      ctx.fillStyle = GREEN(0.12 + 0.3 * Math.min(1, s));
+      ctx.fillRect(VP.x - 40 * s, VP.y + FLOOR * s - 1.6 * s, 80 * s, 2.4 * s);
+    }
+    for (const side of [-1, 1]) {
+      ctx.strokeStyle = GREEN(0.85);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(VP.x + side * 28 * 0.1, VP.y + FLOOR * 0.1);
+      ctx.lineTo(VP.x + side * 28 * 1.4, VP.y + FLOOR * 1.4);
+      ctx.stroke();
+    }
+    // Hängelampen: Kabel von der Decke, Schirm, heller Kolben
+    LAMPS.forEach((k) => {
+      const s = ringScale(k);
+      const p = archPoint(s, 0.5);
+      const drop = 16 * s;
+      ctx.strokeStyle = GREEN(0.8);
+      ctx.lineWidth = Math.max(0.6, 1.2 * s);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x, p.y + drop);
+      ctx.stroke();
+      ctx.fillStyle = GREEN(0.85);
+      ctx.beginPath();
+      ctx.moveTo(p.x - 9 * s, p.y + drop + 6 * s);
+      ctx.lineTo(p.x + 9 * s, p.y + drop + 6 * s);
+      ctx.lineTo(p.x + 3 * s, p.y + drop);
+      ctx.lineTo(p.x - 3 * s, p.y + drop);
+      ctx.closePath();
+      ctx.fill();
+      const bulb = ctx.createRadialGradient(p.x, p.y + drop + 5 * s, 0, p.x, p.y + drop + 5 * s, 9 * s);
+      bulb.addColorStop(0, GREEN(1 * flicker));
+      bulb.addColorStop(1, GREEN(0));
+      ctx.fillStyle = bulb;
+      ctx.fillRect(p.x - 10 * s, p.y + drop - 5 * s, 20 * s, 20 * s);
+    });
 
-    // Die Ziffer: groß auf die linke Wand gemalt, in einem Rahmen
-    const near = { x: VP.x - HALF_WIDTH * 0.97, top: VP.y - 4, bottom: VP.y + 58 };
-    const far = { x: VP.x - HALF_WIDTH * 0.58, top: VP.y - 2, bottom: VP.y + 35 };
+    // Die Ziffer: groß in weißer Farbe auf die linke Wand gemalt, in einem Rahmen
+    const near = { x: VP.x - HALF_WIDTH * 0.97, top: VP.y - 6, bottom: VP.y + 58 };
+    const far = { x: VP.x - HALF_WIDTH * 0.58, top: VP.y - 3, bottom: VP.y + 35 };
     const bright = Math.min(1, 0.85 + 0.6 * train);
-    ctx.strokeStyle = GREEN(0.8 * bright);
-    ctx.lineWidth = 2;
+    ctx.fillStyle = 'rgba(2, 18, 9, 0.85)';
     ctx.beginPath();
     ctx.moveTo(near.x, near.top);
     ctx.lineTo(far.x, far.top);
     ctx.lineTo(far.x, far.bottom);
     ctx.lineTo(near.x, near.bottom);
     ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = GREEN(0.85 * bright);
+    ctx.lineWidth = 2;
     ctx.stroke();
     ctx.save();
     ctx.transform(0.86, -0.13, 0, 1, (near.x + far.x) / 2 + 1, (near.top + near.bottom + far.top + far.bottom) / 4 + 6);
@@ -186,51 +249,95 @@ export class CameraFeed {
     ctx.fillRect(0, 0, FEED.width, FEED.height);
   }
 
-  // Jemand steht rechts an der Tunnelwand und sieht in die Kamera
+  // Jemand steht rechts neben dem Gleis und sieht in die Kamera: Mütze, Mantel, Schal, Beine
   drawFigure(ctx, alpha, t) {
-    const x = VP.x + 58, feet = VP.y + 48, height = 46;
+    const x = VP.x + 46, feet = VP.y + 50, h = 48;
+    const y = (f) => feet - h * f;   // f = Anteil der Körperhöhe von unten
     ctx.save();
     ctx.globalAlpha = alpha;
+    // heller Schein der Lampe hinter ihm
+    const g = ctx.createRadialGradient(x, y(0.6), 2, x, y(0.6), 30);
+    g.addColorStop(0, GREEN(0.25));
+    g.addColorStop(1, GREEN(0));
+    ctx.fillStyle = g;
+    ctx.fillRect(x - 30, y(1.2), 60, 70);
     ctx.fillStyle = '#010502';
-    ctx.strokeStyle = GREEN(0.55);
-    ctx.lineWidth = 1;
-    // Körper (Mantel) und Kopf
+    ctx.strokeStyle = GREEN(0.7);
+    ctx.lineWidth = 0.8;
     ctx.beginPath();
-    ctx.moveTo(x - 6, feet - height + 12);
-    ctx.lineTo(x + 6, feet - height + 12);
-    ctx.lineTo(x + 8, feet);
-    ctx.lineTo(x - 8, feet);
+    // Beine
+    ctx.moveTo(x - 5, y(0));
+    ctx.lineTo(x - 4, y(0.4));
+    ctx.lineTo(x + 4, y(0.4));
+    ctx.lineTo(x + 5, y(0));
+    ctx.lineTo(x + 2, y(0));
+    ctx.lineTo(x, y(0.3));
+    ctx.lineTo(x - 2, y(0));
+    ctx.closePath();
+    // Mantel mit Schultern und Armen
+    ctx.moveTo(x - 7, y(0.34));
+    ctx.lineTo(x - 9, y(0.72));
+    ctx.quadraticCurveTo(x - 9, y(0.8), x - 5, y(0.8));
+    ctx.lineTo(x + 5, y(0.8));
+    ctx.quadraticCurveTo(x + 9, y(0.8), x + 9, y(0.72));
+    ctx.lineTo(x + 7, y(0.34));
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    // Kopf und Mütze mit Schirm
     ctx.beginPath();
-    ctx.arc(x, feet - height + 6, 5.5, 0, Math.PI * 2);
+    ctx.arc(x, y(0.87), 4.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Schal: hell, ein Ende hängt herunter
-    ctx.strokeStyle = GREEN(0.95);
-    ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(x - 6, feet - height + 13);
-    ctx.lineTo(x + 6, feet - height + 13);
-    ctx.moveTo(x + 3, feet - height + 13);
-    ctx.lineTo(x + 5, feet - height + 26 + Math.sin(t * 3));
+    ctx.moveTo(x - 5, y(0.9));
+    ctx.quadraticCurveTo(x, y(1.04), x + 5, y(0.9));
+    ctx.lineTo(x + 8, y(0.89));
+    ctx.lineTo(x - 5, y(0.89));
+    ctx.closePath();
+    ctx.fill();
     ctx.stroke();
-    // Augen
+    // Schal: hell, ein Ende weht
+    ctx.strokeStyle = GREEN(1);
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - 5, y(0.79));
+    ctx.lineTo(x + 5, y(0.79));
+    ctx.moveTo(x + 3, y(0.79));
+    ctx.quadraticCurveTo(x + 8, y(0.68), x + 7 + Math.sin(t * 3) * 1.5, y(0.56));
+    ctx.stroke();
+    // Augen leuchten
     ctx.fillStyle = GREEN(0.95);
-    ctx.fillRect(x - 3, feet - height + 5, 1.5, 1.5);
-    ctx.fillRect(x + 1.5, feet - height + 5, 1.5, 1.5);
+    ctx.fillRect(x - 2.2, y(0.88), 1.2, 1);
+    ctx.fillRect(x + 1, y(0.88), 1.2, 1);
     ctx.restore();
   }
 }
 
-// Umriss des Tunnels im Maßstab s (1 = ganz vorne, kleiner = weiter hinten)
-function arch(ctx, s) {
+// Umriss des Tunnels im Maßstab s (1 = ganz vorne, kleiner = weiter hinten); open = ohne Bodenlinie
+function arch(ctx, s, open = false) {
   const half = HALF_WIDTH * s, floor = VP.y + FLOOR * s, spring = VP.y - 8 * s;
   ctx.beginPath();
   ctx.moveTo(VP.x - half, floor);
   ctx.lineTo(VP.x - half, spring);
   ctx.ellipse(VP.x, spring, half, 72 * s, 0, Math.PI, 0);
   ctx.lineTo(VP.x + half, floor);
-  ctx.closePath();
+  if (!open) ctx.closePath();
+}
+
+// Ein Punkt auf dem Umriss: u = 0 links unten, 0,5 oben in der Mitte, 1 rechts unten
+function archPoint(s, u) {
+  const half = HALF_WIDTH * s, floor = VP.y + FLOOR * s, spring = VP.y - 8 * s, wall = floor - spring;
+  const arc = Math.PI * (half + 72 * s) / 2;
+  const total = wall * 2 + arc;
+  const d = u * total;
+  if (d <= wall) return { x: VP.x - half, y: floor - d };
+  if (d >= wall + arc) return { x: VP.x + half, y: spring + (d - wall - arc) };
+  const a = Math.PI + ((d - wall) / arc) * Math.PI;
+  return { x: VP.x + Math.cos(a) * half, y: spring + Math.sin(a) * 72 * s };
+}
+
+function ringScale(k) {
+  return 1.3 / (1 + k * 0.32);
 }
