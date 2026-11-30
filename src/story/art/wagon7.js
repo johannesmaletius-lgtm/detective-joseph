@@ -201,16 +201,16 @@ function drawBottle(ctx, x, base, bottle) {
   // Etikett mit Rahmen
   // Etikett unten am Bauch – unterhalb des niedrigsten Pegels, damit jeder Füllstand frei sichtbar bleibt
   // (etwas nach links gerückt, damit die Messstriche rechts frei bleiben)
-  const lh = 40, ly = base - 58, lx = x - 9;
+  const lh = 40, ly = base - 58, lx = x - 11;
   const label = ctx.createLinearGradient(0, ly, 0, ly + lh);
   label.addColorStop(0, '#f6ecd0');
   label.addColorStop(1, '#dccb9e');
   ctx.fillStyle = label;
-  ctx.fillRect(lx - 31, ly, 62, lh);
+  ctx.fillRect(lx - 33, ly, 66, lh);
   ctx.strokeStyle = '#8a6a2a';
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(lx - 28, ly + 3, 56, lh - 6);
-  text(ctx, bottle.label, lx, ly + 25, { font: `bold ${bottle.label.length > 7 ? 10 : bottle.label.length > 5 ? 12 : 14}px ${SERIF}`, align: 'center' });
+  ctx.strokeRect(lx - 30, ly + 3, 60, lh - 6);
+  text(ctx, bottle.label, lx, ly + 25, { font: `bold ${bottle.label.length > 7 ? 9 : bottle.label.length > 5 ? 11 : 14}px ${SERIF}`, align: 'center' });
   // Messstriche am Glas (1 bis 10, der oberste an der Schulter = voll), dunkel unterlegt, damit man sie überall zählen kann
   for (let i = 1; i <= 10; i++) {
     const ty = bodyBottom - i * step;
