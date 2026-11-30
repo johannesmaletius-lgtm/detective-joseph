@@ -1,6 +1,7 @@
 import { loadImage } from '../../core/assets.js';
 import {
-  HAND, INK, PRINT, RED, SERIF, TYPEWRITER, brassPlate, cached, cachedLayer, drawPicture, grain, glow, fineGrain, line, plank, rivet, roundedRect, seeded, sheet, text, vignette,
+  HAND, INK, PRINT, RED, SERIF, TYPEWRITER, brassPlate, cached, cachedLayer, drawPicture, grain, glow, fineGrain, line, paper, plank, rivet, roundedRect, seeded, sheet,
+  text, vignette,
 } from './common.js';
 
 // Gezeichnetes für Wagen 6 (Fundbüro): Karteikarten, Regal-Suchbild, Schließfächer, Taschenuhr.
@@ -358,28 +359,94 @@ export function drawShelf(ctx, found) {
 
 // Der Fundschein als Blatt (zum Nachlesen)
 export function drawFoundSlip(ctx, found = []) {
-  sheet(ctx, 330, 60, 620, 600, {
-    color: '#f5efe0',
-    shade: '#e2d6b8',
-    inner: (c) => {
-      c.fillStyle = '#9b2b1e';
-      c.fillRect(0, 0, 620, 50);
-      text(c, 'FUNDSCHEIN', 310, 34, { font: `bold 26px ${PRINT}`, color: '#f5efe0', align: 'center' });
-      text(c, 'Besitzer: Herr K., Schlafwagen Abteil 4', 30, 90, { font: `18px ${TYPEWRITER}` });
-      text(c, 'Verlorene Gegenstände (vom Fahrgast beschrieben):', 30, 124, { font: `16px ${TYPEWRITER}` });
-      FOUND_SLIP.forEach(([id, description], i) => {
-        const y = 170 + i * 50;
-        c.strokeStyle = INK;
-        c.lineWidth = 1.5;
-        c.strokeRect(30, y - 18, 20, 20);
-        if (found.includes(id)) text(c, '✓', 33, y, { font: `bold 22px ${PRINT}`, color: '#1f6b34' });
+  // das Formular selbst bleibt gleich (einmal gemalt), die Haken kommen darüber
+  ctx.drawImage(cachedLayer('w6-found-slip', paintFoundSlip), 0, 0, 1280, 720);
+  ctx.save();
+  ctx.translate(SLIP.x + SLIP.w / 2, SLIP.y + SLIP.h / 2);
+  ctx.rotate(SLIP.angle);
+  ctx.translate(-SLIP.w / 2, -SLIP.h / 2);
+  FOUND_SLIP.forEach(([id], i) => {
+    if (!found.includes(id)) return;
+    const y = SLIP_ROW0 + i * SLIP_ROW;
+    // Haken mit dem Bleistift, etwas über das Kästchen hinaus
+    ctx.strokeStyle = 'rgba(50, 48, 56, 0.9)';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(38, y - 9);
+    ctx.lineTo(45, y);
+    ctx.quadraticCurveTo(52, y - 18, 64, y - 26);
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+const SLIP = { x: 340, y: 46, w: 600, h: 628, angle: 0.012 };
+const SLIP_ROW0 = 214, SLIP_ROW = 44;
+
+function paintFoundSlip(c) {
+  paper(c, SLIP.x, SLIP.y, SLIP.w, SLIP.h, {
+    angle: SLIP.angle,
+    seed: 61,
+    tone: [246, 228, 222],
+    folds: { h: [0.5] },
+    inner: (k) => {
+      const red = '#9b2b1e';
+      // Lochrand links (zum Abheften)
+      for (const hy of [150, 470]) {
+        k.fillStyle = 'rgba(40, 24, 14, 0.85)';
+        k.beginPath();
+        k.arc(16, hy, 7, 0, Math.PI * 2);
+        k.fill();
+        k.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+        k.lineWidth = 1;
+        k.beginPath();
+        k.arc(16, hy, 8.5, 0.3, 2.6);
+        k.stroke();
+      }
+      // Kopf: gedruckt, rot
+      k.strokeStyle = red;
+      k.lineWidth = 2.5;
+      k.strokeRect(30, 22, 540, 64);
+      k.lineWidth = 1;
+      k.strokeRect(35, 27, 530, 54);
+      text(k, 'FUNDSCHEIN', 300, 57, { font: `bold 30px ${SERIF}`, color: red, align: 'center' });
+      text(k, 'Ringbahn · Fundbüro', 300, 75, { font: `italic 13px ${SERIF}`, color: red, align: 'center' });
+      text(k, 'Nr. 4471', 556, 46, { font: `13px ${TYPEWRITER}`, color: red, align: 'right' });
+      // Feld: Besitzer (getippt)
+      text(k, 'Verlierer:', 36, 122, { font: `14px ${SERIF}`, color: red });
+      k.strokeStyle = 'rgba(155, 43, 30, 0.5)';
+      line(k, 110, 126, 566, 126);
+      text(k, 'Herr K., Schlafwagen Abteil 4', 116, 120, { font: `18px ${TYPEWRITER}`, color: '#26221e' });
+      text(k, 'Verlorene Gegenstände (vom Fahrgast selbst beschrieben):', 36, 160, { font: `italic 14px ${SERIF}`, color: red });
+      // Tabelle
+      k.strokeStyle = 'rgba(155, 43, 30, 0.55)';
+      k.lineWidth = 1;
+      const top = SLIP_ROW0 - SLIP_ROW + 14;
+      for (let i = 0; i <= FOUND_SLIP.length; i++) line(k, 30, top + i * SLIP_ROW, 570, top + i * SLIP_ROW);
+      line(k, 74, top, 74, top + FOUND_SLIP.length * SLIP_ROW);
+      text(k, 'gef.', 52, top - 6, { font: `11px ${SERIF}`, color: red, align: 'center' });
+      text(k, 'Beschreibung', 86, top - 6, { font: `11px ${SERIF}`, color: red });
+      FOUND_SLIP.forEach(([, description], i) => {
+        const y = SLIP_ROW0 + i * SLIP_ROW;
+        k.strokeStyle = red;
+        k.lineWidth = 1.4;
+        k.strokeRect(42, y - 18, 20, 20);
         // lange Zeilen etwas kleiner schreiben, damit sie auf dem Zettel bleiben
         let size = 21;
-        c.font = `${size}px ${HAND}`;
-        while (size > 15 && c.measureText(description).width > 526) c.font = `${--size}px ${HAND}`;
-        text(c, description, 64, y, { font: `${size}px ${HAND}`, color: '#27408f' });
+        k.font = `${size}px ${HAND}`;
+        while (size > 15 && k.measureText(description).width > 476) k.font = `${--size}px ${HAND}`;
+        text(k, description, 86, y, { font: `${size}px ${HAND}`, color: '#1f2f6e' });
       });
-      text(c, 'Bitte am Regal ankreuzen und an der Glocke abgeben.', 310, 580, { font: `italic 15px ${SERIF}`, align: 'center' });
+      // Fußzeile und Abriss-Abschnitt
+      text(k, 'Bitte am Regal ankreuzen und an der Glocke abgeben.', 300, 570, { font: `italic 14px ${SERIF}`, color: red, align: 'center' });
+      k.setLineDash([3, 5]);
+      k.strokeStyle = 'rgba(155, 43, 30, 0.6)';
+      line(k, 10, 588, 590, 588);
+      k.setLineDash([]);
+      text(k, '✂', 22, 593, { font: `14px ${SERIF}`, color: red });
+      text(k, 'Abschnitt für den Fahrgast · Nr. 4471', 300, 612, { font: `12px ${SERIF}`, color: red, align: 'center' });
     },
   });
 }

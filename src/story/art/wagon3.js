@@ -1,6 +1,6 @@
 import {
-  BLUE_INK, HAND, INK, PRINT, RED, SERIF, TYPEWRITER, cached, cachedLayer, contactShadow, fineGrain, glow, line, plank, rivet, roundedRect, screw, sheet, text,
-  vignette, woodFrame,
+  BLUE_INK, HAND, INK, PRINT, RED, SERIF, TYPEWRITER, cached, cachedLayer, contactShadow, fineGrain, glow, line, paper, plank, rivet, roundedRect,
+  rubberStamp, screw, seeded, sheet, text, vignette, woodFrame,
 } from './common.js';
 
 // Gezeichnetes für Wagen 3 (Postwagen): die 24 Fächer, die Rohrpost-Weichen, der verschlüsselte Brief.
@@ -406,14 +406,33 @@ export function drawCipherLetter(ctx, { turn }) {
 }
 
 export function drawPostmasterNote(ctx) {
-  sheet(ctx, 380, 120, 520, 440, {
-    angle: 0.02,
-    inner: (c) => {
-      text(c, 'Dienstanweisung', 260, 50, { font: `bold 28px ${SERIF}`, align: 'center' });
-      text(c, 'Postwagen · Ringbahn', 260, 80, { font: `italic 18px ${SERIF}`, align: 'center' });
-      const lines = [
-        'Brief an J. – eingeworfen in Runde 107,',
-        'zuzustellen in Runde 108 – steckt',
+  ctx.drawImage(cachedLayer('w3-postmaster-note', paintPostmasterNote), 0, 0, 1280, 720);
+}
+
+// Amtliches Formular, zweimal gefaltet: Briefkopf mit Posthorn, Text mit der Schreibmaschine,
+// Unterschrift mit Tinte, violetter Dienststempel
+function paintPostmasterNote(c) {
+  paper(c, 370, 70, 540, 590, {
+    angle: 0.018,
+    seed: 31,
+    folds: { h: [1 / 3, 2 / 3] },
+    inner: (k) => {
+      // Briefkopf
+      posthorn(k, 64, 60);
+      text(k, 'RINGBAHN', 104, 50, { font: `bold 15px ${SERIF}`, color: '#7a2a18' });
+      text(k, 'Postwagen · Bahnpost', 104, 72, { font: `italic 15px ${SERIF}`, color: '#4a3a28' });
+      text(k, 'Nr. 24', 500, 50, { font: `13px ${TYPEWRITER}`, color: '#4a3a28', align: 'right' });
+      k.strokeStyle = 'rgba(122, 42, 24, 0.8)';
+      k.lineWidth = 2;
+      line(k, 36, 92, 504, 92);
+      k.lineWidth = 0.8;
+      line(k, 36, 96, 504, 96);
+      text(k, 'DIENSTANWEISUNG', 270, 140, { font: `bold 26px ${SERIF}`, color: INK, align: 'center' });
+      text(k, 'für die Nachtschicht', 270, 164, { font: `italic 16px ${SERIF}`, color: '#4a3a28', align: 'center' });
+      // getippter Text (etwas ungleichmäßig angeschlagen)
+      const rows = [
+        'Brief an J. - eingeworfen in Runde 107,',
+        'zuzustellen in Runde 108 - steckt',
         'noch in Leitung 3.',
         '',
         'Die Weichen klemmen. Dreht man eine,',
@@ -421,10 +440,74 @@ export function drawPostmasterNote(ctx) {
         'Alle vier müssen gerade stehen,',
         'sonst landet die Büchse bei den',
         'Fundsachen.',
-        '',
       ];
-      lines.forEach((value, i) => text(c, value, 40, 140 + i * 28, { font: `20px ${HAND}`, color: INK }));
-      text(c, '– Der Postmeister', 480, 140 + 10 * 28, { font: `20px ${HAND}`, color: INK, align: 'right' });
+      const r = seeded(9);
+      rows.forEach((row, i) => {
+        let x = 46;
+        k.font = `17px ${TYPEWRITER}`;
+        for (const ch of row) {
+          const ink = 0.7 + r() * 0.3;
+          text(k, ch, x, 222 + i * 30 + (r() - 0.5) * 0.8, { font: `17px ${TYPEWRITER}`, color: `rgba(30, 26, 22, ${ink})` });
+          x += k.measureText(ch).width;
+        }
+      });
+      // Unterschrift und Stempel
+      text(k, 'gez.', 300, 512, { font: `14px ${TYPEWRITER}`, color: '#4a3a28' });
+      text(k, 'Der Postmeister', 340, 514, { font: `24px ${HAND}`, color: '#1f2f6e' });
+      k.strokeStyle = 'rgba(31, 47, 110, 0.7)';
+      k.lineWidth = 1.3;
+      k.beginPath();
+      k.moveTo(338, 522);
+      k.bezierCurveTo(400, 530, 460, 516, 500, 524);
+      k.stroke();
+      rubberStamp(k, 150, 500, 46, 'BAHNPOST', 'RB', { color: '110, 40, 140', angle: -0.25 });
     },
   });
+}
+
+// kleines Posthorn als Briefkopf-Zeichen
+function posthorn(c, x, y) {
+  c.save();
+  c.translate(x, y);
+  c.strokeStyle = '#7a2a18';
+  c.fillStyle = '#7a2a18';
+  c.lineCap = 'round';
+  // gewundenes Rohr
+  c.lineWidth = 3.2;
+  c.beginPath();
+  c.ellipse(-4, 0, 15, 11, 0, 0, Math.PI * 2);
+  c.stroke();
+  c.lineWidth = 1.4;
+  c.beginPath();
+  c.ellipse(-4, 0, 9, 6, 0, 0, Math.PI * 2);
+  c.stroke();
+  // Mundstück links
+  c.lineWidth = 2.4;
+  line(c, -19, 2, -30, 4);
+  c.beginPath();
+  c.arc(-31, 4, 2.4, 0, Math.PI * 2);
+  c.fill();
+  // Schallbecher rechts
+  c.beginPath();
+  c.moveTo(10, -3);
+  c.lineTo(22, -5);
+  c.quadraticCurveTo(30, -12, 32, -14);
+  c.lineTo(32, 14);
+  c.quadraticCurveTo(30, 12, 22, 5);
+  c.lineTo(10, 3);
+  c.closePath();
+  c.fill();
+  // Kordel mit Quaste
+  c.lineWidth = 1.2;
+  c.beginPath();
+  c.moveTo(-10, 10);
+  c.quadraticCurveTo(-4, 24, 6, 20);
+  c.stroke();
+  c.beginPath();
+  c.moveTo(6, 20);
+  c.lineTo(3, 28);
+  c.lineTo(9, 28);
+  c.closePath();
+  c.fill();
+  c.restore();
 }

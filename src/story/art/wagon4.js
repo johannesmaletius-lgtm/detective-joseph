@@ -1,5 +1,5 @@
 import {
-  HAND, INK, PRINT, RED, SERIF, brassPlate, cached, cachedLayer, contactShadow, glow, fineGrain, line, plank, roundedRect, sheet, smudge,
+  HAND, INK, PRINT, RED, SERIF, brassPlate, cached, cachedLayer, contactShadow, glow, fineGrain, line, paper, plank, roundedRect, seeded, sheet, smudge,
   text, vignette,
 } from './common.js';
 
@@ -1021,28 +1021,105 @@ export function drawMenu(ctx) {
 
 // ---------------------------------------------------------------- Rechnung (Brunos Schrift)
 export function drawBill(ctx) {
-  sheet(ctx, 400, 50, 480, 610, {
-    angle: -0.02,
-    inner: (c) => {
-      text(c, 'Rechnung – Weihnachtsmenü', 240, 52, { font: `bold 24px ${PRINT}`, align: 'center' });
-      c.strokeStyle = INK;
-      c.lineWidth = 2;
-      line(c, 30, 66, 450, 66);
+  ctx.drawImage(cachedLayer('w4-bill', paintBill), 0, 0, 1280, 720);
+}
+
+// Ein Zettel vom Kellnerblock: oben abgerissen, blau liniert, gedruckter Kopf, Brunos Schrift mit
+// Bleistift, die Summe mit Rotwein verwischt, ein Glasrand und ein Fettfleck
+function paintBill(c) {
+  paper(c, 420, 44, 440, 632, {
+    angle: -0.025,
+    seed: 44,
+    tone: [244, 238, 220],
+    torn: 'top',
+    inner: (k) => {
+      // Kopf (gedruckt, rot)
+      text(k, 'SPEISEWAGEN', 220, 46, { font: `bold 22px ${SERIF}`, color: '#8a1e16', align: 'center' });
+      text(k, 'Ringbahn · Küche & Ausschank', 220, 68, { font: `italic 14px ${SERIF}`, color: '#8a1e16', align: 'center' });
+      text(k, 'Rechnung Nr.', 30, 104, { font: `13px ${SERIF}`, color: '#8a1e16' });
+      text(k, '24', 120, 104, { font: `20px ${HAND}`, color: '#3a3a3a' });
+      text(k, 'Tisch', 300, 104, { font: `13px ${SERIF}`, color: '#8a1e16' });
+      text(k, 'alle', 344, 104, { font: `20px ${HAND}`, color: '#3a3a3a' });
+      k.strokeStyle = 'rgba(138, 30, 22, 0.75)';
+      k.lineWidth = 1.5;
+      line(k, 22, 116, 418, 116);
+      // Linien und Betragsspalte
+      k.strokeStyle = 'rgba(60, 90, 160, 0.3)';
+      k.lineWidth = 1;
+      for (let y = 150; y < 600; y += 34) line(k, 22, y, 418, y);
+      k.strokeStyle = 'rgba(138, 30, 22, 0.4)';
+      line(k, 340, 116, 340, 600);
+      text(k, 'Mark', 380, 140, { font: `italic 13px ${SERIF}`, color: '#8a1e16', align: 'center' });
+      // Brunos Bleistiftschrift
+      const pencil = 'rgba(52, 50, 54, 0.9)';
       const lines = [
+        'Weihnachtsmenü',
         '6 Tische gedeckt.',
         'An jedem Tisch 1 Gast –',
-        'nur an Tisch 6 die Dame mit Tochter.',
-        '',
-        'Für jeden: Suppe, Braten, Pudding.',
+        'nur an Tisch 6 die Dame',
+        '   mit Tochter.',
+        'Für jeden: Suppe, Braten,',
+        '   Pudding.',
         'Für jeden ein Getränk:',
-        'Wein – oder Kakao (siehe Karte!).',
+        'Wein – oder Kakao (s. Karte!)',
       ];
-      lines.forEach((value, i) => text(c, value, 34, 108 + i * 34, { font: `22px ${HAND}` }));
-      text(c, 'Summe:', 34, 492, { font: `bold 26px ${HAND}` });
-      smudge(c, 150, 460, 150, 46, 'rgba(110, 30, 40, 0.75)');
-      text(c, 'Mark', 330, 492, { font: `26px ${HAND}` });
-      text(c, 'Die Kasse muss stimmen!', 240, 560, { font: `22px ${HAND}`, color: RED, align: 'center' });
-      text(c, '– Bruno', 440, 596, { font: `20px ${HAND}`, align: 'right' });
+      lines.forEach((value, i) => text(k, value, 30, 177 + i * 34, { font: `${i === 0 ? 'bold ' : ''}21px ${HAND}`, color: pencil }));
+      // Summe: verwischt (Rotwein)
+      k.strokeStyle = 'rgba(52, 50, 54, 0.8)';
+      k.lineWidth = 2;
+      line(k, 230, 490, 418, 490);
+      line(k, 230, 494, 418, 494);
+      text(k, 'Summe', 30, 524, { font: `bold 25px ${HAND}`, color: pencil });
+      // verwischte Ziffern: nur noch Schlieren
+      k.strokeStyle = 'rgba(52, 50, 54, 0.35)';
+      k.lineWidth = 3;
+      k.beginPath();
+      k.moveTo(352, 520);
+      k.bezierCurveTo(362, 500, 372, 530, 384, 512);
+      k.bezierCurveTo(392, 502, 400, 526, 410, 516);
+      k.stroke();
+      const wine = seeded(12);
+      for (let i = 0; i < 14; i++) {
+        const bx = 330 + wine() * 90, by = 500 + wine() * 36, br = 8 + wine() * 18;
+        const g = k.createRadialGradient(bx, by, 0, bx, by, br);
+        g.addColorStop(0, `rgba(${110 + wine() * 30 | 0}, 16, 38, ${0.35 + wine() * 0.3})`);
+        g.addColorStop(1, 'rgba(110, 16, 38, 0)');
+        k.fillStyle = g;
+        k.beginPath();
+        k.arc(bx, by, br, 0, Math.PI * 2);
+        k.fill();
+      }
+      // Tropfen daneben
+      k.fillStyle = 'rgba(120, 18, 40, 0.55)';
+      for (const [dx, dy, dr] of [[300, 540, 3], [290, 552, 2], [428, 486, 2.5]]) {
+        k.beginPath();
+        k.arc(dx, dy, dr, 0, Math.PI * 2);
+        k.fill();
+      }
+      // Weinglasrand
+      k.strokeStyle = 'rgba(130, 24, 44, 0.35)';
+      k.lineWidth = 3;
+      k.beginPath();
+      k.arc(330, 300, 44, 0.3, Math.PI * 1.7);
+      k.stroke();
+      k.lineWidth = 1.2;
+      k.beginPath();
+      k.arc(331, 301, 40, 0.1, Math.PI * 1.2);
+      k.stroke();
+      // Fettfleck
+      const grease = k.createRadialGradient(80, 590, 2, 80, 590, 30);
+      grease.addColorStop(0, 'rgba(200, 170, 90, 0.35)');
+      grease.addColorStop(1, 'rgba(200, 170, 90, 0)');
+      k.fillStyle = grease;
+      k.fillRect(40, 550, 80, 80);
+      text(k, 'Die Kasse muss stimmen!', 220, 572, { font: `bold 21px ${HAND}`, color: RED, align: 'center' });
+      k.strokeStyle = 'rgba(179, 38, 30, 0.7)';
+      k.lineWidth = 1.5;
+      k.beginPath();
+      k.moveTo(100, 580);
+      k.quadraticCurveTo(220, 588, 340, 578);
+      k.stroke();
+      text(k, '– Bruno', 380, 606, { font: `20px ${HAND}`, color: pencil, align: 'right' });
     },
   });
 }

@@ -396,3 +396,176 @@ export function woodFrame(ctx, x, y, w, h, { border = 30, tone = [126, 80, 42], 
   ctx.fillStyle = left;
   ctx.fillRect(ix, iy, 18, ih);
 }
+
+// ---------------------------------------------------------------- Papier mit Anmutung
+// Ein Blatt, das wie echtes Papier aussieht: Fasern, leicht unregelmäßige Ränder, Altersflecken,
+// Faltknicke (folds: { h: [Anteile der Höhe], v: [Anteile der Breite] }), Licht von oben links und
+// eine leicht aufgebogene Ecke unten rechts. torn: 'top' = oben vom Block abgerissen (Perforation).
+// inner(ctx) zeichnet den Inhalt mit (0, 0) = linke obere Ecke – Knicke und Licht liegen darüber.
+//   paper(ctx, 380, 120, 520, 440, { angle: 0.02, folds: { h: [1 / 3, 2 / 3] }, inner: (c) => { … } });
+export function paper(ctx, x, y, w, h, { angle = 0, tone = [242, 232, 204], seed = 1, folds = {}, torn = null, curl = true, inner } = {}) {
+  const r = seeded(seed);
+  // Umriss: kleine Unregelmäßigkeiten, oben evtl. abgerissen
+  const outline = [];
+  const step = 18;
+  for (let px = 0; px <= w; px += step) outline.push([Math.min(px, w), torn === 'top' ? (px / step % 2 ? 3 : 0) + r() * 1.5 : (r() - 0.5) * 1.2]);
+  for (let py = step; py <= h; py += step) outline.push([w + (r() - 0.5) * 1.2, Math.min(py, h)]);
+  for (let px = w - step; px >= 0; px -= step) outline.push([Math.max(px, 0), h + (r() - 0.5) * 1.2]);
+  for (let py = h - step; py > 0; py -= step) outline.push([(r() - 0.5) * 1.2, py]);
+  const curlSize = curl ? Math.min(w, h) * 0.07 : 0;
+  const path = (c) => {
+    c.beginPath();
+    outline.forEach(([px, py], i) => {
+      // Ecke unten rechts umgeknickt: dort den Umriss abschneiden
+      if (curl && px > w - curlSize && py > h - curlSize && px + py > w + h - curlSize) {
+        const t = (px + py - (w + h - curlSize));
+        px -= t / 2;
+        py -= t / 2;
+      }
+      if (i) c.lineTo(px, py);
+      else c.moveTo(px, py);
+    });
+    c.closePath();
+  };
+  const [tr, tg, tb] = tone;
+  ctx.save();
+  ctx.translate(x + w / 2, y + h / 2);
+  ctx.rotate(angle);
+  ctx.translate(-w / 2, -h / 2);
+  // Schatten
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+  ctx.shadowBlur = 26;
+  ctx.shadowOffsetX = 4;
+  ctx.shadowOffsetY = 10;
+  path(ctx);
+  ctx.fillStyle = `rgb(${tr}, ${tg}, ${tb})`;
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  path(ctx);
+  ctx.clip();
+  const base = ctx.createLinearGradient(0, 0, w, h);
+  base.addColorStop(0, `rgb(${Math.min(255, tr + 8)}, ${Math.min(255, tg + 8)}, ${Math.min(255, tb + 10)})`);
+  base.addColorStop(1, `rgb(${tr - 22}, ${tg - 26}, ${tb - 34})`);
+  ctx.fillStyle = base;
+  ctx.fillRect(-4, -4, w + 8, h + 8);
+  // Fasern und Körnung
+  fineGrain(ctx, 0, 0, w, h, { seed: seed * 7 + 1, count: 0.01, dark: 0.07, light: 0.1, size: 1.1 });
+  ctx.lineWidth = 0.6;
+  for (let i = 0; i < w * h / 2600; i++) {
+    const fx = r() * w, fy = r() * h, a = r() * Math.PI, l = 3 + r() * 7;
+    ctx.strokeStyle = `rgba(120, 100, 70, ${0.06 + r() * 0.08})`;
+    line(ctx, fx, fy, fx + Math.cos(a) * l, fy + Math.sin(a) * l);
+  }
+  // Altersflecken
+  for (let i = 0; i < 5; i++) {
+    const fx = r() * w, fy = r() * h, fr = 8 + r() * 26;
+    const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, fr);
+    g.addColorStop(0, `rgba(160, 112, 50, ${0.06 + r() * 0.07})`);
+    g.addColorStop(1, 'rgba(160, 112, 50, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(fx - fr, fy - fr, fr * 2, fr * 2);
+  }
+  // vergilbter Rand
+  const edge = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.hypot(w, h) * 0.58);
+  edge.addColorStop(0, 'rgba(150, 110, 50, 0)');
+  edge.addColorStop(1, 'rgba(150, 110, 50, 0.28)');
+  ctx.fillStyle = edge;
+  ctx.fillRect(0, 0, w, h);
+  inner?.(ctx);
+  // Faltknicke: eine Seite etwas dunkler, dunkle Kerbe, helle Kante
+  for (const f of folds.h ?? []) {
+    const fy = h * f;
+    const shade = ctx.createLinearGradient(0, fy - 24, 0, fy + 4);
+    shade.addColorStop(0, 'rgba(90, 70, 40, 0)');
+    shade.addColorStop(1, 'rgba(90, 70, 40, 0.14)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, fy - 24, w, 28);
+    ctx.strokeStyle = 'rgba(90, 70, 40, 0.35)';
+    ctx.lineWidth = 1.2;
+    line(ctx, 0, fy, w, fy + (r() - 0.5) * 2);
+    ctx.strokeStyle = 'rgba(255, 255, 245, 0.55)';
+    ctx.lineWidth = 1;
+    line(ctx, 0, fy + 1.5, w, fy + 1.5);
+  }
+  for (const f of folds.v ?? []) {
+    const fx = w * f;
+    const shade = ctx.createLinearGradient(fx - 24, 0, fx + 4, 0);
+    shade.addColorStop(0, 'rgba(90, 70, 40, 0)');
+    shade.addColorStop(1, 'rgba(90, 70, 40, 0.12)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(fx - 24, 0, 28, h);
+    ctx.strokeStyle = 'rgba(90, 70, 40, 0.3)';
+    ctx.lineWidth = 1.2;
+    line(ctx, fx, 0, fx, h);
+    ctx.strokeStyle = 'rgba(255, 255, 245, 0.5)';
+    line(ctx, fx + 1.5, 0, fx + 1.5, h);
+  }
+  // Licht von oben links
+  const light = ctx.createLinearGradient(0, 0, w * 0.7, h * 0.7);
+  light.addColorStop(0, 'rgba(255, 250, 230, 0.18)');
+  light.addColorStop(1, 'rgba(255, 250, 230, 0)');
+  ctx.fillStyle = light;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+  // aufgebogene Ecke unten rechts (Rückseite des Papiers)
+  if (curl) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetX = -2;
+    ctx.shadowOffsetY = -2;
+    const back = ctx.createLinearGradient(w - curlSize, h - curlSize, w, h);
+    back.addColorStop(0, `rgb(${tr - 30}, ${tg - 34}, ${tb - 42})`);
+    back.addColorStop(1, `rgb(${tr - 6}, ${tg - 8}, ${tb - 12})`);
+    ctx.fillStyle = back;
+    ctx.beginPath();
+    ctx.moveTo(w - curlSize, h);
+    ctx.quadraticCurveTo(w - curlSize * 0.75, h - curlSize * 0.75, w - curlSize * 0.98, h - curlSize * 0.98);
+    ctx.lineTo(w, h - curlSize);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// Ein Gummistempel: Doppelkreis mit Schrift, leicht schief und ungleichmäßig eingefärbt
+export function rubberStamp(ctx, x, y, r, top, middle, { color = '110, 40, 140', angle = -0.2, seed = 3 } = {}) {
+  const rnd = seeded(seed);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.strokeStyle = `rgba(${color}, 0.6)`;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(0, 0, r - 6, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.font = `bold ${Math.round(r * 0.28)}px ${SERIF}`;
+  ctx.fillStyle = `rgba(${color}, 0.6)`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  // Umschrift oben
+  [...top].forEach((ch, i, all) => {
+    const a = -Math.PI / 2 + (i - (all.length - 1) / 2) * 0.24;
+    ctx.save();
+    ctx.translate(Math.cos(a) * (r - 13), Math.sin(a) * (r - 13));
+    ctx.rotate(a + Math.PI / 2);
+    ctx.fillText(ch, 0, 0);
+    ctx.restore();
+  });
+  ctx.font = `bold ${Math.round(r * 0.36)}px ${SERIF}`;
+  ctx.fillText(middle, 0, 4);
+  // ungleich eingefärbt: zweiter, versetzter blasser Abdruck
+  ctx.globalAlpha = 0.35;
+  ctx.translate(1 + rnd(), 1);
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0.4, 2.2);
+  ctx.stroke();
+  ctx.restore();
+}
