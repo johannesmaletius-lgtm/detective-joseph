@@ -965,7 +965,7 @@
   "kind": "say"
  },
  {
-  "text": "Im Dunkeln sehe ich die Rädchen nicht.",
+  "text": "Im Dunkeln sehe ich die Tasten nicht.",
   "file": "wagon4.js",
   "kind": "say"
  },
@@ -2490,12 +2490,17 @@
   "kind": "moment"
  },
  {
-  "text": "Die Taschenuhr tickt kurz – und steht wieder. Sie steht wohl auf der falschen Zeit.",
+  "text": "Die Taschenuhr leuchtet im Dunkeln. Beide Zeiger zittern nach oben, ganz nach oben … und fallen zurück. Sie steht wohl auf der falschen Zeit.",
   "file": "wagon6.js",
   "kind": "moment"
  },
  {
   "text": "Die Klappe ist offen.",
+  "file": "wagon6.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Im Dunkeln sehe ich die Rädchen nicht.",
   "file": "wagon6.js",
   "kind": "moment"
  },
@@ -2815,11 +2820,6 @@
   "kind": "door"
  },
  {
-  "text": "Im Dunkeln sehe ich die Tasten nicht.",
-  "file": "wagon15.js",
-  "kind": "door"
- },
- {
   "text": "Im Dunkeln sehe ich die Skala nicht.",
   "file": "wagon16.js",
   "kind": "door"
@@ -2916,11 +2916,6 @@
  },
  {
   "text": "Ein Vorhängeschloss an der Klappe im Tresen. Vier Rädchen.",
-  "file": "wagon6.js",
-  "kind": "door"
- },
- {
-  "text": "Die Tür nach vorne. Ein Tastenfeld mit vier Ziffern.",
   "file": "wagon6.js",
   "kind": "door"
  },
@@ -3930,7 +3925,7 @@
   "kind": "rest"
  },
  {
-  "text": "Eine prächtige Registrierkasse aus Messing. Drei Zahlenrädchen, eine Kurbel.",
+  "text": "Eine prächtige Registrierkasse aus Messing. Drei Reihen Tasten, eine Kurbel.",
   "file": "wagon4.js",
   "kind": "rest"
  },
