@@ -323,6 +323,7 @@ async function openCabinet(story) {
     id: 'cabinet10',
     code: CABINET_CODE,
     style: 'steel',
+    housing: 'hasp',
     dark: 'Im Dunkeln sehe ich die Rädchen nicht.',
     wrong: (s) => (s.flags.reversedHeard ? 'Falsch. Wer ist der Nächste?' : 'Falsch. Zwei Ziffern …'),
   });

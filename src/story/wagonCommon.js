@@ -116,14 +116,14 @@ export function nextLine(number, nextTitle = 'im nächsten Wagen') {
 
 // Ein Zahlen- oder Buchstabenschloss öffnen. Ergebnis: true, wenn es aufgeht.
 //   await tryCode(story, { id: 'door9', code: '2341', digits: 4, wrong: 'Falsch.' })
-export async function tryCode(story, { id, code, digits = code.length, style, alphabet, symbols, dark = 'Im Dunkeln sehe ich nichts.', wrong = 'Falsch.' }) {
+export async function tryCode(story, { id, code, digits = code.length, style, alphabet, symbols, housing, dark = 'Im Dunkeln sehe ich nichts.', wrong = 'Falsch.' }) {
   if (inTunnel(story)) {
     await story.say(dark);
     return false;
   }
   let tries = 0;
   const opened = await story.codeLock({
-    id, digits, style, alphabet, symbols,
+    id, digits, style, alphabet, symbols, housing,
     check: (value) => {
       tries += 1;
       return value === code;

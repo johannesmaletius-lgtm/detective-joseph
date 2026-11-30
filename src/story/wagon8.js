@@ -230,6 +230,7 @@ async function openCanister(story) {
     id: 'canister',
     digits: 3,
     style: 'steel',
+    housing: 'canister',
     check: (code) => {
       tries += 1;
       return code === CANISTER_CODE;
