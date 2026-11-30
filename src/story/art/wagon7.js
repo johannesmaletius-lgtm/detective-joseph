@@ -200,16 +200,17 @@ function drawBottle(ctx, x, base, bottle) {
   ctx.restore();
   // Etikett mit Rahmen
   // Etikett unten am Bauch – unterhalb des niedrigsten Pegels, damit jeder Füllstand frei sichtbar bleibt
-  const lh = 40, ly = base - 58;
+  // (etwas nach links gerückt, damit die Messstriche rechts frei bleiben)
+  const lh = 40, ly = base - 58, lx = x - 9;
   const label = ctx.createLinearGradient(0, ly, 0, ly + lh);
   label.addColorStop(0, '#f6ecd0');
   label.addColorStop(1, '#dccb9e');
   ctx.fillStyle = label;
-  ctx.fillRect(x - 37, ly, 74, lh);
+  ctx.fillRect(lx - 31, ly, 62, lh);
   ctx.strokeStyle = '#8a6a2a';
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(x - 34, ly + 3, 68, lh - 6);
-  text(ctx, bottle.label, x, ly + 25, { font: `bold ${bottle.label.length > 7 ? 10 : bottle.label.length > 5 ? 12 : 14}px ${SERIF}`, align: 'center' });
+  ctx.strokeRect(lx - 28, ly + 3, 56, lh - 6);
+  text(ctx, bottle.label, lx, ly + 25, { font: `bold ${bottle.label.length > 7 ? 10 : bottle.label.length > 5 ? 12 : 14}px ${SERIF}`, align: 'center' });
   // Messstriche am Glas (1 bis 10, der oberste an der Schulter = voll), dunkel unterlegt, damit man sie überall zählen kann
   for (let i = 1; i <= 10; i++) {
     const ty = bodyBottom - i * step;
@@ -398,10 +399,77 @@ export function drawPaper(ctx) {
         'Speisewagen: Weihnachtsmenü wie jede Runde.',
       ];
       lines.forEach((value, i) => text(c, value, 40, 230 + i * 34, { font: `20px ${SERIF}` }));
-      c.fillStyle = '#9c9890';
-      c.fillRect(40, 450, 270, 140);
+      newsPhoto(c, 40, 450, 270, 140);
       text(c, 'Wetter auf der Strecke:', 470, 500, { font: `italic 18px ${SERIF}`, align: 'center', color: 'rgba(43,33,24,0.8)' });
       text(c, 'Schnee, wie jede Runde.', 470, 530, { font: `italic 18px ${SERIF}`, align: 'center', color: 'rgba(43,33,24,0.8)' });
     },
   });
+}
+
+// Zeitungsfoto in Graustufen: der Zug vor dem Tunnel im Schnee, daneben der Turm
+function newsPhoto(c, x, y, w, h) {
+  c.save();
+  c.beginPath();
+  c.rect(x, y, w, h);
+  c.clip();
+  const sky = c.createLinearGradient(0, y, 0, y + h);
+  sky.addColorStop(0, '#6e6a64');
+  sky.addColorStop(0.6, '#a9a49b');
+  sky.addColorStop(1, '#cfcac0');
+  c.fillStyle = sky;
+  c.fillRect(x, y, w, h);
+  // Hügel mit Tunnelportal
+  c.fillStyle = '#4c4842';
+  c.beginPath();
+  c.moveTo(x + 120, y + h);
+  c.quadraticCurveTo(x + 190, y + 18, x + w + 10, y + 40);
+  c.lineTo(x + w, y + h);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#d8d3c9';
+  c.beginPath();
+  c.moveTo(x + 150, y + 62);
+  c.quadraticCurveTo(x + 200, y + 22, x + w, y + 44);
+  c.lineTo(x + w, y + 52);
+  c.quadraticCurveTo(x + 205, y + 34, x + 150, y + 62);
+  c.fill();
+  c.fillStyle = '#1e1c19';
+  c.beginPath();
+  c.moveTo(x + 196, y + h - 22);
+  c.lineTo(x + 196, y + 82);
+  c.arc(x + 222, y + 82, 26, Math.PI, 0);
+  c.lineTo(x + 248, y + h - 22);
+  c.closePath();
+  c.fill();
+  // Turm links
+  c.strokeStyle = '#3a3732';
+  c.lineWidth = 2;
+  line(c, x + 40, y + h - 30, x + 52, y + 26);
+  line(c, x + 64, y + h - 30, x + 52, y + 26);
+  line(c, x + 44, y + 80, x + 60, y + 80);
+  line(c, x + 42, y + 96, x + 62, y + 96);
+  // Schneefeld, Gleis und Zug
+  c.fillStyle = '#e4e0d6';
+  c.fillRect(x, y + h - 26, w, 26);
+  c.strokeStyle = '#55514a';
+  c.lineWidth = 1.5;
+  line(c, x, y + h - 14, x + w, y + h - 14);
+  c.fillStyle = '#2c2a26';
+  c.fillRect(x + 92, y + h - 44, 104, 26);
+  c.fillRect(x + 100, y + h - 58, 26, 14);
+  c.fillRect(x + 106, y + h - 70, 8, 12);
+  c.fillStyle = '#bdb8ad';
+  for (let i = 0; i < 4; i++) c.fillRect(x + 134 + i * 15, y + h - 39, 9, 8);
+  c.fillStyle = 'rgba(200, 196, 188, 0.7)';
+  c.beginPath();
+  c.ellipse(x + 112, y + h - 82, 16, 9, 0, 0, Math.PI * 2);
+  c.ellipse(x + 98, y + h - 96, 12, 7, 0, 0, Math.PI * 2);
+  c.fill();
+  // Druckraster: feine Punkte, wie in einer alten Zeitung
+  c.fillStyle = 'rgba(30, 28, 24, 0.12)';
+  for (let py = y + 2; py < y + h; py += 4) for (let px = x + ((py / 4) % 2) * 2; px < x + w; px += 4) c.fillRect(px, py, 1, 1);
+  c.restore();
+  c.strokeStyle = 'rgba(43, 33, 24, 0.6)';
+  c.lineWidth = 1;
+  c.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
 }

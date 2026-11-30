@@ -77,7 +77,7 @@ export const SOLUTIONS = {
     'Sicherungen nach Kabeldicke einsetzen (dickes Kabel = große Sicherung). Lesbar sind nur 1 mm² und 6 mm², die drei abgegriffenen nach Dicke ordnen. Von oben: 20 A, 6 A, 25 A, 10 A, 16 A.',
     'Tonband der Runde, in der Herr K. verschwand (108) – das Archiv ist römisch beschriftet: Band „CVIII“ (nicht CIII oder CVII).',
     'Am Tonbandgerät: Hülle „Ruf K. – doppelt so schnell aufgenommen“ + Schild „Durchsagen stets mit 9½ cm/s“ → vorwärts bei 19 abspielen.',
-    'Der Nachsatz „wie immer“ = 9½ cm/s: Richtung „zurück“, 9½ → „… wie die anderen. Elf ist der Nächste.“',
+    'Am Ende Gebrabbel „… nerednA eid eiw …“ – von hinten gelesen „wie die anderen“: der Nachsatz läuft rückwärts. „Wie immer“ = 9½ cm/s: Richtung „zurück“, 9½ → „… wie die anderen. Elf ist der Nächste.“',
     'Schrank unter dem Mischpult: 11 → Schalter „Tür“.',
   ],
   11: [

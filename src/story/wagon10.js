@@ -18,8 +18,9 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTun
 //      römisch beschriftet (wie die Fächer im Postwagen): CVIII – daneben stehen CIII und CVII.
 //   3. Tonbandgerät: Auf der Hülle: „Ruf K. – doppelt so schnell aufgenommen. Nachsatz wie immer.“
 //      Schild am Gerät: „Durchsagen stets mit 9½ cm/s aufnehmen“. Also vorwärts bei 19:
-//      „Fahrgast K., bitte zum Tunnel …“ – am Ende Gebrabbel (rückwärts gesprochen). Der Nachsatz
-//      wurde normal aufgenommen: rückwärts bei 9½ → „… wie die anderen. Elf ist der Nächste.“
+//      „Fahrgast K., bitte zum Tunnel …“ – am Ende Gebrabbel „… nerednA eid eiw …“ (rückwärts; die Elf
+//      hört man erst, wenn der Nachsatz richtig läuft). Der Nachsatz wurde normal aufgenommen:
+//      rückwärts bei 9½ → „… wie die anderen. Elf ist der Nächste.“
 //   4. Schrank unter dem Mischpult (Regler je Wagen 1–24): Vorhängeschloss mit zwei Ziffern → 11.
 
 const CABINET_CODE = '11';
@@ -286,12 +287,12 @@ async function playTape(story, view) {
     }
     await voice('„Fahrgast K., bitte zum Tunnel. Fahrgast K., bitte zum Tunnel.“');
     await voice('„Haben Sie keine Angst. Sie kommen nach Hause …“');
-    await voice('„… nerednA eid eiw … etshcäN red tsi flE …“');
+    await voice('„… nerednA eid eiw …“');
     if (!f.forwardHeard) {
       f.forwardHeard = true;
       await story.say('„Fahrgast K., bitte zum Tunnel.“ Das ist der Ruf, dem Herr K. gefolgt ist.');
       await story.say('Und dieses Gebrabbel am Ende … was soll das sein?');
-      story.note('Tonband CVIII bei 19 cm/s: „Fahrgast K., bitte zum Tunnel … Haben Sie keine Angst. Sie kommen nach Hause.“ Am Ende ein Nachsatz, nur Gebrabbel: „… nerednA eid eiw … etshcäN red tsi flE …“');
+      story.note('Tonband CVIII bei 19 cm/s: „Fahrgast K., bitte zum Tunnel … Haben Sie keine Angst. Sie kommen nach Hause.“ Am Ende ein Nachsatz, nur Gebrabbel: „… nerednA eid eiw …“');
     }
   } finally {
     r.playing = false;
