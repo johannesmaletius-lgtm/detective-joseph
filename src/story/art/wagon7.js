@@ -198,6 +198,18 @@ function drawBottle(ctx, x, base, bottle) {
   ctx.ellipse(x, liquidTop, width / 2 - 4, 4, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
+  // Etikett mit Rahmen
+  // Etikett unten am Bauch – unterhalb des niedrigsten Pegels, damit jeder Füllstand frei sichtbar bleibt
+  const lh = 40, ly = base - 58;
+  const label = ctx.createLinearGradient(0, ly, 0, ly + lh);
+  label.addColorStop(0, '#f6ecd0');
+  label.addColorStop(1, '#dccb9e');
+  ctx.fillStyle = label;
+  ctx.fillRect(x - 37, ly, 74, lh);
+  ctx.strokeStyle = '#8a6a2a';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(x - 34, ly + 3, 68, lh - 6);
+  text(ctx, bottle.label, x, ly + 25, { font: `bold ${bottle.label.length > 7 ? 10 : bottle.label.length > 5 ? 12 : 14}px ${SERIF}`, align: 'center' });
   // Messstriche am Glas (1 bis 10, der oberste an der Schulter = voll), dunkel unterlegt, damit man sie überall zählen kann
   for (let i = 1; i <= 10; i++) {
     const ty = bodyBottom - i * step;
@@ -208,18 +220,6 @@ function drawBottle(ctx, x, base, bottle) {
     ctx.lineWidth = 2;
     line(ctx, x + width / 2 - 17, ty, x + width / 2 - 3, ty);
   }
-  // Etikett mit Rahmen
-  const lh = bottle.sub ? 58 : 42;
-  const label = ctx.createLinearGradient(0, top + 168, 0, top + 168 + lh);
-  label.addColorStop(0, '#f6ecd0');
-  label.addColorStop(1, '#dccb9e');
-  ctx.fillStyle = label;
-  ctx.fillRect(x - 37, top + 168, 74, lh);
-  ctx.strokeStyle = '#8a6a2a';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(x - 34, top + 171, 68, lh - 6);
-  text(ctx, bottle.label, x, top + 194, { font: `bold ${bottle.label.length > 7 ? 10 : bottle.label.length > 5 ? 12 : 14}px ${SERIF}`, align: 'center' });
-  if (bottle.sub) text(ctx, bottle.sub, x, top + 214, { font: `italic 9px ${SERIF}`, align: 'center' });
   // Glanzlichter
   ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
   ctx.lineWidth = 5;

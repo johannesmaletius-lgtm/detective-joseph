@@ -392,12 +392,16 @@ export function drawPlan(ctx, turns, { lit = true, time = 0 } = {}) {
     if (beam.end) {
       const spot = pts[pts.length - 1];
       const pulse = 0.85 + 0.15 * Math.sin(time * 4);
-      glow(ctx, spot.x, spot.y, 46, '255, 220, 140', 0.55 * pulse);
-      glow(ctx, spot.x, spot.y, 18, '255, 248, 215', 0.9 * pulse);
-      ctx.strokeStyle = 'rgba(255, 250, 230, 0.8)';
-      ctx.lineWidth = 1;
+      glow(ctx, spot.x, spot.y, 60, '255, 196, 90', 0.75 * pulse);
+      glow(ctx, spot.x, spot.y, 26, '255, 244, 200', 1);
+      ctx.fillStyle = '#fffbea';
       ctx.beginPath();
-      ctx.arc(spot.x, spot.y, 7, 0, Math.PI * 2);
+      ctx.arc(spot.x, spot.y, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = `rgba(200, 120, 30, ${0.6 * pulse})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(spot.x, spot.y, 14 + 3 * Math.sin(time * 4), 0, Math.PI * 2);
       ctx.stroke();
     }
   }

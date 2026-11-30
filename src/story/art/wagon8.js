@@ -16,7 +16,7 @@ export const FILM_ROUND = '0108'; // steht am Filmrand des letzten Bildes – de
 // gelocht – Reihe 3 (ab der Leinwand gezählt), ganz rechts. Die Plätze sind quer durch den Saal
 // durchnummeriert (vorne 1–4, dann 5 …) → Platz 12. Der Riss läuft genau durch den Mittelgang.
 export const SEAT_PLAN = { rows: 4, perRow: 4, punched: { row: 2, seat: 3 } }; // gezählt ab 0
-const PLAN = { top: 150, rowGap: 34, seatX: [208, 250, 350, 392], seatW: 30, seatH: 24 };
+const PLAN = { top: 160, rowGap: 34, seatX: [208, 250, 350, 392], seatW: 30, seatH: 24 };
 
 export function drawTicket(ctx) {
   sheet(ctx, 340, 170, 600, 360, {
@@ -31,14 +31,14 @@ export function drawTicket(ctx) {
       c.fillStyle = '#c9a44a';
       c.fillRect(0, 56, 600, 3);
       text(c, 'BORDKINO RINGBAHN', 300, 38, { font: `bold 30px ${SERIF}`, color: '#f0e3bd', align: 'center' });
-      text(c, '„Die letzte Runde“', 300, 92, { font: `italic 26px ${SERIF}`, align: 'center' });
-      text(c, 'DIENSTKARTE  ·  VORFÜHRER', 300, 118, { font: `bold 14px ${PRINT}`, color: '#9b2b1e', align: 'center' });
+      text(c, '„Die letzte Runde“', 300, 90, { font: `italic 26px ${SERIF}`, align: 'center' });
+      text(c, 'DIENSTKARTE  ·  VORFÜHRER', 300, 114, { font: `bold 14px ${PRINT}`, color: '#9b2b1e', align: 'center' });
       // Zierspulen links und rechts vom Saalplan
-      for (const x of [96, 504]) ornamentReel(c, x, 212);
+      for (const x of [96, 504]) ornamentReel(c, x, 222);
       // Saalplan: Leinwand oben, vier Reihen, Mittelgang
       c.fillStyle = '#3a2a1c';
-      c.fillRect(196, 134, 208, 7);
-      text(c, 'LEINWAND', 300, 129, { font: `bold 9px ${PRINT}`, color: '#6a5034', align: 'center' });
+      c.fillRect(196, 142, 208, 7);
+      text(c, 'LEINWAND', 300, 138, { font: `bold 9px ${PRINT}`, color: '#6a5034', align: 'center' });
       for (let row = 0; row < SEAT_PLAN.rows; row++) {
         for (let seat = 0; seat < SEAT_PLAN.perRow; seat++) {
           const x = PLAN.seatX[seat], y = PLAN.top + row * PLAN.rowGap;
@@ -47,15 +47,15 @@ export function drawTicket(ctx) {
           if (row === 0 || number === 5) text(c, String(number), x + PLAN.seatW / 2, y + 17, { font: `bold 13px ${PRINT}`, color: '#4a3622', align: 'center' });
         }
       }
-      text(c, 'EINGANG', 300, PLAN.top + SEAT_PLAN.rows * PLAN.rowGap + 8, { font: `bold 9px ${PRINT}`, color: '#6a5034', align: 'center' });
+      text(c, 'EINGANG', 300, PLAN.top + SEAT_PLAN.rows * PLAN.rowGap + 6, { font: `bold 9px ${PRINT}`, color: '#6a5034', align: 'center' });
       // Felder – nicht ausgefüllt
-      text(c, 'Reihe', 60, 318, { font: `bold 20px ${PRINT}`, align: 'left' });
-      text(c, 'Platz', 352, 318, { font: `bold 20px ${PRINT}`, align: 'left' });
+      text(c, 'Reihe', 60, 322, { font: `bold 20px ${PRINT}`, align: 'left' });
+      text(c, 'Platz', 352, 322, { font: `bold 20px ${PRINT}`, align: 'left' });
       c.strokeStyle = 'rgba(43, 33, 24, 0.7)';
       c.lineWidth = 1.2;
       c.setLineDash([3, 3]);
-      line(c, 122, 320, 240, 320);
-      line(c, 410, 320, 540, 320);
+      line(c, 122, 324, 240, 324);
+      line(c, 410, 324, 540, 324);
       c.setLineDash([]);
       text(c, 'Vorstellung jede Runde · Einlass bis zum Tunnel', 300, 346, { font: `14px ${SERIF}`, color: '#5a4630', align: 'center' });
       // Das Loch der Lochzange: durch die Karte sieht man den dunklen Tisch
@@ -344,14 +344,14 @@ function paintStrip(c, variant) {
     }
   }
   // Randaufdruck in Orange zwischen Perforation und Bild (verrät nichts über die Reihenfolge)
-  c.font = `bold 5.5px ${PRINT}`;
+  c.font = `bold 7px ${PRINT}`;
   c.fillStyle = 'rgba(240, 150, 60, 0.8)';
   c.textAlign = 'left';
   c.textBaseline = 'alphabetic';
-  c.fillText('RINGBAHN  SICHERHEITSFILM', 16, 20);
-  c.fillText('▸ 24', 200, 20);
+  c.fillText('RINGBAHN  SICHERHEITSFILM', 16, 19);
+  c.fillText('▸ 24', 206, 19);
   c.fillText('◂', 18, 135);
-  c.fillText('ZUG 24  ·  KAMERA AUSSEN', 120, 135);
+  c.fillText('ZUG 24  ·  KAMERA AUSSEN', 112, 135);
   // Bildfenster: dunkler Rahmen mit runden Ecken
   c.fillStyle = '#0d0804';
   roundedRect(c, IMAGE.x - 2, IMAGE.y - 2, IMAGE.w + 4, IMAGE.h + 4, 4);
@@ -865,16 +865,16 @@ export function drawStill(ctx) {
   const start = 640 - ctx.measureText(label).width / 2;
   text(ctx, label, start, 654, { font: `bold 18px ${TYPEWRITER}`, color: '#e8dcc0' });
   const hidden = ctx.measureText(FILM_ROUND.slice(2)).width;
-  spliceTape(ctx, start + ctx.measureText(label).width - hidden - 8, 628, hidden + 70, 46);
+  spliceTape(ctx, start + ctx.measureText(label).width - hidden - 1, 628, hidden + 64, 46);
   // … und die Randnummer links noch einmal – dort ist der Anfang abgekratzt
   ctx.save();
-  ctx.translate(140, 360);
+  ctx.translate(144, 360);
   ctx.rotate(-Math.PI / 2);
   const side = `${FILM_ROUND} ▸`;
-  ctx.font = `bold 16px ${TYPEWRITER}`;
+  ctx.font = `bold 19px ${TYPEWRITER}`;
   const sw = ctx.measureText(side).width, head = ctx.measureText(FILM_ROUND.slice(0, 2)).width;
-  text(ctx, side, -sw / 2, 0, { font: `bold 16px ${TYPEWRITER}`, color: '#e8dcc0' });
-  scrape(ctx, -sw / 2 - 4, -15, head + 7, 20);
+  text(ctx, side, -sw / 2, 0, { font: `bold 19px ${TYPEWRITER}`, color: '#e8dcc0' });
+  scrape(ctx, -sw / 2 - 5, -16, head + 4, 20);
   ctx.restore();
 }
 

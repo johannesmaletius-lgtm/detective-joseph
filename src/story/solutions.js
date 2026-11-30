@@ -61,11 +61,11 @@ export const SOLUTIONS = {
     'Das Türschloss hat die Zeichen in anderer Reihenfolge: Turm, Laterne rechts, Tunnel, Laterne links → 1926.',
   ],
   8: [
-    'Kinokarte: eine Hälfte auf einem Sessel, die andere ganz unten in der Popcornmaschine → „Reihe 3, Platz 12“.',
-    'Filmdose: 312 → acht Filmbilder.',
-    'Filmbilder nach dem Mond ordnen (er wandert von links nach rechts, zuletzt fährt der Zug in den Tunnel).',
+    'Kinokarte: eine Hälfte auf einem Sessel, die andere ganz unten in der Popcornmaschine. Zusammengesetzt: Dienstkarte des Vorführers, im Saalplan ist ein Platz gelocht – Reihe 3 (ab der Leinwand), ganz rechts. Plätze durchnummeriert (vorne 1–4, dann 5 …) → Platz 12.',
+    'Filmdose („Nur für den Platz des Vorführers“): Reihe und Platz → 312 → acht Filmbilder.',
+    'Filmbilder nach dem Mond ordnen (er wandert von links nach rechts, zuletzt fährt der Zug in den Tunnel). Drei Bilder liegen verkehrt herum (Spiegelschrift am Rand, Zug fährt nach links): ihren Mond seitenverkehrt denken.',
     'Projektor scharf stellen: Ziel Objektiv 3, Bildfenster 7 → Objektiv 3×, dann Bildfenster 2× drehen.',
-    'Am Filmrand steht „Runde 0108“. Tür: 0108.',
+    'Leinwand ansehen: unten am Filmrand „Runde 01…“ (Rest unter dem Klebeband), links am Rand „…08“ (Anfang abgekratzt). Tür: 0108.',
   ],
   9: [
     'Die Kratzer an der Wand im Spiegel gegenüber lesen: „Er ist eine Runde zu spät.“ Gemeint ist das Spiegelbild.',
