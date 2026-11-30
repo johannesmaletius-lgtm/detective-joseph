@@ -227,7 +227,7 @@ async function serveDrink(story) {
   await story.say('Ihr Übliches, Herr K.');
   await story.speakAs('k', 'Whisky. Rauchig. Wie jede Runde.');
   await story.speakAs('k', 'Du bist hartnäckig, Junge. Das mag ich.');
-  await story.speakAs('k', 'Hier – mein Deckel. Gezählt hab ich darauf mit den Zeichen von der Tür im ersten Wagen.');
+  await story.speakAs('k', 'Hier – mein Deckel. Mit den Zeichen von der Tür im ersten Wagen.');
   await story.speakAs('k', 'Die Tür da vorne kennt dieselben Zeichen. Du wirst sie brauchen.');
   f.served = true;
   story.give('coaster');

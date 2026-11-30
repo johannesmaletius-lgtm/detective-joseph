@@ -40,17 +40,22 @@
   "kind": "intro"
  },
  {
-  "text": "Rückwärts – und zu langsam.",
+  "text": "Rückwärts – und viel zu langsam.",
   "file": "wagon10.js",
   "kind": "say"
  },
  {
-  "text": "Rückwärts ergibt es keinen Sinn … oder doch?",
+  "text": "Der Ruf läuft verdreht – und das Ende rauscht nur so vorbei.",
   "file": "wagon10.js",
   "kind": "say"
  },
  {
-  "text": "„Elf ist der Nächste.“ Wagen elf. Der nächste Fahrgast sitzt im nächsten Wagen!",
+  "text": "Wie die anderen? Ich sollte mir das Band erst einmal richtig herum anhören.",
+  "file": "wagon10.js",
+  "kind": "say"
+ },
+ {
+  "text": "„Wie die anderen.“ Herr K. war nicht der Erste. Und er ist nicht der Letzte.",
   "file": "wagon10.js",
   "kind": "say"
  },
@@ -80,7 +85,7 @@
   "kind": "say"
  },
  {
-  "text": "Aber das Letzte … das klingt, als liefe es rückwärts.",
+  "text": "Und dieses Gebrabbel am Ende … was soll das sein?",
   "file": "wagon10.js",
   "kind": "say"
  },
@@ -1205,7 +1210,7 @@
   "kind": "say"
  },
  {
-  "text": "Ohne Musik redet er nicht.",
+  "text": "So still, wie es hier ist, hört man jedes Glas klirren.",
   "file": "wagon7.js",
   "kind": "say"
  },
@@ -1220,7 +1225,7 @@
   "kind": "say"
  },
  {
-  "text": "Drei leere Gläser von Herrn K. Bernsteinfarbener Rest. Riecht rauchig. Drei Runden, drei Gläser.",
+  "text": "Herrn K.s leere Gläser. Am Boden ein bernsteinfarbener Rest. Riecht rauchig.",
   "file": "wagon7.js",
   "kind": "say"
  },
@@ -1230,7 +1235,7 @@
   "kind": "say"
  },
  {
-  "text": "Rauchig, bernsteinfarben, drei Gläser fehlen. Das muss es sein: Whisky.",
+  "text": "Bernsteinfarben, und drei Striche fehlen – drei Runden, drei Gläser. Whisky.",
   "file": "wagon7.js",
   "kind": "say"
  },
@@ -1580,12 +1585,17 @@
   "kind": "moment"
  },
  {
-  "text": "Runde 108. Die Runde, in der Herr K. verschwand.",
+  "text": "C, V, drei I – hundertacht. Die Runde, in der Herr K. verschwand.",
   "file": "wagon10.js",
   "kind": "moment"
  },
  {
-  "text": "„Runde 110“ – eine leere Spule. Noch nicht aufgenommen.",
+  "text": "Eine leere Spule. Noch nicht aufgenommen.",
+  "file": "wagon10.js",
+  "kind": "moment"
+ },
+ {
+  "text": "So lange fährt dieser Zug schon im Kreis …",
   "file": "wagon10.js",
   "kind": "moment"
  },
@@ -2530,7 +2540,7 @@
   "kind": "moment"
  },
  {
-  "text": "Die nehme ich mal mit. Groß genug, um sich dahinter zu verstecken.",
+  "text": "Der „Ringbahn-Kurier“. Die nehme ich mal mit.",
   "file": "wagon7.js",
   "kind": "moment"
  },
@@ -2590,12 +2600,17 @@
   "kind": "moment"
  },
  {
+  "text": "Runde 108. Die Runde, in der Herr K. verschwand.",
+  "file": "wagon8.js",
+  "kind": "moment"
+ },
+ {
   "text": "Wer auch immer das ist – er trägt meine Sachen. Ich finde ihn.",
   "file": "wagon8.js",
   "kind": "moment"
  },
  {
-  "text": "Eine halbe Kinokarte: „Bordkino Ringbahn – Die letzte Runde – Reihe 3 …“ Der Rest fehlt.",
+  "text": "Eine halbe Kinokarte. Darauf ein halber Saalplan. Der Rest fehlt.",
   "file": "wagon8.js",
   "kind": "moment"
  },
@@ -2610,7 +2625,7 @@
   "kind": "moment"
  },
  {
-  "text": "Die andere Hälfte einer Kinokarte. „… Platz 12“.",
+  "text": "Die andere Hälfte einer Kinokarte. Da ist ein Loch hineingestanzt.",
   "file": "wagon8.js",
   "kind": "moment"
  },
@@ -2620,7 +2635,7 @@
   "kind": "moment"
  },
  {
-  "text": "Falsch. „Nur für den Platz des Vorführers“ … Reihe und Platz?",
+  "text": "Falsch. „Nur für den Platz des Vorführers“ … Welcher Platz ist gelocht?",
   "file": "wagon8.js",
   "kind": "moment"
  },
@@ -2700,7 +2715,7 @@
   "kind": "moment"
  },
  {
-  "text": "Der Strahl kommt von der Lampe und springt von Spiegel zu Spiegel. Er muss das Glasauge in der Tür treffen.",
+  "text": "Den Strahl selbst sehe ich nicht. Nur den Lichtfleck, wo er landet – und der muss ins Glasauge.",
   "file": "wagon9.js",
   "kind": "moment"
  },
@@ -2915,7 +2930,7 @@
   "kind": "door"
  },
  {
-  "text": "Die Tür nach vorne. Ein Schloss mit vier Rädchen – darüber Zeichen: ein Turm, eine Laterne mit Pfeil nach rechts, ein Tunnel, eine Laterne mit Pfeil nach links.",
+  "text": "Die Tür nach vorne. Ein Schloss mit vier Rädchen – über jedem ist ein kleines Zeichen eingraviert.",
   "file": "wagon7.js",
   "kind": "door"
  },
@@ -4545,12 +4560,17 @@
   "kind": "rest"
  },
  {
-  "text": "Die Zeichen vom Türschloss aus dem ersten Wagen! Tunnel: zwei Striche. Laterne links: sechs. Laterne rechts: neun. Turm: einer.",
+  "text": "Die Zeichen vom Türschloss aus dem ersten Wagen – und daneben Striche.",
   "file": "wagon7.js",
   "kind": "rest"
  },
  {
-  "text": "Falsch. Die Zeichen auf der Tür stehen in einer anderen Reihenfolge als auf dem Deckel.",
+  "text": "Nur bei der Laterne rechts ist die Tinte verlaufen. Da hat ein nasses Glas draufgestanden.",
+  "file": "wagon7.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Falsch. Habe ich jedes Rädchen dem richtigen Zeichen zugeordnet?",
   "file": "wagon7.js",
   "kind": "rest"
  },
@@ -4680,12 +4700,12 @@
   "kind": "rest"
  },
  {
-  "text": "Der Zug von außen, bei Nacht. Auf jedem Bild steht der Mond woanders.",
+  "text": "Der Zug von außen, bei Nacht. Der Mond steht mal hier, mal da … auf manchen Bildern sogar an derselben Stelle.",
   "file": "wagon8.js",
   "kind": "rest"
  },
  {
-  "text": "Der Mond wandert von links nach rechts, die Laternen ziehen vorbei – und am Ende der Tunnel. Eine ganze Runde.",
+  "text": "Drei Bilder lagen verkehrt herum auf dem Glas – darum die Spiegelschrift. Umgedreht passt alles: Der Mond wandert von links nach rechts, und am Ende kommt der Tunnel.",
   "file": "wagon8.js",
   "kind": "rest"
  },
@@ -4730,6 +4750,11 @@
   "kind": "rest"
  },
  {
+  "text": "Am Filmrand steht etwas. Aber genau da klebt das Klebeband drüber.",
+  "file": "wagon8.js",
+  "kind": "rest"
+ },
+ {
   "text": "Offen. Aber erst will ich wissen, was mit Herrn K. passiert ist.",
   "file": "wagon8.js",
   "kind": "rest"
@@ -4750,22 +4775,22 @@
   "kind": "rest"
  },
  {
-  "text": "Reihe 1, Platz 4. Entwertet in Runde 105.",
+  "text": "Reihe 1, Platz 2. Entwertet in Runde 105.",
   "file": "wagon8.js",
   "kind": "rest"
  },
  {
-  "text": "Reihe 4, Platz 1. Entwertet in Runde 99.",
+  "text": "Reihe 4, Platz 13. Entwertet in Runde 99.",
   "file": "wagon8.js",
   "kind": "rest"
  },
  {
-  "text": "Reihe 1, Platz 9. Entwertet in Runde 107. Eine Kinderkarte.",
+  "text": "Reihe 2, Platz 7. Entwertet in Runde 107. Eine Kinderkarte.",
   "file": "wagon8.js",
   "kind": "rest"
  },
  {
-  "text": "Reihe 2, Platz 11. Entwertet in Runde 102.",
+  "text": "Reihe 2, Platz 8. Entwertet in Runde 102.",
   "file": "wagon8.js",
   "kind": "rest"
  },
@@ -4786,6 +4811,11 @@
  },
  {
   "text": "Ich setze mich nicht. Nicht einschlafen, Joseph.",
+  "file": "wagon8.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Die Kinokarte, zusammengesetzt: eine Dienstkarte für den Vorführer („Die letzte Runde“). Reihe und Platz sind nicht ausgefüllt – aber im Saalplan ist ein Platz gelocht.",
   "file": "wagon8.js",
   "kind": "rest"
  },
@@ -4885,11 +4915,6 @@
   "kind": "rest"
  },
  {
-  "text": "Zurückgesprungen. Ich war nicht im selben Augenblick wie mein Spiegelbild.",
-  "file": "wagon9.js",
-  "kind": "rest"
- },
- {
   "text": "Im Dunkeln sehe ich nur Schatten.",
   "file": "wagon9.js",
   "kind": "rest"
@@ -4900,7 +4925,7 @@
   "kind": "rest"
  },
  {
-  "text": "Wer ist eine Runde zu spät? … Mein Spiegelbild?",
+  "text": "Das ist meine Handschrift. Aber wer ist „er“?",
   "file": "wagon9.js",
   "kind": "rest"
  },
@@ -5040,7 +5065,7 @@
   "kind": "rest"
  },
  {
-  "text": "Band 108 eingelegt. Auf der Hülle stand: „aufgenommen bei 19“.",
+  "text": "Eingelegt. Auf die Hülle hat jemand etwas geschrieben.",
   "file": "wagon10.js",
   "kind": "rest"
  },
@@ -5080,7 +5105,7 @@
   "kind": "rest"
  },
  {
-  "text": "Ein Regal voller Tonbänder. Auf jeder Hülle steht eine Rundennummer.",
+  "text": "Ein Regal voller Tonbänder. Auf jeder Hülle steht eine Runde – in römischen Zahlen.",
   "file": "wagon10.js",
   "kind": "rest"
  },
@@ -7230,12 +7255,12 @@
   "kind": "rest"
  },
  {
-  "text": "Die linke Hälfte einer Kinokarte. „Bordkino Ringbahn – Reihe …“",
+  "text": "Die linke Hälfte einer Kinokarte. Ein halber Saalplan.",
   "file": "wagonItems.js",
   "kind": "rest"
  },
  {
-  "text": "Die rechte Hälfte einer Kinokarte. „… Platz …“",
+  "text": "Die rechte Hälfte einer Kinokarte. Ein Loch ist hineingestanzt.",
   "file": "wagonItems.js",
   "kind": "rest"
  },
@@ -7260,12 +7285,12 @@
   "kind": "rest"
  },
  {
-  "text": "„Bordkino Ringbahn. Die letzte Runde. Reihe 3, Platz 12.“",
+  "text": "Eine Dienstkarte für den Vorführer. Reihe und Platz sind nicht ausgefüllt … aber im Saalplan ist ein Platz gelocht.",
   "file": "wagonItems.js",
   "kind": "rest"
  },
  {
-  "text": "Das Tonband aus Runde 108. Die Runde, in der Herr K. verschwand.",
+  "text": "Das Tonband „CVIII“ – Runde 108. Auf der Hülle steht: „Ruf K. – doppelt so schnell aufgenommen. Nachsatz wie immer.“",
   "file": "wagonItems2.js",
   "kind": "rest"
  },

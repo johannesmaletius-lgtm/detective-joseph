@@ -31,11 +31,6 @@
  },
  {
   "speaker": "conductor",
-  "text": "„… nerednA eid eiw …“",
-  "file": "wagon10.js"
- },
- {
-  "speaker": "conductor",
   "text": "„… wie die anderen.“",
   "file": "wagon10.js"
  },
@@ -76,7 +71,7 @@
  },
  {
   "speaker": "conductor",
-  "text": "„… nerednA eid eiw … etshcäN red tsi flE …“",
+  "text": "„… nerednA eid eiw …“",
   "file": "wagon10.js"
  },
  {
@@ -1231,7 +1226,7 @@
  },
  {
   "speaker": "k",
-  "text": "Hier – mein Deckel. Hundertacht Runden hab ich darauf gezählt. Mit den Zeichen von der Tür im ersten Wagen.",
+  "text": "Hier – mein Deckel. Mit den Zeichen von der Tür im ersten Wagen.",
   "file": "wagon7.js"
  },
  {
@@ -1246,7 +1241,7 @@
  },
  {
   "speaker": "barkeeper",
-  "text": "Reden tut er nur, wenn Musik läuft. Und nur mit mir. Wenn ihm einer zuguckt, macht er den Mund nicht auf.",
+  "text": "Reden tut er nur mit mir. Und nur, wenn keiner mithören kann.",
   "file": "wagon7.js"
  },
  {
@@ -1256,7 +1251,12 @@
  },
  {
   "speaker": "barkeeper",
-  "text": "Da stehen noch seine drei Gläser von den letzten drei Runden. Und hinten die Flaschen. Bedienen Sie sich – ich hab die Hände voll.",
+  "text": "Seine Gläser von den letzten drei Runden stehen noch da. Und hinten die Flaschen – ich schenk nach Strich aus: ein Strich, ein Glas.",
+  "file": "wagon7.js"
+ },
+ {
+  "speaker": "barkeeper",
+  "text": "Bedienen Sie sich. Ich hab die Hände voll.",
   "file": "wagon7.js"
  },
  {
@@ -1277,6 +1277,11 @@
  {
   "speaker": "k",
   "text": "Wie jede Runde. Und schreib’s auf meinen Deckel.",
+  "file": "wagon7.js"
+ },
+ {
+  "speaker": "barkeeper",
+  "text": "Achtzehn Striche hat er schon, Ihr Deckel. Bald passt nichts mehr drauf.",
   "file": "wagon7.js"
  },
  {
