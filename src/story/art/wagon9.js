@@ -129,66 +129,201 @@ function drawReflection(ctx, m, { alpha = 0.8, dark = 0.45, offset = 0, scale = 
 }
 
 // ---------------------------------------------------------------- Hebel
-// Die Hebel sind im Hintergrundbild oben. Ist einer unten, wird der obere Griff übermalt
-// und der Griff nach unten gezeichnet.
+// Im Hintergrundbild stehen beide Hebel oben. Das Spiel zeichnet sie immer selbst: Der alte Griff wird mit
+// Wand aus dem Hintergrundbild daneben überdeckt, die Messingplatte neu gemalt, darauf der Hebel.
+// Gezogen schwenkt der Griff über die eingravierte Kulisse nach außen und unten und steht dabei aus der Wand
+// heraus (kürzer, Kugel näher) – so zeigt er weg von Joseph, der davor steht.
 const LEVERS = {
-  left: { pivot: [412, 230], knob: [446, 174], plateTop: 199, wall: '#55503a', plate: '#a8732c' },
-  right: { pivot: [874, 230], knob: [842, 171], plateTop: 199, wall: '#4e4630', plate: '#a8732c' },
+  left: { pivot: [414, 229], knob: [446, 172], plate: [387, 199, 64, 57], up: -1.03, down: -3.89, sample: 40 },
+  right: { pivot: [875, 229], knob: [842, 172], plate: [837, 199, 64, 57], up: -2.07, down: 0.92, sample: -40 },
 };
+const LEVER_LENGTH = 65, PULLED_LENGTH = 46;
+const OUTLINE = '#2a1806';
 
-export function drawLevers(ctx, { left = 0, right = 0 } = {}) {
-  drawLever(ctx, LEVERS.left, left);
-  drawLever(ctx, LEVERS.right, right);
+export function drawLevers(ctx, { left = 0, right = 0 } = {}, room = null) {
+  drawLever(ctx, LEVERS.left, left, room);
+  drawLever(ctx, LEVERS.right, right, room);
 }
 
-// down: 0 = oben (nichts zeichnen), 1 = ganz unten
-function drawLever(ctx, lever, down) {
-  if (down <= 0.02) return;
+// down: 0 = oben, 1 = ganz unten (gezogen)
+function drawLever(ctx, lever, down, room) {
+  if (!room) return; // ohne Hintergrundbild nichts übermalen – dann bleibt der gemalte Hebel stehen
   const [px, py] = lever.pivot;
   const [kx, ky] = lever.knob;
+  const [bx, by, bw, bh] = lever.plate;
   ctx.save();
-  // alten Griff übermalen: Kugel und Stange über der Platte …
-  ctx.fillStyle = lever.wall;
+  // 1) alten Griff (Kugel und Stange über der Platte) mit Wand von nebenan überdecken
   ctx.beginPath();
-  ctx.arc(kx, ky, 15, 0, Math.PI * 2);
+  ctx.arc(kx, ky, 16, 0, Math.PI * 2);
+  const nx = -(ky - py), ny = kx - px, nl = Math.hypot(nx, ny);
+  const w = 11;
+  ctx.moveTo(kx + nx / nl * w, ky + ny / nl * w);
+  const cx = px + (kx - px) * (py - by - 4) / (py - ky); // wo die Stange die Platte trifft
+  ctx.lineTo(cx + nx / nl * w, by + 4);
+  ctx.lineTo(cx - nx / nl * w, by + 4);
+  ctx.lineTo(kx - nx / nl * w, ky - ny / nl * w);
+  ctx.closePath();
+  ctx.clip();
+  ctx.filter = 'blur(0.6px) brightness(0.87)'; // neben dem Hebel ist die Wand etwas heller als unter ihm
+  ctx.drawImage(room, -lever.sample, -40, 1280, 853);
+  ctx.filter = 'none';
+  ctx.restore();
+
+  // 2) Messingplatte mit Kulisse
+  ctx.drawImage(cachedLayer(`w9-plate-${px}`, (c) => paintLeverPlate(c, lever)), 0, 0, 1280, 720);
+
+  // 3) Hebel: Winkel und Länge je nach Stellung
+  const e = down * down * (3 - 2 * down);
+  const a = lever.up + (lever.down - lever.up) * e;
+  const length = LEVER_LENGTH + (PULLED_LENGTH - LEVER_LENGTH) * e;
+  const knobR = 11 + 3 * e;
+  const tip = { x: px + Math.cos(a) * length, y: py + Math.sin(a) * length };
+  // Schatten auf Wand und Platte (gezogen weiter weg, weil der Griff aus der Wand steht)
+  ctx.save();
+  ctx.globalAlpha = 0.4;
+  ctx.filter = 'blur(2px)';
+  const so = 4 + 6 * e;
+  drawRod(ctx, px + so * 0.6, py + so, tip.x + so * 0.9, tip.y + so * 1.3, knobR, true);
+  ctx.restore();
+  drawRod(ctx, px, py, tip.x, tip.y, knobR, false);
+  // Nabe
+  hub(ctx, px, py);
+}
+
+function drawRod(ctx, x0, y0, x1, y1, knobR, shadow) {
+  const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1;
+  const nx = -dy / l, ny = dx / l;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x0 + nx * 6.5, y0 + ny * 6.5);
+  ctx.lineTo(x1 + nx * 4.2, y1 + ny * 4.2);
+  ctx.lineTo(x1 - nx * 4.2, y1 - ny * 4.2);
+  ctx.lineTo(x0 - nx * 6.5, y0 - ny * 6.5);
+  ctx.closePath();
+  if (shadow) {
+    ctx.fillStyle = '#000';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x1, y1, knobR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+  const rod = ctx.createLinearGradient(x0 + nx * 6, y0 + ny * 6, x0 - nx * 6, y0 - ny * 6);
+  rod.addColorStop(0, '#f4d27a');
+  rod.addColorStop(0.35, '#cf9534');
+  rod.addColorStop(1, '#6e3e0e');
+  ctx.fillStyle = rod;
   ctx.fill();
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = lever.wall;
-  ctx.lineWidth = 16;
-  const t = (lever.plateTop + 1 - py) / (ky - py);
-  line(ctx, kx, ky, px + (kx - px) * t, lever.plateTop + 1);
-  // … und auf der Platte
-  ctx.strokeStyle = lever.plate;
-  ctx.lineWidth = 14;
-  line(ctx, px + (kx - px) * t, lever.plateTop + 4, px, py);
-  // neuer Griff: um die Achse nach unten gedreht
-  const angle = Math.atan2(ky - py, kx - px);
-  const target = -angle; // an der Waagrechten gespiegelt
-  const a = angle + (target - angle) * down;
-  const length = Math.hypot(kx - px, ky - py);
-  const nx = px + Math.cos(a) * length, ny = py + Math.sin(a) * length;
-  ctx.strokeStyle = '#4a2c0c';
-  ctx.lineWidth = 12;
-  line(ctx, px, py, nx, ny);
-  ctx.strokeStyle = '#e0a83c';
-  ctx.lineWidth = 8;
-  line(ctx, px, py, nx, ny);
-  const knob = ctx.createRadialGradient(nx - 4, ny - 4, 2, nx, ny, 13);
-  knob.addColorStop(0, '#ffe7a0');
-  knob.addColorStop(1, '#a8701e');
-  ctx.fillStyle = knob;
+  ctx.strokeStyle = OUTLINE;
+  ctx.lineWidth = 1.8;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255, 245, 210, 0.75)';
+  ctx.lineWidth = 1.4;
+  line(ctx, x0 + nx * 3.2 + dx * 0.15, y0 + ny * 3.2 + dy * 0.15, x1 + nx * 2 - dx * 0.12, y1 + ny * 2 - dy * 0.12);
+  // Kugelgriff
+  const g = ctx.createRadialGradient(x1 - knobR * 0.4, y1 - knobR * 0.45, knobR * 0.1, x1, y1, knobR);
+  g.addColorStop(0, '#fff2c4');
+  g.addColorStop(0.35, '#e3b452');
+  g.addColorStop(1, '#7a4a12');
+  ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.arc(nx, ny, 12, 0, Math.PI * 2);
+  ctx.arc(x1, y1, knobR, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#c48a2e';
+  ctx.strokeStyle = OUTLINE;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255, 255, 240, 0.85)';
   ctx.beginPath();
-  ctx.arc(px, py, 11, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#7a4c14';
-  ctx.beginPath();
-  ctx.arc(px, py, 5, 0, Math.PI * 2);
+  ctx.ellipse(x1 - knobR * 0.38, y1 - knobR * 0.42, knobR * 0.28, knobR * 0.18, -0.6, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
+}
+
+function hub(ctx, x, y) {
+  ctx.save();
+  const outer = ctx.createRadialGradient(x - 4, y - 4, 2, x, y, 13);
+  outer.addColorStop(0, '#f0cd74');
+  outer.addColorStop(1, '#8a5818');
+  ctx.fillStyle = outer;
+  ctx.beginPath();
+  ctx.arc(x, y, 13, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = OUTLINE;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  const inner = ctx.createRadialGradient(x - 2, y - 2, 1, x, y, 7);
+  inner.addColorStop(0, '#fbe6a2');
+  inner.addColorStop(1, '#a8701e');
+  ctx.fillStyle = inner;
+  ctx.beginPath();
+  ctx.arc(x, y, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(42, 24, 6, 0.8)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Messingplatte (wie im Hintergrundbild): Rand, vier Nieten, Kulisse für den Weg des Griffs mit Rasten
+function paintLeverPlate(c, lever) {
+  const [x, y, w, h] = lever.plate;
+  const [px, py] = lever.pivot;
+  c.save();
+  c.shadowColor = 'rgba(0, 0, 0, 0.55)';
+  c.shadowBlur = 5;
+  c.shadowOffsetX = 2;
+  c.shadowOffsetY = 4;
+  c.fillStyle = '#7a4414';
+  rrect(c, x, y, w, h, 5);
+  c.fill();
+  c.restore();
+  const g = c.createLinearGradient(x, y, x + w, y + h);
+  g.addColorStop(0, '#b8742a');
+  g.addColorStop(0.5, '#93561a');
+  g.addColorStop(1, '#663810');
+  c.fillStyle = g;
+  rrect(c, x, y, w, h, 5);
+  c.fill();
+  c.save();
+  rrect(c, x, y, w, h, 5);
+  c.clip();
+  fineGrain(c, x, y, w, h, { seed: px, count: 0.08, dark: 0.22, light: 0.14, size: 1.2 });
+  const shine = c.createLinearGradient(x, y, x + w * 0.6, y + h * 0.6);
+  shine.addColorStop(0, 'rgba(255, 215, 140, 0.3)');
+  shine.addColorStop(1, 'rgba(255, 235, 170, 0)');
+  c.fillStyle = shine;
+  c.fillRect(x, y, w, h);
+  c.restore();
+  c.strokeStyle = OUTLINE;
+  c.lineWidth = 2;
+  rrect(c, x, y, w, h, 5);
+  c.stroke();
+  c.strokeStyle = 'rgba(255, 205, 130, 0.4)';
+  c.lineWidth = 1;
+  rrect(c, x + 2.5, y + 2.5, w - 5, h - 5, 3);
+  c.stroke();
+  // Kulisse: eingravierter Bogen vom oberen zum unteren Anschlag, mit Rasten an beiden Enden
+  const ccw = lever.down < lever.up;
+  c.lineCap = 'round';
+  c.strokeStyle = 'rgba(40, 22, 4, 0.85)';
+  c.lineWidth = 3.5;
+  c.beginPath();
+  c.arc(px, py, 22, lever.up, lever.down, ccw);
+  c.stroke();
+  c.strokeStyle = 'rgba(255, 220, 150, 0.45)';
+  c.lineWidth = 1;
+  c.beginPath();
+  c.arc(px, py, 24.5, lever.up, lever.down, ccw);
+  c.stroke();
+  for (const end of [lever.up, lever.down]) {
+    c.strokeStyle = 'rgba(40, 22, 4, 0.85)';
+    c.lineWidth = 2;
+    line(c, px + Math.cos(end) * 17, py + Math.sin(end) * 17, px + Math.cos(end) * 27, py + Math.sin(end) * 27);
+  }
+  c.lineCap = 'butt';
+  for (const [rx, ry] of [[x + 7, y + 7], [x + w - 7, y + 7], [x + 7, y + h - 7], [x + w - 7, y + h - 7]]) rivet(c, rx, ry, 3, [150, 100, 40]);
 }
 
 // Lichtschein am Glasauge der Tür

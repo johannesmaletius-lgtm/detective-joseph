@@ -49,7 +49,7 @@ export const wagon9 = {
       live: liveReflection(story),
     }));
     story.scene.paintSpot('levers', (ctx) => {
-      drawLevers(ctx, f.levers);
+      drawLevers(ctx, f.levers, story.scene.background);
       drawEyeGlow(ctx, f.eyeLit ? 1 : 0, story.motion.time);
     });
   },

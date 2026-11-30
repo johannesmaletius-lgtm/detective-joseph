@@ -1,6 +1,6 @@
 import {
-  HAND, INK, PRINT, RED, TYPEWRITER, brassPlate, cachedLayer, drawFilePage, drawPicture, fineGrain, glow, grain, line, plank, rivet, roundedRect,
-  screw, text, vignette, woodFrame,
+  HAND, INK, PRINT, RED, SERIF, TYPEWRITER, brassPlate, cachedLayer, drawFilePage, drawPicture, fineGrain, glow, grain, line, plank, rivet,
+  roundedRect, screw, seeded, text, vignette, woodFrame,
 } from './common.js';
 
 // Gezeichnetes für Wagen 2 (Gepäckwagen): Kofferanhänger, Kofferstapel mit Kreidefeldern, Gepäckwaage, Aktenseiten.
@@ -373,69 +373,481 @@ function lighten(hex, amount) {
 
 // ---------------------------------------------------------------- Gepäckwaage
 // kg = was auf der Waage liegt (0 = leer). Die Nadel dreht sich langsam dorthin (shown).
+// Über der Nadelspitze liegt eine Lupe mit feiner Teilung (0,1 kg), damit man 19,3 wirklich ablesen kann.
+const DIAL = { cx: 635, cy: 213, r: 128 };
+const LENS = { r: 80, zoom: 4.2, inset: 13 };
+const dialAngle = (kg) => (-240 + (kg / 50) * 300) * Math.PI / 180;
+
 export function drawScale(ctx, { shown, loaded }) {
   drawPicture(ctx, 'assets/closeups/waage.webp', 0, 0, 1280, 720);
-  const cx = 635, cy = 213, r = 128;
-  // Skala 0 … 50 kg auf 300°
-  const angle = (kg) => (-240 + (kg / 50) * 300) * Math.PI / 180;
+  drawDial(ctx, shown, false);
+  if (loaded) ctx.drawImage(cachedLayer('w2-heavy-case', paintHeavyCase), 0, 0, 1280, 720);
+  if (shown > 0) drawLens(ctx, shown);
+}
+
+// Zifferblatt mit Nadel. fine = Ansicht durch die Lupe: Striche alle 0,1 kg, Zahlen an jedem Kilo, feine Nadel.
+function drawDial(ctx, shown, fine) {
+  const { cx, cy, r } = DIAL;
+  ctx.save();
+  ctx.lineCap = 'butt';
   ctx.strokeStyle = INK;
-  for (let kg = 0; kg <= 50; kg += 1) {
-    const a = angle(kg), long = kg % 5 === 0;
-    ctx.lineWidth = long ? 3 : 1.5;
-    line(ctx, cx + Math.cos(a) * (r - (long ? 20 : 11)), cy + Math.sin(a) * (r - (long ? 20 : 11)), cx + Math.cos(a) * (r - 3), cy + Math.sin(a) * (r - 3));
-    if (kg % 10 === 0) text(ctx, String(kg), cx + Math.cos(a) * (r - 38), cy + Math.sin(a) * (r - 38) + 7, { font: `bold 18px ${PRINT}`, align: 'center' });
+  const step = fine ? 0.1 : 0.5;
+  for (let i = 0; i <= 50 / step + 0.001; i++) {
+    const kg = Math.round(i * step * 10) / 10;
+    const whole = Math.abs(kg - Math.round(kg)) < 0.001;
+    const five = whole && Math.round(kg) % 5 === 0;
+    const half = Math.abs(kg * 2 - Math.round(kg * 2)) < 0.001;
+    if (!fine && !half) continue;
+    let len, width;
+    if (fine) {
+      len = five ? 22 : whole ? 17 : half ? 11 : 6;
+      width = whole ? 0.75 : 0.4;
+    } else {
+      len = five ? 22 : whole ? 13 : 7;
+      width = five ? 3 : whole ? 1.6 : 1;
+    }
+    const a = dialAngle(kg);
+    ctx.lineWidth = width;
+    line(ctx, cx + Math.cos(a) * (r - len), cy + Math.sin(a) * (r - len), cx + Math.cos(a) * (r - 2), cy + Math.sin(a) * (r - 2));
+    if (fine && whole) {
+      text(ctx, String(Math.round(kg)), cx + Math.cos(a) * (r - 27), cy + Math.sin(a) * (r - 27) + 1.6, { font: `bold 5px ${PRINT}`, align: 'center' });
+    }
+    if (!fine && whole && Math.round(kg) % 10 === 0) {
+      text(ctx, String(Math.round(kg)), cx + Math.cos(a) * (r - 40), cy + Math.sin(a) * (r - 40) + 7, { font: `bold 19px ${SERIF}`, align: 'center' });
+    }
   }
-  text(ctx, 'kg', cx, cy + 58, { font: `bold 20px ${PRINT}`, align: 'center' });
-  text(ctx, 'RINGBAHN · GEPÄCKWAAGE', cx, cy - 44, { font: `11px ${PRINT}`, align: 'center' });
-  const a = angle(shown);
-  ctx.strokeStyle = RED;
-  ctx.lineWidth = 5;
-  line(ctx, cx, cy, cx + Math.cos(a) * (r - 16), cy + Math.sin(a) * (r - 16));
-  ctx.fillStyle = '#3a2c1c';
+  if (!fine) {
+    // feine Doppellinie am Skalenrand
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r - 1, dialAngle(0), dialAngle(50));
+    ctx.stroke();
+    text(ctx, 'kg', cx, cy + 60, { font: `italic bold 21px ${SERIF}`, align: 'center' });
+    text(ctx, 'RINGBAHN', cx, cy + 86, { font: `bold 10px ${PRINT}`, align: 'center', color: '#5a4630' });
+    text(ctx, 'GEPÄCKWAAGE · 50 kg', cx, cy + 99, { font: `8px ${PRINT}`, align: 'center', color: '#5a4630' });
+  }
+  // Nadel: schlank, mit Gegengewicht und Messingkappe
+  const a = dialAngle(shown);
+  const tip = r - (fine ? 6 : 14);
+  ctx.translate(cx, cy);
+  ctx.rotate(a);
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+  ctx.shadowBlur = fine ? 1 : 4;
+  ctx.shadowOffsetX = fine ? 0.4 : 2;
+  ctx.shadowOffsetY = fine ? 0.6 : 3;
+  ctx.fillStyle = '#9e1f17';
   ctx.beginPath();
-  ctx.arc(cx, cy, 11, 0, Math.PI * 2);
+  ctx.moveTo(tip, 0);
+  ctx.lineTo(18, fine ? -0.9 : -3.2);
+  ctx.lineTo(-30, fine ? -2.2 : -4.5);
+  ctx.lineTo(-30, fine ? 2.2 : 4.5);
+  ctx.lineTo(18, fine ? 0.9 : 3.2);
+  ctx.closePath();
   ctx.fill();
-  if (loaded) {
-    ctx.fillStyle = CASE_COLORS[4];
-    ctx.fillRect(500, 478, 280, 84);
-    ctx.strokeStyle = 'rgba(30, 16, 8, 0.9)';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(500, 478, 280, 84);
-    ctx.fillStyle = '#c9a24c';
-    ctx.fillRect(610, 468, 60, 12);
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = '#5e120d';
+  ctx.beginPath();
+  ctx.arc(-30, 0, 7, 0, Math.PI * 2);
+  ctx.fill();
+  const cap = ctx.createRadialGradient(-3, -3, 1, 0, 0, 11);
+  cap.addColorStop(0, '#fbe6a6');
+  cap.addColorStop(0.6, '#c39a42');
+  cap.addColorStop(1, '#5e4216');
+  ctx.fillStyle = cap;
+  ctx.beginPath();
+  ctx.arc(0, 0, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// Lupe über der Nadelspitze: Glas zeigt die Skala vergrößert, Messingfassung, Griff nach außen
+function drawLens(ctx, shown) {
+  const { cx, cy, r } = DIAL;
+  const a = dialAngle(shown);
+  const L = { x: cx + Math.cos(a) * (r - LENS.inset), y: cy + Math.sin(a) * (r - LENS.inset) };
+  const out = { x: Math.cos(a), y: Math.sin(a) };
+  // Griff (unter der Fassung): gedrechseltes Holz mit Messinghülse
+  ctx.save();
+  ctx.lineCap = 'round';
+  const g0 = { x: L.x + out.x * (LENS.r + 4), y: L.y + out.y * (LENS.r + 4) };
+  const g1 = { x: L.x + out.x * (LENS.r + 22), y: L.y + out.y * (LENS.r + 22) };
+  const g2 = { x: L.x + out.x * (LENS.r + 92), y: L.y + out.y * (LENS.r + 92) };
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 8;
+  ctx.strokeStyle = '#3b2210';
+  ctx.lineWidth = 18;
+  line(ctx, g1.x, g1.y, g2.x, g2.y);
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = '#6b3f1d';
+  ctx.lineWidth = 12;
+  line(ctx, g1.x, g1.y, g2.x, g2.y);
+  ctx.strokeStyle = 'rgba(255, 210, 150, 0.35)';
+  ctx.lineWidth = 3;
+  line(ctx, g1.x - out.y * 3, g1.y + out.x * 3, g2.x - out.y * 3, g2.y + out.x * 3);
+  ctx.strokeStyle = '#b08a3c';
+  ctx.lineWidth = 12;
+  line(ctx, g0.x, g0.y, g1.x, g1.y);
+  ctx.restore();
+
+  // Glas: dieselbe Waage, vergrößert
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(L.x, L.y, LENS.r, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.translate(L.x, L.y);
+  ctx.scale(LENS.zoom, LENS.zoom);
+  ctx.translate(-L.x, -L.y);
+  drawPicture(ctx, 'assets/closeups/waage.webp', 0, 0, 1280, 720);
+  drawDial(ctx, shown, true);
+  ctx.restore();
+  // Glanz und Wölbung
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(L.x, L.y, LENS.r, 0, Math.PI * 2);
+  ctx.clip();
+  const bulge = ctx.createRadialGradient(L.x, L.y, LENS.r * 0.55, L.x, L.y, LENS.r);
+  bulge.addColorStop(0, 'rgba(0, 0, 0, 0)');
+  bulge.addColorStop(1, 'rgba(40, 30, 10, 0.35)');
+  ctx.fillStyle = bulge;
+  ctx.fillRect(L.x - LENS.r, L.y - LENS.r, LENS.r * 2, LENS.r * 2);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(L.x, L.y, LENS.r - 14, Math.PI * 1.08, Math.PI * 1.42);
+  ctx.stroke();
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(L.x, L.y, LENS.r - 26, Math.PI * 1.12, Math.PI * 1.3);
+  ctx.stroke();
+  ctx.restore();
+  // Messingfassung
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetY = 6;
+  const ring = ctx.createLinearGradient(L.x - LENS.r, L.y - LENS.r, L.x + LENS.r, L.y + LENS.r);
+  ring.addColorStop(0, '#f6dc92');
+  ring.addColorStop(0.45, '#b8893a');
+  ring.addColorStop(1, '#5e4216');
+  ctx.strokeStyle = ring;
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.arc(L.x, L.y, LENS.r + 4, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(40, 26, 8, 0.8)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(L.x, L.y, LENS.r - 0.5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(L.x, L.y, LENS.r + 9, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+// Der schwere unterste Koffer, wie er auf der Plattform der Waage liegt (Vorderseite und Deckel in Aufsicht)
+function paintHeavyCase(c) {
+  const front = { x: 476, y: 486, w: 328, h: 126 };
+  const depth = 34, inset = 20;           // Deckel: so weit nach hinten, so viel schmaler
+  const top = front.y - depth;
+  const base = '#5a2e1c';
+  // Schatten auf der Riffelplatte
+  contactShadowLocal(c, front.x + front.w / 2, front.y + front.h + 4, front.w * 0.62, 20, 0.7);
+
+  // Deckel (obere Fläche, in Perspektive)
+  c.save();
+  c.beginPath();
+  c.moveTo(front.x + 10, front.y + 2);
+  c.lineTo(front.x + inset + 8, top + 4);
+  c.quadraticCurveTo(front.x + inset, top, front.x + inset + 14, top);
+  c.lineTo(front.x + front.w - inset - 14, top);
+  c.quadraticCurveTo(front.x + front.w - inset, top, front.x + front.w - inset - 8, top + 4);
+  c.lineTo(front.x + front.w - 10, front.y + 2);
+  c.closePath();
+  const lid = c.createLinearGradient(0, top, 0, front.y);
+  lid.addColorStop(0, '#8a5232');
+  lid.addColorStop(1, '#6b3a22');
+  c.fillStyle = lid;
+  c.fill();
+  c.strokeStyle = 'rgba(20, 8, 2, 0.9)';
+  c.lineWidth = 2.5;
+  c.stroke();
+  c.clip();
+  fineGrain(c, front.x, top, front.w, depth + 4, { seed: 21, count: 0.05, dark: 0.25, light: 0.12, size: 1.3 });
+  // Licht der Lampe von oben
+  const hi = c.createRadialGradient(640, top - 30, 10, 640, top, 260);
+  hi.addColorStop(0, 'rgba(255, 220, 150, 0.35)');
+  hi.addColorStop(1, 'rgba(255, 220, 150, 0)');
+  c.fillStyle = hi;
+  c.fillRect(front.x, top, front.w, depth + 4);
+  c.restore();
+
+  // Vorderseite
+  c.save();
+  const leather = c.createLinearGradient(0, front.y, 0, front.y + front.h);
+  leather.addColorStop(0, lighten(base, 28));
+  leather.addColorStop(0.35, base);
+  leather.addColorStop(1, lighten(base, -38));
+  c.fillStyle = leather;
+  roundedRect(c, front.x, front.y, front.w, front.h, 14);
+  c.fill();
+  c.strokeStyle = 'rgba(20, 8, 2, 0.95)';
+  c.lineWidth = 3;
+  c.stroke();
+  roundedRect(c, front.x, front.y, front.w, front.h, 14);
+  c.clip();
+  fineGrain(c, front.x, front.y, front.w, front.h, { seed: 22, count: 0.04, dark: 0.3, light: 0.1, size: 1.4 });
+  // abgewetzte Stellen und Kratzer
+  const rnd = seeded(5);
+  for (let i = 0; i < 9; i++) {
+    const x = front.x + 20 + rnd() * (front.w - 40), y = front.y + 20 + rnd() * (front.h - 30);
+    c.strokeStyle = `rgba(230, 180, 130, ${0.12 + rnd() * 0.15})`;
+    c.lineWidth = 1;
+    line(c, x, y, x + 8 + rnd() * 18, y + (rnd() - 0.5) * 6);
   }
-  // Ablesehilfe: feine Lupe auf die Nadelspitze
-  if (shown > 0) {
-    const tip = { x: cx + Math.cos(a) * (r - 16), y: cy + Math.sin(a) * (r - 16) };
-    // Glas: leicht getönt, mit Glanzlicht – sieht aus wie eine echte Lupe, nicht wie ein Kreis
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(tip.x, tip.y, 22, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(210, 230, 240, 0.14)';
-    ctx.fill();
-    ctx.clip();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(tip.x, tip.y, 15, Math.PI * 1.05, Math.PI * 1.45);
-    ctx.stroke();
-    ctx.restore();
-    // Messingfassung mit kurzem Griff nach außen
-    const out = { x: Math.cos(a), y: Math.sin(a) };
-    ctx.strokeStyle = '#6a4a1a';
-    ctx.lineWidth = 7;
-    line(ctx, tip.x + out.x * 24, tip.y + out.y * 24, tip.x + out.x * 46, tip.y + out.y * 46);
-    ctx.strokeStyle = '#a07a34';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.arc(tip.x, tip.y, 22, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = '#e8c374';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(tip.x, tip.y, 23, Math.PI * 1.0, Math.PI * 1.6);
-    ctx.stroke();
+  const worn = c.createRadialGradient(front.x + 60, front.y + front.h - 20, 4, front.x + 60, front.y + front.h - 20, 60);
+  worn.addColorStop(0, 'rgba(190, 130, 80, 0.28)');
+  worn.addColorStop(1, 'rgba(190, 130, 80, 0)');
+  c.fillStyle = worn;
+  c.fillRect(front.x, front.y, front.w, front.h);
+  c.restore();
+
+  // Deckelfuge (Keder) und Naht
+  const seamY = front.y + 34;
+  c.strokeStyle = 'rgba(15, 6, 2, 0.9)';
+  c.lineWidth = 4;
+  line(c, front.x + 3, seamY, front.x + front.w - 3, seamY);
+  c.strokeStyle = 'rgba(200, 140, 90, 0.35)';
+  c.lineWidth = 1.2;
+  line(c, front.x + 3, seamY + 3, front.x + front.w - 3, seamY + 3);
+  c.setLineDash([5, 4]);
+  c.strokeStyle = 'rgba(255, 225, 180, 0.45)';
+  c.lineWidth = 1.2;
+  roundedRect(c, front.x + 7, front.y + 7, front.w - 14, front.h - 14, 9);
+  c.stroke();
+  c.setLineDash([]);
+
+  // Aufkleber: Reiseetiketten, eines halb abgerissen
+  sticker(c, front.x + 210, front.y + 78, -0.12, (k) => {
+    k.fillStyle = '#e7c66a';
+    k.beginPath();
+    k.ellipse(0, 0, 38, 22, 0, 0, Math.PI * 2);
+    k.fill();
+    k.strokeStyle = '#7a2a18';
+    k.lineWidth = 2;
+    k.beginPath();
+    k.ellipse(0, 0, 33, 18, 0, 0, Math.PI * 2);
+    k.stroke();
+    text(k, 'WIEN', 0, 2, { font: `bold 13px ${SERIF}`, color: '#7a2a18', align: 'center' });
+    text(k, 'HOTEL ZUR POST', 0, 12, { font: `5.5px ${PRINT}`, color: '#7a2a18', align: 'center' });
+  });
+  sticker(c, front.x + 120, front.y + 84, 0.08, (k) => {
+    k.fillStyle = '#9fc0d8';
+    k.beginPath();
+    k.moveTo(-34, -18);
+    k.lineTo(30, -18);
+    k.lineTo(34, -6);
+    k.lineTo(26, 0);
+    k.lineTo(31, 10);
+    k.lineTo(22, 18);
+    k.lineTo(-34, 18);
+    k.closePath();
+    k.fill();
+    text(k, 'CHUR', -4, 0, { font: `bold 12px ${SERIF}`, color: '#1e3550', align: 'center' });
+    text(k, 'Alpenbahn', -4, 11, { font: `italic 7px ${SERIF}`, color: '#1e3550', align: 'center' });
+  });
+
+  // zwei Lederriemen mit Schnallen, über den Deckel bis nach vorne
+  for (const sx of [front.x + 62, front.x + front.w - 62]) {
+    const lean = (sx - (front.x + front.w / 2)) / (front.w / 2) * inset;
+    c.fillStyle = '#2e170b';
+    c.beginPath();
+    c.moveTo(sx - 10 - lean * 0.0, front.y);
+    c.lineTo(sx - 10 - lean, top);
+    c.lineTo(sx + 10 - lean, top);
+    c.lineTo(sx + 10, front.y);
+    c.closePath();
+    c.fill();
+    const strap = c.createLinearGradient(sx - 11, 0, sx + 11, 0);
+    strap.addColorStop(0, '#2a1409');
+    strap.addColorStop(0.5, '#4b2614');
+    strap.addColorStop(1, '#2a1409');
+    c.fillStyle = strap;
+    c.fillRect(sx - 11, front.y - 1, 22, front.h + 1);
+    c.setLineDash([3, 3]);
+    c.strokeStyle = 'rgba(220, 180, 130, 0.45)';
+    c.lineWidth = 1;
+    line(c, sx - 8, front.y, sx - 8, front.y + front.h);
+    line(c, sx + 8, front.y, sx + 8, front.y + front.h);
+    c.setLineDash([]);
+    // Schnalle
+    c.strokeStyle = '#d8b25c';
+    c.lineWidth = 4;
+    roundedRect(c, sx - 15, seamY + 6, 30, 22, 4);
+    c.stroke();
+    c.strokeStyle = '#7a5a20';
+    c.lineWidth = 1;
+    roundedRect(c, sx - 17, seamY + 4, 34, 26, 5);
+    c.stroke();
+    c.strokeStyle = '#e8c878';
+    c.lineWidth = 2.5;
+    line(c, sx, seamY + 8, sx, seamY + 26);
+    // Riemenende mit Löchern
+    c.fillStyle = '#3a1d0e';
+    roundedRect(c, sx - 9, seamY + 30, 18, 36, 8);
+    c.fill();
+    c.fillStyle = '#120804';
+    for (const hy of [seamY + 40, seamY + 50]) {
+      c.beginPath();
+      c.arc(sx, hy, 2, 0, Math.PI * 2);
+      c.fill();
+    }
   }
+
+  // Messingschlösser an der Fuge und Mittelschloss
+  for (const lx of [front.x + 94, front.x + front.w - 94]) brassLatch(c, lx, seamY, 12);
+  brassLatch(c, front.x + front.w / 2, seamY, 18, true);
+
+  // Messingecken mit Nieten (vorne)
+  for (const [cx, cy, sx, sy] of [[front.x, front.y, 1, 1], [front.x + front.w, front.y, -1, 1], [front.x, front.y + front.h, 1, -1], [front.x + front.w, front.y + front.h, -1, -1]]) {
+    const cap = c.createLinearGradient(cx, cy, cx + sx * 26, cy + sy * 26);
+    cap.addColorStop(0, '#f0d488');
+    cap.addColorStop(1, '#8a6626');
+    c.fillStyle = cap;
+    c.beginPath();
+    c.moveTo(cx + sx * 1, cy + sy * 14);
+    c.quadraticCurveTo(cx + sx * 1, cy + sy * 1, cx + sx * 14, cy + sy * 1);
+    c.lineTo(cx + sx * 30, cy + sy * 1);
+    c.quadraticCurveTo(cx + sx * 18, cy + sy * 10, cx + sx * 1, cy + sy * 30);
+    c.closePath();
+    c.fill();
+    c.strokeStyle = 'rgba(50, 30, 6, 0.8)';
+    c.lineWidth = 1.2;
+    c.stroke();
+    rivet(c, cx + sx * 8, cy + sy * 8, 2.2, [160, 128, 60]);
+  }
+
+  // Tragegriff auf dem Deckel (Leder, an zwei Messingösen)
+  const hx = front.x + front.w / 2, hy = top + depth * 0.55;
+  for (const dx of [-30, 30]) {
+    c.fillStyle = '#c9a24c';
+    roundedRect(c, hx + dx - 7, hy - 4, 14, 8, 3);
+    c.fill();
+    c.strokeStyle = '#5e4216';
+    c.lineWidth = 1;
+    c.stroke();
+  }
+  c.save();
+  c.shadowColor = 'rgba(0, 0, 0, 0.5)';
+  c.shadowBlur = 6;
+  c.shadowOffsetY = 3;
+  c.strokeStyle = '#2a1409';
+  c.lineWidth = 11;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(hx - 28, hy);
+  c.bezierCurveTo(hx - 26, hy - 30, hx + 26, hy - 30, hx + 28, hy);
+  c.stroke();
+  c.restore();
+  c.strokeStyle = '#5a2e18';
+  c.lineWidth = 6;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(hx - 28, hy);
+  c.bezierCurveTo(hx - 26, hy - 30, hx + 26, hy - 30, hx + 28, hy);
+  c.stroke();
+  c.strokeStyle = 'rgba(255, 210, 160, 0.35)';
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.moveTo(hx - 24, hy - 4);
+  c.bezierCurveTo(hx - 22, hy - 26, hx + 18, hy - 27, hx + 22, hy - 10);
+  c.stroke();
+  c.lineCap = 'butt';
+
+  // Anhänger am Griff: Pappe an einer Schnur, hängt über die Vorderkante
+  c.strokeStyle = '#d8ccb0';
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.moveTo(hx + 18, hy - 12);
+  c.quadraticCurveTo(hx + 34, front.y - 6, hx + 38, front.y + 16);
+  c.stroke();
+  sticker(c, hx + 40, front.y + 38, 0.12, (k) => {
+    k.fillStyle = '#e9dcc0';
+    k.beginPath();
+    k.moveTo(-15, -22);
+    k.lineTo(10, -22);
+    k.lineTo(15, -16);
+    k.lineTo(15, 22);
+    k.lineTo(-15, 22);
+    k.lineTo(-15, -16);
+    k.closePath();
+    k.fill();
+    k.strokeStyle = 'rgba(90, 70, 40, 0.6)';
+    k.lineWidth = 1;
+    k.stroke();
+    k.fillStyle = '#8a6a3a';
+    k.beginPath();
+    k.arc(-6, -17, 2.5, 0, Math.PI * 2);
+    k.fill();
+    text(k, 'Gepäck', 0, -3, { font: `bold 6.5px ${PRINT}`, color: '#5a2010', align: 'center' });
+    k.strokeStyle = 'rgba(60, 40, 20, 0.5)';
+    k.lineWidth = 0.8;
+    for (const ly of [5, 10, 15]) line(k, -11, ly, 11, ly);
+  });
+}
+
+function sticker(c, x, y, angle, draw) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(angle);
+  c.shadowColor = 'rgba(0, 0, 0, 0.35)';
+  c.shadowBlur = 3;
+  c.shadowOffsetY = 1;
+  draw(c);
+  c.restore();
+}
+
+function brassLatch(c, x, y, w, lock = false) {
+  const g = c.createLinearGradient(0, y - w * 0.6, 0, y + w * 0.6);
+  g.addColorStop(0, '#f6dc92');
+  g.addColorStop(0.5, '#c39a42');
+  g.addColorStop(1, '#6e4f18');
+  c.save();
+  c.shadowColor = 'rgba(0, 0, 0, 0.5)';
+  c.shadowBlur = 4;
+  c.shadowOffsetY = 2;
+  c.fillStyle = g;
+  roundedRect(c, x - w, y - w * 0.55, w * 2, w * 1.2, 4);
+  c.fill();
+  c.restore();
+  c.strokeStyle = 'rgba(60, 40, 10, 0.8)';
+  c.lineWidth = 1;
+  roundedRect(c, x - w, y - w * 0.55, w * 2, w * 1.2, 4);
+  c.stroke();
+  if (lock) {
+    c.fillStyle = '#2a1a08';
+    c.beginPath();
+    c.arc(x, y - 1, 3, 0, Math.PI * 2);
+    c.fill();
+    c.fillRect(x - 1.2, y, 2.4, 6);
+  } else {
+    c.strokeStyle = 'rgba(60, 40, 10, 0.8)';
+    line(c, x - w + 4, y, x + w - 4, y);
+  }
+}
+
+function contactShadowLocal(c, cx, cy, rx, ry, alpha) {
+  c.save();
+  c.translate(cx, cy);
+  c.scale(1, ry / rx);
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, `rgba(0, 0, 0, ${alpha})`);
+  g.addColorStop(0.7, `rgba(0, 0, 0, ${alpha * 0.5})`);
+  g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  c.fillStyle = g;
+  c.fillRect(-rx, -rx, rx * 2, rx * 2);
+  c.restore();
 }
 
 // ---------------------------------------------------------------- Aktenseiten
