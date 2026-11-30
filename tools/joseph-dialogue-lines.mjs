@@ -176,19 +176,11 @@ for (const name of ['items.js', 'wagonItems.js', 'wagonItems2.js', 'adventItems.
   });
 }
 
-// Einstieg in der Wagenübersicht (src/advent/einstieg.js): Joseph erklärt das Spiel
-{
-  const ast = acorn.parse(readFileSync(new URL('../advent/einstieg.js', DIR), 'utf8'), { ecmaVersion: 'latest', sourceType: 'module' });
-  walk.full(ast, (n) => {
-    if (n.type === 'VariableDeclarator' && n.id.name === 'EINSTIEG') {
-      for (const e of n.init.elements) if (!out.has(e.value)) out.set(e.value, { text: e.value, file: 'einstieg.js', kind: 'einstieg' });
-    }
-  });
-}
+// Der Einstieg (src/advent/einstieg.js) wird in einem Stück vertont: tools/einstieg-generate.mjs
 
 const list = [...out.values()];
 writeFileSync(new URL('joseph-dialogue-lines.json', import.meta.url), JSON.stringify(list, null, 1));
-for (const kind of ['say', 'choice', 'intro', 'moment', 'door', 'rest', 'einstieg']) {
+for (const kind of ['say', 'choice', 'intro', 'moment', 'door', 'rest']) {
   const l = list.filter((x) => x.kind === kind);
   console.log(kind, l.length, 'Sätze,', l.reduce((s, x) => s + x.text.length, 0), 'Zeichen');
 }

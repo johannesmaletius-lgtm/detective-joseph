@@ -246,11 +246,11 @@ export class Calendar {
     ctx.fillText('Detective Joseph', 640, 262);
     ctx.font = FONTS.subtitle;
     ctx.fillStyle = '#c9b48f';
-    ctx.fillText('Die Ringbahn  ·  24 Wagen bis Heiligabend', 640, 318);
+    ctx.fillText('Die Ringbahn', 640, 318);
 
     ctx.font = FONTS.label;
     ctx.fillStyle = '#e8d6ad';
-    ctx.fillText(this.statusText(), 640, 372);
+    ctx.fillText(this.now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), 640, 372);
 
     drawEinstiegButton(ctx, this.onButton, this.age);
 
@@ -269,18 +269,6 @@ export class Calendar {
       ctx.fillText(this.message.text, 640, 611);
       ctx.restore();
     }
-  }
-
-  statusText() {
-    const done = this.save.doneCount;
-    if (done === 24) return 'Alle 24 Wagen geschafft. Frohe Weihnachten!';
-    const current = this.current;
-    if (current) return current === 1 && done === 0 ? 'Neu hier? Erst „Einstieg“ – dann Klick auf Wagen 1.' : `Heute wartet Wagen ${current} auf dich.`;
-    const next = DOORS.find(({ door }) => !this.unlocked(door));
-    if (!next) return '';
-    const days = daysUntil(next.door, this.now);
-    if (next.door === 1) return `Der erste Wagen öffnet am 1. Dezember – noch ${days} ${days === 1 ? 'Tag' : 'Tage'}.`;
-    return `Für heute geschafft! Wagen ${next.door} öffnet ${days === 1 ? 'morgen' : `in ${days} Tagen`}.`;
   }
 
   drawTestBar(ctx, mouse) {
