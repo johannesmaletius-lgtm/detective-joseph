@@ -385,6 +385,9 @@ export function drawFoundSlip(ctx, found = []) {
 }
 
 // ---------------------------------------------------------------- Schließfächer
+// Alte Gepäckschließfächer: grün emailliertes Blech mit Abplatzern, Messingschild mit Nummer,
+// Münzeinwurf, Schlüsselschild, gepresste Lüftungsschlitze. Fach 12 steht nach dem Aufschließen einen
+// Spalt offen (drinnen schimmert Gold); ist die Uhr genommen, steht die Tür weit offen.
 export const LOCKER_SPOTS = Array.from({ length: 12 }, (_, i) => ({
   id: `locker${i + 1}`,
   x: 380 + (i % 3) * 180,
@@ -393,102 +396,358 @@ export const LOCKER_SPOTS = Array.from({ length: 12 }, (_, i) => ({
   h: 136,
   label: `Schließfach ${i + 1}`,
 }));
+const LOCKER_OUTLINE = '#141a14';
 
 function paintLockerWall(c) {
-  plank(c, 0, 0, 1280, 720, { tone: [58, 36, 22], seed: 61, vertical: true, knots: 0 });
-  vignette(c, 0, 0, 1280, 720, 0.6);
-  // Blechschrank mit gekanteter Umrandung
+  plank(c, 0, 0, 1280, 720, { tone: [74, 44, 24], seed: 61, vertical: true, knots: 1 });
+  // Sockelleiste
+  c.fillStyle = '#2a170a';
+  c.fillRect(0, 676, 1280, 44);
+  c.fillStyle = 'rgba(255, 210, 150, 0.15)';
+  c.fillRect(0, 676, 1280, 2);
+  // Wandlampe links oben mit warmem Schein
+  glow(c, 250, 110, 420, '255, 196, 110', 0.35);
+  c.fillStyle = '#2a1a0a';
+  c.fillRect(244, 40, 12, 40);
+  c.fillStyle = '#b8862f';
+  c.beginPath();
+  c.moveTo(214, 112);
+  c.lineTo(286, 112);
+  c.lineTo(268, 78);
+  c.lineTo(232, 78);
+  c.closePath();
+  c.fill();
+  c.strokeStyle = '#3a2408';
+  c.lineWidth = 2;
+  c.stroke();
+  glow(c, 250, 118, 60, '255, 236, 190', 0.9);
+  // Emailleschild rechts
   c.save();
-  c.shadowColor = 'rgba(0, 0, 0, 0.75)';
-  c.shadowBlur = 34;
-  c.shadowOffsetY = 14;
-  c.fillStyle = '#3a3e40';
+  c.translate(1090, 150);
+  c.rotate(0.02);
+  c.shadowColor = 'rgba(0, 0, 0, 0.6)';
+  c.shadowBlur = 12;
+  c.shadowOffsetY = 5;
+  c.fillStyle = '#1f3c6e';
+  roundedRect(c, -120, -60, 240, 120, 10);
+  c.fill();
+  c.restore();
+  c.save();
+  c.translate(1090, 150);
+  c.rotate(0.02);
+  c.strokeStyle = '#f2ead8';
+  c.lineWidth = 4;
+  roundedRect(c, -110, -50, 220, 100, 7);
+  c.stroke();
+  text(c, 'GEPÄCK-', 0, -14, { font: `bold 24px ${SERIF}`, color: '#f2ead8', align: 'center' });
+  text(c, 'SCHLIESSFÄCHER', 0, 14, { font: `bold 22px ${SERIF}`, color: '#f2ead8', align: 'center' });
+  text(c, 'Einwurf 10 Pf', 0, 38, { font: `italic 15px ${SERIF}`, color: '#c9d4e6', align: 'center' });
+  // abgeplatzte Emaille
+  c.fillStyle = '#2a2a2a';
+  c.beginPath();
+  c.arc(98, -44, 5, 0, Math.PI * 2);
+  c.arc(-104, 40, 4, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+  vignette(c, 0, 0, 1280, 720, 0.65);
+
+  // Schrank: dunkelgrünes Stahlgehäuse mit Nieten
+  c.save();
+  c.shadowColor = 'rgba(0, 0, 0, 0.8)';
+  c.shadowBlur = 36;
+  c.shadowOffsetX = 8;
+  c.shadowOffsetY = 16;
+  c.fillStyle = '#1e2a20';
   c.fillRect(356, 46, 568, 628);
   c.restore();
-  const body = c.createLinearGradient(356, 0, 924, 0);
-  body.addColorStop(0, '#2c3032');
-  body.addColorStop(0.5, '#4a5054');
-  body.addColorStop(1, '#262a2c');
+  const body = c.createLinearGradient(356, 46, 924, 674);
+  body.addColorStop(0, '#34483a');
+  body.addColorStop(0.5, '#25362b');
+  body.addColorStop(1, '#18241c');
   c.fillStyle = body;
   c.fillRect(356, 46, 568, 628);
-  fineGrain(c, 356, 46, 568, 628, { seed: 62, count: 0.004, dark: 0.2, light: 0.06 });
-  c.fillStyle = 'rgba(255, 255, 255, 0.12)';
-  c.fillRect(356, 46, 568, 2);
-  for (let i = 0; i <= 8; i++) for (const y of [56, 664]) rivet(c, 366 + i * 68.5, y, 3, [130, 134, 136]);
-  // Nischen hinter den Türen (sichtbar, wenn offen)
+  fineGrain(c, 356, 46, 568, 628, { seed: 62, count: 0.006, dark: 0.25, light: 0.06 });
+  c.strokeStyle = LOCKER_OUTLINE;
+  c.lineWidth = 3;
+  c.strokeRect(356, 46, 568, 628);
+  c.fillStyle = 'rgba(255, 240, 200, 0.18)';
+  c.fillRect(358, 48, 564, 2);
+  for (let i = 0; i <= 8; i++) for (const y of [57, 663]) rivet(c, 366 + i * 68.5, y, 3, [120, 130, 118]);
+  // Nischen (dunkle Rahmenöffnungen)
   for (const spot of LOCKER_SPOTS) {
-    c.fillStyle = '#0e0d0c';
-    c.fillRect(spot.x, spot.y, spot.w, spot.h);
-    const inner = c.createLinearGradient(0, spot.y, 0, spot.y + spot.h);
-    inner.addColorStop(0, 'rgba(0, 0, 0, 0.7)');
-    inner.addColorStop(1, 'rgba(60, 60, 60, 0.25)');
-    c.fillStyle = inner;
-    c.fillRect(spot.x, spot.y, spot.w, spot.h);
+    c.fillStyle = '#0a0c0a';
+    c.fillRect(spot.x - 3, spot.y - 3, spot.w + 6, spot.h + 6);
   }
-  glow(c, 640, 80, 480, '255, 230, 190', 0.1);
+  // Licht der Lampe von links oben
+  const light = c.createLinearGradient(356, 46, 924, 674);
+  light.addColorStop(0, 'rgba(255, 200, 120, 0.12)');
+  light.addColorStop(1, 'rgba(0, 0, 0, 0.2)');
+  c.fillStyle = light;
+  c.fillRect(356, 46, 568, 628);
 }
 
-// Eine geschlossene Blechtür mit Lüftungsschlitzen, Nummernschild und Schlüsselloch
-function lockerDoor(c, spot, n) {
+// Das Innere von Fach 12: Rückwand, Seitenwände in Perspektive, Staub – wo die Uhr lag, ein sauberer Fleck
+function paintLockerInside(c, spot, empty) {
   const { x, y, w, h } = spot;
-  const g = c.createLinearGradient(x, y, x + w, y + h);
-  g.addColorStop(0, '#a4aaae');
-  g.addColorStop(0.5, '#80878b');
-  g.addColorStop(1, '#565c60');
-  c.save();
-  c.shadowColor = 'rgba(0, 0, 0, 0.5)';
-  c.shadowBlur = 6;
-  c.shadowOffsetY = 3;
-  c.fillStyle = g;
+  c.fillStyle = '#121410';
   c.fillRect(x, y, w, h);
-  c.restore();
-  c.fillStyle = 'rgba(255, 255, 255, 0.25)';
-  c.fillRect(x, y, w, 2);
-  c.fillRect(x, y, 2, h);
-  c.fillStyle = 'rgba(0, 0, 0, 0.35)';
-  c.fillRect(x, y + h - 2, w, 2);
-  c.fillRect(x + w - 2, y, 2, h);
-  // Lüftungsschlitze (eingeprägt)
-  for (let k = 0; k < 4; k++) {
-    const ly = y + 62 + k * 13;
-    c.fillStyle = 'rgba(20, 22, 24, 0.75)';
-    roundedRect(c, x + 60, ly, 76, 5, 2.5);
+  const inset = 26;
+  // Rückwand
+  const back = c.createLinearGradient(0, y + inset, 0, y + h - inset);
+  back.addColorStop(0, '#1c201a');
+  back.addColorStop(1, '#2c3028');
+  c.fillStyle = back;
+  c.fillRect(x + inset, y + inset * 0.8, w - inset * 2, h - inset * 1.6);
+  // Boden
+  c.fillStyle = '#3a3c34';
+  c.beginPath();
+  c.moveTo(x, y + h);
+  c.lineTo(x + w, y + h);
+  c.lineTo(x + w - inset, y + h - inset * 0.8);
+  c.lineTo(x + inset, y + h - inset * 0.8);
+  c.closePath();
+  c.fill();
+  // Seitenwände
+  c.fillStyle = '#20241e';
+  c.beginPath();
+  c.moveTo(x + w, y);
+  c.lineTo(x + w, y + h);
+  c.lineTo(x + w - inset, y + h - inset * 0.8);
+  c.lineTo(x + w - inset, y + inset * 0.8);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#161914';
+  c.beginPath();
+  c.moveTo(x, y);
+  c.lineTo(x + w, y);
+  c.lineTo(x + w - inset, y + inset * 0.8);
+  c.lineTo(x + inset, y + inset * 0.8);
+  c.closePath();
+  c.fill();
+  // Staub auf dem Boden
+  grain(c, x + 6, y + h - inset, w - 12, inset - 2, { seed: 91, count: 120, alpha: 0.35, light: true, size: 1.2 });
+  if (empty) {
+    // sauberer Abdruck von Uhr und Kette im Staub
+    c.fillStyle = 'rgba(10, 10, 8, 0.6)';
+    c.beginPath();
+    c.ellipse(x + w / 2, y + h - inset * 0.45, 22, 6, 0, 0, Math.PI * 2);
     c.fill();
-    c.fillStyle = 'rgba(255, 255, 255, 0.25)';
-    c.fillRect(x + 61, ly + 5, 74, 1);
+    c.strokeStyle = 'rgba(10, 10, 8, 0.55)';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(x + w / 2 + 20, y + h - inset * 0.45);
+    c.bezierCurveTo(x + w / 2 + 40, y + h - inset * 0.2, x + w / 2 + 54, y + h - inset * 0.6, x + w / 2 + 62, y + h - inset * 0.4);
+    c.stroke();
+  } else {
+    // die Uhr liegt noch drin: Gold blitzt
+    glow(c, x + w / 2, y + h - inset * 0.5, 40, '255, 210, 110', 0.7);
+    c.fillStyle = '#d9a441';
+    c.beginPath();
+    c.ellipse(x + w / 2, y + h - inset * 0.5, 20, 6, 0, 0, Math.PI * 2);
+    c.fill();
   }
-  // Messing-Nummernschild
-  brassPlate(c, x + 8, y + 12, 48, 30);
-  text(c, String(n), x + 32, y + 33, { font: `bold 16px ${PRINT}`, color: '#2a1e08', align: 'center' });
-  // Scharniere
-  for (const hy of [y + 20, y + h - 34]) {
-    c.fillStyle = '#3a3e40';
-    c.fillRect(x - 3, hy, 6, 14);
-  }
-  // Schloss
-  const lx = x + w - 22, ly = y + 30;
-  const lg = c.createRadialGradient(lx - 2, ly - 2, 1, lx, ly, 10);
-  lg.addColorStop(0, '#fbe6a4');
-  lg.addColorStop(1, '#6a4a14');
-  c.fillStyle = lg;
-  c.beginPath();
-  c.arc(lx, ly, 10, 0, Math.PI * 2);
-  c.fill();
-  c.fillStyle = '#1a1208';
-  c.beginPath();
-  c.arc(lx, ly - 2, 2.6, 0, Math.PI * 2);
-  c.fill();
-  c.fillRect(lx - 1.2, ly - 1, 2.4, 6);
-  grain(c, x, y, w, h, { seed: n * 13, count: 40, alpha: 0.3 });
+  // Schatten von oben
+  const shade = c.createLinearGradient(0, y, 0, y + h);
+  shade.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
+  shade.addColorStop(0.5, 'rgba(0, 0, 0, 0.1)');
+  shade.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  c.fillStyle = shade;
+  c.fillRect(x, y, w, h);
 }
 
-export function drawLockers(ctx, open = []) {
-  ctx.drawImage(cachedLayer('w6-lockers', paintLockerWall), 0, 0, 1280, 720);
-  for (const spot of LOCKER_SPOTS) {
-    const n = Number(spot.id.slice(6));
-    if (open.includes(n)) continue;
-    lockerDoor(ctx, spot, n);
+// Vorderseite einer Tür (Ursprung oben links, Breite w, Höhe h)
+function lockerFace(c, w, h, n) {
+  const r = seeded(n * 31 + 7);
+  const paint = c.createLinearGradient(0, 0, w, h);
+  paint.addColorStop(0, '#5e7a62');
+  paint.addColorStop(0.5, '#4a6450');
+  paint.addColorStop(1, '#33483a');
+  c.fillStyle = paint;
+  roundedRect(c, 0, 0, w, h, 3);
+  c.fill();
+  c.save();
+  roundedRect(c, 0, 0, w, h, 3);
+  c.clip();
+  fineGrain(c, 0, 0, w, h, { seed: n * 5, count: 0.02, dark: 0.18, light: 0.08, size: 1.2 });
+  // eingeprägtes Feld
+  c.strokeStyle = 'rgba(255, 255, 230, 0.22)';
+  c.lineWidth = 2;
+  roundedRect(c, 9, 9, w - 18, h - 18, 3);
+  c.stroke();
+  c.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+  roundedRect(c, 11, 11, w - 18, h - 18, 3);
+  c.stroke();
+  // Abplatzer: blankes Blech mit dunklem Rand
+  for (let k = 0; k < 4; k++) {
+    const px = 8 + r() * (w - 16), py = 8 + r() * (h - 16), s = 1.5 + r() * 3.5;
+    c.fillStyle = 'rgba(20, 26, 20, 0.7)';
+    c.beginPath();
+    for (let a = 0; a < 6; a++) {
+      const ang = (a / 6) * Math.PI * 2, rr = s * (0.6 + r() * 0.6);
+      c.lineTo(px + Math.cos(ang) * (rr + 1), py + Math.sin(ang) * (rr + 1));
+    }
+    c.closePath();
+    c.fill();
+    c.fillStyle = '#7c847a';
+    c.beginPath();
+    for (let a = 0; a < 6; a++) {
+      const ang = (a / 6) * Math.PI * 2, rr = s * (0.5 + r() * 0.5);
+      c.lineTo(px + Math.cos(ang) * rr, py + Math.sin(ang) * rr);
+    }
+    c.closePath();
+    c.fill();
   }
+  // Roststreifen unten
+  for (let k = 0; k < 2; k++) {
+    const rx = 20 + r() * (w - 40);
+    const rust = c.createLinearGradient(0, h - 30, 0, h);
+    rust.addColorStop(0, 'rgba(140, 70, 20, 0)');
+    rust.addColorStop(1, 'rgba(130, 64, 18, 0.4)');
+    c.fillStyle = rust;
+    c.fillRect(rx, h - 34, 3 + r() * 4, 34);
+  }
+  // Licht von oben links
+  const sheen = c.createLinearGradient(0, 0, w * 0.6, h * 0.6);
+  sheen.addColorStop(0, 'rgba(255, 230, 180, 0.22)');
+  sheen.addColorStop(1, 'rgba(255, 230, 180, 0)');
+  c.fillStyle = sheen;
+  c.fillRect(0, 0, w, h);
+  c.restore();
+  c.strokeStyle = LOCKER_OUTLINE;
+  c.lineWidth = 2;
+  roundedRect(c, 0, 0, w, h, 3);
+  c.stroke();
+  // Lüftungsschlitze (gepresst): Schatten oben, Licht unten
+  for (let k = 0; k < 5; k++) {
+    const ly = h - 58 + k * 9;
+    c.fillStyle = 'rgba(10, 14, 10, 0.85)';
+    roundedRect(c, 24, ly, w - 48, 4, 2);
+    c.fill();
+    c.fillStyle = 'rgba(255, 250, 220, 0.25)';
+    c.fillRect(26, ly + 4.5, w - 52, 1);
+  }
+  // Nummernschild (Messing, oval, geprägte Ziffer)
+  const plate = c.createLinearGradient(0, 14, 0, 46);
+  plate.addColorStop(0, '#f4d98a');
+  plate.addColorStop(0.5, '#c49a40');
+  plate.addColorStop(1, '#7a5418');
+  c.save();
+  c.shadowColor = 'rgba(0, 0, 0, 0.55)';
+  c.shadowBlur = 4;
+  c.shadowOffsetY = 2;
+  c.fillStyle = plate;
+  c.beginPath();
+  c.ellipse(46, 32, 30, 18, 0, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+  c.strokeStyle = '#4a3008';
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.ellipse(46, 32, 30, 18, 0, 0, Math.PI * 2);
+  c.stroke();
+  c.beginPath();
+  c.ellipse(46, 32, 25, 14, 0, 0, Math.PI * 2);
+  c.stroke();
+  text(c, String(n), 47, 40, { font: `bold 21px ${SERIF}`, color: 'rgba(255, 240, 190, 0.6)', align: 'center' });
+  text(c, String(n), 46, 39, { font: `bold 21px ${SERIF}`, color: '#2a1a04', align: 'center' });
+  // Münzeinwurf und Schlüsselschild rechts
+  const mx = w - 34;
+  const box = c.createLinearGradient(mx - 16, 0, mx + 16, 0);
+  box.addColorStop(0, '#d8b25c');
+  box.addColorStop(1, '#6a4612');
+  c.fillStyle = box;
+  roundedRect(c, mx - 16, 14, 32, 54, 4);
+  c.fill();
+  c.strokeStyle = '#3a2406';
+  c.lineWidth = 1.5;
+  c.stroke();
+  c.fillStyle = '#140c02';
+  c.fillRect(mx - 8, 22, 16, 3);
+  text(c, '10', mx, 38, { font: `bold 10px ${SERIF}`, color: '#3a2406', align: 'center' });
+  c.fillStyle = '#140c02';
+  c.beginPath();
+  c.arc(mx, 50, 3.4, 0, Math.PI * 2);
+  c.fill();
+  c.beginPath();
+  c.moveTo(mx - 2, 51);
+  c.lineTo(mx + 2, 51);
+  c.lineTo(mx + 3, 60);
+  c.lineTo(mx - 3, 60);
+  c.closePath();
+  c.fill();
+  // Scharniere links
+  for (const hy of [16, h - 32]) {
+    const hinge = c.createLinearGradient(-4, 0, 4, 0);
+    hinge.addColorStop(0, '#2a302a');
+    hinge.addColorStop(0.5, '#8a948a');
+    hinge.addColorStop(1, '#2a302a');
+    c.fillStyle = hinge;
+    roundedRect(c, -4, hy, 8, 16, 3);
+    c.fill();
+  }
+}
+
+// Innenseite der Tür (blankes Blech mit Riegel) für die weit offene Tür
+function lockerInnerFace(c, x, y, w, h) {
+  c.save();
+  // Trapez: Gelenkkante rechts (am Fach), freie Kante links näher am Betrachter (größer)
+  c.beginPath();
+  c.moveTo(x + w, y);
+  c.lineTo(x + w, y + h);
+  c.lineTo(x, y + h + 14);
+  c.lineTo(x, y - 14);
+  c.closePath();
+  const g = c.createLinearGradient(x, 0, x + w, 0);
+  g.addColorStop(0, '#6a726a');
+  g.addColorStop(1, '#3a403a');
+  c.shadowColor = 'rgba(0, 0, 0, 0.6)';
+  c.shadowBlur = 14;
+  c.shadowOffsetX = -6;
+  c.fillStyle = g;
+  c.fill();
+  c.shadowColor = 'transparent';
+  c.strokeStyle = LOCKER_OUTLINE;
+  c.lineWidth = 2;
+  c.stroke();
+  // Schlossriegel und Kasten
+  c.fillStyle = '#2a2e2a';
+  c.fillRect(x + 6, y + 28, 22, 34);
+  c.fillStyle = '#9aa29a';
+  c.fillRect(x - 2, y + 40, 12, 8);
+  c.restore();
+}
+
+// open: Fächer, deren Tür weit offen steht; ajar: Fächer, deren Tür einen Spalt offen steht
+export function drawLockers(ctx, open = [], ajar = []) {
+  const key = `w6-lockers-${open.join('.')}-${ajar.join('.')}`;
+  ctx.drawImage(cachedLayer(key, (c) => {
+    paintLockerWall(c);
+    for (const spot of LOCKER_SPOTS) {
+      const n = Number(spot.id.slice(6));
+      if (open.includes(n)) {
+        paintLockerInside(c, spot, true);
+        lockerInnerFace(c, spot.x - 46, spot.y, 46, spot.h);
+        continue;
+      }
+      if (ajar.includes(n)) {
+        paintLockerInside(c, spot, false);
+        // Tür einen Spalt auf: etwas schmaler, die freie Kante steht vor
+        c.save();
+        c.translate(spot.x, spot.y);
+        c.scale(0.86, 1);
+        c.shadowColor = 'rgba(0, 0, 0, 0.6)';
+        c.shadowBlur = 10;
+        c.shadowOffsetX = 8;
+        lockerFace(c, spot.w, spot.h, n);
+        c.restore();
+        continue;
+      }
+      c.save();
+      c.translate(spot.x, spot.y);
+      lockerFace(c, spot.w, spot.h, n);
+      c.restore();
+    }
+  }), 0, 0, 1280, 720);
 }
 
 // ---------------------------------------------------------------- Taschenuhr

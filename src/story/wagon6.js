@@ -303,7 +303,7 @@ async function openLockers(story) {
   if (inTunnel(story)) return story.say('Im Dunkeln kann ich die Nummern nicht lesen.');
   const f = story.flags;
   await story.view('picture', {
-    draw: (ctx) => drawLockers(ctx, f.watchTaken ? [12] : []),
+    draw: (ctx) => drawLockers(ctx, f.watchTaken ? [12] : [], f.lockerOpen && !f.watchTaken ? [12] : []),
     spots: LOCKER_SPOTS,
     area: { x: 360, y: 50, w: 560, h: 620 },
     help: 'Klicken: Schließfach öffnen  ·  Rechtsklick: zurück',
