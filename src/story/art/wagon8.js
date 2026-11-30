@@ -38,7 +38,7 @@ export function drawTicket(ctx) {
       // Saalplan: Leinwand oben, vier Reihen, Mittelgang
       c.fillStyle = '#3a2a1c';
       c.fillRect(196, 142, 208, 7);
-      text(c, 'LEINWAND', 300, 138, { font: `bold 9px ${PRINT}`, color: '#6a5034', align: 'center' });
+      text(c, 'LEINWAND', 300, 138, { font: `bold 11px ${PRINT}`, color: '#6a5034', align: 'center' });
       for (let row = 0; row < SEAT_PLAN.rows; row++) {
         for (let seat = 0; seat < SEAT_PLAN.perRow; seat++) {
           const x = PLAN.seatX[seat], y = PLAN.top + row * PLAN.rowGap;
@@ -47,7 +47,7 @@ export function drawTicket(ctx) {
           if (row === 0 || number === 5) text(c, String(number), x + PLAN.seatW / 2, y + 17, { font: `bold 13px ${PRINT}`, color: '#4a3622', align: 'center' });
         }
       }
-      text(c, 'EINGANG', 300, PLAN.top + SEAT_PLAN.rows * PLAN.rowGap + 6, { font: `bold 9px ${PRINT}`, color: '#6a5034', align: 'center' });
+      text(c, 'EINGANG', 300, PLAN.top + SEAT_PLAN.rows * PLAN.rowGap + 6, { font: `bold 11px ${PRINT}`, color: '#6a5034', align: 'center' });
       // Felder – nicht ausgefüllt
       text(c, 'Reihe', 60, 322, { font: `bold 20px ${PRINT}`, align: 'left' });
       text(c, 'Platz', 352, 322, { font: `bold 20px ${PRINT}`, align: 'left' });
