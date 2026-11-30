@@ -10,9 +10,9 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTun
 // ============================================================================================
 //
 // DIE RÄTSEL
-//   1. Antenne ausrichten: Die Kurbel dreht die Antenne. Empfang gibt es nur Richtung Turm – und der
-//      steht in der Mitte des Kreises, den der Zug fährt, also immer links (in den Fenstern links
-//      zu sehen).
+//   1. Antenne ausrichten: Die Kurbel dreht die Antenne. Empfang gibt es nur genau Richtung Turm (keine
+//      „wärmer/kälter“-Anzeige) – und der steht in der Mitte des Kreises, den der Zug fährt, also immer
+//      links. Joseph erklärt das nicht mehr: Man sieht den Turm in den linken Fenstern.
 //   2. Logbuch: Frequenzen 120, 135, 165, 210, 270 – die Abstände wachsen um 15 (15, 30, 45, 60) →
 //      nächste: 270 + 75 = 345 kHz. Am Funkgerät einstellen.
 //   3. Der Lautsprecher ist kaputt – Kopfhörer vom Tisch aufsetzen. Morsefunkspruch: „Hier Bahnhof.
@@ -125,10 +125,10 @@ async function lookWindow(story) {
   if (story.isDark) return story.say('Tunnelwand.');
   const f = story.flags;
   if (story.player.x < 640) {
-    await story.say('Links draußen: der Turm mit dem roten Licht. Er steht immer dort – mitten in dem Kreis, den wir fahren.');
+    await story.say('Links draußen: der Turm mit dem roten Licht.');
     if (!f.towerSeen) {
       f.towerSeen = true;
-      story.note('Den Turm sieht man nur in den Fenstern links. Er steht in der Mitte des Kreises, um den der Zug fährt – vom Zug aus also immer links.');
+      story.note('Links draußen: der Turm mit dem roten Licht.');
     }
     return;
   }
@@ -159,7 +159,7 @@ async function turnAntenna(story) {
     story.note('Die Antenne zeigt nach links, zum Turm in der Mitte des Kreises. Jetzt ist der Empfang gut.');
   } else if (!f.crankSeen && f.direction !== TOWER_DIRECTION) {
     f.crankSeen = true;
-    story.note('Antennenkurbel: Die Scheibe zeigt, wohin die Antenne vom Zug aus zeigt. Je nach Richtung ist der Empfang besser oder schlechter.');
+    story.note('Antennenkurbel: Die Scheibe zeigt, wohin die Antenne vom Zug aus zeigt. Bisher nur Rauschen.');
   }
 }
 
@@ -321,7 +321,7 @@ function currentGoal(story) {
   if (f.direction !== TOWER_DIRECTION) {
     return { id: 'antenna', lines: [
       'Die Kurbel links dreht die Antenne. Wohin muss sie zeigen?',
-      'Durch die Fenster links sieht man den Turm. Er steht in der Mitte des Kreises, den der Zug fährt.',
+      'Funkwellen kommen von einem Turm. Wo steht der Turm, von hier aus gesehen? Aus den Fenstern schauen – links und rechts. Der Zug fährt im Kreis um ihn herum.',
       'Die Kurbel so oft drehen, bis der Zeiger auf „links“ steht.',
     ] };
   }

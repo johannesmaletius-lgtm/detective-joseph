@@ -2815,17 +2815,12 @@
   "kind": "door"
  },
  {
-  "text": "Im Dunkeln sehe ich die Tasten nicht.",
-  "file": "wagon14.js",
-  "kind": "door"
- },
- {
-  "text": "Falsch. Vier Ziffern …",
-  "file": "wagon14.js",
-  "kind": "door"
- },
- {
   "text": "Bauklötze.",
+  "file": "wagon15.js",
+  "kind": "door"
+ },
+ {
+  "text": "Im Dunkeln sehe ich die Tasten nicht.",
   "file": "wagon15.js",
   "kind": "door"
  },
@@ -5725,17 +5720,17 @@
   "kind": "rest"
  },
  {
-  "text": "Mit der Lupe: Die Bahnhofsuhr zeigt dreiundzwanzig Uhr siebenundvierzig.",
-  "file": "wagon14.js",
-  "kind": "rest"
- },
- {
-  "text": "23:47. Die Zeit, zu der der Zug hätte ankommen sollen.",
+  "text": "Mit der Lupe kann ich die Zeiger der Bahnhofsuhr erkennen.",
   "file": "wagon14.js",
   "kind": "rest"
  },
  {
   "text": "Das Pressefoto: ein Schaffner allein auf dem Bahnsteig, im Schnee. Über ihm eine große Bahnhofsuhr.",
+  "file": "wagon14.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Falsch. Elf Uhr siebenundvierzig … aber auf dem Foto ist tiefe Nacht.",
   "file": "wagon14.js",
   "kind": "rest"
  },
@@ -5930,6 +5925,11 @@
   "kind": "rest"
  },
  {
+  "text": "Falsch. Miras Geburtstag … Tag und Monat, vier Ziffern.",
+  "file": "wagon15.js",
+  "kind": "rest"
+ },
+ {
   "text": "Das Funkgerät ist auf 345 kHz eingestellt.",
   "file": "wagon16.js",
   "kind": "rest"
@@ -5940,7 +5940,7 @@
   "kind": "rest"
  },
  {
-  "text": "Links draußen: der Turm mit dem roten Licht. Er steht immer dort – mitten in dem Kreis, den wir fahren.",
+  "text": "Links draußen: der Turm mit dem roten Licht.",
   "file": "wagon16.js",
   "kind": "rest"
  },
@@ -6195,7 +6195,7 @@
   "kind": "rest"
  },
  {
-  "text": "Falsch. Die Wagen der offenen Namen … zusammengezählt?",
+  "text": "Falsch. „Alle zusammen“ … aber was zähle ich zusammen?",
   "file": "wagon17.js",
   "kind": "rest"
  },

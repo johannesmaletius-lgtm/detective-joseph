@@ -10,9 +10,9 @@ import {
 export const DIRECTIONS = ['vorn', 'vorn rechts', 'rechts', 'hinten rechts', 'hinten', 'hinten links', 'links', 'vorn links'];
 export const TOWER_DIRECTION = 6; // links – zur Mitte des Kreises, wo der Turm steht
 
+// Kein „wärmer, kälter“: Nur genau Richtung Turm schlägt die Nadel aus, sonst zittert sie im Rauschen.
 export function signalStrength(direction) {
-  const d = Math.min(Math.abs(direction - TOWER_DIRECTION), 8 - Math.abs(direction - TOWER_DIRECTION));
-  return [1, 0.55, 0.25, 0.1, 0.05][d];
+  return direction === TOWER_DIRECTION ? 1 : 0.06;
 }
 
 export const CRANK_SPOTS = [{ id: 'crank', cx: 520, cy: 380, r: 190, label: 'Kurbel drehen' }];

@@ -146,10 +146,12 @@ export function drawMiraDrawing(ctx, { back = false } = {}) {
     inner: (c) => {
       if (back) {
         text(c, 'Für Papa', 350, 120, { font: `bold 42px ${HAND}`, color: '#c0392b', align: 'center' });
-        text(c, 'Die Tür-Geheimzahl', 350, 220, { font: `32px ${HAND}`, color: '#2a63c9', align: 'center' });
-        text(c, 'ist mein Geburtstag!', 350, 270, { font: `32px ${HAND}`, color: '#2a63c9', align: 'center' });
-        text(c, '(der 7. 11. – nicht vergessen!!)', 350, 318, { font: `26px ${HAND}`, color: '#2a63c9', align: 'center' });
-        text(c, '♥  Deine Mira  ♥', 350, 380, { font: `30px ${HAND}`, color: '#c0392b', align: 'center' });
+        // Kein Datum: der Tag = Miras Alter (sieben), der Monat = der vor dem Weihnachtsmonat (11) → 0711
+        text(c, 'Die Tür-Geheimzahl ist mein Geburtstag!', 350, 196, { font: `28px ${HAND}`, color: '#2a63c9', align: 'center' });
+        text(c, 'Der Tag ist so alt wie ich.', 350, 252, { font: `28px ${HAND}`, color: '#2a63c9', align: 'center' });
+        text(c, 'Der Monat kommt gleich vor', 350, 300, { font: `28px ${HAND}`, color: '#2a63c9', align: 'center' });
+        text(c, 'dem Weihnachts-Monat.', 350, 340, { font: `28px ${HAND}`, color: '#2a63c9', align: 'center' });
+        text(c, '♥  Deine Mira  ♥', 350, 404, { font: `30px ${HAND}`, color: '#c0392b', align: 'center' });
       }
     },
   });

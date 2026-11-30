@@ -8,8 +8,9 @@ import { LETTERS, finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, w
 // ============================================================================================
 //
 // DIE RÄTSEL
-//   1. Dienstbuch: Schichtplan der Weihnachtswoche mit Tauschvermerken. Am 24. hätte J. (der Schaffner)
-//      fahren sollen, gab den Dienst aber an Moser ab, und Moser gab ihn weiter an Kern → KERN.
+//   1. Dienstbuch: Schichtplan der Weihnachtswoche mit Tauschvermerken – durcheinander eingetragen,
+//      nach Datum ordnen, einer ist durchgestrichen. Am 24. hätte J. (der Schaffner) fahren sollen,
+//      gab den Dienst aber an Moser ab (18.12.), und Moser gab ihn weiter an Kern (21.12.) → KERN.
 //      Das ist das Wort fürs Buchstabenschloss der Schublade. Darin: Telegramm der Familie und ein
 //      Bund mit sieben Schlüsseln.
 //   2. Schlüsselbrett: Sieben Schlüssel nach der Form ihres Griffs den acht Umrissen zuordnen.
@@ -124,7 +125,7 @@ async function readBook(story) {
   if (story.flags.bookRead) return;
   story.flags.bookRead = true;
   await story.say('Am 24. sollte „J.“ fahren. Aber dann wurde getauscht … und noch einmal.');
-  story.note('Dienstbuch: Am 24.12. sollte J. (der Schaffner) fahren. Tauschvermerke: J. gab den 24. an Moser, Moser gab ihn an Kern, Kern tauschte den 25. mit J. Wer fuhr am 24.? Der Name öffnet die Schublade.');
+  story.note('Dienstbuch: Am 24.12. sollte J. (der Schaffner) fahren. Dann wurde mehrmals getauscht – die Vermerke stehen durcheinander. Wer fuhr am 24. wirklich? Der Name öffnet die Schublade.');
 }
 
 async function openDrawer(story) {
@@ -265,8 +266,8 @@ function currentGoal(story) {
   if (!f.drawerOpen) {
     if (!f.bookRead) return { id: 'book', lines: ['Die Schublade will einen Namen. Auf dem Schreibtisch liegt das Dienstbuch.', 'Das Dienstbuch lesen – die Tauschvermerke im Schichtplan führen zu einem Namen.'] };
     return { id: 'drawer', lines: [
-      'Die Tauschvermerke der Reihe nach durchgehen: Wer hatte am Ende den 24.?',
-      'J. gab den 24. an Moser. Moser gab den 24. an Kern. Der dritte Tausch betrifft den 25. – nicht den 24.',
+      'Die Tauschvermerke stehen durcheinander. Nach Datum ordnen (18., 19., 21., 22.) und dem 24. folgen: Wer hatte ihn am Ende?',
+      '18.12.: J. gibt den 24. an Moser. 19.12.: an Brandt – durchgestrichen. 21.12.: Moser gibt den 24. an Kern. Der 22.12. betrifft nur den 25.',
       'KERN.',
     ] };
   }

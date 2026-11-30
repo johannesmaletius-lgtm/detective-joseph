@@ -15,7 +15,8 @@ import { LETTERS, finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, w
 //   2. Im Archiv: die Zeitung vom 25. Dezember mit Löchern. Die Schnipsel liegen im Papierkorb.
 //      Richtig eingesetzt: „WEIHNACHTSZUG IM TUNNEL VERSCHOLLEN“ … „Er wird seitdem vermisst.“
 //      (BAHNHOF und „gerettet“ sind falsche Schnipsel.)
-//   3. Pressefoto mit der Lupe: Die Bahnhofsuhr zeigt 23:47 → Türcode 2347.
+//   3. Pressefoto mit der Lupe: Die Bahnhofsuhr (Zeiger) zeigt 11:47 – es war Nacht → 23:47 → Türcode 2347.
+//      Joseph liest die Uhr nicht vor.
 
 const DOOR_CODE = '2347';
 
@@ -224,9 +225,8 @@ async function readNewspaper(story) {
       await story.card({ draw: drawMagnified });
       if (!f.clockRead) {
         f.clockRead = true;
-        await story.say('Mit der Lupe: Die Bahnhofsuhr zeigt dreiundzwanzig Uhr siebenundvierzig.');
-        await story.say('23:47. Die Zeit, zu der der Zug hätte ankommen sollen.');
-        story.note('Pressefoto (mit der Lupe): Der Schaffner allein auf dem verschneiten Bahnsteig. Die Bahnhofsuhr zeigt 23:47 – da hätte der Zug ankommen sollen.');
+        await story.say('Mit der Lupe kann ich die Zeiger der Bahnhofsuhr erkennen.');
+        story.note('Pressefoto (mit der Lupe): Der Schaffner allein auf dem verschneiten Bahnsteig, in der Nacht. Mit der Lupe sind die Zeiger der Bahnhofsuhr zu erkennen.');
       }
       return null;
     },
@@ -242,8 +242,23 @@ async function readNewspaper(story) {
 // ============================================================================================
 
 async function tryDoor(story) {
-  const opened = await tryCode(story, { id: 'door14', code: DOOR_CODE, dark: 'Im Dunkeln sehe ich die Tasten nicht.', wrong: 'Falsch. Vier Ziffern …' });
-  if (!opened) return;
+  if (inTunnel(story)) return story.say('Im Dunkeln sehe ich die Tasten nicht.');
+  let last = null;
+  const opened = await story.codeLock({
+    id: 'door14',
+    digits: 4,
+    check: (value) => {
+      last = value;
+      return value === DOOR_CODE;
+    },
+  });
+  if (!opened) {
+    if (last === null || inTunnel(story)) return;
+    story.sound('wrong');
+    // Die Zeiger zeigen 11:47 – aber der Zug sollte nachts ankommen
+    await story.say(last === '1147' ? 'Falsch. Elf Uhr siebenundvierzig … aber auf dem Foto ist tiefe Nacht.' : 'Falsch. Vier Ziffern …');
+    return;
+  }
   if (!story.flags.paperFixed) return story.say('Offen. Aber erst will ich wissen, was in dieser Zeitung stand.');
   await story.cutscene(async () => {
     story.sound('door');
@@ -284,5 +299,9 @@ function currentGoal(story) {
     if (!story.has('magnifier')) return { id: 'magnifier', lines: ['Das Pressefoto ist winzig. Ich bräuchte etwas zum Vergrößern.', 'Auf dem Lesetisch liegt eine Lupe.'] };
     return { id: 'clock', lines: ['Auf dem Pressefoto ist eine Uhr. Mit der Lupe kann ich sie lesen.', 'Die Zeitung ansehen und auf die Bahnhofsuhr im Pressefoto klicken.'] };
   }
-  return { id: 'door', lines: ['Die Uhrzeit auf dem Pressefoto – vielleicht ist das der Code.', 'Die Bahnhofsuhr zeigt 23:47. Die Tür will vier Ziffern: 2 – 3 – 4 – 7.'] };
+  return { id: 'door', lines: [
+    'Die Uhrzeit auf dem Pressefoto – vielleicht ist das der Code.',
+    'Die Zeiger stehen auf elf Uhr siebenundvierzig. Aber auf dem Foto ist es Nacht.',
+    'Elf Uhr nachts ist 23 Uhr: 23:47. Die Tür will vier Ziffern: 2 – 3 – 4 – 7.',
+  ] };
 }

@@ -645,11 +645,12 @@ export const LIST = [
   ['Mann im Wintermantel', 'Runde 3', true],
   ['…', '', true],
   ['Herr K.', 'Runde 108', true],
-  ['Ilse', 'Wagen 5', false],
-  ['Tick', 'Wagen 11', false],
-  ['Moll', 'Wagen 12', false],
-  ['Mira', 'Wagen 15 – will nicht ohne Papa', false],
-  ['J.', 'Wagen 1', false],
+  // Die Offenen stehen ohne Wagennummer da – welcher Wagen das ist, weiß man von unterwegs (5, 11, 12, 15, 1)
+  ['Ilse', 'schläft, strickt im Traum', false],
+  ['Tick', 'bei den Uhren', false],
+  ['Moll', 'am Klavier', false],
+  ['Mira', 'Spielzeug – will nicht ohne Papa', false],
+  ['J.', 'da, wo alles anfängt', false],
 ];
 
 export function drawGuestList(ctx) {
@@ -658,7 +659,7 @@ export function drawGuestList(ctx) {
     inner: (c) => {
       text(c, 'Fahrgäste – wer ist schon zu Hause', 310, 46, { font: `bold 22px ${SERIF}`, align: 'center' });
       text(c, 'Name', 70, 92, { font: `bold 16px ${TYPEWRITER}` });
-      text(c, 'zu Hause seit / noch in', 330, 92, { font: `bold 16px ${TYPEWRITER}` });
+      text(c, 'zu Hause seit / noch wo', 330, 92, { font: `bold 16px ${TYPEWRITER}` });
       LIST.forEach(([name, car, done], i) => {
         const y = 130 + i * 40;
         text(c, done ? '☑' : '☐', 36, y, { font: `24px ${PRINT}`, color: done ? '#2a6a2a' : INK });

@@ -7,9 +7,9 @@ import {
 // Stellwerk mit Gleisplan.
 
 // ---------------------------------------------------------------- Dienstbuch
-// Ursprünglicher Plan der Weihnachtswoche, dazu Tauschvermerke in der Reihenfolge, in der sie
-// eingetragen wurden. Wer fuhr am 24.? J. tauscht den 24. mit Moser (gegen den 27.),
-// danach tauscht Moser den 24. mit Kern (gegen den 20.) → KERN.
+// Ursprünglicher Plan der Weihnachtswoche, dazu Tauschvermerke – NICHT der Reihe nach, man muss sie
+// nach Datum ordnen. Wer fuhr am 24.? 18.12. J. gibt den 24. an Moser, 19.12. Moser an Brandt
+// (durchgestrichen – Brandt konnte doch nicht), 21.12. Moser an Kern, 22.12. betrifft nur den 25. → KERN.
 const DAYS = ['20.', '21.', '22.', '23.', '24.', '25.', '26.', '27.'];
 const PLAN = ['Moser', 'J.', 'Kern', 'Moser', 'J.', 'Kern', 'Moser', 'J.'];
 
@@ -26,16 +26,27 @@ export function drawDutyBook(ctx) {
         text(c, `${day} Dez.`, x + 59, 110, { font: `bold 18px ${TYPEWRITER}`, align: 'center' });
         text(c, PLAN[i], x + 59, 160, { font: `bold 24px ${TYPEWRITER}`, align: 'center' });
       });
-      text(c, 'Tauschvermerke (in dieser Reihenfolge eingetragen):', 60, 250, { font: `bold 20px ${SERIF}` });
+      text(c, 'Tauschvermerke (wie sie auf die Seite passten):', 60, 236, { font: `bold 20px ${SERIF}` });
       const notes = [
-        '1) 18.12. – J. gibt seinen Dienst am 24. an Moser ab und übernimmt dafür Mosers 26.',
-        '    „Will zu Hause alles vorbereiten. Frau und Kind kommen mit dem Zug nach.“  – J.',
-        '2) 19.12. – Moser gibt den 24. weiter an Kern und übernimmt dafür Kerns 22.',
-        '    „Meine Mutter feiert Geburtstag.“  – Moser',
-        '    „Gern. Meine letzte Weihnachtsfahrt vor der Rente.“  – Kern',
-        '3) 21.12. – Kern tauscht den 25. mit J. gegen J.s 27.',
+        ['21.12. – Kern übernimmt Mosers 24., Moser dafür Kerns 22.'],
+        ['    „Meine Mutter feiert Geburtstag.“ – Moser   „Gern. Meine letzte Weihnachtsfahrt.“ – Kern'],
+        ['18.12. – J. gibt seinen Dienst am 24. an Moser ab und übernimmt dafür Mosers 26.'],
+        ['    „Will zu Hause alles vorbereiten. Frau und Kind kommen mit dem Zug nach.“ – J.'],
+        ['22.12. – Kern tauscht den 25. mit J. gegen J.s 27.'],
+        ['19.12. – Moser gibt den 24. an Brandt (Aushilfe).', true],
+        ['    „Geht doch nicht, tut mir leid.“ – Brandt'],
       ];
-      notes.forEach((value, i) => text(c, value, 60, 296 + i * 38, { font: `20px ${HAND}`, color: BLUE_INK }));
+      notes.forEach(([value, struck], i) => {
+        const y = 276 + i * 36;
+        text(c, value, 60, y, { font: `20px ${HAND}`, color: BLUE_INK });
+        if (!struck) return;
+        // durchgestrichen
+        c.font = `20px ${HAND}`;
+        c.strokeStyle = 'rgba(39, 64, 143, 0.85)';
+        c.lineWidth = 2;
+        line(c, 56, y - 7, 64 + c.measureText(value).width, y - 5);
+        line(c, 56, y - 3, 64 + c.measureText(value).width, y - 9);
+      });
       text(c, 'Am 24. Dezember fuhr: ________', 60, 548, { font: `bold 22px ${TYPEWRITER}` });
       text(c, 'Wer fuhr, hat den Schlüssel zur Schublade: Sein Name ist das Wort.', 60, 584, { font: `italic 18px ${SERIF}`, color: RED });
     },

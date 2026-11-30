@@ -13,7 +13,8 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tunnels, wagonIntro } from '
 //      5 füllen, 3 auffüllen → 4 in der 5). Damit die Rose gießen: Die Blüte öffnet sich,
 //      darin ein kleiner Schlüssel.
 //   3. Kiste unter dem Pflanztisch: Notizbuch des anderen Joseph mit der Fahrgastliste.
-//      Offen: Ilse (5), Tick (11), Moll (12), Mira (15), J. (1) → 5 + 11 + 12 + 15 + 1 = 44 = Türcode.
+//      Offen: Ilse, Tick, Moll, Mira, J. – ohne Wagennummer, nur wo sie sind („bei den Uhren“, „da, wo alles
+//      anfängt“ …). Über der Tür „Alle zusammen“ → Wagen zusammenzählen: 5 + 11 + 12 + 15 + 1 = 44 = Türcode.
 //
 // ERGEBNIS: „Der Letzte ist J. Dann sind alle wieder zusammen.“ Hinter der beschlagenen Scheibe
 // läuft der andere Joseph davon.
@@ -253,7 +254,7 @@ async function readList(story) {
     await story.say('Da! Hinter der beschlagenen Scheibe! Jemand rennt weg – mit meiner Mütze!');
     await story.say('Weg. Er war die ganze Zeit hier.');
   });
-  story.note('Notizbuch des anderen Joseph: „Wer ist schon zu Hause“. Abgehakt bis Herr K. (Runde 108). Offen: Ilse (Wagen 5), Tick (11), Moll (12), Mira (15, „will nicht ohne Papa“), J. (Wagen 1). Ohne Wagennummer darunter: „Personal (Bruno, Barkeeper, Heizer): ganz zum Schluss.“ – „Der Letzte ist J. Dann sind alle wieder zusammen.“');
+  story.note('Notizbuch des anderen Joseph: „Wer ist schon zu Hause“. Abgehakt bis Herr K. (Runde 108). Offen: Ilse („schläft“), Tick („bei den Uhren“), Moll („am Klavier“), Mira („Spielzeug – will nicht ohne Papa“), J. („da, wo alles anfängt“). Darunter: „Personal (Bruno, Barkeeper, Heizer): ganz zum Schluss.“ – „Der Letzte ist J. Dann sind alle wieder zusammen.“');
   story.note('Letzte Seite im Notizbuch: Der Tunnel wird jede Runde länger (Runde 1: drei Ticks, Runde 109: elf, danach jede Runde einer mehr). „Bei fünfundzwanzig wird es nicht mehr hell. Beeil dich, Junge.“ Der Tunnel dauert jetzt siebzehn Ticks.');
 }
 
@@ -273,7 +274,7 @@ async function tryDoor(story) {
     },
   });
   if (!opened) {
-    if (tries > 0) await story.say(story.flags.listRead ? 'Falsch. Die Wagen der offenen Namen … zusammengezählt?' : 'Falsch. Zwei Ziffern.');
+    if (tries > 0) await story.say(story.flags.listRead ? 'Falsch. „Alle zusammen“ … aber was zähle ich zusammen?' : 'Falsch. Zwei Ziffern.');
     return;
   }
   await story.cutscene(async () => {
@@ -313,7 +314,8 @@ function currentGoal(story) {
   }
   if (!f.listRead) return { id: 'box', lines: ['Ich habe einen winzigen Schlüssel. Hier muss irgendwo ein kleines Schloss sein.', 'Der winzige Schlüssel passt zur Kiste unter dem Pflanztisch.'] };
   return { id: 'door', lines: [
-    'Zwei Ziffern. Auf der Liste stehen hinter den offenen Namen Wagennummern.',
+    'Zwei Ziffern, und über der Tür steht „Alle zusammen“. Wer ist auf der Liste noch offen – und in welchem Wagen habe ich sie getroffen?',
+    'Ilse im Schlafwagen (5), Tick im Uhrenwagen (11), Moll im Musiksalon (12), Mira im Spielzimmer (15), J. im Abteil, wo alles anfing (1). Zusammenzählen.',
     '5 + 11 + 12 + 15 + 1 = 44.',
   ] };
 }

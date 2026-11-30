@@ -18,7 +18,8 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTun
 //      den Spielzeugtunnel und hält; darin ein kleiner roter Schlüssel.
 //   3. Puppenhaus-Bahnhof: Figuren aufstellen wie in jener Nacht (Pressefoto/Zeitung): der
 //      Schaffner auf den Bahnsteig, Frau und Mädchen in den Zug. Koch und Hund gehören nicht dazu.
-//      Im Fach: Miras Zeichnung. Rückseite: „Die Tür-Geheimzahl ist mein Geburtstag! (der 7. 11.)“ → 0711.
+//      Im Fach: Miras Zeichnung. Rückseite: „Die Tür-Geheimzahl ist mein Geburtstag! Der Tag ist so alt wie
+//      ich. Der Monat kommt gleich vor dem Weihnachts-Monat.“ Mira ist sieben → 7. 11. → 0711.
 
 const DOOR_CODE = '0711';
 const ISPY = [
@@ -319,7 +320,7 @@ async function showDrawing(story) {
   await story.card({ draw: (ctx) => drawMiraDrawing(ctx, { back: true }) });
   if (!f.backSeen) {
     f.backSeen = true;
-    story.note('Auf der Rückseite von Miras Zeichnung: „Für Papa – Die Tür-Geheimzahl ist mein Geburtstag! (der 7. 11. – nicht vergessen!!)“');
+    story.note('Auf der Rückseite von Miras Zeichnung: „Für Papa – Die Tür-Geheimzahl ist mein Geburtstag! Der Tag ist so alt wie ich. Der Monat kommt gleich vor dem Weihnachts-Monat.“');
   }
 }
 
@@ -332,7 +333,7 @@ async function tryDoor(story) {
     id: 'door15',
     code: DOOR_CODE,
     dark: 'Im Dunkeln sehe ich die Tasten nicht.',
-    wrong: (s) => (s.flags.backSeen ? 'Falsch. Miras Geburtstag … der 7. 11. – Tag und Monat, vier Ziffern.' : 'Falsch. Vier Ziffern …'),
+    wrong: (s) => (s.flags.backSeen ? 'Falsch. Miras Geburtstag … Tag und Monat, vier Ziffern.' : 'Falsch. Vier Ziffern …'),
   });
   if (!opened) return;
   if (!story.flags.drawingSeen) return story.say('Offen. Aber Mira wollte mir noch etwas zeigen.');
@@ -377,5 +378,9 @@ function currentGoal(story) {
       'Der Schaffner wartete auf dem Bahnsteig. Seine Frau und seine Tochter saßen im Zug. Koch und Hund gehören nicht dazu.',
     ] };
   }
-  return { id: 'door', lines: ['Mira hat etwas über die Tür-Geheimzahl verraten. Was hat sie gesagt?', '„Die Tür-Geheimzahl ist mein Geburtstag!“ – der 7. 11. Die Tür will vier Ziffern: 0 – 7 – 1 – 1.'] };
+  return { id: 'door', lines: [
+    'Auf der Rückseite von Miras Zeichnung steht etwas über die Tür-Geheimzahl (Zeichnung im Inventar, Rechtsklick).',
+    'Der Tag ist so alt wie Mira – wie alt ist sie? Der Monat vor dem Weihnachtsmonat ist der November.',
+    'Mira ist sieben: der 7. 11. Die Tür will vier Ziffern: 0 – 7 – 1 – 1.',
+  ] };
 }
