@@ -140,19 +140,41 @@ export function drawSymbol(ctx, symbol, x, y) {
       s(() => { ctx.moveTo(-8, -12); ctx.quadraticCurveTo(-8, 2, 0, 2); ctx.quadraticCurveTo(8, 2, 8, -12); });
       line(ctx, 0, 2, 0, 11); line(ctx, -6, 11, 6, 11);
       break;
-    case 'bed': // Mond über einem Bett
-      ctx.fillRect(-12, 2, 24, 5);
-      line(ctx, -12, -4, -12, 10);
-      s(() => ctx.arc(4, -8, 5, 0.5, 4.5));
+    case 'bed': { // Mondsichel über einem Bett mit Kopfteil und Kissen
+      ctx.fillRect(-12, 1, 24, 5);
+      line(ctx, -12, -6, -12, 10);
+      line(ctx, 11, 6, 11, 10);
+      ctx.beginPath();
+      ctx.ellipse(-6.5, -1.5, 4, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const r = Math.hypot(2.5, 5);
+      const a = Math.atan2(5, -2.5);
+      ctx.beginPath();
+      ctx.arc(6, -10, 5, -Math.PI / 2, Math.PI / 2, true);
+      ctx.arc(8.5, -10, r, a, Math.PI * 2 - a);
+      ctx.fill();
       break;
+    }
     case 'umbrella':
       s(() => { ctx.arc(0, -2, 11, Math.PI, 0); ctx.lineTo(-11, -2); });
       s(() => { ctx.moveTo(0, -2); ctx.lineTo(0, 10); ctx.arc(-3, 10, 3, 0, Math.PI); });
       break;
-    case 'whisky': // Glas mit Eiswürfel
-      ctx.strokeRect(-8, -8, 16, 18);
-      ctx.fillRect(-5, -2, 7, 7);
+    case 'whisky': { // Whiskyglas: niedriger Becher, halb voll, mit Eiswürfel
+      const alpha = ctx.globalAlpha;
+      ctx.globalAlpha = alpha * 0.45;
+      ctx.beginPath();
+      ctx.moveTo(-8.2, 1); ctx.lineTo(-7, 10); ctx.lineTo(7, 10); ctx.lineTo(8.2, 1); ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = alpha;
+      s(() => { ctx.moveTo(-9.5, -9); ctx.lineTo(-7, 10); ctx.lineTo(7, 10); ctx.lineTo(9.5, -9); });
+      ctx.save();
+      ctx.translate(-1, -2);
+      ctx.rotate(0.35);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-3.5, -3.5, 7, 7);
+      ctx.restore();
       break;
+    }
     case 'film':
       s(() => ctx.arc(0, 0, 11, 0, Math.PI * 2));
       for (let i = 0; i < 4; i++) {

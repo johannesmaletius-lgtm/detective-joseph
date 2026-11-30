@@ -43,6 +43,7 @@ export class CodeLock extends View {
   onOpen({ id = 'lock', digits = 2, check, symbols = null, style = 'brass', alphabet = '0123456789' }) {
     this.check = check;
     this.alphabet = alphabet;
+    this.help = `Pfeile oder Rädchen: ${/^[0-9]+$/.test(alphabet) ? 'Zahl' : 'Buchstaben'} drehen  ·  Bügel: öffnen  ·  Rechtsklick: zurück`;
     this.unlocked = 0;
     this.shake = 0;
     this.symbols = symbols;

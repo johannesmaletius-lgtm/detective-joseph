@@ -32,7 +32,7 @@ const HOUSE = { x: 190, y: 107, w: 900, h: 506 };
 export function drawDollhouseInside(ctx) {
   drawPicture(ctx, 'assets/closeups/puppenhaus.webp', HOUSE.x, HOUSE.y, HOUSE.w, HOUSE.h);
   // Bahnhofsuhr: 23:47
-  const cx = 352, cy = 287, r = 40;
+  const cx = 369, cy = 326, r = 46; // Mitte des Zifferblatts im Bild puppenhaus.webp
   ctx.strokeStyle = INK;
   ctx.lineCap = 'round';
   for (let i = 0; i < 12; i++) {

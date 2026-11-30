@@ -9,7 +9,7 @@ import { INK, PRINT, SERIF, drawPicture, glow, line, picture, text } from './com
 export const OCCUPIED = [4, 5, 7, 12, 21];
 export const MIRA_WAGONS = [15, 20];
 const NAMES = ['Abteil', 'Gepäck', 'Post', 'Speise', 'Schlaf', 'Fundbüro', 'Bar', 'Kino', 'Spiegel', 'Lautspr.', 'Uhren', 'Musik',
-  'Kapelle', 'Zeitung', 'Spielzi.', 'Funk', 'Gewächsh.', 'Schaffner', 'Foto', 'Pack', 'Kessel', 'Lok', 'Gang', '—'];
+  'Kapelle', 'Zeitung', 'Spielzi.', 'Funk', 'Glashaus', 'Schaffner', 'Foto', 'Pack', 'Kessel', 'Lok', 'Gang', '—'];
 
 // Drehpunkt jedes Kippschalters und Mitte seines Schildchens im Bild lautsprecher.webp (1672 × 941)
 const S = 1280 / 1672;
@@ -62,7 +62,11 @@ function paintPanel(ctx, image, on) {
   for (let n = 1; n <= 23; n++) {
     const s = switchAt(n);
     // Schildchen: Nummer und Wagen
-    text(ctx, `${n} ${NAMES[n - 1]}`, s.x, s.plate + 4, { font: `bold 11px ${PRINT}`, color: '#3a2410', align: 'center' });
+    // lange Namen (Fundbüro, Schaffner, …) etwas kleiner, damit sie auf dem Schildchen bleiben
+    const label = `${n} ${NAMES[n - 1]}`;
+    ctx.font = `bold 11px ${PRINT}`;
+    const size = Math.min(11, (11 * 52) / ctx.measureText(label).width);
+    text(ctx, label, s.x, s.plate + 4, { font: `bold ${size.toFixed(1)}px ${PRINT}`, color: '#3a2410', align: 'center' });
     if (!on.includes(n)) continue;
     // eingeschaltet: Schalter senkrecht gespiegelt, der Hebel zeigt nach oben
     const hw = 38, hh = 43;
@@ -72,6 +76,8 @@ function paintPanel(ctx, image, on) {
     ctx.scale(1, -1);
     ctx.drawImage(image, (s.x - hw) * sx, (s.y - hh) * sx, hw * 2 * sx, hh * 2 * sx, -hw, -hh, hw * 2, hh * 2);
     ctx.restore();
+    // oben lag nach dem Spiegeln die Kante des Schildchens: dort wieder das ungespiegelte Holz
+    ctx.drawImage(image, (s.x - hw) * sx, (s.y - hh) * sx, hw * 2 * sx, 7 * sx, s.x - hw, s.y - hh, hw * 2, 7);
     glow(ctx, s.x + 30, s.y - 30, 18, '120, 255, 140', 0.8);
     ctx.fillStyle = '#7dff8a';
     ctx.beginPath();

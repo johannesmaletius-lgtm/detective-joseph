@@ -165,6 +165,8 @@ async function water(story) {
   const f = story.flags;
   if (f.roseOpen) return story.say('Die Rose ist gegossen.');
   if (inTunnel(story)) return story.say('Im Dunkeln verschütte ich alles.');
+  // Erst der Gießplan auf der beschlagenen Scheibe verrät die Menge – sonst wäre die Heizung überflüssig
+  if (!f.planRead) return story.say('Gießen – aber wie viel? Zu viel, und die Rose ertrinkt. Hier muss doch irgendwo ein Gießplan sein.');
   const state = { a: 0, b: 0 };
   const done = await story.view('picture', {
     state,

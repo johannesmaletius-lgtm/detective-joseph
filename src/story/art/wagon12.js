@@ -229,7 +229,8 @@ function drawSleeve(ctx, spot, empty) {
   const lines = [];
   let current = '';
   for (const word of words) {
-    if ((current + ' ' + word).trim().length > 15) {
+    // nicht mit einer leeren Zeile beginnen, und den Mittelpunkt nicht an den Zeilenanfang setzen
+    if (current && word !== '·' && (current + ' ' + word).length > 15) {
       lines.push(current);
       current = word;
     } else current = `${current} ${word}`.trim();
