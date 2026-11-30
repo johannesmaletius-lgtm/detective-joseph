@@ -373,7 +373,11 @@ export function drawFoundSlip(ctx, found = []) {
         c.lineWidth = 1.5;
         c.strokeRect(30, y - 18, 20, 20);
         if (found.includes(id)) text(c, '✓', 33, y, { font: `bold 22px ${PRINT}`, color: '#1f6b34' });
-        text(c, description, 64, y, { font: `21px ${HAND}`, color: '#27408f' });
+        // lange Zeilen etwas kleiner schreiben, damit sie auf dem Zettel bleiben
+        let size = 21;
+        c.font = `${size}px ${HAND}`;
+        while (size > 15 && c.measureText(description).width > 526) c.font = `${--size}px ${HAND}`;
+        text(c, description, 64, y, { font: `${size}px ${HAND}`, color: '#27408f' });
       });
       text(c, 'Bitte am Regal ankreuzen und an der Glocke abgeben.', 310, 580, { font: `italic 15px ${SERIF}`, align: 'center' });
     },

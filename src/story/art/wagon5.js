@@ -25,11 +25,11 @@ export function drawGuestBook(ctx) {
       rows.forEach(([room, name, since], i) => {
         const y = 130 + i * 70;
         text(c, room, 40, y, { font: `bold 22px ${PRINT}` });
-        text(c, name, 180, y - (since ? 8 : 0), { font: `24px ${HAND}`, color: '#27408f' });
-        if (since) text(c, since, 196, y + 13, { font: `17px ${HAND}`, color: '#27408f' });
+        text(c, name, 180, y - (since ? 12 : 0), { font: `24px ${HAND}`, color: '#27408f' });
+        if (since) text(c, since, 196, y + 12, { font: `17px ${HAND}`, color: '#27408f' });
         c.strokeStyle = 'rgba(43, 33, 24, 0.25)';
         c.lineWidth = 1;
-        line(c, 30, y + 18, 590, y + 18);
+        line(c, 30, y + 26, 590, y + 26);
       });
       text(c, 'Hinweis des Schaffners:', 40, 440, { font: `italic 20px ${SERIF}` });
       text(c, 'Die Notbremse ist außer Betrieb.', 40, 470, { font: `italic 20px ${SERIF}` });

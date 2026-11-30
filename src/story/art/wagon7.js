@@ -201,16 +201,24 @@ function drawBottle(ctx, x, base, bottle) {
   // Etikett mit Rahmen
   // Etikett unten am Bauch – unterhalb des niedrigsten Pegels, damit jeder Füllstand frei sichtbar bleibt
   // (etwas nach links gerückt, damit die Messstriche rechts frei bleiben)
-  const lh = 40, ly = base - 58, lx = x - 11;
+  const lh = 40, ly = base - 58, lx = x - 9, lw = 60; // ganz auf dem Glas, rechts bleibt Platz für die Striche
   const label = ctx.createLinearGradient(0, ly, 0, ly + lh);
   label.addColorStop(0, '#f6ecd0');
   label.addColorStop(1, '#dccb9e');
   ctx.fillStyle = label;
-  ctx.fillRect(lx - 33, ly, 66, lh);
+  ctx.fillRect(lx - lw / 2, ly, lw, lh);
   ctx.strokeStyle = '#8a6a2a';
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(lx - 30, ly + 3, 60, lh - 6);
-  text(ctx, bottle.label, lx, ly + 25, { font: `bold ${bottle.label.length > 7 ? 9 : bottle.label.length > 5 ? 11 : 14}px ${SERIF}`, align: 'center' });
+  ctx.strokeRect(lx - lw / 2 + 3, ly + 3, lw - 6, lh - 6);
+  // Schrift so groß wie möglich, lange Namen schmaler gesetzt (wie auf echten Etiketten)
+  const size = bottle.label.length > 5 ? 13 : 15;
+  ctx.font = `bold ${size}px ${SERIF}`;
+  const squeeze = Math.min(1, (lw - 16) / ctx.measureText(bottle.label).width);
+  ctx.save();
+  ctx.translate(lx, ly + 20 + size * 0.35);
+  ctx.scale(squeeze, 1);
+  text(ctx, bottle.label, 0, 0, { font: `bold ${size}px ${SERIF}`, align: 'center' });
+  ctx.restore();
   // Messstriche am Glas (1 bis 10, der oberste an der Schulter = voll), dunkel unterlegt, damit man sie überall zählen kann
   for (let i = 1; i <= 10; i++) {
     const ty = bodyBottom - i * step;
@@ -311,7 +319,7 @@ function paintBarCounter(c) {
 }
 
 // Ein nasser Glasrand genau über der Strichliste der Laterne rechts: Die Tinte ist verlaufen.
-const RING = { x: 612, y: 406, r: 84 };
+const RING = { x: 612, y: 414, r: 74 }; // berührt die Strichliste darüber (Laterne links) nicht
 function paintWetRing(ctx) {
   ctx.save();
   // durchgeweichte Pappe

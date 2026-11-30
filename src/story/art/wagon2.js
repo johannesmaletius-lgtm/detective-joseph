@@ -162,8 +162,8 @@ export function drawTag(ctx, token, x, y) {
     // Zeit in Worten, auf zwei Zeilen
     const words = tag.time.split(' ');
     const first = words.slice(0, words.length - 1).join(' '), second = words.at(-1);
-    text(ctx, first, 0, 43, { font: `bold 14px ${HAND}`, color: '#27408f', align: 'center' });
-    text(ctx, second, 0, 57, { font: `bold 14px ${HAND}`, color: '#27408f', align: 'center' });
+    text(ctx, first, 0, 40, { font: `bold 14px ${HAND}`, color: '#27408f', align: 'center' });
+    text(ctx, second, 0, 53, { font: `bold 14px ${HAND}`, color: '#27408f', align: 'center' });
   }
   ctx.restore();
 }
@@ -407,10 +407,33 @@ export function drawScale(ctx, { shown, loaded }) {
   // Ablesehilfe: feine Lupe auf die Nadelspitze
   if (shown > 0) {
     const tip = { x: cx + Math.cos(a) * (r - 16), y: cy + Math.sin(a) * (r - 16) };
-    ctx.strokeStyle = '#d6a645';
-    ctx.lineWidth = 3;
+    // Glas: leicht getönt, mit Glanzlicht – sieht aus wie eine echte Lupe, nicht wie ein Kreis
+    ctx.save();
     ctx.beginPath();
     ctx.arc(tip.x, tip.y, 22, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(210, 230, 240, 0.14)';
+    ctx.fill();
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(tip.x, tip.y, 15, Math.PI * 1.05, Math.PI * 1.45);
+    ctx.stroke();
+    ctx.restore();
+    // Messingfassung mit kurzem Griff nach außen
+    const out = { x: Math.cos(a), y: Math.sin(a) };
+    ctx.strokeStyle = '#6a4a1a';
+    ctx.lineWidth = 7;
+    line(ctx, tip.x + out.x * 24, tip.y + out.y * 24, tip.x + out.x * 46, tip.y + out.y * 46);
+    ctx.strokeStyle = '#a07a34';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(tip.x, tip.y, 22, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#e8c374';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(tip.x, tip.y, 23, Math.PI * 1.0, Math.PI * 1.6);
     ctx.stroke();
   }
 }

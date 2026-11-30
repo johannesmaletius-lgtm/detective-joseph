@@ -361,13 +361,13 @@ export function shiftText(value, by) {
 export const CIPHER = PLAIN.map((row) => shiftText(row, SHIFT));
 
 export const DISK_SPOTS = [
-  { id: 'left', cx: 470, cy: 560, r: 40, label: 'Scheibe zurückdrehen' },
-  { id: 'right', cx: 810, cy: 560, r: 40, label: 'Scheibe weiterdrehen' },
+  { id: 'left', cx: 470, cy: 520, r: 40, label: 'Scheibe zurückdrehen' },
+  { id: 'right', cx: 810, cy: 520, r: 40, label: 'Scheibe weiterdrehen' },
 ];
 
 // turn = um wie viele Buchstaben Joseph die Scheibe zurückgedreht hat
 export function drawCipherLetter(ctx, { turn }) {
-  sheet(ctx, 250, 30, 780, 420, {
+  sheet(ctx, 250, 24, 780, 350, {
     color: '#ece2c8',
     shade: '#d5c49c',
     inner: (c) => {
@@ -378,7 +378,7 @@ export function drawCipherLetter(ctx, { turn }) {
     },
   });
   // Chiffrierscheibe
-  const cx = 640, cy = 580;
+  const cx = 640, cy = 520; // ganz über dem Hilfetext unten
   ctx.fillStyle = '#c9b48a';
   ctx.beginPath();
   ctx.arc(cx, cy, 120, 0, Math.PI * 2);
@@ -394,8 +394,8 @@ export function drawCipherLetter(ctx, { turn }) {
     text(ctx, String.fromCharCode(65 + i), cx + Math.cos(b) * 70, cy + Math.sin(b) * 70 + 5, { font: `bold 13px ${PRINT}`, color: RED, align: 'center' });
   }
   text(ctx, String(turn), cx, cy + 8, { font: `bold 22px ${PRINT}`, align: 'center' });
-  text(ctx, 'innen (rot): Brief', 880, 556, { font: `italic 18px ${HAND}`, color: '#f6b8a8' });
-  text(ctx, 'außen: Klartext', 880, 584, { font: `italic 18px ${HAND}`, color: '#f1e0b8' });
+  text(ctx, 'innen (rot): Brief', 880, 512, { font: `italic 18px ${HAND}`, color: '#f6b8a8' });
+  text(ctx, 'außen: Klartext', 880, 540, { font: `italic 18px ${HAND}`, color: '#f1e0b8' });
   for (const spot of DISK_SPOTS) {
     ctx.fillStyle = '#4a3a22';
     ctx.beginPath();
@@ -422,9 +422,9 @@ export function drawPostmasterNote(ctx) {
         'sonst landet die Büchse bei den',
         'Fundsachen.',
         '',
-        '                    – Der Postmeister',
       ];
       lines.forEach((value, i) => text(c, value, 40, 140 + i * 28, { font: `20px ${HAND}`, color: INK }));
+      text(c, '– Der Postmeister', 480, 140 + 10 * 28, { font: `20px ${HAND}`, color: INK, align: 'right' });
     },
   });
 }
