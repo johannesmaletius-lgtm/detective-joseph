@@ -374,7 +374,7 @@ function lighten(hex, amount) {
 // ---------------------------------------------------------------- Gepäckwaage
 // kg = was auf der Waage liegt (0 = leer). Die Nadel dreht sich langsam dorthin (shown).
 // Über der Nadelspitze liegt eine Lupe mit feiner Teilung (0,1 kg), damit man 19,3 wirklich ablesen kann.
-const DIAL = { cx: 635, cy: 213, r: 128 };
+const DIAL = { cx: 627, cy: 213, r: 128 };
 const LENS = { r: 58, zoom: 3.4, inset: 13 }; // klein genug, dass die Nadel bis zur Lupe sichtbar bleibt
 const dialAngle = (kg) => (-240 + (kg / 50) * 300) * Math.PI / 180;
 
@@ -549,7 +549,7 @@ function drawLens(ctx, shown) {
 
 // Der schwere unterste Koffer, wie er auf der Plattform der Waage liegt (Vorderseite und Deckel in Aufsicht)
 function paintHeavyCase(c) {
-  const front = { x: 476, y: 486, w: 328, h: 126 };
+  const front = { x: 466, y: 486, w: 328, h: 126 };
   const depth = 34, inset = 20;           // Deckel: so weit nach hinten, so viel schmaler
   const top = front.y - depth;
   const base = '#5a2e1c';
@@ -577,7 +577,7 @@ function paintHeavyCase(c) {
   c.clip();
   fineGrain(c, front.x, top, front.w, depth + 4, { seed: 21, count: 0.05, dark: 0.25, light: 0.12, size: 1.3 });
   // Licht der Lampe von oben
-  const hi = c.createRadialGradient(640, top - 30, 10, 640, top, 260);
+  const hi = c.createRadialGradient(630, top - 30, 10, 630, top, 260);
   hi.addColorStop(0, 'rgba(255, 220, 150, 0.35)');
   hi.addColorStop(1, 'rgba(255, 220, 150, 0)');
   c.fillStyle = hi;
