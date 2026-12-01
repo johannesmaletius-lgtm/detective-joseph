@@ -9,6 +9,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { reactionLines } from './joseph-reactions.mjs';
+import { AUSSPRACHE } from './aussprache.mjs';
 
 const VOICES = {
   // Stimmen aus der ElevenLabs-Bibliothek (deutsche Muttersprachler, ab Starter-Tarif)
@@ -30,7 +31,14 @@ const lines = [
   ...JSON.parse(readFileSync(new URL('tools/voice-lines.json', root), 'utf8')),
   ...JSON.parse(readFileSync(new URL('tools/joseph-dialogue-lines.json', root), 'utf8')).map((l) => ({ ...l, speaker: 'joseph' })),
   ...reactionLines(), // Laute (Aha!, Hmm …, Gähnen …), Schlüssel „~art~nr“
-];
+].map((l) => {
+  // Zahlen ausgeschrieben sprechen (siehe aussprache.mjs); auf dem Bildschirm bleibt der Satz, wie er ist
+  const entry = l.key ?? l.text;
+  return AUSSPRACHE[entry] ? { ...l, key: entry, text: AUSSPRACHE[entry] } : l;
+});
+for (const l of lines) {
+  if (/\d/.test(l.text)) console.log('⚠ Ziffer im gesprochenen Satz – in aussprache.mjs ausschreiben:', l.text);
+}
 const manifestUrl = new URL('assets/voices/manifest.json', root);
 const manifest = existsSync(manifestUrl) ? JSON.parse(readFileSync(manifestUrl, 'utf8')) : {};
 const key = process.env.ELEVENLABS_API_KEY ?? 'proxy-injected';
@@ -63,6 +71,9 @@ for (const speaker of speakers) {
         throw new Error(`${res.status} bei „${text}“: ${error}`);
       }
       writeFileSync(new URL(file, root), Buffer.from(await res.arrayBuffer()));
+      // alte Aufnahme desselben Satzes (z. B. vor der Aussprache-Fassung) wegräumen
+      const old = manifest[entry];
+      if (old && old !== file && existsSync(new URL(old, root))) unlinkSync(new URL(old, root));
       chars += spoken.length;
       console.log('✓', speaker, text);
     }
