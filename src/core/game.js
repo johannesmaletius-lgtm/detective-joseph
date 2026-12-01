@@ -33,6 +33,9 @@ import { COLORS, FONTS, outlinedText } from '../ui/text.js';
 import { ITEMS } from '../story/items.js';
 import { Calendar } from '../advent/calendar.js';
 import { SaveGame } from '../advent/save.js';
+import { Account } from '../online/account.js';
+import { PlayTime } from '../online/playTime.js';
+import { showLoginForm } from '../online/loginForm.js';
 import { canPlay, doorInfo, today } from '../advent/doors.js';
 import { DEBUG_ALLOWED, DEBUG_AT_START, FAKE_DATE, KEYS, SKIP_INTRO, START_DOOR, START_MUTED, TEST_MODE } from '../config.js';
 
@@ -50,6 +53,7 @@ const REACTIONS = {
   pickup: ['wow', 0.5],
 };
 const YAWN_AFTER = 75; // Sekunden ohne Eingabe
+const TITLE = { kind: 'title', title: 'Detective Joseph', subtitle: 'Der Rätsel-Adventskalender von Johannes' };
 
 // Das Herz des Spiels.
 //
@@ -85,8 +89,11 @@ export class Game {
     this.lastTime = 0;
 
     // Wagenübersicht und Spielstand
+    // Spielstand und Spielzeit hängen am Konto (Name + Passwort, src/online/); ohne Verbindung geht es auch ohne
     this.calendar = new Calendar(this.voices);
-    this.save = new SaveGame();
+    this.account = new Account();
+    this.playTime = new PlayTime(this.account);
+    this.save = new SaveGame(); // vorläufig – nach dem Einloggen der Spielstand des Kontos (signIn)
     this.door = null;     // Tür, die gerade gespielt wird
     this.finished = null; // beendet den laufenden Wagen (setzt playDoor)
 
@@ -123,6 +130,18 @@ export class Game {
       this.view?.pointerUp(point);
     });
     this.input.on('key', (key) => this.handleKey(key));
+    // Spielzeit: jede Eingabe zählt als „spielt gerade“; beim Schließen oder Wegwechseln die Sekunden sichern
+    for (const type of ['pointermove', 'pointerdown', 'keydown']) {
+      window.addEventListener(type, () => this.playTime.activity(), { passive: true });
+    }
+    const saveTime = () => {
+      this.playTime.store();
+      this.playTime.flush({ keepalive: true });
+    };
+    window.addEventListener('pagehide', saveTime);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveTime();
+    });
     // Ton erst nach einer echten Geste (iPad), Bildschirm soll beim Knobeln nicht ausgehen
     this.input.on('gesture', () => {
       this.sound.start();
@@ -147,17 +166,57 @@ export class Game {
 
   // Abwechselnd: Kalender zeigen, gewählte Tür spielen, zurück zum Kalender
   async run() {
+    // Erst einloggen (wer im Browser noch eingeloggt ist, merkt davon nichts)
+    const asked = await this.signIn();
     // ?tuer=N nur, wenn die Tür heute schon offen und an der Reihe ist (sonst wäre die Datumssperre umgangen)
     const startOk = START_DOOR && doorInfo(START_DOOR)?.load && canPlay(START_DOOR, { save: this.save, now: today(FAKE_DATE), test: TEST_MODE });
     if (startOk) await this.playDoor(START_DOOR, { skipIntro: SKIP_INTRO });
-    else await this.overlay.showCard({ kind: 'title', title: 'Detective Joseph', subtitle: 'Der Rätsel-Adventskalender von Johannes', continueText: 'Klicken zum Starten' });
+    else if (!asked) await this.overlay.showCard({ ...TITLE, continueText: 'Klicken zum Starten' });
     for (;;) {
       this.overlay.fade = 0;
       this.sound.tunnel(false);
       this.music.play(MENU, 0.5); // eigene Musik im Hauptmenü
-      const door = await this.calendar.open({ save: this.save, now: today(FAKE_DATE), test: TEST_MODE });
+      const door = await this.calendar.open({ save: this.save, now: today(FAKE_DATE), test: TEST_MODE, account: this.account });
+      if (door === 'logout') {
+        // Abmelden (oder ohne Konto: einloggen) – danach fragt das Fenster „Wer spielt?“
+        await this.account.logout();
+        await this.signIn();
+        continue;
+      }
       await this.playDoor(door, { skipIntro: SKIP_INTRO });
     }
+  }
+
+  // Konto: noch eingeloggt? Sonst das Fenster „Wer spielt?“ über dem Titelbild.
+  // Ergebnis: true, wenn das Fenster gezeigt wurde (dann ist das Titelbild schon gesehen).
+  async signIn() {
+    let message = '';
+    try {
+      if (await this.account.resume()) {
+        this.useSave(new SaveGame(this.account.storage));
+        return false;
+      }
+    } catch {
+      message = 'offline';
+    }
+    this.overlay.showCard({ ...TITLE, sticky: true });
+    const result = await showLoginForm(this.account, { message });
+    this.overlay.card = null;
+    this.useSave(result === 'online' ? new SaveGame(this.account.storage) : new SaveGame());
+    return true;
+  }
+
+  useSave(save) {
+    this.save = save;
+    this.playTime.load();
+  }
+
+  // Vom Drehbuch aufgerufen, kurz bevor die Endkarte kommt: Spielzeit festschreiben (nur beim ersten Mal)
+  // und die Rangliste des Wagens holen. null ohne Konto oder ohne Verbindung (höchstens 6 s warten).
+  finishRun() {
+    if (!this.door) return Promise.resolve(null);
+    const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 6000));
+    return Promise.race([this.playTime.finish(this.door), timeout]);
   }
 
   // Eine Tür spielen: Wagen laden, Mitgebrachtes übergeben, warten bis er geschafft ist, Spielstand speichern
@@ -175,6 +234,7 @@ export class Game {
       notes: carried.notes,
     });
     this.door = door;
+    this.playTime.start(door, !this.save.isDone(door)); // die Uhr läuft nur, bis der Wagen zum ersten Mal geschafft ist
     const startedAt = performance.now();
     const done = new Promise((resolve) => {
       this.finished = resolve;
@@ -187,6 +247,7 @@ export class Game {
     await done;
     this.music.stop(2.5);
     this.finished = null;
+    this.playTime.stop();
     this.save.complete(door, {
       items: this.inventory.items.filter((id) => ITEMS[id]?.keep),
       notes: this.notebook.entries.filter((entry) => !entry.carried).map((entry) => entry.text),
@@ -257,6 +318,10 @@ export class Game {
   }
 
   loop = (time) => {
+    // Spielzeit: echte Zeit seit dem letzten Bild (höchstens 1 s – im Hintergrund-Tab steht die Uhr)
+    if (!this.inCalendar && !this.memory.isOpen && document.visibilityState === 'visible') {
+      this.playTime.tick(Math.min((time - this.lastTime) / 1000, 1));
+    }
     // Vergangene Zeit seit dem letzten Bild in Sekunden. Höchstens 0,05 s, damit Joseph
     // nach einem Tab-Wechsel nicht plötzlich ein großes Stück weiterspringt.
     const dt = Math.min((time - this.lastTime) / 1000, 0.05);
@@ -492,6 +557,7 @@ export class Game {
     if (this.inCalendar) {
       if (key === KEYS.toggleSound) this.sound.toggleMute();
       else if (this.calendar.einstieg.isOpen) this.calendar.einstieg.handleKey(key);
+      else if (this.calendar.leaderboard.isOpen && key === KEYS.close) this.calendar.leaderboard.close();
       return;
     }
     if (key === KEYS.toggleDebug && DEBUG_ALLOWED) this.debug.toggle();

@@ -1,4 +1,5 @@
-// Spielstand von Detective Joseph – liegt im Browser (localStorage) und bleibt auch nach dem Schließen erhalten.
+// Spielstand von Detective Joseph. Mit Konto liegt er online (src/online/account.js, auf jedem Gerät gleich),
+// ohne Konto nur im Browser (localStorage) – das ist der Notfall, wenn keine Verbindung da ist.
 //
 // Gespeichert wird pro geschaffter Tür:
 //   items    Gegenstände, die Joseph in den nächsten Wagen mitnimmt (nur solche mit keep: true, siehe items.js)
@@ -8,14 +9,26 @@
 // Ein Wagen, den man mittendrin verlässt, beginnt beim nächsten Mal von vorn (wie die Zeitschleife).
 // Klappt das Speichern nicht (z. B. im privaten Fenster), läuft das Spiel trotzdem – es merkt sich dann nur nichts.
 
-const KEY = 'detective-joseph:ringbahn';
+export const LOCAL_KEY = 'detective-joseph:ringbahn';
 
+// Speicherort im Browser (ohne Konto)
+export const browserStorage = {
+  load() {
+    return JSON.parse(localStorage.getItem(LOCAL_KEY));
+  },
+  store(data) {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(data));
+  },
+};
+
+// storage = { load() → data, store(data) } – im Browser (browserStorage) oder im Konto (account.storage)
 export class SaveGame {
-  constructor() {
+  constructor(storage = browserStorage) {
+    this.storage = storage;
     this.data = { done: {} };
     try {
-      const stored = JSON.parse(localStorage.getItem(KEY));
-      if (stored && typeof stored.done === 'object') this.data = stored;
+      const stored = storage.load();
+      if (stored && typeof stored.done === 'object' && stored.done) this.data = stored;
     } catch {
       // nichts gespeichert oder nicht lesbar → leerer Spielstand
     }
@@ -53,7 +66,7 @@ export class SaveGame {
 
   write() {
     try {
-      localStorage.setItem(KEY, JSON.stringify(this.data));
+      this.storage.store(this.data);
     } catch {
       // Speichern nicht möglich – das Spiel läuft trotzdem weiter
     }

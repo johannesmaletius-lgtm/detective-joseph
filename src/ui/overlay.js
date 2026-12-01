@@ -1,5 +1,6 @@
 import { loadImage } from '../core/assets.js';
 import { COLORS, FONTS, drawPaper, outlinedText, roundedRect, wrapText } from './text.js';
+import { formatTime } from '../online/playTime.js';
 
 // Alles, was sich über das ganze Bild legt:
 // - Abblenden ins Schwarze und wieder zurück
@@ -40,7 +41,7 @@ export class Overlay {
   // Ein Klick schließt die Karte (erst nach einer kleinen Pause, damit man sie nicht aus Versehen überspringt).
   // Hat die Karte Knöpfe, schließt nur ein Klick auf einen Knopf.
   handleClick(point) {
-    if (!this.card || this.card.age < 0.6) return;
+    if (!this.card || this.card.age < 0.6 || this.card.sticky) return; // sticky: nur Hintergrund (z. B. hinter dem Login)
     let result;
     if (this.card.options) {
       result = this.buttons().findIndex((button) => point && inside(point, button));
@@ -109,7 +110,7 @@ export class Overlay {
         ctx.fillText(button.label, 640, button.y + button.height / 2 + 1);
       }
     }
-    if (card.age > 1.2) {
+    if (card.age > 1.2 && !card.sticky) {
       ctx.globalAlpha = 0.55 + 0.35 * Math.sin(card.age * 3);
       ctx.font = FONTS.small;
       ctx.textAlign = 'center';
@@ -213,7 +214,7 @@ function drawLetter(ctx, { lines, signature }) {
   ctx.restore();
 }
 
-function drawEnd(ctx, { title, lines, preview, age }) {
+function drawEnd(ctx, { title, lines, preview, ranking, age }) {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, 1280, 720);
   ctx.textAlign = 'center';
@@ -229,6 +230,78 @@ function drawEnd(ctx, { title, lines, preview, age }) {
   const gap = preview && rows.length > 3 ? 36 : 42;
   rows.forEach((line, i) => ctx.fillText(line, 640, top + 80 + i * gap));
   if (preview) drawPreview(ctx, preview, age, top + 80 + rows.length * gap);
+  if (ranking?.entries?.length) {
+    if (preview) drawRanking(ctx, ranking, age, 986, 300);
+    else drawRanking(ctx, ranking, age, 640 - RANKING_WIDTH / 2, top + 100 + rows.length * gap);
+  }
+}
+
+// Rangliste des Wagens auf der Endkarte: wer ihn schon geschafft hat, wie schnell (erster Durchgang), mein Platz.
+// ranking = { door, total, place, seconds, entries: [{ name, seconds, place, me }] } (public.dj_finish / dj_ranking)
+const RANKING_WIDTH = 270;
+const RANKING_ROWS = 7;
+function drawRanking(ctx, { total, place, seconds, entries }, age, x, y) {
+  const mine = entries.find((entry) => entry.me);
+  let shown = entries.slice(0, RANKING_ROWS);
+  const gap = mine && !shown.includes(mine);
+  if (gap) shown = [...entries.slice(0, RANKING_ROWS - 1), mine];
+  const rowHeight = 27;
+  const height = 52 + (shown.length + (gap ? 0.6 : 0)) * rowHeight + (mine ? 66 : 10);
+  ctx.save();
+  ctx.globalAlpha *= Math.min(1, Math.max(0, (age - 1.4) / 1));
+  roundedRect(ctx, x, y, RANKING_WIDTH, height, 12);
+  ctx.fillStyle = 'rgba(30, 18, 10, 0.92)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(217, 164, 65, 0.7)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.font = FONTS.label;
+  ctx.fillStyle = COLORS.brass;
+  ctx.fillText('Bestzeiten in diesem Wagen', x + RANKING_WIDTH / 2, y + 26);
+  let rowY = y + 58;
+  shown.forEach((entry, i) => {
+    if (gap && i === shown.length - 1) {
+      ctx.fillStyle = 'rgba(201, 180, 143, 0.6)';
+      ctx.textAlign = 'center';
+      ctx.fillText('…', x + RANKING_WIDTH / 2, rowY - 6);
+      rowY += rowHeight * 0.6;
+    }
+    if (entry.me) {
+      roundedRect(ctx, x + 8, rowY - rowHeight / 2 + 1, RANKING_WIDTH - 16, rowHeight - 2, 6);
+      ctx.fillStyle = 'rgba(217, 164, 65, 0.28)';
+      ctx.fill();
+    }
+    ctx.font = entry.me ? `bold ${FONTS.small}` : FONTS.small;
+    ctx.fillStyle = entry.me ? '#fff3cf' : '#e8d6ad';
+    ctx.textAlign = 'right';
+    ctx.fillText(`${entry.place}.`, x + 42, rowY);
+    ctx.textAlign = 'left';
+    ctx.fillText(fitText(ctx, entry.name, RANKING_WIDTH - 140), x + 52, rowY);
+    ctx.textAlign = 'right';
+    ctx.fillText(formatTime(entry.seconds), x + RANKING_WIDTH - 18, rowY);
+    rowY += rowHeight;
+  });
+  if (mine) {
+    ctx.textAlign = 'center';
+    ctx.font = FONTS.label;
+    ctx.fillStyle = '#fff3cf';
+    const text = total === 1 ? 'Platz 1 – sonst noch niemand!' : `Du bist auf Platz ${place} von ${total}.`;
+    ctx.fillText(fitText(ctx, text, RANKING_WIDTH - 20), x + RANKING_WIDTH / 2, rowY + 10);
+    ctx.font = FONTS.small;
+    ctx.fillStyle = 'rgba(201, 180, 143, 0.8)';
+    ctx.fillText(`Deine Zeit: ${formatTime(seconds)}`, x + RANKING_WIDTH / 2, rowY + 38);
+  }
+  ctx.restore();
+}
+
+// Text kürzen, bis er in die Breite passt („Annemarie-Luis…“)
+function fitText(ctx, text, width) {
+  if (ctx.measureText(text).width <= width) return text;
+  let short = text;
+  while (short.length > 1 && ctx.measureText(`${short}…`).width > width) short = short.slice(0, -1);
+  return `${short}…`;
 }
 
 // Vorschau auf den nächsten Wagen: ein dunkler Ausschnitt, der langsam aus dem Schwarz auftaucht und ein wenig wandert

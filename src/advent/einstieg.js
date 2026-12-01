@@ -23,7 +23,7 @@ export const EINSTIEG = [
   'Also dann. Steig ein. Ich glaube, jemand in diesem Zug braucht unsere Hilfe.',
 ];
 
-export const BUTTON = { x: 570, y: 532, width: 140, height: 38 };
+export const BUTTON = { x: 486, y: 532, width: 148, height: 38 }; // daneben: „Bestenliste“ (calendar.js)
 const READ_SPEED = 15;      // ohne Ton: Zeichen pro Sekunde zum Lesen
 const BOX = { x: 330, y: 470, width: 860, height: 190 };
 const FADE = 0.3;           // Überblenden zur Handbewegung

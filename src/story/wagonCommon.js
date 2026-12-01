@@ -86,10 +86,11 @@ export function hintFor(story, goal) {
 export async function finishWagon(story, { number, title, lines = [], nextTitle }) {
   await story.fadeOut(1.6);
   const minutes = Math.max(1, Math.round((performance.now() - (story.flags.startedAt ?? performance.now())) / 60000));
-  const preview = await nextPreview(number);
+  const [preview, ranking] = await Promise.all([nextPreview(number), story.game.finishRun()]);
   await story.card({
     kind: 'end',
     title,
+    ranking,
     lines: [...lines, `Gelöst in Runde ${story.lap} – nach ${minutes} ${minutes === 1 ? 'Minute' : 'Minuten'}.`,
       ...(number < 24 && !preview ? [nextLine(number, nextTitle)] : [])],
     preview,

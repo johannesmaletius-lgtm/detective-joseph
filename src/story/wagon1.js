@@ -517,9 +517,10 @@ async function openDoor(story) {
     await story.fadeOut(1.6);
     story.note('Die Tür ist offen. Weiter nach vorne – in den nächsten Wagen.');
     const minutes = Math.max(1, Math.round((performance.now() - story.flags.startedAt) / 60000));
-    const preview = await nextPreview(1);
+    const [preview, ranking] = await Promise.all([nextPreview(1), story.game.finishRun()]);
     await story.card({
       kind: 'end',
+      ranking,
       title: 'Ende von Wagen 1',
       lines: [`Joseph ist in Runde ${story.lap} durch die Tür gegangen – nach ${minutes} ${minutes === 1 ? 'Minute' : 'Minuten'}.`, ...(preview ? [] : [nextLine(1)])],
       preview,

@@ -77,6 +77,7 @@ export class Input {
     canvas.addEventListener('touchstart', (event) => event.preventDefault(), { passive: false });
 
     window.addEventListener('keydown', (event) => {
+      if (event.target?.closest?.('input, textarea, form')) return; // Tippen im Login-Fenster ist kein Spiel-Tastendruck
       if (!event.repeat) this.emit('key', event.key.toLowerCase());
     });
 

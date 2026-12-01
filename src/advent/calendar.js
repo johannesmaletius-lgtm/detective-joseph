@@ -1,6 +1,7 @@
 import { DOORS, dateText, daysUntil, isUnlocked, previousMissing } from './doors.js';
 import { COLORS, FONTS, outlinedText, roundedRect } from '../ui/text.js';
 import { Einstieg, BUTTON as EINSTIEG_BUTTON, drawButton as drawEinstiegButton } from './einstieg.js';
+import { Leaderboard } from '../online/leaderboard.js';
 
 // Die Wagenübersicht von Detective Joseph: Die Ringbahn von oben – 24 Wagen auf einem Gleiskreis, in der Mitte der Turm.
 // Jeder Wagen ist eine Tür. Gesperrte Wagen sind dunkel, offene leuchten, geschaffte tragen einen Stern.
@@ -11,10 +12,14 @@ const RING = { x: 640, y: 392, rx: 520, ry: 250 };
 const WAGON = { length: 84, width: 40 };
 const HIT_RADIUS = 40;
 const RESET = { x: 1080, y: 672, width: 180, height: 32 };
+const BOARD_BUTTON = { x: 646, y: 532, width: 148, height: 38 }; // „Bestenliste“ neben „Einstieg“
+const ACCOUNT = { x: 12, y: 676, height: 32 };                   // unten links: „Angemeldet: Anna · Abmelden“
 
 export class Calendar {
   constructor(voices) {
     this.einstieg = new Einstieg(voices); // Knopf „Einstieg“ in der Mitte: Joseph erklärt das Spiel
+    this.leaderboard = new Leaderboard(); // Knopf „Bestenliste“ daneben: Zeiten aller Spieler
+    this.logoutArmed = 0;                 // > 0: noch einmal klicken meldet ab
     this.isOpen = false;
     this.age = 0;
     this.hovered = null;   // Tür unter der Maus
@@ -29,8 +34,11 @@ export class Calendar {
     }));
   }
 
-  open({ save, now, test = false }) {
+  open({ save, now, test = false, account = null }) {
     this.save = save;
+    this.account = account;
+    this.logoutArmed = 0;
+    this.leaderboard.close();
     this.now = now;
     this.test = test;
     this.isOpen = true;
@@ -59,6 +67,8 @@ export class Calendar {
   update(dt, mouse) {
     this.age += dt;
     this.resetArmed = Math.max(0, this.resetArmed - dt);
+    this.logoutArmed = Math.max(0, this.logoutArmed - dt);
+    this.leaderboard.update(dt);
     if (this.message && (this.message.age += dt) > 4) this.message = null;
     for (const flake of this.snow) {
       flake.y += flake.speed * dt;
@@ -69,8 +79,11 @@ export class Calendar {
       }
     }
     this.einstieg.update(dt);
-    this.onButton = !this.einstieg.isOpen && mouse.inside && inside(mouse, EINSTIEG_BUTTON);
-    this.hovered = mouse.inside && !this.einstieg.isOpen && !this.onButton ? this.doorAt(mouse) : null;
+    const free = !this.einstieg.isOpen && !this.leaderboard.isOpen && mouse.inside;
+    this.onButton = free && inside(mouse, EINSTIEG_BUTTON);
+    this.onBoard = free && inside(mouse, BOARD_BUTTON);
+    this.onAccount = free && inside(mouse, this.accountBox);
+    this.hovered = free && !this.onButton && !this.onBoard && !this.onAccount ? this.doorAt(mouse) : null;
   }
 
   doorAt(point) {
@@ -87,8 +100,10 @@ export class Calendar {
 
   // Text neben dem Mauszeiger
   get label() {
-    if (this.einstieg.isOpen) return '';
+    if (this.einstieg.isOpen || this.leaderboard.isOpen) return '';
     if (this.onButton) return 'Joseph erklärt, wie alles funktioniert';
+    if (this.onBoard) return 'Die Zeiten aller Spieler';
+    if (this.onAccount) return '';
     if (this.test && inside(this.mouse ?? { x: -1, y: -1 }, RESET)) return '';
     const door = this.hovered;
     if (!door) return '';
@@ -102,9 +117,24 @@ export class Calendar {
   handleClick(point) {
     this.mouse = point;
     if (this.einstieg.isOpen) return this.einstieg.handleClick(point);
+    if (this.leaderboard.isOpen) return this.leaderboard.handleClick(point);
     if (inside(point, EINSTIEG_BUTTON)) {
       this.message = null;
       return this.einstieg.open();
+    }
+    if (inside(point, BOARD_BUTTON)) {
+      this.message = null;
+      if (!this.account?.loggedIn) return this.say('Die Bestenliste gibt es nur mit Konto – unten links einloggen.');
+      return this.leaderboard.open(this.account);
+    }
+    if (inside(point, this.accountBox)) {
+      // Abmelden: zweimal klicken (ohne Konto: einmal – dann kommt das Fenster „Wer spielt?“)
+      if (this.account?.loggedIn && this.logoutArmed <= 0) {
+        this.logoutArmed = 3;
+        return;
+      }
+      this.isOpen = false;
+      return this.resolve('logout');
     }
     if (this.test && inside(point, RESET)) {
       if (this.resetArmed > 0) {
@@ -150,7 +180,9 @@ export class Calendar {
     }
     drawSnow(ctx, this.snow);
     if (this.test) this.drawTestBar(ctx, mouse);
+    this.drawAccount(ctx);
     this.einstieg.draw(ctx);
+    this.leaderboard.draw(ctx);
   }
 
   drawWagon(ctx, { door, x, y, angle, scale }) {
@@ -253,6 +285,7 @@ export class Calendar {
     ctx.fillText(this.now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), 640, 372);
 
     drawEinstiegButton(ctx, this.onButton, this.age);
+    drawBoardButton(ctx, this.onBoard);
 
     if (this.message) {
       ctx.save();
@@ -269,6 +302,35 @@ export class Calendar {
       ctx.fillText(this.message.text, 640, 611);
       ctx.restore();
     }
+  }
+
+  // Unten links: wer gerade spielt, und Abmelden
+  get accountText() {
+    if (!this.account?.loggedIn) return 'Ohne Konto  ·  Einloggen';
+    return this.logoutArmed > 0 ? 'Wirklich abmelden? Noch mal klicken' : `Angemeldet: ${this.account.name}  ·  Abmelden`;
+  }
+
+  get accountBox() {
+    return { x: ACCOUNT.x, y: ACCOUNT.y, width: this.accountWidth ?? 260, height: ACCOUNT.height };
+  }
+
+  drawAccount(ctx) {
+    ctx.save();
+    ctx.font = FONTS.small;
+    const text = this.accountText;
+    this.accountWidth = ctx.measureText(text).width + 28;
+    const { x, y, width, height } = this.accountBox;
+    roundedRect(ctx, x, y, width, height, 8);
+    ctx.fillStyle = this.logoutArmed > 0 ? 'rgba(160, 40, 30, 0.85)' : this.onAccount ? 'rgba(80, 30, 20, 0.85)' : 'rgba(30, 18, 12, 0.7)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(217, 164, 65, 0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#f3e2bf';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + 14, y + height / 2 + 1);
+    ctx.restore();
   }
 
   drawTestBar(ctx, mouse) {
@@ -294,6 +356,24 @@ export class Calendar {
 }
 
 // ---------------------------------------------------------------- Hilfen
+// Knopf „Bestenliste“ (wie „Einstieg“, ohne Pulsieren)
+function drawBoardButton(ctx, hovered) {
+  const { x, y, width, height } = BOARD_BUTTON;
+  ctx.save();
+  roundedRect(ctx, x, y, width, height, 10);
+  ctx.fillStyle = hovered ? 'rgba(107, 42, 34, 0.95)' : 'rgba(40, 20, 14, 0.88)';
+  ctx.fill();
+  ctx.strokeStyle = hovered ? '#ffd88a' : COLORS.brass;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.font = FONTS.label;
+  ctx.fillStyle = '#f3e2bf';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('★  Bestenliste', x + width / 2, y + height / 2 + 1);
+  ctx.restore();
+}
+
 // Verteilt die 24 Wagen in gleichen Abständen auf dem Gleiskreis (Wagen 1 oben, dann im Uhrzeigersinn)
 function placeWagons() {
   const steps = 2000;
