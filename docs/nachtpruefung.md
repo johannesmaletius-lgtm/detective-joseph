@@ -7,7 +7,7 @@ an der Geschichte liegen auf einem Zweig `nachtpruefung/wagen-NN` und warten auf
 
 **Nächster Wagen: 3**
 
-Geplante Aufgabe: läuft in Johannes' Claude-Konto (dort angelegt, jede Nacht gegen 2 Uhr deutscher Zeit). Ihre ID hier eintragen, sobald sie angelegt ist.
+Geplante Aufgabe: läuft in Johannes' Claude-Konto, jede Nacht um 1:47 Uhr deutscher Zeit (Europe/Berlin), jedes Mal neue Sitzung, mit Push-Nachricht. ID: `trig_011eyCDXTuufjRNrEjwGmg1H` (Name „Nachtprüfung Detective Joseph“, angelegt am 01.12.2026).
 
 | Datum | Wagen | Bilder (Noten) | Selbst behoben | Offen / Fragen |
 | --- | --- | --- | --- | --- |
