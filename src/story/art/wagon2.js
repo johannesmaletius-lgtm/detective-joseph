@@ -375,7 +375,7 @@ function lighten(hex, amount) {
 // kg = was auf der Waage liegt (0 = leer). Die Nadel dreht sich langsam dorthin (shown).
 // Über der Nadelspitze liegt eine Lupe mit feiner Teilung (0,1 kg), damit man 19,3 wirklich ablesen kann.
 const DIAL = { cx: 635, cy: 213, r: 128 };
-const LENS = { r: 80, zoom: 4.2, inset: 13 };
+const LENS = { r: 58, zoom: 3.4, inset: 13 }; // klein genug, dass die Nadel bis zur Lupe sichtbar bleibt
 const dialAngle = (kg) => (-240 + (kg / 50) * 300) * Math.PI / 180;
 
 export function drawScale(ctx, { shown, loaded }) {
@@ -439,15 +439,16 @@ function drawDial(ctx, shown, fine) {
   ctx.beginPath();
   ctx.moveTo(tip, 0);
   ctx.lineTo(18, fine ? -0.9 : -3.2);
-  ctx.lineTo(-30, fine ? -2.2 : -4.5);
-  ctx.lineTo(-30, fine ? 2.2 : 4.5);
+  ctx.lineTo(-12, fine ? -1.6 : -3.5);
+  ctx.lineTo(-12, fine ? 1.6 : 3.5);
   ctx.lineTo(18, fine ? 0.9 : 3.2);
   ctx.closePath();
   ctx.fill();
+  // kurzes, rundes Gegengewicht – soll nicht wie eine zweite Spitze aussehen
   ctx.shadowColor = 'transparent';
-  ctx.fillStyle = '#5e120d';
+  ctx.fillStyle = '#3e2a12';
   ctx.beginPath();
-  ctx.arc(-30, 0, 7, 0, Math.PI * 2);
+  ctx.arc(-14, 0, fine ? 3 : 8, 0, Math.PI * 2);
   ctx.fill();
   const cap = ctx.createRadialGradient(-3, -3, 1, 0, 0, 11);
   cap.addColorStop(0, '#fbe6a6');
@@ -628,34 +629,18 @@ function paintHeavyCase(c) {
   c.stroke();
   c.setLineDash([]);
 
-  // Aufkleber: Reiseetiketten, eines halb abgerissen
-  sticker(c, front.x + 210, front.y + 78, -0.12, (k) => {
-    k.fillStyle = '#e7c66a';
+  // Aufkleber: dasselbe Etikett wie am untersten Koffer im Stapel (ESSEN)
+  sticker(c, front.x + front.w / 2, front.y + 82, -0.06, (k) => {
+    k.fillStyle = '#e09a7a';
     k.beginPath();
-    k.ellipse(0, 0, 38, 22, 0, 0, Math.PI * 2);
+    k.ellipse(0, 0, 40, 20, 0, 0, Math.PI * 2);
     k.fill();
-    k.strokeStyle = '#7a2a18';
-    k.lineWidth = 2;
+    k.strokeStyle = '#3a2412';
+    k.lineWidth = 1.5;
     k.beginPath();
-    k.ellipse(0, 0, 33, 18, 0, 0, Math.PI * 2);
+    k.ellipse(0, 0, 35, 16, 0, 0, Math.PI * 2);
     k.stroke();
-    text(k, 'WIEN', 0, 2, { font: `bold 13px ${SERIF}`, color: '#7a2a18', align: 'center' });
-    text(k, 'HOTEL ZUR POST', 0, 12, { font: `5.5px ${PRINT}`, color: '#7a2a18', align: 'center' });
-  });
-  sticker(c, front.x + 120, front.y + 84, 0.08, (k) => {
-    k.fillStyle = '#9fc0d8';
-    k.beginPath();
-    k.moveTo(-34, -18);
-    k.lineTo(30, -18);
-    k.lineTo(34, -6);
-    k.lineTo(26, 0);
-    k.lineTo(31, 10);
-    k.lineTo(22, 18);
-    k.lineTo(-34, 18);
-    k.closePath();
-    k.fill();
-    text(k, 'CHUR', -4, 0, { font: `bold 12px ${SERIF}`, color: '#1e3550', align: 'center' });
-    text(k, 'Alpenbahn', -4, 11, { font: `italic 7px ${SERIF}`, color: '#1e3550', align: 'center' });
+    text(k, 'ESSEN', 0, 5, { font: `bold 14px ${PRINT}`, color: '#3a2412', align: 'center' });
   });
 
   // zwei Lederriemen mit Schnallen, über den Deckel bis nach vorne
@@ -858,7 +843,7 @@ export function drawPage1(ctx) {
     lines: [
       'Wenn du das liest, bist du wieder eingeschlafen. Ich bin du – nur ein paar Runden früher.',
       'Seite 2 und 3 habe ich im untersten Koffer des Stapels versteckt. Da sucht keiner.',
-      'Vorsicht: Die kleinen Koffer sind zerbrechlich (Glas!). NIE einen größeren auf einen kleineren stellen. Platz ist nur auf den zwei Kreidefeldern. Und lass die vier anderen ordentlich auf EINEM Feld stehen – der Schaffner zählt jede Runde nach.',
+      'Vorsicht: Die kleinen Koffer sind zerbrechlich (Glas!). NIE einen größeren auf einen kleineren stellen. Abstellen kannst du sie nur auf den zwei Kreidefeldern – oder wieder auf dem Stapel. Und lass die vier anderen ordentlich auf EINEM Feld stehen – der Schaffner zählt jede Runde nach.',
       'Die Tür nach vorne will Zahlen: Wieg den untersten Koffer. Sein Gewicht ist der Code – ohne Komma.',
     ],
   });

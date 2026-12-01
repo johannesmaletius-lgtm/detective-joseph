@@ -196,7 +196,7 @@ async function readPage1(story) {
   story.flags.pageRead = true;
   await story.say('Meine Schrift. „Ich bin du – nur ein paar Runden früher.“');
   await story.say('Also: den untersten Koffer aus dem Stapel holen, ohne einen großen auf einen kleinen zu stellen. Und ihn wiegen.');
-  story.note('Aktenseite 1: Seiten 2 und 3 liegen im untersten Koffer des Stapels. Nie einen größeren Koffer auf einen kleineren stellen, nur die zwei Kreidefelder sind frei – und die vier anderen Koffer müssen am Ende ordentlich auf EINEM Feld stehen. Türcode = Gewicht des untersten Koffers, ohne Komma.');
+  story.note('Aktenseite 1: Seiten 2 und 3 liegen im untersten Koffer des Stapels. Nie einen größeren Koffer auf einen kleineren stellen, abstellen nur auf den zwei Kreidefeldern oder wieder auf dem Stapel – und die vier anderen Koffer müssen am Ende ordentlich auf EINEM Feld stehen. Türcode = Gewicht des untersten Koffers, ohne Komma.');
 }
 
 // ============================================================================================
@@ -214,12 +214,6 @@ function bottomFree(piles) {
 // Die vier kleineren Koffer stehen zusammen auf einem Kreidefeld
 function stackedAway(piles) {
   return piles[1].length === 4 || piles[2].length === 4;
-}
-
-// Genau die Hälfte des richtigen Wegs: der zweitgrößte Koffer allein auf einem Feld, die drei kleinen
-// geordnet auf dem anderen – da soll Joseph nicht „Durcheinander“ rufen.
-function halfway(piles) {
-  return [1, 2].some((i) => piles[i].length === 1 && piles[i][0] === 4 && piles[3 - i].join() === '3,2,1');
 }
 
 async function restack(story) {
@@ -245,6 +239,13 @@ async function restack(story) {
       const i = Number(spot.id.slice(4));
       if (!s.held) {
         if (!s.piles[i].length) return;
+        // Den untersten Koffer selbst braucht man nie umzustellen. Wer ihn greift, obwohl die vier anderen
+        // noch nicht zusammen auf einem Feld stehen, bekommt den Hinweis aus der Akte.
+        if (s.piles[i].at(-1) === 5) {
+          story.sound('wrong');
+          await story.say('Der unterste ist frei … aber so ein Durcheinander? Die Akte sagt: die vier anderen ordentlich auf EIN Feld.');
+          return;
+        }
         s.held = { from: i, size: s.piles[i].pop(), at: performance.now() };
         story.sound('pickup');
         return;
@@ -277,14 +278,9 @@ async function restack(story) {
     story.sound('thud');
     f.moves = s.moves;
     // Liegt auf dem untersten Koffer nichts mehr – und stehen die vier anderen ordentlich auf einem Feld?
-    if (bottomFree(s.piles)) {
-      if (stackedAway(s.piles)) {
-        await story.wait(0.4);
-        view.close(true);
-      } else if (!f.messNoted && !halfway(s.piles)) {
-        f.messNoted = true;
-        await story.say('Der unterste ist frei … aber so ein Durcheinander? Die Akte sagt: die vier anderen ordentlich auf EIN Feld.');
-      }
+    if (bottomFree(s.piles) && stackedAway(s.piles)) {
+      await story.wait(0.4);
+      view.close(true);
     }
   }
   // Koffer, der noch in der Hand war, zurücklegen
