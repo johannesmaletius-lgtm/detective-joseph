@@ -836,31 +836,118 @@ export function drawWatch(ctx, { hours, minutes, open, code }) {
     text(ctx, 'Tür', LID.x, LID.y + 20, { font: `italic 22px ${SERIF}`, color: '#6b4a15', align: 'center' });
     text(ctx, code.split('').join(' '), LID.x, LID.y + 70, { font: `bold 34px ${SERIF}`, color: '#5a3a0d', align: 'center' });
   }
-  // Zeiger
-  const hourAngle = (((hours % 12) + minutes / 60) / 12) * Math.PI * 2 - Math.PI / 2;
-  const minuteAngle = (minutes / 60) * Math.PI * 2 - Math.PI / 2;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 9;
-  line(ctx, x, y, x + Math.cos(hourAngle) * r * 0.5, y + Math.sin(hourAngle) * r * 0.5);
-  ctx.lineWidth = 5;
-  line(ctx, x, y, x + Math.cos(minuteAngle) * r * 0.78, y + Math.sin(minuteAngle) * r * 0.78);
-  ctx.fillStyle = INK;
+  // Zeiger (gebläuter Stahl, Breguet-Form) – erst der lange Minutenzeiger, darüber der Stundenzeiger
+  const hourAngle = (((hours % 12) + minutes / 60) / 12) * Math.PI * 2;
+  const minuteAngle = (minutes / 60) * Math.PI * 2;
+  watchHand(ctx, x, y, minuteAngle, r * 0.8, 3.2, 0);
+  watchHand(ctx, x, y, hourAngle, r * 0.52, 5, r * 0.36);
+  const cap = ctx.createRadialGradient(x - 3, y - 3, 1, x, y, 11);
+  cap.addColorStop(0, '#f8e7b0');
+  cap.addColorStop(0.6, '#b98a36');
+  cap.addColorStop(1, '#5a3a10');
+  ctx.fillStyle = cap;
   ctx.beginPath();
   ctx.arc(x, y, 10, 0, Math.PI * 2);
   ctx.fill();
-  // Stellräder
+  ctx.fillStyle = '#1c2236';
+  ctx.beginPath();
+  ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+  if (open) return; // aufgesprungen: nichts mehr zu stellen
+  // Stellräder: gerändelte Messingkronen auf grünem Samt
   for (const spot of WATCH_SPOTS) {
-    ctx.fillStyle = '#b58a35';
-    ctx.beginPath();
-    ctx.arc(spot.cx, spot.cy, spot.r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#7a5418';
-    ctx.lineWidth = 4;
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2;
-      line(ctx, spot.cx + Math.cos(a) * (spot.r - 10), spot.cy + Math.sin(a) * (spot.r - 10), spot.cx + Math.cos(a) * spot.r, spot.cy + Math.sin(a) * spot.r);
-    }
-    text(ctx, spot.id === 'hours' ? 'Stunde' : 'Minute', spot.cx, spot.cy + 8, { font: `bold 18px ${PRINT}`, color: '#3b2608', align: 'center' });
+    ctx.drawImage(cached('w6-crown', 160, 160, paintCrown), spot.cx - 80, spot.cy - 80);
+    const label = spot.id === 'hours' ? 'Stunde' : 'Minute';
+    brassPlate(ctx, spot.cx - 46, spot.cy + spot.r + 10, 92, 24);
+    text(ctx, label, spot.cx, spot.cy + spot.r + 27, { font: `bold 14px ${SERIF}`, color: '#3a2508', align: 'center' });
   }
-  text(ctx, 'Klick: Rad weiterdrehen', 900, 560, { font: `15px ${PRINT}`, color: '#e9d8b0', align: 'center' });
+  text(ctx, 'Klick aufs Rad: weiterdrehen', 900, 640, { font: `italic 16px ${SERIF}`, color: '#e9d8b0', align: 'center' });
+}
+
+// Ein Uhrzeiger: schlanker Stiel, bei Stundenzeiger mit hohlem Apfel kurz vor der Spitze
+function watchHand(ctx, x, y, angle, length, width, apple) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.shadowColor = 'rgba(40, 20, 0, 0.45)';
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetX = 2;
+  ctx.shadowOffsetY = 3;
+  const steel = ctx.createLinearGradient(-width, 0, width, 0);
+  steel.addColorStop(0, '#0e1430');
+  steel.addColorStop(0.5, '#3a4a86');
+  steel.addColorStop(1, '#0e1430');
+  ctx.fillStyle = steel;
+  ctx.beginPath();
+  ctx.moveTo(-width, 18);
+  ctx.lineTo(-width * 0.55, -length + 8);
+  ctx.lineTo(0, -length);
+  ctx.lineTo(width * 0.55, -length + 8);
+  ctx.lineTo(width, 18);
+  ctx.closePath();
+  ctx.fill();
+  if (apple) {
+    ctx.beginPath();
+    ctx.arc(0, -apple, width * 2.6, 0, Math.PI * 2);
+    ctx.arc(0, -apple, width * 1.5, 0, Math.PI * 2, true);
+    ctx.fill('evenodd');
+  }
+  ctx.restore();
+}
+
+// Gerändelte Krone, einmal gemalt (160 × 160, Mitte 80/80, Radius 56)
+function paintCrown(c) {
+  const cx = 80, cy = 80, r = 56;
+  c.fillStyle = 'rgba(0, 0, 0, 0.45)';
+  c.beginPath();
+  c.ellipse(cx + 5, cy + 8, r + 2, r, 0, 0, Math.PI * 2);
+  c.fill();
+  // Rändelung
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 2;
+    const light = 0.5 + 0.5 * Math.cos(a + 2.3);
+    c.fillStyle = `rgb(${110 + light * 120}, ${78 + light * 100}, ${24 + light * 60})`;
+    c.beginPath();
+    c.moveTo(cx + Math.cos(a - 0.05) * (r - 8), cy + Math.sin(a - 0.05) * (r - 8));
+    c.lineTo(cx + Math.cos(a - 0.04) * r, cy + Math.sin(a - 0.04) * r);
+    c.lineTo(cx + Math.cos(a + 0.04) * r, cy + Math.sin(a + 0.04) * r);
+    c.lineTo(cx + Math.cos(a + 0.05) * (r - 8), cy + Math.sin(a + 0.05) * (r - 8));
+    c.fill();
+  }
+  // Deckfläche
+  const face = c.createRadialGradient(cx - 16, cy - 18, 4, cx, cy, r - 6);
+  face.addColorStop(0, '#fbe9b4');
+  face.addColorStop(0.45, '#d5a74e');
+  face.addColorStop(1, '#7a5418');
+  c.fillStyle = face;
+  c.beginPath();
+  c.arc(cx, cy, r - 9, 0, Math.PI * 2);
+  c.fill();
+  // eingedrehte Kreise
+  c.strokeStyle = 'rgba(90, 60, 15, 0.35)';
+  c.lineWidth = 1;
+  for (let k = 10; k < r - 10; k += 5) {
+    c.beginPath();
+    c.arc(cx, cy, k, 0, Math.PI * 2);
+    c.stroke();
+  }
+  // Pfeil zum Drehen
+  c.strokeStyle = 'rgba(60, 36, 8, 0.85)';
+  c.lineWidth = 3;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.arc(cx, cy, 22, -2.4, 0.5);
+  c.stroke();
+  const ea = 0.5;
+  const ex = cx + Math.cos(ea) * 22, ey = cy + Math.sin(ea) * 22;
+  c.fillStyle = 'rgba(60, 36, 8, 0.85)';
+  c.beginPath();
+  c.moveTo(ex + 7, ey - 4);
+  c.lineTo(ex - 6, ey - 4);
+  c.lineTo(ex + 1, ey + 8);
+  c.fill();
+  c.fillStyle = 'rgba(255, 248, 220, 0.6)';
+  c.beginPath();
+  c.ellipse(cx - 18, cy - 22, 12, 6, -0.6, 0, Math.PI * 2);
+  c.fill();
 }

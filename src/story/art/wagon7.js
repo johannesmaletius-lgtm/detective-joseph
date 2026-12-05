@@ -1,6 +1,6 @@
 import { drawSymbol } from '../../ui/symbols.js';
 import {
-  HAND, INK, PRINT, SERIF, cachedLayer, contactShadow, drawPicture, fineGrain, glow, line, plank, sheet, smudge, text, vignette,
+  HAND, INK, PRINT, SERIF, cachedLayer, contactShadow, drawPicture, fineGrain, glow, line, paper, plank, sheet, smudge, text, vignette,
 } from './common.js';
 
 // Gezeichnetes für Wagen 7 (Barwagen): Flaschenregal mit Gläsern, Bierdeckel, Zeitung.
@@ -387,29 +387,81 @@ function drawTally(ctx, x, y, count, color = INK, width = 4) {
 }
 
 // ---------------------------------------------------------------- Zeitung
+// Gefaltete Zeitung, einmal gemalt: Zeitungskopf mit Zierlinien, Datumsleiste, zwei Spalten, Pressefoto
 export function drawPaper(ctx) {
-  sheet(ctx, 300, 50, 680, 620, {
-    color: '#ece6d6',
-    shade: '#d6ccb3',
+  ctx.drawImage(cachedLayer('w7-paper', paintNewspaper), 0, 0, 1280, 720);
+}
+
+function paintNewspaper(ctx) {
+  paper(ctx, 300, 46, 680, 628, {
+    tone: [236, 228, 208],
+    seed: 47,
+    angle: -0.012,
+    folds: { h: [0.5], v: [] },
     inner: (c) => {
-      text(c, 'RINGBAHN-KURIER', 340, 64, { font: `bold 46px ${SERIF}`, align: 'center' });
+      const W = 680;
+      // Zeitungskopf
       c.strokeStyle = INK;
+      c.lineWidth = 1;
+      line(c, 26, 22, W - 26, 22);
+      text(c, 'Unabhängiges Blatt für alle Fahrgäste', 34, 38, { font: `italic 12px ${SERIF}`, color: 'rgba(43,33,24,0.75)' });
+      text(c, 'Preis: 10 Pf', W - 34, 38, { font: `italic 12px ${SERIF}`, color: 'rgba(43,33,24,0.75)', align: 'right' });
+      text(c, 'Ringbahn-Kurier', W / 2, 92, { font: `bold 54px "Old English Text MT", "UnifrakturMaguntia", ${SERIF}`, align: 'center' });
+      // kleine Lok-Vignetten neben dem Titel
+      for (const vx of [58, W - 58]) {
+        c.save();
+        c.translate(vx, 74);
+        c.fillStyle = INK;
+        c.fillRect(-18, -4, 30, 12);
+        c.fillRect(-14, -12, 10, 8);
+        c.fillRect(6, -10, 6, 6);
+        for (const wx of [-12, -2, 8]) {
+          c.beginPath();
+          c.arc(wx, 10, 4, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.restore();
+      }
       c.lineWidth = 3;
-      line(c, 30, 84, 650, 84);
-      text(c, 'Ausgabe Runde 108', 340, 110, { font: `italic 18px ${SERIF}`, align: 'center' });
-      text(c, 'Wieder ein Fahrgast fort', 340, 168, { font: `bold 34px ${SERIF}`, align: 'center' });
+      line(c, 26, 108, W - 26, 108);
+      c.lineWidth = 1;
+      line(c, 26, 113, W - 26, 113);
+      text(c, 'Nr. 24', 34, 130, { font: `12px ${SERIF}` });
+      text(c, 'Ausgabe Runde 108', W / 2, 131, { font: `italic 18px ${SERIF}`, align: 'center' });
+      text(c, '24. Dezember', W - 34, 130, { font: `12px ${SERIF}`, align: 'right' });
+      line(c, 26, 140, W - 26, 140);
+      // Schlagzeile
+      text(c, 'Wieder ein Fahrgast fort', W / 2, 186, { font: `bold 38px ${SERIF}`, align: 'center' });
+      c.lineWidth = 0.8;
+      line(c, W / 2 - 120, 200, W / 2 + 120, 200);
+      // Spalten
       const lines = [
         'Auch in dieser Runde wird ein Fahrgast den Tunnel',
         'nicht verlassen. Der Schaffner bittet um Ruhe:',
         '„Wer gerufen wird, möge ohne Gepäck kommen.“',
-        '',
-        'Barwagen: Musikbox defekt – nimmt nur noch Münzen.',
-        'Speisewagen: Weihnachtsmenü wie jede Runde.',
       ];
-      lines.forEach((value, i) => text(c, value, 40, 230 + i * 34, { font: `20px ${SERIF}` }));
-      newsPhoto(c, 40, 450, 270, 140);
-      text(c, 'Wetter auf der Strecke:', 470, 500, { font: `italic 18px ${SERIF}`, align: 'center', color: 'rgba(43,33,24,0.8)' });
-      text(c, 'Schnee, wie jede Runde.', 470, 530, { font: `italic 18px ${SERIF}`, align: 'center', color: 'rgba(43,33,24,0.8)' });
+      lines.forEach((value, i) => text(c, value, 40, 236 + i * 30, { font: `20px ${SERIF}` }));
+      line(c, 26, 330, W - 26, 330);
+      text(c, 'Kurz gemeldet', 40, 356, { font: `bold 15px ${SERIF}` });
+      text(c, 'Barwagen: Musikbox defekt – nimmt nur noch Münzen.', 40, 386, { font: `19px ${SERIF}` });
+      text(c, 'Speisewagen: Weihnachtsmenü wie jede Runde.', 40, 414, { font: `19px ${SERIF}` });
+      line(c, 26, 432, W - 26, 432);
+      // Pressefoto mit Bildunterschrift
+      newsPhoto(c, 40, 448, 300, 150);
+      text(c, 'Zug 24 vor dem Tunnel. Archivbild.', 40, 614, { font: `italic 11px ${SERIF}`, color: 'rgba(43,33,24,0.75)' });
+      // rechte Spalte: Wetter und kleine Anzeigen
+      c.lineWidth = 0.8;
+      line(c, 360, 446, 360, 612);
+      text(c, 'Wetter auf der Strecke:', 500, 476, { font: `italic 18px ${SERIF}`, align: 'center', color: 'rgba(43,33,24,0.85)' });
+      text(c, 'Schnee, wie jede Runde.', 500, 504, { font: `italic 18px ${SERIF}`, align: 'center', color: 'rgba(43,33,24,0.85)' });
+      c.strokeStyle = 'rgba(43,33,24,0.7)';
+      c.strokeRect(384, 528, 232, 78);
+      text(c, 'ANZEIGE', 500, 546, { font: `bold 11px ${PRINT}`, align: 'center', color: 'rgba(43,33,24,0.7)' });
+      text(c, 'Fundbüro im Zug', 500, 570, { font: `bold 17px ${SERIF}`, align: 'center' });
+      text(c, 'Nur gegen Fundschein.', 500, 592, { font: `italic 14px ${SERIF}`, align: 'center' });
+      // Druck: leicht ungleichmäßige Schwärze
+      c.fillStyle = 'rgba(236, 228, 208, 0.12)';
+      for (let i = 0; i < 40; i++) c.fillRect(30 + ((i * 97) % 620), 140 + ((i * 53) % 470), 60, 2);
     },
   });
 }
@@ -473,6 +525,21 @@ function newsPhoto(c, x, y, w, h) {
   c.ellipse(x + 112, y + h - 82, 16, 9, 0, 0, Math.PI * 2);
   c.ellipse(x + 98, y + h - 96, 12, 7, 0, 0, Math.PI * 2);
   c.fill();
+  // Tannen im Schnee
+  c.fillStyle = '#3a3631';
+  for (const [tx, ty, ts] of [[x + 10, y + h - 24, 18], [x + 26, y + h - 22, 24], [x + 76, y + h - 26, 16], [x + w - 20, y + h - 24, 20]]) {
+    c.beginPath();
+    c.moveTo(tx, ty - ts * 2);
+    c.lineTo(tx + ts * 0.55, ty);
+    c.lineTo(tx - ts * 0.55, ty);
+    c.fill();
+  }
+  // Steinbogen ums Portal
+  c.strokeStyle = '#8a857b';
+  c.lineWidth = 4;
+  c.beginPath();
+  c.arc(x + 222, y + 82, 30, Math.PI, 0);
+  c.stroke();
   // Druckraster: feine Punkte, wie in einer alten Zeitung
   c.fillStyle = 'rgba(30, 28, 24, 0.12)';
   for (let py = y + 2; py < y + h; py += 4) for (let px = x + ((py / 4) % 2) * 2; px < x + w; px += 4) c.fillRect(px, py, 1, 1);

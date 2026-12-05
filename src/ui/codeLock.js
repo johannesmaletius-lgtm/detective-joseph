@@ -1,6 +1,7 @@
 import { View } from '../puzzles/view.js';
 import { roundedRect } from './text.js';
 import { drawSymbol } from './symbols.js';
+import { cached, grain, seeded } from '../story/art/common.js';
 
 // Nahansicht eines Zahlenschlosses mit drehbaren Rädchen.
 //
@@ -186,43 +187,20 @@ export class CodeLock extends View {
     else if (this.housing === 'canister') drawCanister(ctx, this.body, Math.min(1, this.unlocked));
     else {
       if (this.housing === 'hasp') drawHasp(ctx, top);
-      // Bügel
-      ctx.lineCap = 'butt';
-      const steel = ctx.createLinearGradient(CENTER.x - 100, 0, CENTER.x + 100, 0);
-      steel.addColorStop(0, '#6f777f');
-      steel.addColorStop(0.45, '#d8dee3');
-      steel.addColorStop(1, '#5d646b');
-      ctx.strokeStyle = '#120a05';
-      ctx.lineWidth = 42;
-      shackle(ctx, top, lift);
-      ctx.strokeStyle = steel;
-      ctx.lineWidth = 32;
-      shackle(ctx, top, lift);
+      drawShackle(ctx, top, lift, this.style === STYLES.brass);
       if (this.housing === 'hasp') drawHaspLoop(ctx, top, lift);
-
-      // Körper
-      const metal = ctx.createLinearGradient(0, top, 0, top + height);
-      metal.addColorStop(0, this.style.top);
-      metal.addColorStop(1, this.style.bottom);
+      drawPadlockBody(ctx, this.body, this.style === STYLES.brass);
+      // Fenster für die Rädchen: eingelassene Vertiefung
+      const windowW = this.body.wheelsWidth + 28;
+      const wy = this.wheelCenter(0).y;
       ctx.save();
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
-      ctx.shadowBlur = 30;
-      ctx.shadowOffsetY = 12;
-      roundedRect(ctx, CENTER.x - width / 2, top, width, height, 34);
-      ctx.fillStyle = metal;
+      roundedRect(ctx, CENTER.x - windowW / 2, wy - WHEEL.height / 2 - 16, windowW, WHEEL.height + 32, 12);
+      ctx.fillStyle = 'rgba(10, 8, 6, 0.55)';
       ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
       ctx.restore();
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = '#120a05';
-      ctx.stroke();
-      // Lichtkante oben und Nieten in den Ecken
-      roundedRect(ctx, CENTER.x - width / 2 + 9, top + 9, width - 18, height - 18, 26);
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-      ctx.stroke();
-      for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-        rivet(ctx, CENTER.x + dx * (width / 2 - 24), top + height / 2 + dy * (height / 2 - 24));
-      }
     }
 
     // Rädchen mit Pfeilen, darüber die eingravierten Zeichen
@@ -257,9 +235,19 @@ export class CodeLock extends View {
       if (count > 10) ctx.font = 'bold 48px "Trebuchet MS", sans-serif';
       for (const offset of [-1, 0, 1]) {
         const sign = this.alphabet[(wheel.value + offset + count) % count]; // oben das vorige, unten das nächste Zeichen
-        ctx.fillStyle = offset === 0 ? '#1d140c' : 'rgba(29, 20, 12, 0.45)';
+        ctx.fillStyle = offset === 0 ? '#1d140c' : 'rgba(29, 20, 12, 0.3)';
         ctx.fillText(sign, x, y + (offset + wheel.roll) * 62);
       }
+      // Walze: oben und unten dreht sie sich ins Dunkle weg
+      const drum = ctx.createLinearGradient(0, y - WHEEL.height / 2, 0, y + WHEEL.height / 2);
+      drum.addColorStop(0, 'rgba(18, 12, 8, 0.85)');
+      drum.addColorStop(0.24, 'rgba(18, 12, 8, 0)');
+      drum.addColorStop(0.76, 'rgba(18, 12, 8, 0)');
+      drum.addColorStop(1, 'rgba(18, 12, 8, 0.85)');
+      ctx.fillStyle = drum;
+      ctx.fillRect(x - WHEEL.width / 2, y - WHEEL.height / 2, WHEEL.width, WHEEL.height);
+      ctx.fillStyle = 'rgba(255, 240, 200, 0.12)';
+      ctx.fillRect(x - WHEEL.width / 2 + 6, y - WHEEL.height / 2 + 4, 6, WHEEL.height - 8);
       ctx.restore();
       arrow(ctx, x, y - WHEEL.height / 2 - 30, -1);
       arrow(ctx, x, y + WHEEL.height / 2 + 30, 1);
@@ -275,6 +263,145 @@ export class CodeLock extends View {
       ctx.restore();
     }
     this.drawHelp(ctx);
+  }
+}
+
+// ---------------------------------------------------------------- Vorhängeschloss (Stahl oder Messing)
+
+// Runder Bügel aus Stahl: dunkler Umriss, Rundung mit Glanzlicht, Schatten auf dem Körper
+function drawShackle(ctx, top, lift, brass) {
+  ctx.save();
+  ctx.lineCap = 'butt';
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.lineWidth = 40;
+  ctx.save();
+  ctx.translate(8, 10);
+  shackle(ctx, top, lift);
+  ctx.restore();
+  ctx.strokeStyle = '#120a05';
+  ctx.lineWidth = 40;
+  shackle(ctx, top, lift);
+  const layers = brass
+    ? [[34, '#6e4a18'], [28, '#a87a32'], [20, '#d6a955'], [10, '#f1d38e'], [4, '#fff3cf']]
+    : [[34, '#231f1b'], [28, '#3e3831'], [20, '#5e554a'], [10, '#8a7d6a'], [4, '#c4b293']];
+  layers.forEach(([width, color], i) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.save();
+    ctx.translate(-i * 1.4, -i * 1.2); // Glanz wandert nach links oben
+    shackle(ctx, top, lift);
+    ctx.restore();
+  });
+  ctx.restore();
+}
+
+// Körper aus geschichteten Platten (wie alte Bahn-Vorhängeschlösser), mit Prägung, Kratzern und etwas Rost
+function drawPadlockBody(ctx, { width, height, top }, brass) {
+  const key = `padlock-${brass ? 'b' : 's'}-${width}-${height}`;
+  const image = cached(key, width + 80, height + 80, (c) => paintPadlockBody(c, width, height, brass));
+  ctx.drawImage(image, CENTER.x - width / 2 - 40, top - 40);
+}
+
+function paintPadlockBody(c, width, height, brass) {
+  const x = 40, y = 40;
+  // Stahl: geschwärztes, altes Eisen mit warmem Lampenschein – kein Chrom
+  const tone = brass ? [[238, 196, 110], [170, 118, 46], [96, 62, 20]] : [[118, 106, 90], [70, 63, 54], [32, 28, 24]];
+  const rgb = ([r, g, b], k = 0) => `rgb(${Math.max(0, r + k)}, ${Math.max(0, g + k)}, ${Math.max(0, b + k)})`;
+  // Schatten
+  c.save();
+  c.shadowColor = 'rgba(0, 0, 0, 0.65)';
+  c.shadowBlur = 30;
+  c.shadowOffsetY = 14;
+  roundedRect(c, x, y, width, height, 22);
+  c.fillStyle = rgb(tone[2]);
+  c.fill();
+  c.restore();
+  // geschichtete Platten
+  c.save();
+  roundedRect(c, x, y, width, height, 22);
+  c.clip();
+  const plates = 7;
+  for (let i = 0; i < plates; i++) {
+    const py = y + (i * height) / plates;
+    const ph = height / plates;
+    const g = c.createLinearGradient(0, py, 0, py + ph);
+    const k = Math.round(14 - i * 4);
+    g.addColorStop(0, rgb(tone[0], k));
+    g.addColorStop(0.55, rgb(tone[1], k));
+    g.addColorStop(1, rgb(tone[2], k + 10));
+    c.fillStyle = g;
+    c.fillRect(x, py, width, ph + 1);
+    c.fillStyle = 'rgba(255, 255, 255, 0.22)';
+    c.fillRect(x, py, width, 1.5);
+    c.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    c.fillRect(x, py + ph - 1.5, width, 1.5);
+  }
+  // seitliche Rundung (dunkle Ränder, heller Streifen links)
+  const side = c.createLinearGradient(x, 0, x + width, 0);
+  side.addColorStop(0, 'rgba(0, 0, 0, 0.45)');
+  side.addColorStop(0.08, 'rgba(255, 255, 255, 0.18)');
+  side.addColorStop(0.2, 'rgba(255, 255, 255, 0)');
+  side.addColorStop(0.85, 'rgba(0, 0, 0, 0)');
+  side.addColorStop(1, 'rgba(0, 0, 0, 0.5)');
+  c.fillStyle = side;
+  c.fillRect(x, y, width, height);
+  // warmer Widerschein der Wagenlampe oben links
+  const lamp = c.createRadialGradient(x + width * 0.28, y + height * 0.12, 4, x + width * 0.28, y + height * 0.12, width * 0.7);
+  lamp.addColorStop(0, brass ? 'rgba(255, 236, 180, 0.25)' : 'rgba(255, 196, 120, 0.3)');
+  lamp.addColorStop(1, 'rgba(255, 196, 120, 0)');
+  c.fillStyle = lamp;
+  c.fillRect(x, y, width, height);
+  // Kratzer und Abrieb
+  const random = seeded(width + height);
+  c.lineWidth = 0.8;
+  for (let i = 0; i < 40; i++) {
+    const sx = x + random() * width, sy = y + random() * height;
+    const len = 6 + random() * 22;
+    const a = random() * 0.6 - 0.3;
+    c.strokeStyle = random() < 0.6 ? 'rgba(255, 255, 255, 0.22)' : 'rgba(0, 0, 0, 0.25)';
+    c.beginPath();
+    c.moveTo(sx, sy);
+    c.lineTo(sx + Math.cos(a) * len, sy + Math.sin(a) * len);
+    c.stroke();
+  }
+  // Rost- bzw. Patinaflecken an den Kanten
+  for (let i = 0; i < 14; i++) {
+    const edge = random() < 0.5;
+    const rx = edge ? x + random() * 26 : x + width - random() * 26;
+    const ry = y + random() * height;
+    const r = 3 + random() * 9;
+    const spot = c.createRadialGradient(rx, ry, 0, rx, ry, r);
+    spot.addColorStop(0, brass ? 'rgba(60, 110, 80, 0.45)' : 'rgba(130, 60, 20, 0.5)');
+    spot.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    c.fillStyle = spot;
+    c.fillRect(rx - r, ry - r, r * 2, r * 2);
+  }
+  grain(c, x, y, width, height, { seed: 17, count: Math.round(width * height * 0.01), alpha: 0.12, size: 1.2 });
+  c.restore();
+  // Umriss und Lichtkante
+  roundedRect(c, x, y, width, height, 22);
+  c.strokeStyle = '#120a05';
+  c.lineWidth = 4;
+  c.stroke();
+  roundedRect(c, x + 6, y + 6, width - 12, height - 12, 17);
+  c.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+  c.lineWidth = 1.5;
+  c.stroke();
+  // vier Nietköpfe
+  for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+    const nx = x + 22 + dx * (width - 44), ny = y + 22 + dy * (height - 44);
+    const g = c.createRadialGradient(nx - 2, ny - 2, 0.5, nx, ny, 7);
+    g.addColorStop(0, brass ? '#fff0c0' : '#ffffff');
+    g.addColorStop(0.5, rgb(tone[1]));
+    g.addColorStop(1, rgb(tone[2], -20));
+    c.fillStyle = 'rgba(0, 0, 0, 0.4)';
+    c.beginPath();
+    c.arc(nx + 1.5, ny + 2, 7, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(nx, ny, 6.5, 0, Math.PI * 2);
+    c.fill();
   }
 }
 
@@ -513,77 +640,172 @@ function screwHead(ctx, x, y) {
 // Vorhängeschloss an einem Stahlschrank: grünes Türblech mit Nieten, Überfalle und Öse
 function drawHasp(ctx, top) {
   ctx.save();
-  const door = ctx.createLinearGradient(0, 0, 0, 720);
-  door.addColorStop(0, '#3e4a3a');
-  door.addColorStop(1, '#232b22');
-  ctx.fillStyle = door;
-  ctx.fillRect(CENTER.x - 380, 0, 760, 720);
-  ctx.strokeStyle = 'rgba(0, 0, 0, 0.6)';
-  ctx.lineWidth = 6;
-  line(ctx, CENTER.x + 40, 0, CENTER.x + 40, 720); // Spalt zwischen Schrank und Tür
-  ctx.strokeStyle = 'rgba(255, 255, 230, 0.12)';
-  ctx.lineWidth = 2;
-  line(ctx, CENTER.x + 44, 0, CENTER.x + 44, 720);
-  for (let y = 40; y < 720; y += 70) {
-    for (const x of [CENTER.x - 350, CENTER.x + 350]) {
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-      ctx.beginPath();
-      ctx.arc(x + 1, y + 2, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#6a7666';
-      ctx.beginPath();
-      ctx.arc(x, y, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  // Abgeriebene Farbe und Rost an der Kante
-  ctx.fillStyle = 'rgba(140, 70, 24, 0.35)';
-  for (let i = 0; i < 12; i++) ctx.fillRect(CENTER.x + 30 + (i % 3) * 4, 80 + i * 50, 4, 18);
-  const fade = ctx.createRadialGradient(CENTER.x, 360, 200, CENTER.x, 360, 560);
-  fade.addColorStop(0, 'rgba(0, 0, 0, 0)');
-  fade.addColorStop(1, 'rgba(0, 0, 0, 0.75)');
-  ctx.fillStyle = fade;
-  ctx.fillRect(CENTER.x - 380, 0, 760, 720);
+  ctx.drawImage(cached('hasp-door', 760, 720, paintCabinetDoor), CENTER.x - 380, 0);
   // Überfalle: Lasche von rechts (an der Tür) über die Öse links (am Schrank)
   const y = top - 150;
   const strap = ctx.createLinearGradient(0, y - 30, 0, y + 30);
   strap.addColorStop(0, '#a8b0b4');
   strap.addColorStop(1, '#4a5054');
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 5;
   ctx.fillStyle = strap;
   ctx.beginPath();
   ctx.roundRect(CENTER.x - 40, y - 28, 300, 56, 10);
   ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.fill();
   ctx.strokeStyle = '#120a05';
   ctx.lineWidth = 3;
   ctx.stroke();
-  // Scharnier der Lasche und Schrauben
-  for (const sx of [CENTER.x + 160, CENTER.x + 220]) {
-    ctx.fillStyle = '#2a2e30';
-    ctx.beginPath();
-    ctx.arc(sx, y, 7, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.fillStyle = '#5a6064';
-  ctx.fillRect(CENTER.x + 120, y - 30, 14, 60);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+  ctx.fillRect(CENTER.x - 34, y - 26, 288, 2);
+  // Scharnier der Lasche (Rolle) und Schrauben
+  const hinge = ctx.createLinearGradient(CENTER.x + 118, 0, CENTER.x + 136, 0);
+  hinge.addColorStop(0, '#3a4044');
+  hinge.addColorStop(0.5, '#c4ccd0');
+  hinge.addColorStop(1, '#3a4044');
+  ctx.fillStyle = hinge;
+  ctx.fillRect(CENTER.x + 118, y - 32, 18, 64);
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.6)';
+  ctx.lineWidth = 1.5;
+  for (const hy of [y - 11, y + 11]) line(ctx, CENTER.x + 118, hy, CENTER.x + 136, hy);
+  for (const sx of [CENTER.x + 175, CENTER.x + 230]) screwHeadSteel(ctx, sx, y);
   // Ösenblech am Schrank
-  ctx.fillStyle = '#5a6064';
+  const plate = ctx.createLinearGradient(0, y - 40, 0, y + 40);
+  plate.addColorStop(0, '#9aa2a6');
+  plate.addColorStop(1, '#41474b');
+  ctx.fillStyle = plate;
   ctx.beginPath();
   ctx.roundRect(CENTER.x - 130, y - 40, 80, 80, 8);
   ctx.fill();
   ctx.strokeStyle = '#120a05';
   ctx.stroke();
-  for (const [sx, sy] of [[-115, -25], [-65, -25], [-115, 25], [-65, 25]]) {
-    ctx.fillStyle = '#2a2e30';
-    ctx.beginPath();
-    ctx.arc(CENTER.x + sx, y + sy, 4, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  for (const [sx, sy] of [[-115, -25], [-65, -25], [-115, 25], [-65, 25]]) screwHeadSteel(ctx, CENTER.x + sx, y + sy, 5);
   // Schlitz in der Lasche, durch den die Öse kommt
   ctx.fillStyle = '#0a0c0c';
   ctx.beginPath();
   ctx.roundRect(CENTER.x - 22, y - 14, 44, 28, 8);
   ctx.fill();
   ctx.restore();
+}
+
+// Schlitzschraube aus Stahl
+function screwHeadSteel(ctx, x, y, r = 7) {
+  const g = ctx.createRadialGradient(x - r * 0.4, y - r * 0.4, 0.5, x, y, r);
+  g.addColorStop(0, '#f2f5f6');
+  g.addColorStop(0.5, '#8a9296');
+  g.addColorStop(1, '#2c3134');
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.beginPath();
+  ctx.arc(x + 1, y + 1.5, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(20, 24, 26, 0.9)';
+  ctx.lineWidth = Math.max(1.2, r * 0.3);
+  line(ctx, x - r * 0.7, y + r * 0.35, x + r * 0.7, y - r * 0.35);
+}
+
+// Grün lackierte Blechtür eines Bahn-Schranks: Kassette, Sicke, Nietreihen, abgeplatzter Lack, Roststreifen
+function paintCabinetDoor(c) {
+  const W = 760, H = 720;
+  const base = c.createLinearGradient(0, 0, 0, H);
+  base.addColorStop(0, '#4d5c47');
+  base.addColorStop(0.5, '#3a4736');
+  base.addColorStop(1, '#262f24');
+  c.fillStyle = base;
+  c.fillRect(0, 0, W, H);
+  // Pinselstriche im Lack
+  const random = seeded(91);
+  for (let i = 0; i < 260; i++) {
+    const px = random() * W, py = random() * H;
+    c.strokeStyle = random() < 0.5 ? 'rgba(255, 255, 230, 0.04)' : 'rgba(0, 0, 0, 0.06)';
+    c.lineWidth = 2 + random() * 4;
+    c.beginPath();
+    c.moveTo(px, py);
+    c.lineTo(px + 30 + random() * 60, py + (random() - 0.5) * 4);
+    c.stroke();
+  }
+  // Spalt zwischen Schrankrahmen (links) und Tür (rechts)
+  const gx = 420;
+  c.fillStyle = 'rgba(0, 0, 0, 0.75)';
+  c.fillRect(gx - 3, 0, 6, H);
+  c.fillStyle = 'rgba(255, 255, 230, 0.14)';
+  c.fillRect(gx + 3, 0, 2, H);
+  // Kassetten (eingeprägte Felder) auf Rahmen und Tür
+  for (const [px, pw] of [[40, gx - 80], [gx + 40, W - gx - 80]]) {
+    c.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+    c.lineWidth = 3;
+    c.strokeRect(px, 50, pw, H - 100);
+    c.strokeStyle = 'rgba(255, 255, 230, 0.12)';
+    c.lineWidth = 2;
+    c.strokeRect(px + 3, 53, pw, H - 100);
+  }
+  // Nietreihen links und rechts
+  for (let y = 26; y < H; y += 54) {
+    for (const x of [16, W - 16]) {
+      const g = c.createRadialGradient(x - 2, y - 2, 0.5, x, y, 6);
+      g.addColorStop(0, '#b9c4b2');
+      g.addColorStop(0.6, '#5d6a57');
+      g.addColorStop(1, '#1f271d');
+      c.fillStyle = 'rgba(0, 0, 0, 0.5)';
+      c.beginPath();
+      c.arc(x + 1.5, y + 2, 6, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = g;
+      c.beginPath();
+      c.arc(x, y, 6, 0, Math.PI * 2);
+      c.fill();
+    }
+  }
+  // abgeplatzter Lack (helles Grundierungsgrau mit dunklem Rand) und Rostläufer
+  for (let i = 0; i < 18; i++) {
+    const px = 30 + random() * (W - 60), py = 20 + random() * (H - 40);
+    const r = 3 + random() * 10;
+    c.fillStyle = 'rgba(20, 16, 10, 0.4)';
+    c.beginPath();
+    c.ellipse(px + 1, py + 1, r, r * 0.6, random() * 3, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = random() < 0.5 ? 'rgba(150, 140, 120, 0.55)' : 'rgba(120, 62, 22, 0.6)';
+    c.beginPath();
+    c.ellipse(px, py, r, r * 0.6, random() * 3, 0, Math.PI * 2);
+    c.fill();
+  }
+  for (let i = 0; i < 9; i++) {
+    const px = gx - 30 + random() * 60, py = random() * H;
+    const run = c.createLinearGradient(0, py, 0, py + 60);
+    run.addColorStop(0, 'rgba(140, 70, 24, 0.5)');
+    run.addColorStop(1, 'rgba(140, 70, 24, 0)');
+    c.fillStyle = run;
+    c.fillRect(px, py, 3 + random() * 3, 60);
+  }
+  grain(c, 0, 0, W, H, { seed: 23, count: 9000, alpha: 0.1, size: 1.3 });
+  // Licht von oben (Deckenlampe), Ränder dunkel
+  const light = c.createRadialGradient(W / 2, 260, 40, W / 2, 360, 470);
+  light.addColorStop(0, 'rgba(255, 220, 150, 0.14)');
+  light.addColorStop(0.45, 'rgba(0, 0, 0, 0.1)');
+  light.addColorStop(1, 'rgba(0, 0, 0, 0.82)');
+  c.fillStyle = light;
+  c.fillRect(0, 0, W, H);
+  // kleines Emailleschild auf der Tür
+  c.save();
+  c.translate(gx + 170, 560);
+  c.fillStyle = 'rgba(0, 0, 0, 0.4)';
+  c.fillRect(-58, -18, 120, 40);
+  c.fillStyle = '#e8e0c8';
+  c.fillRect(-60, -20, 120, 40);
+  c.strokeStyle = '#7a1e14';
+  c.lineWidth = 2;
+  c.strokeRect(-55, -15, 110, 30);
+  c.font = 'bold 12px Georgia, serif';
+  c.textAlign = 'center';
+  c.fillStyle = '#7a1e14';
+  c.fillText('NUR FÜR', 0, -2);
+  c.fillText('BAHNPERSONAL', 0, 12);
+  c.restore();
 }
 
 // Die Öse (über dem Bügel gezeichnet, damit der Bügel hindurchgeht)

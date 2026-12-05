@@ -459,7 +459,7 @@ function paintTapeShelf(ctx, taken) {
     ctx.fill();
     ctx.fillStyle = '#f1e5c6';
     ctx.fillRect(lx + 6, ly + 3, 128, 12);
-    text(ctx, row ? 'Runden C –' : 'Runden I – XCIX', 640, ly + 13, { font: `bold 10px ${TYPEWRITER}`, align: 'center' });
+    text(ctx, row ? 'Runden C – CX' : 'Runden I – XCIX', 640, ly + 13, { font: `bold 10px ${TYPEWRITER}`, align: 'center' });
     screw(ctx, lx + 3, ly + 9, 2.2);
     screw(ctx, lx + 137, ly + 9, 2.2);
   });

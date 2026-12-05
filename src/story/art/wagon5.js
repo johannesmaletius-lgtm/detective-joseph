@@ -1,5 +1,7 @@
 import { loadImage } from '../../core/assets.js';
-import { HAND, INK, PRINT, SERIF, cachedLayer, drawPicture, fineGrain, glow, line, roundedRect, sheet, text } from './common.js';
+import {
+  HAND, INK, PRINT, SERIF, brassPlate, cachedLayer, contactShadow, drawPicture, fineGrain, glow, line, roundedRect, seeded, sheet, text,
+} from './common.js';
 
 // Gezeichnetes für Wagen 5 (Schlafwagen): Fahrgastbuch, Abteil 4 als Suchbild, das Foto.
 
@@ -243,129 +245,437 @@ export const COMPARTMENT_SPOTS = [
 
 export function drawCompartment(ctx, found) {
   if (compartment) ctx.drawImage(compartment, 0, 0, 1280, 721);
-  // Dinge, die es nur im Spiel gibt (nicht im gemalten Bild)
-  // Brille auf dem Bücherstapel
-  ctx.save();
-  ctx.strokeStyle = '#2a2420';
-  ctx.lineWidth = 3;
-  for (const x of [388, 420]) {
-    ctx.beginPath();
-    ctx.ellipse(x, 372, 13, 11, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.fillStyle = 'rgba(200, 230, 255, 0.35)';
-    ctx.fill();
-  }
-  line(ctx, 401, 370, 407, 370);
-  line(ctx, 375, 370, 362, 364);
-  line(ctx, 433, 370, 446, 364);
-  // Fahrschein, der aus der Zeitung schaut
-  ctx.translate(480, 432);
-  ctx.rotate(-0.25);
-  ctx.fillStyle = '#efe0b4';
-  ctx.fillRect(-38, -14, 76, 28);
-  ctx.fillStyle = '#9b2b1e';
-  ctx.fillRect(-38, -14, 76, 7);
-  ctx.strokeStyle = 'rgba(43, 33, 24, 0.5)';
-  ctx.lineWidth = 1.5;
-  line(ctx, -30, 2, 30, 2);
-  line(ctx, -30, 8, 18, 8);
-  ctx.restore();
-  // Messingknopf auf dem Boden
-  ctx.save();
-  ctx.fillStyle = '#c99a3a';
-  ctx.beginPath();
-  ctx.arc(680, 666, 9, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#7a5418';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  glow(ctx, 677, 662, 10, '255, 240, 190', 0.5);
-  ctx.restore();
-  // feuchte Fußspuren (Socken), vom Bett bis unters Fenster
-  ctx.save();
-  ctx.fillStyle = 'rgba(30, 22, 18, 0.5)';
-  const steps = [[790, 700, -0.1], [840, 690, -0.3], [880, 668, -0.7], [898, 640, -1.1], [912, 612, -1.3], [922, 584, -1.4]];
-  for (const [x, y, a] of steps) {
-    ctx.beginPath();
-    ctx.ellipse(x, y, 17, 8, a, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(200, 220, 255, 0.12)'; // nass glänzend
-    ctx.beginPath();
-    ctx.ellipse(x - 3, y - 3, 7, 3, a, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(30, 22, 18, 0.5)';
-  }
-  ctx.restore();
-  drawOpenWindow(ctx);
-  // Gefundenes markieren
+  // Dinge, die es nur im Spiel gibt (nicht im gemalten Bild) – einmal gemalt, dann wiederverwendet
+  ctx.drawImage(cachedLayer('w5-clues', paintClues), 0, 0, 1280, 720);
+  // Gefundenes markieren: warmer, weicher Kreideschein statt harter Ringe
   for (const spot of COMPARTMENT_SPOTS) {
     if (!found.includes(spot.id)) continue;
+    const cx = spot.x + spot.w / 2, cy = spot.y + spot.h / 2;
+    const rx = spot.w / 2 + 2, ry = Math.min(spot.h / 2 + 2, 718 - 34 - cy);
     ctx.save();
-    ctx.strokeStyle = 'rgba(140, 255, 160, 0.8)';
-    ctx.lineWidth = 3;
+    ctx.shadowColor = 'rgba(255, 214, 120, 0.9)';
+    ctx.shadowBlur = 10;
+    ctx.strokeStyle = 'rgba(255, 226, 150, 0.85)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([10, 6]);
     ctx.beginPath();
-    ctx.ellipse(spot.x + spot.w / 2, spot.y + spot.h / 2, spot.w / 2 + 6, spot.h / 2 + 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    // kleiner Haken oben rechts am Ring
+    ctx.save();
+    ctx.strokeStyle = '#ffe3a0';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    const hx = cx + rx * 0.72, hy = cy - ry * 0.72;
+    ctx.beginPath();
+    ctx.moveTo(hx - 6, hy);
+    ctx.lineTo(hx - 1, hy + 5);
+    ctx.lineTo(hx + 8, hy - 6);
     ctx.stroke();
     ctx.restore();
   }
-  // Zähler
+  // Zähler: kleines Messingschild
   const count = COMPARTMENT_SPOTS.filter((spot) => spot.clue && found.includes(spot.id)).length;
-  ctx.fillStyle = 'rgba(12, 7, 4, 0.75)';
-  ctx.fillRect(20, 18, 250, 42);
-  text(ctx, `Spuren: ${count} von ${COMPARTMENT_SPOTS.filter((spot) => spot.clue).length}`, 145, 46, { font: `bold 20px ${PRINT}`, color: '#f6e7c1', align: 'center' });
+  brassPlate(ctx, 22, 18, 236, 40);
+  text(ctx, `Spuren: ${count} von ${COMPARTMENT_SPOTS.filter((spot) => spot.clue).length}`, 140, 45, { font: `bold 19px ${SERIF}`, color: '#3a2508', align: 'center' });
 }
 
-// Das Fenster steht einen Spalt offen (oben ein schwarzer Spalt, die Scheibe ein Stück heruntergeschoben),
-// der Riegel oben am Rahmen ist nach außen verbogen.
-function drawOpenWindow(ctx) {
-  ctx.save();
-  // Spalt oben: Nachtluft
-  ctx.fillStyle = '#000000';
-  ctx.beginPath();
-  ctx.roundRect(650, 161, 270, 22, [14, 14, 0, 0]);
-  ctx.fill();
-  // die Scheibe darunter spiegelt etwas (damit man sieht: hier ist Glas, oben nicht)
-  ctx.fillStyle = 'rgba(190, 210, 240, 0.13)';
-  ctx.beginPath();
-  ctx.roundRect(650, 183, 270, 116, [0, 0, 14, 14]);
-  ctx.fill();
-  // Oberkante der heruntergeschobenen Scheibe
-  ctx.fillStyle = '#8a6a32';
-  ctx.fillRect(650, 182, 270, 7);
-  ctx.fillStyle = 'rgba(255, 230, 170, 0.6)';
-  ctx.fillRect(650, 182, 270, 2);
-  // kalter Luftzug
-  ctx.strokeStyle = 'rgba(210, 230, 255, 0.35)';
-  ctx.lineWidth = 2;
-  for (const [x, y] of [[700, 192], [770, 198], [850, 190]]) {
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.bezierCurveTo(x + 10, y + 10, x - 10, y + 20, x + 4, y + 32);
-    ctx.stroke();
+function paintClues(c) {
+  paintGlasses(c);
+  paintFootprints(c);
+  paintTicket(c);
+  paintButton(c);
+  paintOpenWindow(c);
+}
+
+// Runde Nickelbrille auf dem Bücherstapel
+function paintGlasses(c) {
+  c.save();
+  contactShadow(c, 404, 381, 40, 6, 0.4);
+  for (const x of [388, 420]) {
+    const lens = c.createRadialGradient(x - 4, 367, 1, x, 372, 13);
+    lens.addColorStop(0, 'rgba(255, 250, 230, 0.55)');
+    lens.addColorStop(0.5, 'rgba(190, 215, 235, 0.22)');
+    lens.addColorStop(1, 'rgba(120, 150, 170, 0.35)');
+    c.fillStyle = lens;
+    c.beginPath();
+    c.ellipse(x, 372, 13, 11, 0, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = '#3b2f22';
+    c.lineWidth = 3.2;
+    c.stroke();
+    c.strokeStyle = 'rgba(230, 210, 170, 0.7)';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.ellipse(x, 372, 12, 10, 0, Math.PI * 1.1, Math.PI * 1.5);
+    c.stroke();
   }
-  // verbogener Riegel: Halter am Rahmen, Riegel nach außen (in den Spalt) geknickt
-  ctx.fillStyle = '#b8862e';
-  ctx.strokeStyle = '#5e3f12';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.roundRect(770, 144, 30, 16, 3);
-  ctx.fill();
-  ctx.stroke();
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = '#3a2508';
-  ctx.lineWidth = 9;
-  ctx.beginPath();
-  ctx.moveTo(785, 154);
-  ctx.lineTo(791, 170);
-  ctx.lineTo(806, 162);
-  ctx.lineTo(822, 174);
-  ctx.stroke();
-  ctx.strokeStyle = '#e8b850';
-  ctx.lineWidth = 5;
-  ctx.stroke();
-  glow(ctx, 812, 168, 10, '255, 240, 190', 0.5);
-  ctx.restore();
+  c.strokeStyle = '#3b2f22';
+  c.lineWidth = 2.5;
+  c.beginPath();
+  c.moveTo(401, 370);
+  c.quadraticCurveTo(404, 366, 407, 370);
+  c.stroke();
+  // Bügel nach hinten
+  c.lineWidth = 2.2;
+  line(c, 375, 369, 360, 362);
+  line(c, 433, 369, 448, 362);
+  c.restore();
+}
+
+// Feuchte Sockenabdrücke vom Bett bis unters Fenster: dunkler Rand, nasser Glanz, Ferse und Ballen
+function paintFootprints(c) {
+  const steps = [[790, 700, -0.1, 1], [842, 688, -0.3, -1], [880, 666, -0.7, 1], [900, 638, -1.05, -1], [914, 610, -1.25, 1], [924, 584, -1.4, -1]];
+  for (const [x, y, a, side] of steps) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(a);
+    c.translate(0, side * 4);
+    const wet = c.createRadialGradient(0, 0, 2, 0, 0, 20);
+    wet.addColorStop(0, 'rgba(24, 14, 8, 0.55)');
+    wet.addColorStop(0.7, 'rgba(30, 18, 10, 0.42)');
+    wet.addColorStop(1, 'rgba(30, 18, 10, 0)');
+    c.fillStyle = wet;
+    // Ballen und Ferse als eine weiche Sohle
+    c.beginPath();
+    c.ellipse(5, 0, 11, 8.5, 0, 0, Math.PI * 2);
+    c.ellipse(-11, 0, 7, 6.5, 0, 0, Math.PI * 2);
+    c.fill();
+    c.fillStyle = 'rgba(26, 16, 9, 0.35)';
+    c.beginPath();
+    c.ellipse(-3, 0, 9, 5.5, 0, 0, Math.PI * 2);
+    c.fill();
+    // nasser Rand und Glanz
+    c.strokeStyle = 'rgba(15, 8, 4, 0.35)';
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.ellipse(5, 0, 11, 8.5, 0, -1.2, 1.2);
+    c.stroke();
+    c.fillStyle = 'rgba(210, 225, 245, 0.22)';
+    c.beginPath();
+    c.ellipse(6, -3, 5, 2, -0.2, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+  // ein paar Tropfen dazwischen
+  c.fillStyle = 'rgba(25, 15, 8, 0.45)';
+  for (const [x, y, r] of [[815, 694, 2], [862, 677, 1.6], [892, 652, 2.2], [907, 624, 1.5], [930, 570, 1.8]]) {
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.fill();
+  }
+}
+
+// Fahrschein mit rotem Kopf, Perforation und Lochung, halb in der Zeitung
+function paintTicket(c) {
+  c.save();
+  c.translate(480, 432);
+  c.rotate(-0.25);
+  c.shadowColor = 'rgba(0, 0, 0, 0.45)';
+  c.shadowBlur = 5;
+  c.shadowOffsetY = 2;
+  const card = c.createLinearGradient(0, -15, 0, 15);
+  card.addColorStop(0, '#f3e4bb');
+  card.addColorStop(1, '#d9c38e');
+  c.fillStyle = card;
+  roundedRect(c, -40, -15, 80, 30, 2);
+  c.fill();
+  c.shadowColor = 'transparent';
+  c.fillStyle = '#9b2b1e';
+  c.fillRect(-40, -15, 80, 8);
+  text(c, 'RINGBAHN', -16, -9, { font: `bold 6px ${PRINT}`, color: '#f3e4bb', align: 'center' });
+  text(c, 'Runde 108', -2, 6, { font: `bold 9px ${SERIF}`, color: '#3a2a1a', align: 'center' });
+  // Stempel und Lochung
+  c.strokeStyle = 'rgba(120, 40, 120, 0.6)';
+  c.lineWidth = 1.2;
+  c.beginPath();
+  c.arc(26, -1, 6, 0, Math.PI * 2);
+  c.stroke();
+  c.fillStyle = '#2a1e14';
+  c.beginPath();
+  c.arc(-33, 9, 2.2, 0, Math.PI * 2);
+  c.fill();
+  // Perforation rechts
+  c.fillStyle = 'rgba(60, 40, 20, 0.5)';
+  for (let y = -12; y <= 12; y += 4) c.fillRect(33, y, 1.5, 1.5);
+  // Zeitung, die vorn drüberliegt (eine Kante)
+  c.restore();
+  c.save();
+  c.translate(480, 432);
+  c.rotate(-0.25);
+  c.fillStyle = 'rgba(40, 30, 20, 0.18)';
+  c.fillRect(-40, 12, 80, 4);
+  c.restore();
+}
+
+// Messingknopf einer Schaffneruniform mit Flügelrad
+function paintButton(c) {
+  contactShadow(c, 683, 674, 14, 5, 0.55);
+  const g = c.createRadialGradient(676, 660, 1, 680, 665, 11);
+  g.addColorStop(0, '#fff0c0');
+  g.addColorStop(0.35, '#e0b45a');
+  g.addColorStop(0.8, '#9a6e24');
+  g.addColorStop(1, '#5e3f12');
+  c.fillStyle = g;
+  c.beginPath();
+  c.arc(680, 665, 10, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = 'rgba(70, 45, 10, 0.9)';
+  c.lineWidth = 1.2;
+  c.stroke();
+  // Flügelrad
+  c.strokeStyle = 'rgba(90, 58, 14, 0.85)';
+  c.lineWidth = 1.3;
+  c.beginPath();
+  c.arc(680, 665, 3.2, 0, Math.PI * 2);
+  c.stroke();
+  for (const side of [-1, 1]) {
+    c.beginPath();
+    c.moveTo(680 + side * 3, 664);
+    c.quadraticCurveTo(680 + side * 7, 660, 680 + side * 8.5, 662);
+    c.moveTo(680 + side * 3, 666);
+    c.quadraticCurveTo(680 + side * 7, 664, 680 + side * 8, 666);
+    c.stroke();
+  }
+  c.fillStyle = 'rgba(255, 250, 220, 0.85)';
+  c.beginPath();
+  c.ellipse(676, 660, 2.4, 1.4, -0.6, 0, Math.PI * 2);
+  c.fill();
+}
+
+// Das Fenster steht einen Spalt offen: draußen Mondnacht über verschneitem Wald, die Scheibe ist ein Stück
+// heruntergeschoben (Glas mit Spiegelung und Eisblumen), oben ein Spalt ohne Glas, durch den Schnee
+// hereinweht. Der Riegel oben am Rahmen ist nach außen verbogen, mit frischen Kratzern.
+const WIN = { x: 646, y: 162, w: 276, h: 140 };
+const GAP = 26;
+function paintOpenWindow(c) {
+  const { x, y, w, h } = WIN;
+  c.save();
+  c.beginPath();
+  c.roundRect(x, y, w, h, 16);
+  c.clip();
+  // Himmel
+  const sky = c.createLinearGradient(0, y, 0, y + h);
+  sky.addColorStop(0, '#0b1230');
+  sky.addColorStop(0.6, '#1f2f5c');
+  sky.addColorStop(1, '#3a4d7c');
+  c.fillStyle = sky;
+  c.fillRect(x, y, w, h);
+  glow(c, x + w * 0.8, y + 56, 70, '210, 225, 255', 0.35);
+  // Mond
+  c.fillStyle = '#f2f0dc';
+  c.beginPath();
+  c.arc(x + w * 0.8, y + 56, 11, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = 'rgba(180, 180, 160, 0.35)';
+  c.beginPath();
+  c.arc(x + w * 0.8 - 3, y + 53, 3, 0, Math.PI * 2);
+  c.arc(x + w * 0.8 + 4, y + 59, 2, 0, Math.PI * 2);
+  c.fill();
+  // Sterne
+  const random = seeded(55);
+  for (let i = 0; i < 45; i++) {
+    c.fillStyle = `rgba(255, 255, 240, ${0.3 + random() * 0.6})`;
+    c.fillRect(x + random() * w, y + random() * h * 0.55, 1.3, 1.3);
+  }
+  // ferne Hügel und Tannen
+  c.fillStyle = '#2b3b62';
+  c.beginPath();
+  c.moveTo(x, y + 98);
+  c.quadraticCurveTo(x + 70, y + 80, x + 140, y + 94);
+  c.quadraticCurveTo(x + 210, y + 84, x + w, y + 92);
+  c.lineTo(x + w, y + h);
+  c.lineTo(x, y + h);
+  c.fill();
+  const tree = (tx, ty, s, color) => {
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(tx, ty - s * 2.6);
+    for (let k = 0; k < 3; k++) {
+      const yy = ty - s * 2.6 + (k + 1) * s * 0.85;
+      c.lineTo(tx + s * (0.45 + k * 0.25), yy);
+      c.lineTo(tx + s * 0.2, yy - s * 0.15);
+    }
+    c.lineTo(tx + s * 0.1, ty);
+    c.lineTo(tx - s * 0.1, ty);
+    for (let k = 2; k >= 0; k--) {
+      const yy = ty - s * 2.6 + (k + 1) * s * 0.85;
+      c.lineTo(tx - s * 0.2, yy - s * 0.15);
+      c.lineTo(tx - s * (0.45 + k * 0.25), yy);
+    }
+    c.closePath();
+    c.fill();
+    c.fillStyle = 'rgba(225, 235, 255, 0.55)';
+    c.fillRect(tx - s * 0.3, ty - s * 1.9, s * 0.35, 1.5);
+  };
+  for (let i = 0; i < 16; i++) tree(x + 8 + i * 18 + random() * 8, y + 100 + random() * 6, 9 + random() * 6, '#14203d');
+  for (let i = 0; i < 7; i++) tree(x + 14 + i * 42 + random() * 10, y + 116 + random() * 5, 14 + random() * 6, '#0d1529');
+  // Schnee im Vordergrund mit Mondlicht
+  const snow = c.createLinearGradient(0, y + 112, 0, y + h);
+  snow.addColorStop(0, '#c9d6f0');
+  snow.addColorStop(1, '#8fa2cc');
+  c.fillStyle = snow;
+  c.beginPath();
+  c.moveTo(x, y + 120);
+  c.quadraticCurveTo(x + 90, y + 108, x + 170, y + 120);
+  c.quadraticCurveTo(x + 230, y + 112, x + w, y + 118);
+  c.lineTo(x + w, y + h);
+  c.lineTo(x, y + h);
+  c.fill();
+  // ---- heruntergeschobene Scheibe: alles unterhalb des Spalts liegt hinter Glas
+  const gy = y + GAP;
+  c.fillStyle = 'rgba(120, 150, 190, 0.16)';
+  c.fillRect(x, gy, w, h - GAP);
+  // Spiegelung (zwei schräge Lichtbahnen)
+  c.globalCompositeOperation = 'screen';
+  for (const [sx, sw] of [[x + 40, 26], [x + 92, 10]]) {
+    const r = c.createLinearGradient(sx, gy, sx + sw + 40, y + h);
+    r.addColorStop(0, 'rgba(255, 230, 190, 0)');
+    r.addColorStop(0.5, 'rgba(255, 230, 190, 0.16)');
+    r.addColorStop(1, 'rgba(255, 230, 190, 0)');
+    c.fillStyle = r;
+    c.beginPath();
+    c.moveTo(sx, gy);
+    c.lineTo(sx + sw, gy);
+    c.lineTo(sx + sw + 50, y + h);
+    c.lineTo(sx + 50, y + h);
+    c.fill();
+  }
+  c.globalCompositeOperation = 'source-over';
+  // Eisblumen in den unteren Ecken
+  const frost = (fx, fy, dir) => {
+    const f = c.createRadialGradient(fx, fy, 2, fx, fy, 46);
+    f.addColorStop(0, 'rgba(235, 245, 255, 0.55)');
+    f.addColorStop(1, 'rgba(235, 245, 255, 0)');
+    c.fillStyle = f;
+    c.fillRect(fx - 50, fy - 50, 100, 100);
+    c.strokeStyle = 'rgba(245, 250, 255, 0.5)';
+    c.lineWidth = 0.8;
+    const rr = seeded(fx);
+    for (let i = 0; i < 9; i++) {
+      const a = -Math.PI / 2 + dir * (rr() * 1.4);
+      const len = 14 + rr() * 26;
+      const ex = fx + Math.cos(a) * len * dir, ey = fy + Math.sin(a) * len;
+      line(c, fx, fy, ex, ey);
+      line(c, (fx + ex) / 2, (fy + ey) / 2, (fx + ex) / 2 + 5 * dir, (fy + ey) / 2 - 4);
+    }
+  };
+  frost(x + 4, y + h - 2, 1);
+  frost(x + w - 4, y + h - 2, -1);
+  // Oberkante der Scheibe: Holzleiste mit Messingbeschlag und Schatten nach unten
+  c.fillStyle = 'rgba(0, 0, 0, 0.35)';
+  c.fillRect(x, gy + 8, w, 5);
+  const rail = c.createLinearGradient(0, gy - 1, 0, gy + 9);
+  rail.addColorStop(0, '#e6bf6a');
+  rail.addColorStop(0.4, '#a87a2c');
+  rail.addColorStop(1, '#5a3c12');
+  c.fillStyle = rail;
+  c.fillRect(x, gy - 1, w, 10);
+  c.fillStyle = 'rgba(255, 245, 210, 0.7)';
+  c.fillRect(x, gy - 1, w, 1.5);
+  for (const gx of [x + 60, x + w - 60]) {
+    c.fillStyle = '#4a3110';
+    c.fillRect(gx - 9, gy + 1, 18, 6);
+    c.fillStyle = '#d8b062';
+    c.fillRect(gx - 8, gy + 1, 16, 2);
+  }
+  // Schneeflocken, die durch den Spalt hereinwehen
+  for (let i = 0; i < 22; i++) {
+    const fx = x + 20 + random() * (w - 40);
+    const fy = y + 4 + random() * 60;
+    const r = 0.8 + random() * 1.6;
+    c.fillStyle = `rgba(255, 255, 255, ${0.55 + random() * 0.4})`;
+    c.beginPath();
+    c.arc(fx, fy, r, 0, Math.PI * 2);
+    c.fill();
+  }
+  // kalter Luftzug: zarte Schleier
+  c.strokeStyle = 'rgba(220, 235, 255, 0.22)';
+  c.lineWidth = 3;
+  c.lineCap = 'round';
+  for (const [ax, ay] of [[x + 60, y + 34], [x + 140, y + 40], [x + 210, y + 32]]) {
+    c.beginPath();
+    c.moveTo(ax, ay);
+    c.bezierCurveTo(ax + 18, ay + 14, ax - 14, ay + 26, ax + 6, ay + 44);
+    c.stroke();
+  }
+  c.restore();
+
+  // Riegel oben am Rahmen: Schließblech am Rahmen, Riegel nach außen verbogen, frische Kratzer
+  c.save();
+  const bx = 785, by = 152;
+  // Kratzer im Lack des Rahmens (hell, frisch)
+  c.strokeStyle = 'rgba(255, 225, 170, 0.75)';
+  c.lineWidth = 1.2;
+  for (const [a, b, cc, d] of [[760, 146, 778, 156], [764, 150, 776, 158], [806, 148, 822, 160], [810, 145, 826, 154]]) line(c, a, b, cc, d);
+  // Schließblech
+  const plate = c.createLinearGradient(0, by - 10, 0, by + 10);
+  plate.addColorStop(0, '#efcd80');
+  plate.addColorStop(1, '#8c6322');
+  c.shadowColor = 'rgba(0, 0, 0, 0.5)';
+  c.shadowBlur = 4;
+  c.shadowOffsetY = 2;
+  c.fillStyle = plate;
+  roundedRect(c, bx - 20, by - 9, 40, 16, 3);
+  c.fill();
+  c.shadowColor = 'transparent';
+  c.strokeStyle = '#4e3410';
+  c.lineWidth = 1.2;
+  c.stroke();
+  rivetDot(c, bx - 14, by - 1);
+  rivetDot(c, bx + 14, by - 1);
+  // verbogener Riegel: dicker Messingstab, der nach außen (zum Spalt hin) abknickt
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  const path = () => {
+    c.beginPath();
+    c.moveTo(bx - 4, by);
+    c.lineTo(bx + 2, by + 9);
+    c.quadraticCurveTo(bx + 6, by + 16, bx + 16, by + 14);
+    c.lineTo(bx + 30, by + 22);
+  };
+  c.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+  c.lineWidth = 9;
+  c.save();
+  c.translate(2, 3);
+  path();
+  c.stroke();
+  c.restore();
+  c.strokeStyle = '#5e3f12';
+  c.lineWidth = 8;
+  path();
+  c.stroke();
+  c.strokeStyle = '#c99a3a';
+  c.lineWidth = 5.5;
+  path();
+  c.stroke();
+  c.strokeStyle = 'rgba(255, 240, 200, 0.85)';
+  c.lineWidth = 1.6;
+  c.save();
+  c.translate(-1, -1.5);
+  path();
+  c.stroke();
+  c.restore();
+  // Knauf am Ende
+  const knob = c.createRadialGradient(bx + 29, by + 20, 1, bx + 31, by + 22, 6);
+  knob.addColorStop(0, '#fff0c0');
+  knob.addColorStop(1, '#7a5418');
+  c.fillStyle = knob;
+  c.beginPath();
+  c.arc(bx + 31, by + 22, 5.5, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+}
+
+function rivetDot(c, x, y) {
+  const g = c.createRadialGradient(x - 1, y - 1, 0.3, x, y, 2.6);
+  g.addColorStop(0, '#fff2c8');
+  g.addColorStop(1, '#6a4a14');
+  c.fillStyle = g;
+  c.beginPath();
+  c.arc(x, y, 2.6, 0, Math.PI * 2);
+  c.fill();
 }
 
 // ---------------------------------------------------------------- Das Foto (Vorder- und Rückseite)
