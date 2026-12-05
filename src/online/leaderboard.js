@@ -1,5 +1,6 @@
 import { rpc } from './api.js';
 import { formatTime } from './playTime.js';
+import { isBadName } from './nameFilter.js';
 import { COLORS, FONTS, roundedRect } from '../ui/text.js';
 
 // Die Bestenliste in der Wagenübersicht (Knopf „Bestenliste“): alle Spieler, für jeden der 24 Wagen die gewertete Zeit
@@ -34,7 +35,7 @@ export class Leaderboard {
           const times = Object.values(player.times);
           return { ...player, count: times.length, sum: times.reduce((a, b) => a + b, 0) };
         })
-        .filter((player) => player.count > 0 || player.me)
+        .filter((player) => player.me || (player.count > 0 && !isBadName(player.name)))
         .sort((a, b) => b.count - a.count || a.sum - b.sum || a.name.localeCompare(b.name));
       this.best = {};
       for (const player of this.players) {

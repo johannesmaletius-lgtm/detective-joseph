@@ -1,6 +1,7 @@
 import { loadImage } from '../core/assets.js';
 import { COLORS, FONTS, drawPaper, outlinedText, roundedRect, wrapText } from './text.js';
 import { formatTime } from '../online/playTime.js';
+import { isBadName } from '../online/nameFilter.js';
 
 // Alles, was sich über das ganze Bild legt:
 // - Abblenden ins Schwarze und wieder zurück
@@ -241,6 +242,7 @@ function drawEnd(ctx, { title, lines, preview, ranking, age }) {
 const RANKING_WIDTH = 270;
 const RANKING_ROWS = 7;
 function drawRanking(ctx, { total, place, seconds, entries }, age, x, y) {
+  entries = entries.filter((entry) => entry.me || !isBadName(entry.name)); // unanständige Namen ausblenden (nameFilter.js)
   const mine = entries.find((entry) => entry.me);
   let shown = entries.slice(0, RANKING_ROWS);
   const gap = mine && !shown.includes(mine);

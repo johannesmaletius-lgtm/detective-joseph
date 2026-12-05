@@ -1,3 +1,5 @@
+import { isBadName } from './nameFilter.js';
+
 // Das Fenster „Wer spielt?“: Einloggen mit Name + Passwort oder ein neues Konto anlegen.
 // Ein echtes HTML-Formular über dem Spielbild (Tastatur auf dem iPad, Passwort-Manager des Browsers).
 //
@@ -9,6 +11,7 @@ const MESSAGES = {
   name_taken: 'Diesen Namen gibt es schon. Such dir einen anderen aus – oder log dich ein.',
   wrong_login: 'Name oder Passwort stimmt nicht.',
   name_length: 'Der Name braucht 2 bis 20 Zeichen.',
+  name_bad: 'Diesen Namen kann man nicht nehmen. Such dir bitte einen anderen aus.',
   password_length: 'Das Passwort braucht mindestens 4 Zeichen.',
   mismatch: 'Die beiden Passwörter sind nicht gleich.',
   offline: 'Keine Verbindung zum Server. Ist das Internet an?',
@@ -73,6 +76,7 @@ export function showLoginForm(account, { message = '' } = {}) {
       if (name.length < 2) return showError('name_length');
       if (password.length < 4) return showError('password_length');
       if (register && password !== fields.repeat.value) return showError('mismatch');
+      if (register && isBadName(name)) return showError('name_bad');
       busy = true;
       form.classList.add('busy');
       showError('');
