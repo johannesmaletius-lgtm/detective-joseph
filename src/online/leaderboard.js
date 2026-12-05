@@ -14,6 +14,13 @@ const COLUMN_X = 220, COLUMN = 42;
 const TABLE_Y = PANEL.y + 160, ROW = 26;
 const MAX_ROWS = 15;
 
+// Kürzeste glaubhafte Zeit für einen Wagen (Sekunden). Wer deutlich schneller war (Lösung schon gekannt,
+// Testdurchlauf), kommt mit dieser Zeit nicht in Bestenliste und Rangliste. Erwartet: 10–15 Minuten,
+// am Wochenende ~25; einzelne Wagen hier abweichend eintragen, z. B. { 12: 300 }.
+const MIN_SECONDS = 180;
+const MIN_SECONDS_FOR = {};
+export const countsForList = (door, seconds) => seconds >= (MIN_SECONDS_FOR[door] ?? MIN_SECONDS);
+
 export class Leaderboard {
   constructor() {
     this.isOpen = false;
@@ -32,6 +39,8 @@ export class Leaderboard {
       if (!this.isOpen) return;
       this.players = players
         .map((player) => {
+          // zu schnelle Zeiten anderer Spieler fallen weg; die eigenen bleiben sichtbar, zählen aber nicht für Gold
+          if (!player.me) player.times = Object.fromEntries(Object.entries(player.times).filter(([door, seconds]) => countsForList(door, seconds)));
           const times = Object.values(player.times);
           return { ...player, count: times.length, sum: times.reduce((a, b) => a + b, 0) };
         })
@@ -40,6 +49,7 @@ export class Leaderboard {
       this.best = {};
       for (const player of this.players) {
         for (const [door, seconds] of Object.entries(player.times)) {
+          if (!countsForList(door, seconds)) continue;
           this.best[door] = Math.min(this.best[door] ?? Infinity, seconds);
         }
       }

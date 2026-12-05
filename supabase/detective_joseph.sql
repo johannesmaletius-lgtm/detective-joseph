@@ -7,6 +7,9 @@
 --   Alle Zeiten:      select p.name, t.door, t.seconds, t.finished_at from detective_joseph.times t join detective_joseph.players p on p.id = t.player_id order by t.door, t.seconds;
 --   Passwort neu:     update detective_joseph.players set pw_hash = extensions.crypt('neues-passwort', extensions.gen_salt('bf')) where name_key = 'anna';
 --   Spieler löschen:  delete from detective_joseph.players where name_key = 'testname';   (Zeiten und Sitzungen gehen mit)
+--   Spielstand + Zeiten zurücksetzen, Konto bleibt (z. B. Hannes):
+--                     delete from detective_joseph.times where player_id = (select id from detective_joseph.players where name_key = 'hannes');
+--                     update detective_joseph.players set save = '{"done":{}}'::jsonb where name_key = 'hannes';
 
 create schema if not exists detective_joseph;
 revoke all on schema detective_joseph from public, anon, authenticated;

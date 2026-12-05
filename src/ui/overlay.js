@@ -2,6 +2,7 @@ import { loadImage } from '../core/assets.js';
 import { COLORS, FONTS, drawPaper, outlinedText, roundedRect, wrapText } from './text.js';
 import { formatTime } from '../online/playTime.js';
 import { isBadName } from '../online/nameFilter.js';
+import { countsForList } from '../online/leaderboard.js';
 
 // Alles, was sich über das ganze Bild legt:
 // - Abblenden ins Schwarze und wieder zurück
@@ -241,8 +242,14 @@ function drawEnd(ctx, { title, lines, preview, ranking, age }) {
 // ranking = { door, total, place, seconds, entries: [{ name, seconds, place, me }] } (public.dj_finish / dj_ranking)
 const RANKING_WIDTH = 270;
 const RANKING_ROWS = 7;
-function drawRanking(ctx, { total, place, seconds, entries }, age, x, y) {
-  entries = entries.filter((entry) => entry.me || !isBadName(entry.name)); // unanständige Namen ausblenden (nameFilter.js)
+function drawRanking(ctx, { door, total, place, seconds, entries }, age, x, y) {
+  // unanständige Namen (nameFilter.js) und unglaubhaft schnelle Zeiten (leaderboard.js) anderer ausblenden
+  entries = entries.filter((entry) => entry.me || (!isBadName(entry.name) && countsForList(door, entry.seconds)));
+  // Plätze danach neu zählen (gleiche Zeit = gleicher Platz)
+  entries = entries.map((entry, i) => ({ ...entry, place: i && entry.seconds === entries[i - 1].seconds ? null : i + 1 }));
+  entries.forEach((entry, i) => entry.place ??= entries[i - 1].place);
+  total = entries.length;
+  place = entries.find((entry) => entry.me)?.place ?? place;
   const mine = entries.find((entry) => entry.me);
   let shown = entries.slice(0, RANKING_ROWS);
   const gap = mine && !shown.includes(mine);
