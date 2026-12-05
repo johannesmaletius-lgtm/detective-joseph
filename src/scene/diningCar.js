@@ -75,7 +75,7 @@ export const diningCar = {
     { kind: 'dust', x: 585, y: 72, width: 110, height: 150, count: 14 },
   ],
 
-  train: train({ squealEvery: [12, 26] }),
+  train: train({ squealEvery: [12, 26], squealLoud: true }),
   playerStart: { x: 740, y: 640, facing: 'back' }, // rechts neben Bruno, nicht vor ihm
   perspective: perspective(),
 

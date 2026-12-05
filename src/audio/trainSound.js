@@ -3,7 +3,7 @@
 // - tiefes Rumpeln (gefiltertes Rauschen) und leises Rauschen von Fahrtwind und Rädern
 // - "Klack" bei jedem Schienenstoß, mal etwas mehr links, mal rechts (wird von trainMotion.js ausgelöst)
 // - Tunnel: dumpfer Druckstoß beim Hineinfahren, dann lauter und hohl (kurzes Echo)
-// - leises, tiefes Schleifen der Räder in der endlosen Kurve
+// - leises, tiefes Schleifen der Räder in der endlosen Kurve (in Wagen 4 und 5 laut, weil es dort zum Rätsel gehört)
 //
 // Browser erlauben Ton erst nach der ersten Eingabe. Deshalb startet der Ton beim ersten
 // Klick oder Tastendruck. Taste M schaltet ihn stumm. Später lassen sich hier echte
@@ -124,17 +124,21 @@ export class TrainSound {
     whoomp.start(now, Math.random() * 3, 0.8);
   }
 
-  // Räder in der Kurve: leises, tiefes Schleifen (gefiltertes Rauschen, kein heller Ton), das an- und abschwillt
-  squeal(duration = 2) {
+  // Räder in der Kurve: tiefes Schleifen (gefiltertes Rauschen, kein heller Ton), das an- und abschwillt.
+  // loud: in Wagen, in denen das Quietschen zum Rätsel gehört (4 und 5) – deutlich lauter und mit
+  // metallischem Kreischen darüber, damit man es sicher hört.
+  squeal(duration = 2, loud = false) {
     const context = this.context;
     if (!context || context.state !== 'running') return;
     const now = context.currentTime;
+    const peak = loud ? 0.42 : 0.09;
     const level = gain(context, 0);
     level.gain.setValueAtTime(0, now);
-    level.gain.linearRampToValueAtTime(0.09, now + duration * 0.35);
-    level.gain.linearRampToValueAtTime(0.07, now + duration * 0.7);
+    level.gain.linearRampToValueAtTime(peak, now + duration * (loud ? 0.15 : 0.35));
+    level.gain.linearRampToValueAtTime(peak * 0.8, now + duration * 0.75);
     level.gain.linearRampToValueAtTime(0, now + duration);
     level.connect(this.output(0.2));
+    if (loud) this.screech(now, duration);
 
     const grind = context.createBufferSource();
     grind.buffer = this.whiteNoise;
@@ -147,6 +151,36 @@ export class TrainSound {
     grind.loop = true; // das Rauschen ist kürzer als manche Kurve
     grind.start(now, Math.random() * 0.5);
     grind.stop(now + duration);
+  }
+
+  // Metallisches Kreischen der Räder (zwei schmale Rauschbänder, die leicht schwanken) – nur bei squeal(…, true)
+  screech(now, duration) {
+    const context = this.context;
+    const level = gain(context, 0);
+    level.gain.setValueAtTime(0, now);
+    level.gain.linearRampToValueAtTime(0.5, now + duration * 0.2);
+    level.gain.linearRampToValueAtTime(0.35, now + duration * 0.75);
+    level.gain.linearRampToValueAtTime(0, now + duration);
+    level.connect(this.output(-0.15));
+    for (const [frequency, amount] of [[1350, 1], [2050, 0.6]]) {
+      const noise = context.createBufferSource();
+      noise.buffer = this.whiteNoise;
+      noise.loop = true;
+      const band = context.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.setValueAtTime(frequency, now);
+      band.Q.value = 14;
+      // das Kreischen „singt“ ein wenig auf und ab
+      const sway = context.createOscillator();
+      sway.frequency.value = 1.3 + Math.random() * 0.8;
+      const swayDepth = gain(context, frequency * 0.04);
+      sway.connect(swayDepth).connect(band.frequency);
+      noise.connect(band).connect(gain(context, amount * 3)).connect(level);
+      noise.start(now, Math.random() * 1.5);
+      noise.stop(now + duration);
+      sway.start(now);
+      sway.stop(now + duration);
+    }
   }
 
   // Ausgang für ein einzelnes Geräusch: etwas links (−1) bis rechts (1), im Tunnel mit Hall

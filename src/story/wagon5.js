@@ -75,7 +75,17 @@ export const wagon5 = {
       items: { knife: 'Die Schublade ist nicht abgeschlossen. Sie klemmt nur – und sie quietscht bestimmt.' },
     },
 
-    door1: { look: 'Abteil 1. Leer.', use: 'Leer. Das Bett ist frisch bezogen, als hätte nie jemand darin geschlafen.' },
+    door1: {
+      look: 'Abteil 1. Leer. Das Bett ist frisch bezogen – da könnte ich mich kurz hinlegen.',
+      // kurz hinlegen und bis kurz vor den nächsten Tunnel dösen (wie am Fenster, nur bequemer)
+      use: async (story) => {
+        if (!story.flags.bed1Seen) {
+          story.flags.bed1Seen = true;
+          await story.say('Leer. Das Bett ist frisch bezogen, als hätte nie jemand darin geschlafen.');
+        }
+        await waitForTunnel(story, 'Ich lege mich kurz hin, bis der nächste Tunnel kommt. Nur die Augen zumachen …');
+      },
+    },
     door2: { look: 'Abteil 2. Leer.', use: 'Auch leer. Auf dem Kissen liegt ein Pfefferminzbonbon. Für niemanden.' },
     door3: { look: 'Abteil 3 – die Tür steht offen. Da schläft die alte Dame.', use: 'Die Tür steht schon offen. Ich will Ilse nicht stören.' },
 
@@ -341,6 +351,7 @@ async function openCompartment(story) {
     draw: (ctx) => drawCompartment(ctx, f.found),
     spots: COMPARTMENT_SPOTS,
     backdrop: 1,
+    opaque: true, // das Bild deckt alles ab – der Schlafwagen dahinter muss nicht mitgezeichnet werden
     help: 'Spuren suchen: Klicken untersucht  ·  Rechtsklick: zurück',
     onClick: (spot) => inspect(story, spot),
   });
@@ -508,7 +519,7 @@ function currentGoal(story) {
   if (!(f.heard >= 3)) {
     return { id: `ilse${f.heard ?? 0}`, lines: [
       'Ilse murmelt im Schlaf. Ganz still zuhören – nach jedem Tunnel sagt sie ein Stück mehr.',
-      'Ilse zuhören, dann am Fenster auf den Tunnel warten, dann wieder zuhören.',
+      'Ilse zuhören, dann am Fenster oder auf dem Bett in Abteil 1 auf den Tunnel warten, dann wieder zuhören.',
     ] };
   }
   if (!f.keyFound) {

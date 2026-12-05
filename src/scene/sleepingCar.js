@@ -39,7 +39,7 @@ export const sleepingCar = {
     { id: 'window', name: 'Fenster', cursor: 'look', area: [[1129, 108], [1248, 108], [1248, 363], [1129, 363]] },
   ],
 
-  train: train({ squealEvery: [12, 24] }),
+  train: train({ squealEvery: [12, 24], squealLoud: true }),
   playerStart: { x: 700, y: 640, facing: 'back' },
   perspective: perspective(),
 

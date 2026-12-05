@@ -290,7 +290,7 @@ export class Game {
       if (previous) scene.motion.continueFrom(previous);
       scene.motion.onBump = (strength) => this.sound.clack(strength);
       scene.motion.onSqueal = (duration) => {
-        this.sound.squeal(duration);
+        this.sound.squeal(duration, scene.motion.settings?.squealLoud);
         this.story.onSqueal(duration);
       };
       scene.motion.onTunnel = (inside) => {

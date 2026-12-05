@@ -247,6 +247,12 @@ export function drawCompartment(ctx, found) {
   if (compartment) ctx.drawImage(compartment, 0, 0, 1280, 721);
   // Dinge, die es nur im Spiel gibt (nicht im gemalten Bild) – einmal gemalt, dann wiederverwendet
   ctx.drawImage(cachedLayer('w5-clues', paintClues), 0, 0, 1280, 720);
+  // Markierungen und Zähler ändern sich nur, wenn eine Spur dazukommt – deshalb zwischengespeichert
+  // (mit Weichzeichner jedes Bild neu gemalt, ruckelte es auf schwächeren Rechnern)
+  ctx.drawImage(cachedLayer(`w5-found-${found.join(',')}`, (c) => paintFound(c, found)), 0, 0, 1280, 720);
+}
+
+function paintFound(ctx, found) {
   // Gefundenes markieren: warmer, weicher Kreideschein statt harter Ringe
   for (const spot of COMPARTMENT_SPOTS) {
     if (!found.includes(spot.id)) continue;
