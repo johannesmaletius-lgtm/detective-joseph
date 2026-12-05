@@ -440,6 +440,7 @@ async function lookPhoto(story) {
   story.flags.photoSeen = true;
   await story.say('Herr K. und der Schaffner. Seite an Seite, vor einem Weihnachtsbaum.');
   await story.say('Sie kennen sich. Gut sogar. Auf der Rückseite: „K. und ich – Weihnachtsfeier im Speisewagen, an deinem zweiten Abend im Zug. Dein Schaffner.“');
+  await story.say('An seinem zweiten Abend im Zug … Wann ist Herr K. eigentlich eingestiegen?');
   story.note('Im Koffer von Herrn K.: ein Foto von ihm und dem Schaffner, Seite an Seite vor einem Weihnachtsbaum. Rückseite: „K. und ich – Weihnachtsfeier im Speisewagen – an deinem zweiten Abend im Zug. Dein Schaffner.“');
 }
 
@@ -453,6 +454,7 @@ async function tryDoor(story) {
   const opened = await story.codeLock({
     id: 'door5',
     digits: 4,
+    engraving: [['TAG', 0, 1], ['MONAT', 2, 3]], // die Tür will ein Datum
     check: (code) => {
       tries += 1;
       return code === DOOR_CODE;
@@ -461,7 +463,7 @@ async function tryDoor(story) {
   if (!opened) {
     if (tries > 0 && !inTunnel(story)) {
       story.sound('wrong');
-      await story.say(story.flags.photoSeen ? 'Falsch. Vier Ziffern … ein Datum vielleicht? Wann war die Feier?' : 'Falsch. Ich habe noch keine Ahnung, welche Zahl das sein soll.');
+      await story.say(story.flags.photoSeen ? 'Falsch. Tag und Monat … wann genau war die Feier auf dem Foto?' : 'Falsch. Ich habe noch keine Ahnung, welche Zahl das sein soll.');
     }
     return;
   }

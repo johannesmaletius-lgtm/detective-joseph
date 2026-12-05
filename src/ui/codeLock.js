@@ -14,6 +14,7 @@ import { cached, grain, seeded } from '../story/art/common.js';
 //     housing: 'padlock',                           // (optional) 'padlock' (Vorhängeschloss), 'door' (Türschild mit
 //                                                   // Griff – Standard bei id 'door…'), 'hasp' (Vorhängeschloss an der
 //                                                   // Überfalle eines Stahlschranks), 'canister' (Filmdose mit Gurt)
+//     engraving: [['TAG', 0, 1], ['MONAT', 2, 3]],  // (optional) Gravur unter den Rädchen: Text über Rädchen von … bis
 //     check: (code) => code === '5783',
 //   });
 //
@@ -44,8 +45,9 @@ export class CodeLock extends View {
     this.help = 'Pfeile oder Rädchen: Zahl drehen  ·  Bügel: öffnen  ·  Rechtsklick: zurück';
   }
 
-  onOpen({ id = 'lock', digits = 2, check, symbols = null, style = 'brass', alphabet = '0123456789', housing }) {
+  onOpen({ id = 'lock', digits = 2, check, symbols = null, style = 'brass', alphabet = '0123456789', housing, engraving = null }) {
     this.check = check;
+    this.engraving = engraving;
     this.alphabet = alphabet;
     this.housing = housing ?? (id.startsWith('door') ? 'door' : 'padlock');
     const trigger = { door: 'Griff', canister: 'Riegel' }[this.housing] ?? 'Bügel';
@@ -200,6 +202,30 @@ export class CodeLock extends View {
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
       ctx.lineWidth = 1.5;
       ctx.stroke();
+      ctx.restore();
+    }
+
+    // Gravur unter den Rädchen (z. B. TAG | MONAT): Schrift mit einer Klammer über die zugehörigen Rädchen
+    for (const [label, from, to] of this.engraving ?? []) {
+      const left = this.wheelCenter(from).x - WHEEL.width / 2 + 4;
+      const right = this.wheelCenter(to).x + WHEEL.width / 2 - 4;
+      const gy = this.wheelCenter(from).y + WHEEL.height / 2 + 30 + ARROW_RADIUS + 22;
+      ctx.save();
+      ctx.strokeStyle = this.style.engraving;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(left, gy - 8);
+      ctx.lineTo(left, gy);
+      ctx.lineTo(right, gy);
+      ctx.lineTo(right, gy - 8);
+      ctx.stroke();
+      ctx.font = 'bold 20px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = 'rgba(255, 240, 200, 0.35)'; // Lichtkante der Gravur
+      ctx.fillText(label, (left + right) / 2, gy + 9);
+      ctx.fillStyle = this.style.engraving;
+      ctx.fillText(label, (left + right) / 2, gy + 8);
       ctx.restore();
     }
 
