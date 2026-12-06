@@ -2890,7 +2890,7 @@
   "kind": "door"
  },
  {
-  "text": "Abteil 1. Leer.",
+  "text": "Abteil 1. Leer. Das Bett ist frisch bezogen – da könnte ich mich kurz hinlegen.",
   "file": "wagon5.js",
   "kind": "door"
  },
@@ -3735,12 +3735,12 @@
   "kind": "rest"
  },
  {
-  "text": "Nein! Der größere Koffer würde den kleinen zerdrücken. „Glas!“",
+  "text": "Der unterste ist frei … aber so ein Durcheinander? Die Akte sagt: die vier anderen ordentlich auf EIN Feld.",
   "file": "wagon2.js",
   "kind": "rest"
  },
  {
-  "text": "Der unterste ist frei … aber so ein Durcheinander? Die Akte sagt: die vier anderen ordentlich auf EIN Feld.",
+  "text": "Nein! Der größere Koffer würde den kleinen zerdrücken. „Glas!“",
   "file": "wagon2.js",
   "kind": "rest"
  },
@@ -4165,6 +4165,11 @@
   "kind": "rest"
  },
  {
+  "text": "Leer. Das Bett ist frisch bezogen, als hätte nie jemand darin geschlafen.",
+  "file": "wagon5.js",
+  "kind": "rest"
+ },
+ {
   "text": "Unter dem Tischchen ist es stockdunkel.",
   "file": "wagon5.js",
   "kind": "rest"
@@ -4245,7 +4250,12 @@
   "kind": "rest"
  },
  {
-  "text": "Falsch. Vier Ziffern … ein Datum vielleicht? Wann war die Feier?",
+  "text": "An seinem zweiten Abend im Zug … Wann ist Herr K. eigentlich eingestiegen?",
+  "file": "wagon5.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Falsch. Tag und Monat … wann genau war die Feier auf dem Foto?",
   "file": "wagon5.js",
   "kind": "rest"
  },
@@ -4285,7 +4295,7 @@
   "kind": "rest"
  },
  {
-  "text": "Leer. Das Bett ist frisch bezogen, als hätte nie jemand darin geschlafen.",
+  "text": "Ich lege mich kurz hin, bis der nächste Tunnel kommt. Nur die Augen zumachen …",
   "file": "wagon5.js",
   "kind": "rest"
  },
