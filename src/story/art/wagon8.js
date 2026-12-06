@@ -392,13 +392,18 @@ function paintStripGloss(c) {
 
 // Ein Filmbild: step 0 … 7 (Mond von links nach rechts, step 7: Tunnel). Wird je Größe und Bild
 // einmal gezeichnet und dann wiederverwendet.
-export function drawFrameScene(ctx, x, y, w, h, step) {
+// gray: schwarz-weiß (auf der Leinwand) – einmal umgefärbt und gemerkt, nicht in jedem Bild per Filter
+export function drawFrameScene(ctx, x, y, w, h, step, { gray = false } = {}) {
   const W = Math.max(8, Math.round(w)), H = Math.max(8, Math.round(h));
   const image = cached(`w8-frame-${step}-${W}x${H}`, W, H, (c) => {
     c.scale(W / 224, H / 118);
     paintFrameScene(c, step);
   });
-  ctx.drawImage(image, x, y, w, h);
+  const shown = gray ? cached(`w8-frame-${step}-${W}x${H}-gray`, W, H, (c) => {
+    c.filter = 'grayscale(1)';
+    c.drawImage(image, 0, 0);
+  }) : image;
+  ctx.drawImage(shown, x, y, w, h);
 }
 
 // Gezeichnet in 224 × 118: Nacht, Schnee, Laternen, eine Dampflok mit drei Wagen

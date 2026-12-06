@@ -1,6 +1,6 @@
 import {
   HAND, INK, PRINT, RED, SERIF, TYPEWRITER, brassPlate, cachedLayer, drawFilePage, drawPicture, fineGrain, glow, grain, line, plank, rivet,
-  roundedRect, screw, seeded, text, vignette, woodFrame,
+  roundedRect, screw, seeded, text, vignette, woodFrame, filteredPicture,
 } from './common.js';
 
 // Gezeichnetes für Wagen 2 (Gepäckwagen): Kofferanhänger, Kofferstapel mit Kreidefeldern, Gepäckwaage, Aktenseiten.
@@ -93,10 +93,20 @@ export function drawTagBoard(ctx) {
   ctx.drawImage(cachedLayer('w2-tagboard', paintTagBoard), 0, 0, 1280, 720);
 }
 
+// Ein Anhänger ändert sich nie: einmal gemalt (mit Schatten), dann nur noch als Bild verschoben
 export function drawTag(ctx, token, x, y) {
   const { w, h, tag } = token;
+  const pad = 24;
+  const sprite = cachedLayer(`w2-tag-${tag.city}-${tag.time}-${w}x${h}`, (c) => {
+    c.translate(w / 2 + pad, h / 2 + pad);
+    paintTag(c, token);
+  }, w + pad * 2, h + pad * 2);
+  ctx.drawImage(sprite, x - w / 2 - pad, y - h / 2 - pad, w + pad * 2, h + pad * 2);
+}
+
+function paintTag(ctx, token) {
+  const { w, h, tag } = token;
   ctx.save();
-  ctx.translate(x, y);
   // Schnur zur Öse
   ctx.strokeStyle = '#d8cfb4';
   ctx.lineWidth = 1.6;
@@ -190,9 +200,7 @@ export function drawStack(ctx, { piles, held, moves, mouse }) {
   ctx.beginPath();
   ctx.rect(80, 80, 1120, 580);
   ctx.clip();
-  ctx.filter = 'blur(3px) brightness(0.45)';
-  drawPicture(ctx, 'assets/scenes/wagon-02/background.webp', 0, -60, 1280, 720);
-  ctx.filter = 'none';
+  filteredPicture(ctx, 'assets/scenes/wagon-02/background.webp', 'blur(3px) brightness(0.45)', 0, -60, 1280, 720);
   // Dielenboden in Perspektive
   const floorTop = 470;
   const floor = ctx.createLinearGradient(0, floorTop, 0, 660);
@@ -387,6 +395,13 @@ export function drawScale(ctx, { shown, loaded }) {
 
 // Zifferblatt mit Nadel. fine = Ansicht durch die Lupe: Striche alle 0,1 kg, Zahlen an jedem Kilo, feine Nadel.
 function drawDial(ctx, shown, fine) {
+  // Skala ohne Lupe: einmal gemalt (über 100 Striche), dann wiederverwendet
+  if (fine) paintDialFace(ctx, true);
+  else ctx.drawImage(cachedLayer('w2-dial-face', (c) => paintDialFace(c, false)), 0, 0, 1280, 720);
+  drawNeedle(ctx, shown, fine);
+}
+
+function paintDialFace(ctx, fine) {
   const { cx, cy, r } = DIAL;
   ctx.save();
   ctx.lineCap = 'butt';
@@ -426,7 +441,13 @@ function drawDial(ctx, shown, fine) {
     text(ctx, 'RINGBAHN', cx, cy + 86, { font: `bold 10px ${PRINT}`, align: 'center', color: '#5a4630' });
     text(ctx, 'GEPÄCKWAAGE · 50 kg', cx, cy + 99, { font: `8px ${PRINT}`, align: 'center', color: '#5a4630' });
   }
-  // Nadel: schlank, mit Gegengewicht und Messingkappe
+  ctx.restore();
+}
+
+// Nadel: schlank, mit Gegengewicht und Messingkappe
+function drawNeedle(ctx, shown, fine) {
+  const { cx, cy, r } = DIAL;
+  ctx.save();
   const a = dialAngle(shown);
   const tip = r - (fine ? 6 : 14);
   ctx.translate(cx, cy);

@@ -37,6 +37,11 @@ offene Fragen gesammelt in den Morgenbericht schreiben.
   2. **Mit der Lösung** aus `solutions.js` von vorn bis zur Endkarte. Falsche Codes, falsche Reihenfolgen,
      Esc mitten im Rätsel und den Tunnel mit offener Nahansicht ausprobieren.
 - Browser-Konsole mitschneiden (Fehler, 404, fehlende Stimmen-Dateien).
+- **Ruckeln:** vorher `node tools/ruckel-check.mjs N` laufen lassen; nach dem Durchspielen mit der Lösung
+  `await page.evaluate(() => ruckelBericht())` auslesen (Ruckel-Melder, nur mit `?test`). Rote/gelbe Stellen
+  und Stellen mit „ruckelige Bilder“ > 10 nach `docs/ruckeln.md` beheben (meist: Unbewegtes mit `cachedLayer`
+  einmal malen, `opaque: true`), danach erneut messen. Die Bilder/s dieses Rechners (ohne Grafikkarte) sind
+  nur ein Vergleichswert – entscheidend sind die Zähler (Weichzeichner, Filter, Flächen, Lesen).
 - Das gleiche zum Schluss mit iPad-Größe (`devices['iPad (gen 7)']`, Tippen) kurz gegenprüfen:
   passt jeder Text, sind Klickflächen mit dem Finger treffbar?
 

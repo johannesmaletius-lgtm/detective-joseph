@@ -95,6 +95,25 @@ export function picture(src) {
   return PICTURES[src];
 }
 
+// Bild mit Filter (blur, brightness, sepia …): der Filter läuft nur EINMAL, danach wird das fertige Bild
+// wiederverwendet. ctx.filter in jedem Bild ist sehr teuer und lässt Nahansichten ruckeln (docs/ruckeln.md).
+const FILTERED = new Map();
+export function filteredPicture(ctx, src, filter, x, y, w, h) {
+  const image = typeof src === 'string' ? picture(src) : src;
+  if (!(image?.complete && image.naturalWidth)) return;
+  const key = `${image.src}|${filter}|${Math.round(w)}x${Math.round(h)}`;
+  let ready = FILTERED.get(key);
+  if (!ready) {
+    // doppelte Auflösung (scharfe Bildschirme); Weichzeichner-Radien zählen in Pixeln der Fläche, also mit verdoppeln
+    ready = paintCanvas(Math.round(w), Math.round(h), (c) => {
+      c.filter = filter.replace(/blur\(([\d.]+)px\)/g, (_, r) => `blur(${r * 2}px)`);
+      c.drawImage(image, 0, 0, w, h);
+    });
+    FILTERED.set(key, ready);
+  }
+  ctx.drawImage(ready, x, y, w, h);
+}
+
 export function drawPicture(ctx, src, x, y, w, h) {
   const image = picture(src);
   if (image.complete && image.naturalWidth) ctx.drawImage(image, x, y, w, h);

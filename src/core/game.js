@@ -8,6 +8,7 @@ import { Player } from '../player/player.js';
 import { TrainSound } from '../audio/trainSound.js';
 import { SoundEffects } from '../audio/soundEffects.js';
 import { DebugOverlay } from '../debug/debugOverlay.js';
+import { FrameMonitor } from '../debug/frameMonitor.js';
 import { Cursor } from '../ui/cursor.js';
 import { Inventory } from '../ui/inventory.js';
 import { Speech } from '../ui/speech.js';
@@ -84,6 +85,7 @@ export class Game {
     };
     this.idleTime = 0; // Sekunden ohne Eingabe → Joseph gähnt
     this.debug = new DebugOverlay(DEBUG_AT_START);
+    this.frameMonitor = new FrameMonitor(TEST_MODE); // Ruckel-Melder, nur mit ?test (src/debug/frameMonitor.js)
     this.scene = null;
     this.story = null;
     this.lastTime = 0;
@@ -324,10 +326,13 @@ export class Game {
     }
     // Vergangene Zeit seit dem letzten Bild in Sekunden. Höchstens 0,05 s, damit Joseph
     // nach einem Tab-Wechsel nicht plötzlich ein großes Stück weiterspringt.
-    const dt = Math.min((time - this.lastTime) / 1000, 0.05);
+    const interval = time - this.lastTime;
+    const dt = Math.min(interval / 1000, 0.05);
     this.lastTime = time;
     this.update(dt);
+    const drawStart = performance.now();
     this.draw();
+    this.frameMonitor.record(this, interval, performance.now() - drawStart);
     requestAnimationFrame(this.loop);
   };
 
@@ -400,12 +405,11 @@ export class Game {
     }
 
     // 1) Spielwelt – wird mit der Kamera verschoben (nicht nötig, wenn eine Nahansicht sie ganz verdeckt)
-    if (!this.view?.covers) {
-      ctx.save();
-      this.camera.apply(ctx);
-      this.scene.draw(ctx, this.player);
-      this.debug.drawWorld(ctx, this);
-      ctx.restore();
+    //    Hinter einer abgedunkelten Nahansicht genügt ein eingefrorenes Bild des Abteils (spart viel Rechenzeit)
+    if (this.view?.dimsScene || this.overlay.card?.age > 0.4) this.drawFrozenWorld(ctx); // Karten (Foto, Brief …) dunkeln auch ab
+    else if (!this.view?.covers) {
+      this.frozenWorld = null;
+      this.drawWorld(ctx);
     }
 
     // 2) Benutzeroberfläche – bleibt fest auf dem Bildschirm
@@ -421,10 +425,49 @@ export class Game {
     if (this.overlay.fade < 0.5) this.settings.draw(ctx);
     this.cursor.draw(ctx, this.input);
     this.debug.drawScreen(ctx, this);
+    this.frameMonitor.draw(ctx);
   }
 
   // Nahansicht offen und gleich kommt der Tunnel (der sie schließt): das Licht flackert, oben ein Hinweis.
   // Nicht in Wagen 1 (dort ist der erste Tunnel eine Überraschung) und nicht in 23/24 (andere Regeln).
+  drawWorld(ctx) {
+    ctx.save();
+    this.camera.apply(ctx);
+    this.scene.draw(ctx, this.player);
+    this.debug.drawWorld(ctx, this);
+    ctx.restore();
+  }
+
+  // Das Abteil hinter einer abgedunkelten Nahansicht: einmal gemalt, dann wiederverwendet. Neu gemalt wird
+  // nur ab und zu (jede Sekunde) und sofort, wenn das Licht wechselt (Tunnel) – unter dem Schleier merkt
+  // man davon nichts.
+  drawFrozenWorld(ctx) {
+    const { canvas } = this.screen;
+    const now = performance.now();
+    const dark = this.scene.darkLevel ?? 0;
+    let frozen = this.frozenWorld;
+    if (!frozen || frozen.canvas.width !== canvas.width || frozen.canvas.height !== canvas.height) {
+      const copy = document.createElement('canvas');
+      copy.width = canvas.width;
+      copy.height = canvas.height;
+      frozen = this.frozenWorld = { canvas: copy, at: -Infinity, dark: null };
+    }
+    if (now - frozen.at > 1000 || Math.abs(dark - frozen.dark) > 0.04) {
+      const c = frozen.canvas.getContext('2d');
+      c.setTransform(ctx.getTransform());
+      c.imageSmoothingEnabled = true;
+      c.imageSmoothingQuality = 'high';
+      c.clearRect(0, 0, 1280, 720);
+      this.drawWorld(c);
+      frozen.at = now;
+      frozen.dark = dark;
+    }
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(frozen.canvas, 0, 0);
+    ctx.restore();
+  }
+
   drawTunnelWarning(ctx) {
     const view = this.view;
     const motion = this.scene?.motion;

@@ -1,4 +1,4 @@
-import { INK, PRINT, SERIF, drawPicture, glow, line, picture, text } from './common.js';
+import { INK, PRINT, SERIF, drawPicture, glow, line, picture, text, filteredPicture} from './common.js';
 
 // Gezeichnetes für Tür 24 (Heiligabend): Lautsprecheranlage mit 24 Wagen, der Blick aus dem Fenster
 // auf die Kilometersteine, das Entgleisen und das Schlussbild (ChatGPT-Bild) mit Wanduhr und Kerze.
@@ -497,8 +497,7 @@ export function drawSnow(ctx, { time }) {
   if (reveal > 0) {
     ctx.save();
     ctx.globalAlpha = reveal * 0.55;
-    ctx.filter = 'blur(2px)';
-    drawPicture(ctx, 'assets/photos/ausgang.webp', 0, 0, 1280, 720);
+    filteredPicture(ctx, 'assets/photos/ausgang.webp', 'blur(2px)', 0, 0, 1280, 720);
     ctx.restore();
   }
   for (let i = 0; i < 220; i++) {

@@ -521,15 +521,18 @@ function paintParcel(ctx, p, cx, by) {
 
 // Ein Paketanhänger aus Karton: Öse mit Verstärkungsring, Schnur, Name in Tinte
 export function drawNameTag(ctx, token, x, y, view) {
-  const image = cachedLayer(`w20-tag-${token.id}`, (c) => paintNameTag(c, token), 170, 70);
+  // Anhänger samt Schatten einmal gemalt – der Weichzeichner kostete sonst in jedem Bild Zeit
+  const image = cachedLayer(`w20-tag-${token.id}-shadow`, (c) => {
+    c.shadowColor = 'rgba(0, 0, 0, 0.45)';
+    c.shadowBlur = 6;
+    c.shadowOffsetY = 3;
+    c.drawImage(cachedLayer(`w20-tag-${token.id}`, (t) => paintNameTag(t, token), 170, 70), 12, 10, 170, 70);
+  }, 194, 92);
   const loose = token.place?.slot === null && view?.drag?.token !== token;
   ctx.save();
   ctx.translate(x, y);
   if (loose) ctx.rotate(((token.label.length * 17) % 9 - 4) * 0.012);
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-  ctx.shadowBlur = 6;
-  ctx.shadowOffsetY = 3;
-  ctx.drawImage(image, -80, -35, 170, 70);
+  ctx.drawImage(image, -92, -45, 194, 92);
   ctx.restore();
 }
 

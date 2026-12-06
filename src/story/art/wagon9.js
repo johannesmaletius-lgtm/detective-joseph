@@ -1,6 +1,6 @@
 import { loadImage } from '../../core/assets.js';
 import { STAND_MIRRORS, WALL_MIRRORS } from '../../scene/mirrorCar.js';
-import { HAND, PRINT, SERIF, cachedLayer, fineGrain, glow, grain, line, plank, rivet, rrect, seeded, smudge, text, vignette } from './common.js';
+import { HAND, PRINT, SERIF, cachedLayer, filteredPicture, fineGrain, glow, grain, line, plank, rivet, rrect, seeded, smudge, text, vignette } from './common.js';
 
 // Gezeichnetes für Wagen 9 (Spiegelwagen): was in den Spiegeln zu sehen ist, die Hebel,
 // die Kratzer (Spiegelschrift) und der Lichtplan mit den vier Standspiegeln.
@@ -26,29 +26,16 @@ export function drawMirrors(ctx, { figures = [], time = 0, room = null, live = n
     ...WALL_MIRRORS.map((m, i) => ({ ...m, key: `wall${i}`, wall: true })),
     ...STAND_MIRRORS.map((m) => ({ ...m, key: `stand${m.id}` })),
   ];
-  const mirrored = room ? roomLayer(room) : null;
+  // Glas und gespiegelter Raum bewegen sich nicht: alle Spiegel zusammen einmal gemalt, dann wiederverwendet
+  // (vorher wurde der ganze Raum in jedem Bild neunmal verkleinert gezeichnet)
+  if (room) ctx.drawImage(glassLayer(all, room), 0, 0, 1280, 720);
   for (const m of all) {
     const w = m.to - m.from, h = m.bottom - m.top;
     ctx.save();
     ctx.beginPath();
     ctx.rect(m.from - 2, m.top - 2, w + 4, h + 4);
     ctx.clip();
-    // dunkles, warmes Glas als Grund
-    const glass = ctx.createLinearGradient(m.from, m.top, m.to, m.bottom);
-    glass.addColorStop(0, '#3a2a1e');
-    glass.addColorStop(0.5, '#5b4330');
-    glass.addColorStop(1, '#231811');
-    ctx.fillStyle = glass;
-    ctx.fillRect(m.from - 2, m.top - 2, w + 4, h + 4);
-
     const view = mirrorView(m);
-    if (mirrored) {
-      ctx.save();
-      ctx.translate(view.x, view.y);
-      ctx.scale(view.s, view.s);
-      ctx.drawImage(mirrored, -view.ax, -view.ay, 1280, 720);
-      ctx.restore();
-    }
     const told = figures.filter((f) => f.mirror === m.key);
     if (m.wall && live?.image && !told.length) drawLive(ctx, view, live);
     // Spiegelglas schluckt etwas Licht und färbt warm
@@ -66,6 +53,37 @@ export function drawMirrors(ctx, { figures = [], time = 0, room = null, live = n
     ctx.fill();
     ctx.restore();
   }
+}
+
+// Dunkles, warmes Glas als Grund, darin der gespiegelte Raum – für alle Spiegel in einer Ebene
+let glassCache = null;
+function glassLayer(all, room) {
+  if (glassCache?.room === room) return glassCache.canvas;
+  const mirrored = roomLayer(room);
+  const canvas = document.createElement('canvas');
+  canvas.width = 1280;
+  canvas.height = 720;
+  const c = canvas.getContext('2d');
+  for (const m of all) {
+    const w = m.to - m.from, h = m.bottom - m.top;
+    c.save();
+    c.beginPath();
+    c.rect(m.from - 2, m.top - 2, w + 4, h + 4);
+    c.clip();
+    const glass = c.createLinearGradient(m.from, m.top, m.to, m.bottom);
+    glass.addColorStop(0, '#3a2a1e');
+    glass.addColorStop(0.5, '#5b4330');
+    glass.addColorStop(1, '#231811');
+    c.fillStyle = glass;
+    c.fillRect(m.from - 2, m.top - 2, w + 4, h + 4);
+    const view = mirrorView(m);
+    c.translate(view.x, view.y);
+    c.scale(view.s, view.s);
+    c.drawImage(mirrored, -view.ax, -view.ay, 1280, 720);
+    c.restore();
+  }
+  glassCache = { room, canvas };
+  return canvas;
 }
 
 // Wie ein Spiegel den gespiegelten Raum zeigt: Der Punkt (ax, ay) des gespiegelten Raums liegt in
@@ -164,9 +182,8 @@ function drawLever(ctx, lever, down, room) {
   ctx.lineTo(kx - nx / nl * w, ky - ny / nl * w);
   ctx.closePath();
   ctx.clip();
-  ctx.filter = 'blur(0.6px) brightness(0.87)'; // neben dem Hebel ist die Wand etwas heller als unter ihm
-  ctx.drawImage(room, -lever.sample, -40, 1280, 853);
-  ctx.filter = 'none';
+  // neben dem Hebel ist die Wand etwas heller als unter ihm (Filter einmal vorbereitet, nicht in jedem Bild)
+  filteredPicture(ctx, room, 'blur(0.6px) brightness(0.87)', -lever.sample, -40, 1280, 853);
   ctx.restore();
 
   // 2) Messingplatte mit Kulisse
@@ -180,8 +197,7 @@ function drawLever(ctx, lever, down, room) {
   const tip = { x: px + Math.cos(a) * length, y: py + Math.sin(a) * length };
   // Schatten auf Wand und Platte (gezogen weiter weg, weil der Griff aus der Wand steht)
   ctx.save();
-  ctx.globalAlpha = 0.4;
-  ctx.filter = 'blur(2px)';
+  ctx.globalAlpha = 0.3; // ohne Weichzeichner (der kostete in jedem Bild viel Zeit)
   const so = 4 + 6 * e;
   drawRod(ctx, px + so * 0.6, py + so, tip.x + so * 0.9, tip.y + so * 1.3, knobR, true);
   ctx.restore();

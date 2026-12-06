@@ -313,6 +313,22 @@ function fitText(ctx, text, width) {
   return `${short}…`;
 }
 
+// Das Vorschaubild abgedunkelt und entfärbt – einmal vorbereitet (ctx.filter in jedem Bild ruckelt)
+const TONED = new WeakMap();
+function tonedPreview(canvas) {
+  let toned = TONED.get(canvas);
+  if (!toned) {
+    toned = document.createElement('canvas');
+    toned.width = canvas.width;
+    toned.height = canvas.height;
+    const c = toned.getContext('2d');
+    c.filter = 'brightness(0.42) saturate(0.55) sepia(0.2)';
+    c.drawImage(canvas, 0, 0);
+    TONED.set(canvas, toned);
+  }
+  return toned;
+}
+
 // Vorschau auf den nächsten Wagen: ein dunkler Ausschnitt, der langsam aus dem Schwarz auftaucht und ein wenig wandert
 function drawPreview(ctx, { canvas, text, label }, age, below) {
   const w = 640, h = 240, x = 320, y = Math.min(Math.max(below + 10, 330), 390);
@@ -325,9 +341,7 @@ function drawPreview(ctx, { canvas, text, label }, age, below) {
   ctx.rect(x, y, w, h);
   ctx.clip();
   ctx.globalAlpha *= show;
-  ctx.filter = 'brightness(0.42) saturate(0.55) sepia(0.2)';
-  ctx.drawImage(canvas, (canvas.width - sw) * drift, (canvas.height - sh) / 2, sw, sh, x, y, w, h);
-  ctx.filter = 'none';
+  ctx.drawImage(tonedPreview(canvas), (canvas.width - sw) * drift, (canvas.height - sh) / 2, sw, sh, x, y, w, h);
   ctx.fillStyle = 'rgba(8, 10, 30, 0.35)';
   ctx.fillRect(x, y, w, h);
   const shade = ctx.createRadialGradient(640, y + h / 2, 60, 640, y + h / 2, w * 0.58);

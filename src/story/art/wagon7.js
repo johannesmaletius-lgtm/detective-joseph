@@ -1,6 +1,6 @@
 import { drawSymbol } from '../../ui/symbols.js';
 import {
-  HAND, INK, PRINT, SERIF, cachedLayer, contactShadow, drawPicture, fineGrain, glow, line, paper, plank, sheet, smudge, text, vignette,
+  HAND, INK, PRINT, SERIF, cachedLayer, contactShadow, drawPicture, fineGrain, glow, line, paper, plank, sheet, smudge, text, vignette, filteredPicture,
 } from './common.js';
 
 // Gezeichnetes für Wagen 7 (Barwagen): Flaschenregal mit Gläsern, Bierdeckel, Zeitung.
@@ -28,9 +28,7 @@ export function drawBottles(ctx) {
   ctx.beginPath();
   ctx.rect(110, 90, 1060, 580);
   ctx.clip();
-  ctx.filter = 'blur(4px) brightness(0.4)';
-  drawPicture(ctx, 'assets/scenes/wagon-07/background.webp', -120, -80, 1520, 860);
-  ctx.filter = 'none';
+  filteredPicture(ctx, 'assets/scenes/wagon-07/background.webp', 'blur(4px) brightness(0.4)', -120, -80, 1520, 860);
   // Spiegel hinter den Flaschen
   const mirror = ctx.createLinearGradient(0, 120, 0, 480);
   mirror.addColorStop(0, 'rgba(120, 140, 150, 0.22)');

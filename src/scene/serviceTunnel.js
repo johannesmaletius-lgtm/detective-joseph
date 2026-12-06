@@ -1,5 +1,6 @@
 import { background, box, perspective, train } from './wagonKit.js';
 import { drawSymbol } from '../ui/symbols.js';
+import { cachedLayer } from '../story/art/common.js';
 
 // Wagen 23 (Tür 23): der Wartungsgang im Tunnel. Nur DATEN – was passiert, steht in src/story/wagon23.js.
 // Links und rechts zweigen Gänge ab, hinten das Gittertor mit dem Zahnradmechanismus.
@@ -51,9 +52,13 @@ export const serviceTunnel = {
           ctx.fill();
         }
         if (!dark || scene.flags.chalkLit === junction) {
+          // Zeichen und Verwischtes ändern sich nicht – einmal gemalt (die Weichzeichner kosten sonst jedes Bild)
+          ctx.drawImage(cachedLayer(`w23-chalk-${junction}-${sign}`, (c) => {
+            c.globalAlpha = 0.85;
+            drawSymbol(c, sign, 300, 320, 90, '#f4f1e8');
+            if (SMUDGED[junction]) smear(c, SMUDGED[junction]);
+          }), 0, 0, 1280, 720);
           ctx.globalAlpha = 0.85;
-          drawSymbol(ctx, sign, 300, 320, 90, '#f4f1e8');
-          if (SMUDGED[junction]) smear(ctx, SMUDGED[junction]);
           if (dark) {
             ctx.globalCompositeOperation = 'screen';
             const beam = ctx.createRadialGradient(300, 320, 10, 300, 320, 130);

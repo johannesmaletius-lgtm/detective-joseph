@@ -155,6 +155,11 @@ export function drawPressPhoto(ctx) {
   ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
   ctx.fillRect(0, 0, 1280, 720);
   if (!press) return;
+  // unbewegt: einmal gemalt (mit den Weichzeichnern), dann wiederverwendet
+  ctx.drawImage(cachedLayer('w14-press-photo', paintPressPhoto), 0, 0, 1280, 720);
+}
+
+function paintPressPhoto(ctx) {
   ctx.drawImage(press, PHOTO.x, PHOTO.y, PHOTO.w, PHOTO.h);
   // ohne Lupe nur verschwommen zu erkennen (grober Zeitungsdruck): erst das Zifferblatt unscharf,
   // dann die Zeiger als verwaschene Schatten darüber – sonst wirkt die Uhr wie ohne Zeiger

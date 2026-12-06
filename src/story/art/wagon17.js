@@ -1,6 +1,6 @@
 import {
   BLUE_INK, HAND, INK, PRINT, RED, SERIF, TYPEWRITER, cached, contactShadow, drawPicture, fineGrain, glow, line, picture, plank, rivet,
-  roundedRect, screw, seeded, sheet, text, vignette, wood,
+  roundedRect, screw, seeded, sheet, text, vignette, wood, filteredPicture, cachedLayer,
 } from './common.js';
 
 // Gezeichnetes für Wagen 17 (Gewächshaus): Nachthimmel hinter dem Glas, Heizungsplan, Gießkannen,
@@ -43,8 +43,7 @@ export function paintSky(ctx, { time, dark, fog = 0, ghost = null, tunnel = 0 })
     const frame = Math.floor(((1300 - ghost) / 150) * GHOST_FRAMES.length) % GHOST_FRAMES.length;
     ctx.save();
     ctx.globalAlpha = 0.85;
-    ctx.filter = 'brightness(0.25)';
-    drawPicture(ctx, GHOST_FRAMES[frame], ghost - 34, 150, 159, 300);
+    filteredPicture(ctx, GHOST_FRAMES[frame], 'brightness(0.25)', ghost - 34, 150, 159, 300);
     ctx.restore();
   }
   ctx.fillStyle = `rgba(255,255,255,${0.85 * (1 - tunnel)})`;
@@ -71,8 +70,15 @@ export function bedsWarm(open) {
   return [open[0], open[0], open[1], open[1]];
 }
 
+// Alles, was sich nur mit den Ventilen ändert (Rohre, Kessel, Handräder, Pflanzkästen – mit Weichzeichnern),
+// wird je Ventilstellung einmal gemalt. In jedem Bild neu kommen nur Fließpunkte, Pflanzen, Flamme und Zeiger.
 export function drawHeating(ctx, { open }) {
   ctx.drawImage(cached('w17-heating', 1280, 720, paintHeatingBoard), 0, 0);
+  ctx.drawImage(cachedLayer(`w17-heating-${open.map(Number).join('')}`, (c) => paintHeating(c, open, { still: true })), 0, 0, 1280, 720);
+  paintHeating(ctx, open, { still: false });
+}
+
+function paintHeating(ctx, open, { still }) {
   const warm = bedsWarm(open);
   const flowing = !open[2];
   const t = performance.now() / 1000;
@@ -87,16 +93,17 @@ export function drawHeating(ctx, { open }) {
       points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
       ctx.stroke();
     };
-    if (on) {
-      ctx.save();
-      ctx.shadowColor = 'rgba(255, 120, 50, 0.55)';
-      ctx.shadowBlur = 16;
-      draw(20, '#4a1c0c');
-      ctx.restore();
-    } else draw(20, '#1a242c');
-    draw(13, on ? '#d9542b' : '#4b6a8a');
-    draw(4, on ? 'rgba(255, 210, 150, 0.6)' : 'rgba(200, 225, 245, 0.35)');
-    if (on) {
+    if (still) {
+      if (on) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(255, 120, 50, 0.55)';
+        ctx.shadowBlur = 16;
+        draw(20, '#4a1c0c');
+        ctx.restore();
+      } else draw(20, '#1a242c');
+      draw(13, on ? '#d9542b' : '#4b6a8a');
+      draw(4, on ? 'rgba(255, 210, 150, 0.6)' : 'rgba(200, 225, 245, 0.35)');
+    } else if (on) {
       // kleine helle Punkte fließen durchs Rohr
       ctx.save();
       ctx.setLineDash([3, 26]);
@@ -111,9 +118,14 @@ export function drawHeating(ctx, { open }) {
   pipe([[640, 516], [640, 600]], open[2]);
   const beds = [['Farne', 260], ['Tomaten', 420], ['Kakteen', 860], ['Rose', 1020]];
   beds.forEach(([, x], i) => pipe([[i < 2 ? 420 : 860, 346], [x, 372], [x, 398]], warm[i]));
+  if (still) {
+    beds.forEach(([, x], i) => drawBedBox(ctx, x, warm[i]));
+    drawBoilerBody(ctx);
+    for (const [i, spot] of VALVE_SPOTS.entries()) drawHandwheel(ctx, spot.cx, spot.cy, open[i]);
+    return;
+  }
   beds.forEach(([name, x], i) => drawBed(ctx, name, x, warm[i], t));
   drawBoiler(ctx, t);
-  for (const [i, spot] of VALVE_SPOTS.entries()) drawHandwheel(ctx, spot.cx, spot.cy, open[i]);
 }
 
 function paintHeatingBoard(ctx) {
@@ -154,8 +166,8 @@ function paintHeatingBoard(ctx) {
   vignette(ctx, x, y, w, h, 0.4);
 }
 
-function drawBoiler(ctx, t) {
-  // kleiner Kessel mit Manometer und Flamme
+// kleiner Kessel mit Manometer und Flamme: der Körper (unbewegt) …
+function drawBoilerBody(ctx) {
   ctx.save();
   ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
   ctx.shadowBlur = 10;
@@ -179,6 +191,13 @@ function drawBoiler(ctx, t) {
   ctx.strokeStyle = '#2b2118';
   ctx.lineWidth = 2;
   ctx.stroke();
+  text(ctx, 'Kessel', 706, 214, { font: `bold 15px ${PRINT}`, color: '#e8d6a8' });
+}
+
+// … und was sich bewegt: Zeiger und Flamme
+function drawBoiler(ctx, t) {
+  ctx.strokeStyle = '#2b2118';
+  ctx.lineWidth = 2;
   line(ctx, 640, 198, 640 + Math.cos(-0.6 + Math.sin(t * 2) * 0.05) * 12, 198 + Math.sin(-0.6) * 12);
   const flick = 0.8 + Math.sin(t * 9) * 0.15;
   glow(ctx, 640, 236, 30, '255, 150, 60', 0.5 * flick);
@@ -187,7 +206,6 @@ function drawBoiler(ctx, t) {
   ctx.moveTo(628, 244);
   ctx.quadraticCurveTo(640, 214 - flick * 8, 652, 244);
   ctx.fill();
-  text(ctx, 'Kessel', 706, 214, { font: `bold 15px ${PRINT}`, color: '#e8d6a8' });
 }
 
 function drawHandwheel(ctx, cx, cy, isOpen) {
@@ -231,9 +249,9 @@ function drawHandwheel(ctx, cx, cy, isOpen) {
   text(ctx, isOpen ? 'AUF' : 'ZU', cx + 72, cy + 6, { font: `bold 15px ${PRINT}`, color: isOpen ? '#d8f8b0' : '#c8c8c8', align: 'center' });
 }
 
-function drawBed(ctx, name, x, warm, t) {
+// Pflanzkasten aus Holz (unbewegt)
+function drawBedBox(ctx, x, warm) {
   const top = 398, w = 140, h = 62;
-  // Pflanzkasten aus Holz
   ctx.save();
   ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
   ctx.shadowBlur = 8;
@@ -246,7 +264,11 @@ function drawBed(ctx, name, x, warm, t) {
   ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
   ctx.lineWidth = 1;
   for (const ly of [top + 30, top + 46]) line(ctx, x - w / 2, ly, x + w / 2, ly);
-  // Pflanzen (kalt: blass, mit Reif)
+}
+
+// Pflanzen im Kasten (wiegen sich; kalt: blass, mit Reif)
+function drawBed(ctx, name, x, warm, t) {
+  const top = 398, w = 140;
   const leaf = warm ? '#5aa040' : '#6a7a6a';
   const sway = Math.sin(t * 1.5 + x) * (warm ? 2 : 0.5);
   ctx.fillStyle = leaf;

@@ -115,6 +115,8 @@ Kleine Abweichungen vom Plan in Wagen 9–16:
 - Tür 16: Der Morsefunkspruch endet mit vier Ziffern (2341 = 23:41), die Joseph mit der Morsetafel übersetzen muss.
 - Mitgenommen (keep): Zahnrad (11), Familienfoto (13), Zeitung vom 25.12. (14), Miras Zeichnung (15), Kopfhörer (16).
 
+**Ruckeln (6.12.):** Hinter abgedunkelten Nahansichten und Karten wird das Abteil eingefroren statt jedes Bild neu gezeichnet. Prüfwerkzeug `node tools/ruckel-check.mjs` (Ergebnis `docs/ruckel-check.md`), Ruckel-Melder im Spiel mit `?test` (rotes Schild, `ruckelBericht()` in der Konsole). Was hilft: `docs/ruckeln.md`. Neue Nahansichten danach messen.
+
 **Online:** https://johannesmaletius-lgtm.github.io/detective-joseph/ (jeder Push auf `main` geht automatisch online). Nichts mehr offen.
 
 ## Übergabe für die nächste Session

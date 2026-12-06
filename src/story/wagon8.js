@@ -187,10 +187,7 @@ function showScreen(story) {
         ctx.drawImage(image, 0, (image.height - sh) / 2, image.width, sh, x, y, w, h);
       }
     } else {
-      ctx.save();
-      ctx.filter = 'grayscale(1)';
-      drawFrameScene(ctx, x + w * 0.12, y, w * 0.76, h, f.projecting);
-      ctx.restore();
+      drawFrameScene(ctx, x + w * 0.12, y, w * 0.76, h, f.projecting, { gray: true });
     }
     // Filmkörnung
     ctx.fillStyle = `rgba(255, 255, 255, ${0.04 + Math.random() * 0.04})`;
