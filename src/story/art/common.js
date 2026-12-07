@@ -23,17 +23,36 @@ export function sheet(ctx, x, y, w, h, { angle = 0, color = '#f1e5c6', shade = '
   ctx.translate(x + w / 2, y + h / 2);
   ctx.rotate(angle);
   ctx.translate(-w / 2, -h / 2);
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-  ctx.shadowBlur = 24;
-  ctx.shadowOffsetY = 8;
+  // Der weiche Schatten wird nur einmal gemalt (shadowBlur in jedem Bild ruckelt auf dem iPad)
+  ctx.drawImage(sheetShadow(w, h), -SHEET_PAD, -SHEET_PAD, w + 2 * SHEET_PAD, h + 2 * SHEET_PAD);
   const gradient = ctx.createLinearGradient(0, 0, w, h);
   gradient.addColorStop(0, color);
   gradient.addColorStop(1, shade);
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, w, h);
-  ctx.shadowColor = 'transparent';
   inner?.(ctx);
   ctx.restore();
+}
+
+const SHEET_PAD = 48;
+const SHEET_SHADOWS = new Map();
+function sheetShadow(w, h) {
+  const key = `${Math.round(w)}x${Math.round(h)}`;
+  let canvas = SHEET_SHADOWS.get(key);
+  if (!canvas) {
+    const zoom = 2; // doppelte Auflösung, damit der Schatten auf Retina nicht pixelig wird
+    canvas = document.createElement('canvas');
+    canvas.width = Math.ceil((w + 2 * SHEET_PAD) * zoom);
+    canvas.height = Math.ceil((h + 2 * SHEET_PAD) * zoom);
+    const c = canvas.getContext('2d');
+    c.shadowColor = 'rgba(0, 0, 0, 0.55)';
+    c.shadowBlur = 24 * zoom;      // shadowBlur und -Offset gelten in Pixeln, nicht in Spielkoordinaten
+    c.shadowOffsetY = 8 * zoom;
+    c.fillStyle = '#000';
+    c.fillRect(SHEET_PAD * zoom, SHEET_PAD * zoom, w * zoom, h * zoom);
+    SHEET_SHADOWS.set(key, canvas);
+  }
+  return canvas;
 }
 
 // Text-Helfer: setzt Schrift, Farbe und Ausrichtung in einem
