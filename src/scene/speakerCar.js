@@ -1,4 +1,5 @@
 import { background, box, outside, perspective, train, windowSpots, lampDust } from './wagonKit.js';
+import * as hitSpark from '../effects/pixelfx/fx/impacts/hit-spark.js';
 
 // Wagen 10: der Lautsprecherwagen. Nur DATEN – was passiert, steht in src/story/wagon10.js.
 
@@ -24,6 +25,11 @@ export const speakerCar = {
   // kleine Effekte (src/effects/ambience.js)
   ambience: [
     lampDust(),
+    // pixelfx: Ohne Strom knistert es ab und zu im leeren Sicherungskasten
+    {
+      kind: 'pixelfx', fx: hitSpark, x: 150, y: 330, scale: 2, every: [3.5, 7], when: '!power',
+      options: { aim: -0.5, height: 4, palette: ['#10243a', '#1f5a8a', '#3aa0e0', '#8fd8ff', '#d8f4ff', '#f4fcff', '#ffffff'] },
+    },
   ],
 
   hotspots: [

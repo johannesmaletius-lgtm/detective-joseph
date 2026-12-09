@@ -2,7 +2,12 @@ import {
   FUSES, FUSE_HOMES, FUSE_ORDER, FUSE_SLOTS, RECORDER_SPOTS, SPEEDS, drawFuse, drawFuseBox, drawPower,
   drawRecorder, drawTapeShelf, roman, tapeSpots,
 } from './art/wagon10.js';
+import { FILM_CUES, FILM_LENGTH, drawFilm } from './art/wagon10Film.js';
 import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
+import { PixelLayer } from '../effects/pixelLayer.js';
+import * as hitSpark from '../effects/pixelfx/fx/impacts/hit-spark.js';
+import * as collectBurst from '../effects/pixelfx/fx/pickups/collect-burst.js';
+import * as fuseSmoke from '../effects/pixelfx/fx/detective/fuse-smoke.js';
 
 // ============================================================================================
 //  WAGEN 10 – Der Lautsprecherwagen (der Schaffner nur als Stimme)
@@ -22,10 +27,28 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTun
 //      hört man erst, wenn der Nachsatz richtig läuft). Der Nachsatz wurde normal aufgenommen:
 //      rückwärts bei 9½ → „… wie die anderen. Elf ist der Nächste.“
 //   4. Schrank unter dem Mischpult (Regler je Wagen 1–24): Vorhängeschloss mit zwei Ziffern → 11.
+//
+// ANIMATIONEN (animations-toolkit)
+//   - Beim Betreten: kurze Zwischensequenz im Lemo-Opuscar-Stil „Oscilloscope Math“ (art/wagon10Film.js):
+//     die Durchsage des Schaffners als Leuchtstrahl, STOP, der Strahl formt sich zum Totenkopf, Bild aus.
+//   - pixelfx (src/effects/pixelfx): Funken am leeren Sicherungskasten, Kurzschluss mit Rauch bei falsch
+//     gesetzten Sicherungen, Funken beim Einrasten, Glitzern beim Herausziehen des Tonbands, Funken am
+//     Türschalter. Dazu flackert das Licht, wenn Strom kommt und wenn der Schaffner live spricht.
 
 const CABINET_CODE = '11';
 const CALL_SPEED = 2;  // 19 cm/s – der Ruf: doppelt so schnell wie Durchsagen sonst
 const CODA_SPEED = 1;  // 9½ cm/s – der Nachsatz: „wie immer“
+
+// Pixel-Effekte in den Nahansichten (Funken, Rauch, Glitzern). Die im Abteil laufen über die ambience der Szene.
+const pixels = new PixelLayer();
+const SPARK_PALETTE = ['#2a1206', '#8a3a10', '#e0791c', '#ffb43a', '#ffe48a', '#fff6c8', '#ffffff'];
+const BLUE_PALETTE = ['#10243a', '#1f5a8a', '#3aa0e0', '#8fd8ff', '#d8f4ff', '#f4fcff', '#ffffff'];
+const GLINT_PALETTE = ['#2a1d08', '#7a5a1c', '#c99a3a', '#f2cf72', '#fff0b8', '#fffbe8', '#ffffff'];
+const FUSE_BOX = { x: 148, y: 300 };   // Sicherungskasten im Abteil
+const CABINET = { x: 1136, y: 600 };   // Schrank unter dem Mischpult
+const DOOR_LOCK = { x: 700, y: 270 };  // Türschloss
+let fuseLast = null; // welche Sicherung zuletzt wo saß (für den Funken beim Einrasten)
+const sceneFx = (story, module, options) => story.scene?.ambience?.pixels?.spawn(module, { scale: 2, seed: Math.floor(Math.random() * 1e6), ...options });
 
 export const wagon10 = {
   flags: {},
@@ -44,6 +67,7 @@ export const wagon10 = {
   },
 
   async intro(story) {
+    await playFilm(story);
     await wagonIntro(story, {
       number: 10,
       title: 'Der Lautsprecherwagen',
@@ -140,6 +164,20 @@ async function fuseBox(story) {
     drawBackground: drawFuseBox,
     drawToken: drawFuse,
     check: (placement) => placement.every((id, i) => id === FUSE_ORDER[i]),
+    // Jede Sicherung rastet mit einem Funken ein; sind alle drin und es stimmt nicht: Kurzschluss mit Rauch
+    update: (dt, view) => {
+      const now = view.placement();
+      (fuseLast ??= now).forEach((id, i) => {
+        if (now[i] && now[i] !== id) {
+          const slot = FUSE_SLOTS[i];
+          pixels.spawn(hitSpark, { x: slot.x + 12, y: slot.y + slot.h / 2 + 18, scale: 2, aim: Math.PI + 0.25, height: 8, palette: SPARK_PALETTE, seed: i * 31 + Math.floor(view.age * 10) });
+        }
+      });
+      fuseLast = now;
+      pixels.update(dt);
+    },
+    drawOver: (ctx) => pixels.draw(ctx),
+    onWrong: () => shortCircuit(story),
     help: 'Sicherungen in die Fassungen ziehen (oder anklicken, dann Fassung anklicken)  ·  Rechtsklick: zurück',
   });
   if (!solved) {
@@ -152,10 +190,31 @@ async function fuseBox(story) {
   }
   f.power = true;
   f.recorder.power = true;
+  pixels.clear();
   story.sound('power');
+  // Strom: Funken springen aus dem Kasten, das Licht flackert, dann brennt es ruhig
+  sceneFx(story, hitSpark, { ...FUSE_BOX, aim: -0.4, height: 6, palette: SPARK_PALETTE });
+  story.motion.flickerNow();
+  await story.wait(0.45);
+  sceneFx(story, hitSpark, { x: FUSE_BOX.x + 20, y: FUSE_BOX.y + 70, aim: 0.3, height: 6, palette: SPARK_PALETTE });
+  story.motion.flickerNow();
   await story.say('Klack – Strom! Überall gehen kleine Lämpchen an.');
   await story.say('Und der Totenkopf auf dem Bildschirm leuchtet grün. Er hört mit.');
   story.note('Die Sicherungen sitzen (dünnes Kabel, kleine Sicherung). Im Lautsprecherwagen ist Strom.');
+}
+
+// Alle Fassungen voll, aber falsch: Es knallt, der Kasten raucht. Verrät nicht, welche Sicherung falsch sitzt.
+let lastShort = -99;
+function shortCircuit(story) {
+  pixels.spawn(fuseSmoke, { x: 650, y: 440, scale: 3, width: 44, seed: Math.floor(Math.random() * 1e6) });
+  story.sound('wrong');
+  story.sound('static');
+  const now = performance.now() / 1000;
+  if (now - lastShort > 8) {
+    lastShort = now;
+    story.say(story.flags.shorted ? 'Pfff … wieder Rauch. So nicht.' : 'Pfff! Es knallt und raucht. Irgendeine sitzt an der falschen Stelle.');
+  }
+  story.flags.shorted = true;
 }
 
 // ============================================================================================
@@ -166,7 +225,11 @@ async function tapeShelf(story) {
   const f = story.flags;
   if (inTunnel(story)) return story.say('Im Dunkeln kann ich die Nummern nicht lesen.');
   await story.view('picture', {
-    draw: (ctx) => drawTapeShelf(ctx, f.tapeTaken),
+    draw: (ctx) => {
+      drawTapeShelf(ctx, f.tapeTaken);
+      pixels.draw(ctx);
+    },
+    update: (dt) => pixels.update(dt),
     spots: () => tapeSpots().filter((spot) => !(f.tapeTaken && spot.round === 108)),
     area: { x: 170, y: 110, w: 940, h: 560 },
     help: 'Band anklicken: nehmen  ·  Rechtsklick: zurück',
@@ -175,6 +238,10 @@ async function tapeShelf(story) {
         f.tapeTaken = true;
         story.give('tape108');
         story.sound('pickup');
+        story.sound('shimmer');
+        // Glitzern, wo das Band herausgezogen wurde
+        pixels.spawn(collectBurst, { x: spot.x + spot.w / 2, y: spot.y + spot.h / 2 + 40, scale: 3, palette: GLINT_PALETTE, seed: 108 });
+        await story.wait(0.9);
         view.close(true);
         await story.say('C, V, drei I – hundertacht. Die Runde, in der Herr K. verschwand.');
         story.note('Im Regal (römisch beschriftet): das Tonband „CVIII“ – Runde 108.');
@@ -267,6 +334,8 @@ async function playTape(story, view) {
       await story.say('Und das ist SEINE Stimme. Die Stimme des Schaffners. Er ruft sie.');
       await story.wait(0.6);
       story.sound('speaker');
+      story.motion.flickerNow();
+      flickerWhile(story, 4.5);
       await story.speak('„Lass die Bänder liegen, Junge.“', { at: { x: 640, y: 150 }, color: '#f5d7a1' });
       await story.speak('„Du verstehst das noch nicht. Geh zurück in dein Abteil und schlaf.“', { at: { x: 640, y: 150 }, color: '#f5d7a1' });
       story.sound('dread');
@@ -312,6 +381,7 @@ async function speakIntoMic(story) {
   if (story.flags.reversedHeard && !story.flags.micAnswered) {
     story.flags.micAnswered = true;
     await story.wait(0.8);
+    flickerWhile(story, 2.5);
     await story.speak('„Ich bin da, Junge. Ich bin immer da.“', { at: { x: 640, y: 150 }, color: '#f5d7a1' });
   }
 }
@@ -329,6 +399,7 @@ async function openCabinet(story) {
   });
   if (!opened) return;
   f.cabinetOpen = true;
+  sceneFx(story, collectBurst, { ...CABINET, scale: 2, palette: GLINT_PALETTE });
   await story.say('Elf! Das Schloss ist auf.');
   await story.say('Im Schrank: ein großer Schalter. Darauf steht „Tür“.');
   await flipDoorSwitch(story);
@@ -340,7 +411,11 @@ async function flipDoorSwitch(story) {
   if (!f.power) return story.say('Ich lege den Schalter um … nichts. Kein Strom.');
   f.doorOpen = true;
   story.sound('lever');
+  // Blauer Funke am Schalter, dann springt vorne an der Tür einer über
+  sceneFx(story, hitSpark, { ...CABINET, aim: -1.2, height: 6, palette: BLUE_PALETTE });
+  story.sound('static');
   await story.wait(0.4);
+  sceneFx(story, hitSpark, { ...DOOR_LOCK, aim: Math.PI, height: 4, palette: BLUE_PALETTE });
   story.sound('unlock');
   await story.say('Klack. Vorne an der Tür klickt es.');
   story.note('Im Schrank unter dem Mischpult (Code 11): der Schalter „Tür“. Die Tür ist offen.');
@@ -359,6 +434,42 @@ async function leaveWagon(story) {
       nextTitle: 'im Uhrenwagen',
     });
   });
+}
+
+// ============================================================================================
+//  Zwischensequenz beim Betreten und Lichtflackern
+// ============================================================================================
+
+// Die Durchsage als Leuchtstrahl (art/wagon10Film.js). Klick überspringt.
+async function playFilm(story) {
+  const overlay = story.game.overlay;
+  overlay.fade = 0;
+  let heard = 0;
+  await story.cutscene(async () => {
+    await story.view('picture', {
+      opaque: true,
+      staysInDark: true,
+      backdrop: 1,
+      spots: [],
+      draw: (ctx, view) => drawFilm(ctx, view.age),
+      update: (dt, view) => {
+        while (heard < FILM_CUES.length && view.age >= FILM_CUES[heard].at) story.sound(FILM_CUES[heard++].sound);
+        if (view.age >= FILM_LENGTH) view.close(true);
+      },
+      onMiss: (point, view) => view.close(true),
+      help: '',
+    });
+  });
+  overlay.fade = 1;
+}
+
+// Solange der Schaffner live spricht, flackern die Lampen unruhig
+async function flickerWhile(story, seconds) {
+  const end = performance.now() + seconds * 1000;
+  while (performance.now() < end) {
+    story.motion.flickerNow();
+    await story.wait(0.35 + Math.random() * 0.6);
+  }
 }
 
 // ============================================================================================

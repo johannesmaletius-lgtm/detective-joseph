@@ -14,6 +14,9 @@ import { COLORS, FONTS, outlinedText } from '../ui/text.js';
 //     drawToken: (ctx, token, x, y, view) => { … },    // x, y = Mitte des Kärtchens
 //     check: (placement) => true,                      // placement[slot] = id des Kärtchens oder null
 //     partial: false,                                  // true: Plätze dürfen am Ende frei bleiben
+//     onWrong: (placement, view) => { … },             // (optional) alle Plätze voll, aber falsch
+//     update: (dt, view) => { … },                     // (optional) in jedem Bild
+//     drawOver: (ctx, view) => { … },                  // (optional) über den Kärtchen (z. B. Funken, Rauch)
 //     help: '…',
 //   });
 //
@@ -157,6 +160,8 @@ export class ArrangeView extends View {
     if ((this.options.partial || placement.every(Boolean)) && this.options.check(placement)) {
       this.solved = 0.001;
       this.sound('success');
+    } else if (placement.every(Boolean)) {
+      this.options.onWrong?.(placement, this);
     }
   }
 
@@ -164,6 +169,7 @@ export class ArrangeView extends View {
     super.update(dt);
     if (!this.isOpen) return;
     if (mouse) this.mouse = mouse;
+    this.options.update?.(dt, this);
     const moving = this.drag ?? this.carry;
     if (moving) {
       moving.token.place.x = this.mouse.x + moving.dx;
@@ -220,6 +226,7 @@ export class ArrangeView extends View {
       this.options.drawToken(ctx, token, token.place.x, token.place.y, this);
       ctx.restore();
     }
+    this.options.drawOver?.(ctx, this);
     if (this.solved) {
       ctx.globalAlpha = Math.min(1, this.solved * 3) * 0.5;
       ctx.fillStyle = 'rgba(140, 255, 160, 0.25)';

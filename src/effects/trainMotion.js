@@ -205,6 +205,11 @@ export class TrainMotion {
     }
   }
 
+  // Lampen flackern sofort (z. B. wenn Strom kommt oder der Schaffner durch die Trichter spricht)
+  flickerNow() {
+    this.flickerStart = this.time;
+  }
+
   bump(strength) {
     this.bumps.push({ start: this.time, strength });
     this.onBump?.(strength);

@@ -15,12 +15,17 @@
 //   { kind: 'dust', x, y, width, height, count }   Staubkörnchen, die im Licht einer Lampe schweben
 //   { kind: 'hand', x, y, length, speed, color }   Sekundenzeiger einer Uhr (springt jede Sekunde;
 //                                                  speed −1 = läuft rückwärts)
+//   { kind: 'pixelfx', fx, x, y, scale, every: [min, max], options }
+//                                                  ein pixelfx-Effekt (src/effects/pixelfx, z. B. Funken), der alle
+//                                                  min … max Sekunden neu startet; fx = das importierte Effekt-Modul
 // Jeder Eintrag kann `when: 'merker'` haben (wie hotspots und props).
 // Kerzen brennen auch im Tunnel weiter, wenn das elektrische Licht aus ist: Flammen immer, ein Lichtschein
 // nur mit `burns: true` (z. B. eine Öllaterne; `lightRadius` = wie weit es im Dunkeln leuchtet). Sie sparen die Dunkelheit um sich herum aus (lights()).
 //
 // Alles ist auf Tempo gebaut (iPad): wenige Teilchen, Lichthöfe als einmal vorbereitete Bildchen,
 // keine Schatten oder Filter.
+
+import { PixelLayer } from './pixelLayer.js';
 
 const TAU = Math.PI * 2;
 const SNOW_DENSITY = 1 / 900; // Flocken je Quadratpixel Fensterfläche
@@ -31,6 +36,7 @@ export class Ambience {
     this.effects = effects.map((effect, i) => ({ ...effect, seed: hash(i + 1), particles: [], wait: 0 }));
     this.time = 0;
     this.snow = makeSnow(windows);
+    this.pixels = this.effects.some((effect) => effect.kind === 'pixelfx') ? new PixelLayer() : null;
   }
 
   update(dt, scene) {
@@ -51,7 +57,19 @@ export class Ambience {
       else if (effect.kind === 'sparks') this.updateParticles(effect, dt, effect.every ?? 0.35, spawnSpark);
       else if (effect.kind === 'dust' && !effect.particles.length) effect.particles = makeDust(effect);
       else if (effect.kind === 'dust') updateDust(effect, dt);
+      else if (effect.kind === 'pixelfx') this.updatePixelFx(effect, dt, scene);
     }
+    this.pixels?.update(dt);
+  }
+
+  // pixelfx: startet den Effekt in unregelmäßigen Abständen neu, solange seine Bedingung gilt
+  updatePixelFx(effect, dt, scene) {
+    effect.wait -= dt;
+    if (effect.wait > 0) return;
+    const [min, max] = effect.every ?? [3, 6];
+    effect.wait = min + Math.random() * (max - min);
+    if (!scene.isActive(effect) || scene.darkLevel > 0.5) return;
+    this.pixels.spawn(effect.fx, { x: effect.x, y: effect.y, scale: effect.scale ?? 2, seed: Math.floor(Math.random() * 1e6), ...effect.options });
   }
 
   updateParticles(effect, dt, every, spawn) {
@@ -112,6 +130,7 @@ export class Ambience {
         default: break;
       }
     }
+    this.pixels?.draw(ctx);
   }
 }
 
