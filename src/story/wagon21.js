@@ -1,4 +1,9 @@
-import { MAX_TURNS, START_PRESSURE, TARGET, VALVES, drawBoiler, drawLockerPhoto, valveSpots } from './art/wagon21.js';
+import { MAX_TURNS, START_PRESSURE, TARGET, VALVES, drawBoiler, drawLockerPhoto, drawWaterGlass, valveSpots } from './art/wagon21.js';
+import { FILM_CUES, FILM_LENGTH, drawFilm, prepareFilm, resetFilm } from './art/wagon21Film.js';
+import { glow } from './art/common.js';
+import { PixelLayer } from '../effects/pixelLayer.js';
+import * as steamPuff from '../effects/pixelfx/fx/detective/steam-puff.js';
+import * as coalTumble from '../effects/pixelfx/fx/detective/coal-tumble.js';
 import { finishWagon, hintFor, inTunnel, roundProgress, skipIntro, tryCode, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
 
 // ============================================================================================
@@ -18,8 +23,38 @@ import { finishWagon, hintFor, inTunnel, roundProgress, skipIntro, tryCode, tunn
 // ERGEBNIS: Der Heizer: „Herr Schaffner, Sie kommen doch jede Runde um halb zwölf hier vorbei,
 // mit dem Lok-Schlüssel um den Hals, und gehen nach vorne in die Lok.“ – „Ich bin siebzehn.“
 // Jetzt weiß Joseph, wo er den anderen Joseph findet.
+//
+// ANIMATIONEN (animations-toolkit, 09.12.2026) – Rätsel und Lösungen unverändert, kein Effekt verrät etwas:
+//   - pixelfx (src/effects/pixelfx): Dampfstoß am Ventil bei jeder Drehung, die Druck ablässt (alle gleich), und an
+//     allen gedrehten Ventilen beim Zurückdrehen (eigener Effekt fx/detective/steam-puff.js); bergab kullern
+//     Kohlenbrocken über die Bunkerkante (fx/detective/coal-tumble.js) – genau das Zeichen, auf das der Heizer hinweist.
+//   - Manometer-Nahansicht: Der Zeiger federt zum neuen Wert und zittert im roten Bereich, die Räder drehen weich.
+//   - Wasserstandsglas im Abteil: ziemlich leer (wie Joseph sagt), nach dem Pumpen steigt es mit Bläschen.
+//   - librosa (tools/takt-wagen21.py → assets/music/wagen-21-takt.json): Die Glut hinter der Feuertür atmet im
+//     Takt der Musik, auf den kräftigsten Schlägen pufft das Dampfrohr oben am Kessel.
+//   - Lemo-Opuscar, Stil „Scratch Film“ (src/story/art/wagon21Film.js): Wenn der Heizer das Foto aus dem Spind
+//     holt, ritzt sich seine Erinnerung in schwarze Emulsion – alte Lok, Heizer, junger Schaffner, Blitzlicht –
+//     und wird zum Foto. Klick überspringt.
 
 const DOWNHILL = [0.62, 0.74]; // Anteil der Runde, in dem es bergab geht
+
+// Pixel-Effekte in der Manometer-Nahansicht; die im Abteil laufen über die ambience der Szene
+const pixels = new PixelLayer();
+const seed = () => Math.floor(Math.random() * 1e6);
+const sceneFx = (story, module, options) => story.scene?.ambience?.pixels?.spawn(module, { scale: 2, seed: seed(), ...options });
+const COAL_LIP = { x: 930, y: 412, width: 120 }; // Vorderkante des Kohlenbunkers
+const STEAM_PIPE = { x: 348, y: 110 }; // Dampfrohr oben am Kessel
+const FIREBOX = { x: 222, y: 492 };
+
+// Takt der Musik (librosa, tools/takt-wagen21.py)
+let takt = null;
+let taktLoading = null;
+function loadTakt() {
+  taktLoading ??= fetch('assets/music/wagen-21-takt.json').then((r) => (r.ok ? r.json() : null)).then((data) => { takt = data; }).catch(() => {});
+}
+const beat = { last: null, glow: 0 };
+let waterRiseAt = null;
+let coalWait = 0;
 
 export const wagon21 = {
   flags: {},
@@ -29,6 +64,27 @@ export const wagon21 = {
     'Mira hat mir eine Kelle geschenkt: „Für Papa. Damit du uns nach Hause bringst.“ Und sie nannte mich Papa. Ich bin siebzehn!',
     'Der Tunnel: einundzwanzig Ticks. Noch vier.',
   ],
+
+  setup(story) {
+    loadTakt();
+    prepareFilm();
+    beat.last = null;
+    beat.glow = 0;
+    waterRiseAt = null;
+    story.scene.paintSpot('boiler', (ctx) => {
+      const time = story.motion.time;
+      const f = story.flags;
+      const rise = !f.watered ? 0 : waterRiseAt === null ? 1 : Math.min(1, (time - waterRiseAt) / 2.6);
+      drawWaterGlass(ctx, { rise, time });
+      // Glut hinter der Feuertür atmet im Takt
+      if (beat.glow > 0.02 && !story.isDark) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        glow(ctx, FIREBOX.x, FIREBOX.y, 150, '255, 110, 40', 0.16 * beat.glow);
+        ctx.restore();
+      }
+    });
+  },
 
   async intro(story) {
     await wagonIntro(story, {
@@ -44,12 +100,22 @@ export const wagon21 = {
 
   skipIntro: (story) => skipIntro(story),
 
-  update(story) {
+  update(story, dt) {
     const f = story.flags;
     const p = roundProgress(story);
     const downhill = p >= DOWNHILL[0] && p <= DOWNHILL[1] && !story.motion.inTunnel;
+    updateBeat(story, dt);
+    if (downhill) {
+      coalWait -= dt;
+      if (coalWait <= 0) {
+        coalWait = 0.7 + Math.random() * 0.5;
+        sceneFx(story, coalTumble, { x: COAL_LIP.x + (Math.random() - 0.5) * 50, y: COAL_LIP.y, scale: 3, width: COAL_LIP.width / 3, count: 2 + Math.floor(Math.random() * 3) });
+      }
+    }
     if (downhill && !f.downhill) {
       f.downhill = true;
+      coalWait = 0.7;
+      sceneFx(story, coalTumble, { x: COAL_LIP.x, y: COAL_LIP.y, scale: 3, width: COAL_LIP.width / 3, count: 6 });
       story.sound('slide');
       if (!story.isBusy && f.waterAsked && !f.watered) story.respond('Die Kohlen im Bunker rutschen nach vorne! Es geht bergab – jetzt pumpen!');
     }
@@ -104,6 +170,22 @@ export const wagon21 = {
   },
 };
 
+// Im Takt der Musik: Glut atmet mit jedem Schlag, auf den kräftigsten pufft das Dampfrohr
+function updateBeat(story, dt) {
+  beat.glow = Math.max(0, beat.glow - dt * 2.4);
+  const now = story.game.music?.position;
+  if (!takt || now === null || now === undefined) return;
+  const last = beat.last;
+  beat.last = now;
+  if (last === null) return;
+  const passed = (t) => (now >= last ? t > last && t <= now : t > last || t <= now); // auch über das Schleifenende
+  const i = takt.beats.findIndex(passed);
+  if (i >= 0) beat.glow = Math.max(beat.glow, 0.35 + 0.65 * (takt.pulse[i] ?? 0.5));
+  if (takt.puffs.some(passed) && !story.isDark && !story.game.view) {
+    sceneFx(story, steamPuff, { x: STEAM_PIPE.x, y: STEAM_PIPE.y, scale: 3, aim: -1.9, power: 0.9 });
+  }
+}
+
 // ============================================================================================
 //  Heizer
 // ============================================================================================
@@ -142,6 +224,7 @@ async function talkToHeizer(story) {
       await story.speakAs('heizer', 'Hahaha! Siebzehn! Und ich bin der Weihnachtsmann. Warten Sie, ich zeig Ihnen was.');
       story.sound('creak');
       await story.speakAs('heizer', 'Aus meinem Spind. Sie und ich, damals, vor der alten Lok. Sie waren jung, ja – aber nicht siebzehn.');
+      await playFilm(story);
       story.give('lockerPhoto');
       story.character('heizer').pose = 'left';
     });
@@ -160,16 +243,35 @@ async function setPressure(story) {
   const f = story.flags;
   if (f.pressureOk) return story.say('Genau 25 bar. Daran drehe ich nichts mehr.');
   if (inTunnel(story)) return story.say('Im Dunkeln drehe ich womöglich am falschen Rad.');
-  const state = { pressure: f.pressure ?? START_PRESSURE, turns: f.turns ?? {} };
+  const state = { pressure: f.pressure ?? START_PRESSURE, turns: { ...(f.turns ?? {}) } };
+  state.needle = state.pressure;
+  state.needleSpeed = 0;
+  state.spin = { ...state.turns };
+  state.time = 0;
+  pixels.clear();
+  const puff = (valve, power = 1) => pixels.spawn(steamPuff, { x: valve.cx + 8, y: valve.cy - 128, scale: 4, aim: -1.75, power, seed: seed() });
   const done = await story.view('picture', {
     state,
-    draw: (ctx, view) => drawBoiler(ctx, view.state),
+    draw: (ctx, view) => {
+      drawBoiler(ctx, view.state);
+      pixels.draw(ctx);
+    },
+    // Zeiger federt zum neuen Wert, Räder drehen weich nach
+    update: (dt, view) => {
+      const s = view.state;
+      s.time += dt;
+      s.needleSpeed += ((s.pressure - s.needle) * 90 - s.needleSpeed * 9) * dt;
+      s.needle += s.needleSpeed * dt;
+      for (const v of VALVES) s.spin[v.id] = (s.spin[v.id] ?? 0) + ((s.turns[v.id] ?? 0) - (s.spin[v.id] ?? 0)) * Math.min(1, dt * 9);
+      pixels.update(dt);
+    },
     spots: valveSpots(),
     area: { x: 220, y: 50, w: 960, h: 620 },
     help: 'Klicken: Ventil eine Drehung weiter  ·  Rechtsklick: zurück',
     onClick: async (spot, view) => {
       const s = view.state;
       if (spot.id === 'reset') {
+        VALVES.forEach((v) => { if (s.turns[v.id]) puff(v, 0.7); });
         s.pressure = START_PRESSURE;
         s.turns = {};
         story.sound('hiss');
@@ -184,9 +286,12 @@ async function setPressure(story) {
       s.turns[valve.id] = (s.turns[valve.id] ?? 0) + 1;
       s.pressure += valve.delta;
       story.sound(valve.delta < 0 ? 'hiss' : 'rotate');
+      if (valve.delta < 0) puff(valve); // Druck ablassen zischt – bei jedem Rad gleich
       if (s.pressure < 10) {
         await story.say('Zu wenig Druck! Das Feuer geht fast aus.');
         await story.speakAs('heizer', 'Bist du wahnsinnig? Alles zurück!');
+        VALVES.forEach((v) => { if (s.turns[v.id]) puff(v, 0.7); });
+        story.sound('hiss');
         s.pressure = START_PRESSURE;
         s.turns = {};
         return;
@@ -197,6 +302,7 @@ async function setPressure(story) {
       }
     },
   });
+  pixels.clear();
   f.pressure = state.pressure;
   f.turns = state.turns;
   if (!done) return;
@@ -221,6 +327,7 @@ async function pump(story) {
     return;
   }
   f.watered = true;
+  waterRiseAt = story.motion.time;
   story.sound('water');
   await story.say('Jetzt zieht sie! Wasser gluckert in den Kessel. Das Glas füllt sich.');
   await story.speakAs('heizer', 'Bravo! Bergab, genau so.');
@@ -257,6 +364,28 @@ async function tryDoor(story) {
       lines: ['Der Heizer: „Herr Schaffner, Sie kommen doch jede Runde um halb zwölf hier vorbei.“', 'Joseph weiß jetzt, wo er den anderen Joseph findet.'],
       nextTitle: 'in der Lok',
     });
+  });
+}
+
+// ============================================================================================
+//  Zwischensequenz: die Erinnerung des Heizers (Scratch Film)
+// ============================================================================================
+
+async function playFilm(story) {
+  let heard = 0;
+  resetFilm();
+  await story.view('picture', {
+    opaque: true,
+    staysInDark: true,
+    backdrop: 1,
+    spots: [],
+    draw: (ctx, view) => drawFilm(ctx, view.age),
+    update: (dt, view) => {
+      while (heard < FILM_CUES.length && view.age >= FILM_CUES[heard].at) story.sound(FILM_CUES[heard++].sound);
+      if (view.age >= FILM_LENGTH) view.close(true);
+    },
+    onMiss: (point, view) => view.close(true),
+    help: '',
   });
 }
 

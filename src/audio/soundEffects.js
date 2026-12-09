@@ -487,6 +487,17 @@ const EFFECTS = {
   beep(fx, t, long = false) {
     fx.tone(t, { frequency: 760, type: 'sine', gain: 0.09, duration: long ? 0.36 : 0.12, attack: 0.005 });
   },
+  // Nadel ritzt in Filmemulsion (Wagen 21, Film): kratziges Schaben mit leisem Quietschen
+  needle(fx, t) {
+    for (let i = 0; i < 6; i++) fx.noise(t + i * 0.09 + Math.random() * 0.03, { frequency: 3800 + Math.random() * 2400, q: 4, gain: 0.04 + Math.random() * 0.03, attack: 0.01, duration: 0.06 + Math.random() * 0.06, pan: -0.3 + i * 0.12 });
+    fx.tone(t + 0.05, { frequency: 2900, to: 3300, type: 'sine', gain: 0.008, attack: 0.05, duration: 0.45 });
+  },
+  // Blitzlicht mit Magnesiumpulver (Wagen 21, Film): dumpfes Puffen, Knistern
+  flash(fx, t) {
+    fx.noise(t, { type: 'lowpass', frequency: 420, gain: 0.35, duration: 0.25, brown: true });
+    fx.noise(t, { frequency: 2600, q: 0.7, gain: 0.12, duration: 0.18 });
+    for (let i = 0; i < 6; i++) fx.noise(t + 0.15 + i * 0.07 + Math.random() * 0.05, { frequency: 5000, q: 3, gain: 0.04, duration: 0.02 });
+  },
   // Dampf oder Rohrpost zischt
   hiss(fx, t) {
     fx.noise(t, { frequency: 6000, q: 0.5, gain: 0.14, duration: 1.2, attack: 0.08 });
