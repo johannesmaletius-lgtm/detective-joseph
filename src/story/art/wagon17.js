@@ -22,7 +22,7 @@ const STARS = Array.from({ length: 50 }, (_, i) => [(i * 619) % 1280, (i * 233) 
 
 // fog = 0 … 1 (beschlagene Scheiben), ghost = x-Position der Gestalt draußen (oder null),
 // tunnel = 0 … 1 (im Tunnel)
-export function paintSky(ctx, { time, dark, fog = 0, ghost = null, tunnel = 0 }) {
+export function paintSky(ctx, { time, dark, fog = 0, ghost = null, tunnel = 0, wipe = null }) {
   if (dark) {
     ctx.fillStyle = '#020203';
     ctx.fillRect(0, 0, 1280, 720);
@@ -51,10 +51,136 @@ export function paintSky(ctx, { time, dark, fog = 0, ghost = null, tunnel = 0 })
     const y = (f.y + time * f.v) % 720, x = (f.x + Math.sin(time + f.y) * 10) % 1280;
     ctx.fillRect(x, y, f.s, f.s);
   }
-  if (fog > 0) {
-    ctx.fillStyle = `rgba(210, 220, 225, ${0.75 * fog})`;
-    ctx.fillRect(0, 0, 1280, 720);
+  if (fog > 0) paintFog(ctx, fog, time, wipe);
+}
+
+// Beschlag auf dem Glas. wipe = Zeitpunkt (time), zu dem der andere Joseph draußen losrennt: Wo er vorbeikommt,
+// wischt er eine klare Spur in den Beschlag, die langsam wieder zuläuft. Dazu rinnen Tropfen herunter.
+const WIPE_TOP = 170, WIPE_BOTTOM = 330, WIPE_SPEED = 733; // so schnell, wie er rennt (22 px je 0,03 s)
+const DROPS = Array.from({ length: 18 }, (_, i) => {
+  const left = i % 2 === 0;
+  return {
+    x: left ? 24 + ((i * 197) % 450) : 812 + ((i * 263) % 450),
+    top: 96, bottom: left ? 326 : 396, v: 9 + (i % 5) * 4, phase: (i * 37) % 100,
+  };
+});
+
+function paintFog(ctx, fog, time, wipe) {
+  const a = 0.75 * fog;
+  ctx.fillStyle = `rgba(210, 220, 225, ${a})`;
+  if (wipe === null) ctx.fillRect(0, 0, 1280, 720);
+  else {
+    ctx.fillRect(0, 0, 1280, WIPE_TOP);
+    ctx.fillRect(0, WIPE_BOTTOM, 1280, 720 - WIPE_BOTTOM);
+    for (let x = 0; x < 1280; x += 8) {
+      const passed = time - wipe - (1300 - x) / WIPE_SPEED;
+      const clear = passed < 0 ? 0 : Math.min(1, passed / 0.12) * (1 - Math.min(1, Math.max(0, (passed - 4) / 10)));
+      // die Spur schlingert wie eine Hand im Laufen; Ränder weich in drei Stufen
+      const mid = 250 + 26 * Math.sin(x / 70) + 8 * Math.sin(x / 23);
+      const half = 30 + 6 * Math.sin(x / 41);
+      const bands = [
+        [WIPE_TOP, mid - half - 12, 0], [mid - half - 12, mid - half, 0.45], [mid - half, mid + half, 1],
+        [mid + half, mid + half + 12, 0.45], [mid + half + 12, WIPE_BOTTOM, 0],
+      ];
+      for (const [y0, y1, k] of bands) {
+        ctx.fillStyle = `rgba(210, 220, 225, ${a * (1 - 0.88 * clear * k)})`;
+        ctx.fillRect(x, y0, 8, y1 - y0);
+      }
+    }
   }
+  if (fog < 0.4) return;
+  // Tropfen: rutschen ruckweise (haften, rutschen), dahinter eine dunklere, klare Bahn
+  const k = (fog - 0.4) / 0.6;
+  for (const d of DROPS) {
+    const range = d.bottom - d.top;
+    const s = time * d.v + d.phase;
+    const y = d.top + ((s + 6 * Math.sin(s * 0.35)) % range);
+    const trail = Math.min(70, y - d.top);
+    ctx.fillStyle = `rgba(30, 44, 60, ${0.35 * k})`;
+    ctx.fillRect(d.x, y - trail, 3, trail);
+    ctx.fillStyle = `rgba(250, 252, 255, ${0.95 * k})`;
+    ctx.fillRect(d.x - 1, y - 2, 5, 6);
+    ctx.fillStyle = `rgba(30, 44, 60, ${0.5 * k})`;
+    ctx.fillRect(d.x - 1, y + 4, 5, 1);
+  }
+}
+
+// ---------------------------------------------------------------- Die Rose blüht auf
+
+// Knospe im Hintergrundbild: Mitte bei (1152, 358), Kelch bei y ≈ 384. age = Sekunden seit dem Gießen
+// (null = schon lange offen). Gezeichnet wird über der gemalten Knospe.
+const ROSE = { x: 1152, y: 384 };
+const BLOOM = 3.2;
+const ROSE_SCALE = 1.55; // deutlich größer als die gemalte Knospe, damit sie ganz verdeckt ist
+
+export function drawRose(ctx, age) {
+  if (age === null || age >= BLOOM) {
+    ctx.drawImage(cached('w17-rose-open', 1280, 720, (c) => paintRose(c, 1)), 0, 0);
+    return;
+  }
+  paintRose(ctx, age / BLOOM);
+}
+
+function paintRose(ctx, p) {
+  const e = (v) => 1 - (1 - Math.max(0, Math.min(1, v))) ** 3;
+  const step = (from) => e((p - from) / (1 - from));
+  const { x, y } = ROSE;
+  ctx.save();
+  ctx.translate(x, y + 6);
+  ctx.scale(ROSE_SCALE, ROSE_SCALE);
+  ctx.translate(-x, -y);
+  // Kelchblätter klappen nach unten
+  for (const side of [-1, 1]) petal(ctx, x, y + 2, 26, 7, side * (0.45 + 1.6 * step(0)), '#5f7f26', '#2e3e10', '#9ab84a');
+  // hinten, fächern weit auf
+  for (const a of [-1.15, -0.6, 0, 0.6, 1.15]) petal(ctx, x, y, 46 + 6 * step(0.1), 22 + 6 * step(0.1), a * step(0.1), '#7a0f10', '#2e0404', '#c0403a');
+  // Mitte
+  for (const a of [-0.42, -0.14, 0.14, 0.42]) petal(ctx, x, y, 50, 20 + 4 * step(0.2), a * step(0.2), '#b01d1b', '#3a0505', '#ee6a5a');
+  // innerer Kelch mit eingerolltem Herz
+  petal(ctx, x, y - 1, 54, 22, 0, '#cf2f28', '#3a0505', '#ff8a74');
+  ctx.save();
+  ctx.strokeStyle = '#5a0808';
+  ctx.lineWidth = 1.6;
+  ctx.globalAlpha = Math.min(1, p * 2);
+  for (const [r, a0, a1] of [[10, 3.4, 6.0], [6, 0.3, 3.1], [3, 3.6, 6.2]]) {
+    ctx.beginPath();
+    ctx.ellipse(x, y - 44, r * 1.4, r * 0.7, 0, a0, a1);
+    ctx.stroke();
+  }
+  ctx.restore();
+  // vordere Blätter rollen sich nach außen
+  for (const side of [-1, 1]) petal(ctx, x + side * 4, y + 2, 40, 22, side * (0.22 + 1.05 * step(0.15)), '#a3191a', '#3a0505', '#f07a66');
+  petal(ctx, x, y + 3, 30 + 6 * step(0.3), 24, 0, '#bd2420', '#3a0505', '#f58a70');
+  ctx.restore();
+}
+
+// ein Blütenblatt: Ansatz unten (bx, by), angle = Neigung (0 = senkrecht nach oben)
+function petal(ctx, bx, by, len, w, angle, fill, edge, rim) {
+  ctx.save();
+  ctx.translate(bx, by);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-w, -len * 0.3, -w * 0.9, -len * 0.95, 0, -len);
+  ctx.bezierCurveTo(w * 0.9, -len * 0.95, w, -len * 0.3, 0, 0);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  // heller Rand oben (umgerollte Blattkante) und eine Lichtkante
+  ctx.strokeStyle = rim;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.62, -len * 0.82);
+  ctx.bezierCurveTo(-w * 0.4, -len * 1.0, w * 0.4, -len * 1.0, w * 0.62, -len * 0.82);
+  ctx.stroke();
+  ctx.globalAlpha = 0.45;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.2, -len * 0.2);
+  ctx.quadraticCurveTo(-w * 0.45, -len * 0.55, -w * 0.25, -len * 0.8);
+  ctx.stroke();
+  ctx.restore();
 }
 
 // ---------------------------------------------------------------- Heizung
