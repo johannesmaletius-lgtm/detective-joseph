@@ -466,8 +466,8 @@ function paintLogbook(c) {
 // ---------------------------------------------------------------- Funkgerät
 export function drawRadioPanel(ctx, { frequency, antenna, listening, light, time }) {
   drawPicture(ctx, 'assets/closeups/funkgeraet.webp', 0, 0, 1280, 720);
-  // Röhren flackern
-  for (const x of [203, 299, 394]) glow(ctx, x, 191, 46, '255, 160, 80', 0.25 + 0.1 * Math.sin(time * 7 + x));
+  // Röhren flackern – beim Morsen leuchten sie mit jedem Zeichen auf
+  for (const x of [203, 299, 394]) glow(ctx, x, 191, light ? 58 : 46, '255, 160, 80', (light ? 0.5 : 0.25) + 0.1 * Math.sin(time * 7 + x));
   // Frequenzanzeige im dunklen Fenster
   glow(ctx, 811, 176, 200, '90, 255, 130', 0.08);
   text(ctx, `${frequency ?? '---'} kHz`, 811, 192, { font: `bold 56px ${TYPEWRITER}`, color: '#7dff9a', align: 'center' });

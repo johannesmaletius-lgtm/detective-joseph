@@ -2,7 +2,12 @@ import {
   CRANK_SPOTS, DIRECTIONS, NEXT_FREQUENCY, TOWER_DIRECTION, drawCrank, drawLogbook, drawMorseBoard, drawRadioLight,
   drawRadioPanel, morseText,
 } from './art/wagon16.js';
+import { createRadioFilm, prepareRadioFilm } from './art/wagon16Film.js';
 import { MORSE_DIGITS } from '../effects/morse.js';
+import { PixelLayer } from '../effects/pixelLayer.js';
+import * as hitSpark from '../effects/pixelfx/fx/impacts/hit-spark.js';
+import * as collectBurst from '../effects/pixelfx/fx/pickups/collect-burst.js';
+import * as radioStatic from '../effects/pixelfx/fx/detective/radio-static.js';
 import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
 
 // ============================================================================================
@@ -19,6 +24,17 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTun
 //      Zug 24 sofort halten. Weiche 7 falsch. Bitte antworten.“ Am Ende vier Ziffern, die Joseph
 //      nicht lesen kann: ..--- ...-- ....- .---- → mit der Morsetafel an der Wand: 2341 (23:41) =
 //      Türcode. Die Stimme danach ist die des Schaffners.
+//
+// ANIMATIONEN (animations-toolkit)
+//   - Ambience (src/scene/radioRoom.js): Die Kaffeetasse dampft, die drei Röhren glimmen unruhig.
+//   - pixelfx: Störknistern am Lautsprecher, solange das Gerät eingestellt ist, aber nur Rauschen kommt
+//     (eigener Effekt fx/detective/radio-static.js, Merker radioNoise); kalte Funken an der Empfangsanzeige,
+//     sobald die Antenne auf den Turm zeigt (dieselbe Auskunft wie Nadel und Lämpchen, nichts vorweg);
+//     ein Funke an der Morsetaste beim Antworten. Beim Morsen flackern die Röhren im Takt der Zeichen.
+//   - Lemo-Opuscar, Stil „Paper-cut Lightbox“ (art/wagon16Film.js): Während die Stimme des Schaffners
+//     kommt, läuft ein Papierschnitt-Film – er allein am Funkgerät im verschneiten Bahnhof, der Funk zieht
+//     über den Turm zum Zug, in dem alle Fenster warm sind, nur der Funkraum ist dunkel. Keine Uhrzeit im
+//     Bild. Klick = Satz weiter, Rechtsklick = Film aus.
 
 const DOOR_CODE = '2341';
 const UNIT = 0.11; // Länge eines kurzen Morsezeichens (Sekunden)
@@ -138,14 +154,24 @@ async function lookWindow(story) {
 async function turnAntenna(story) {
   const f = story.flags;
   if (inTunnel(story)) return story.say('Im Dunkeln sehe ich die Scheibe nicht.');
+  const fx = new PixelLayer();
   await story.view('picture', {
-    draw: (ctx, view) => drawCrank(ctx, f.direction, view.age),
+    draw: (ctx, view) => {
+      drawCrank(ctx, f.direction, view.age);
+      fx.draw(ctx);
+    },
+    update: (dt) => fx.update(dt),
     spots: CRANK_SPOTS,
     area: { x: 240, y: 80, w: 800, h: 580 },
     help: 'Kurbel anklicken: Antenne ein Stück weiterdrehen  ·  Rechtsklick: zurück',
     onClick: async () => {
       f.direction = (f.direction + 1) % DIRECTIONS.length;
       story.sound('rotate');
+      // Empfang: kalte Funken an der Anzeige (zeigt nur, was Nadel und Lämpchen auch zeigen)
+      if (f.direction === TOWER_DIRECTION) {
+        fx.spawn(collectBurst, { x: 930, y: 300, scale: 2, palette: COLD_SPARK, seed: Math.floor(Math.random() * 1e6) });
+        fx.spawn(radioStatic, { x: 850, y: 440, scale: 2, seed: Math.floor(Math.random() * 1e6) });
+      }
       if (f.direction === TOWER_DIRECTION && !f.antennaFound) {
         f.antennaFound = true;
         story.sound('static');
@@ -208,6 +234,7 @@ async function useRadio(story) {
     });
     if (!opened) return;
     f.tuned = true;
+    f.radioNoise = true;
     story.sound('static');
     await story.say('345 kHz. Das Rauschen ändert sich …');
   }
@@ -227,6 +254,7 @@ async function playMessage(story) {
   const panel = { frequency: NEXT_FREQUENCY, antenna: true, listening: true };
   await story.cutscene(async () => {
     await story.say('Ich setze die Kopfhörer auf …');
+    prepareRadioFilm();
     story.game.views.picture.open({ draw: (ctx, view) => drawRadioPanel(ctx, { ...panel, light, time: view.age }), spots: [], help: '', onMiss: () => { story.game.speech.skip(); } });
     const words = [
       '„HIER BAHNHOF …“',
@@ -244,16 +272,58 @@ async function playMessage(story) {
       await story.wait(0.6);
     }
     await story.say(`Ich schreibe sie auf: ${morseText(DOOR_CODE)}`);
-    story.sound('static');
-    await story.speak('„… hier Bahnhof … bitte … meine Familie ist in diesem Zug … bitte antworten …“', { color: '#f5d7a1' });
-    await story.say('Diese Stimme … das ist der Schaffner. Die Stimme aus den Lautsprechern.');
-    await story.say('Er hat gewarnt. Vom Bahnsteig aus. Aber hier saß niemand am Funk – alle waren bei der Weihnachtsfeier.');
-    await story.say('Auch der Schaffner, der in dieser Nacht Dienst hatte. Er hätte es hören müssen. Wer war das?');
     story.game.views.picture.close();
+    story.sound('static');
+    await radioFilm(story, [
+      () => story.speak('„… hier Bahnhof … bitte … meine Familie ist in diesem Zug … bitte antworten …“', { color: '#f5d7a1' }),
+      () => story.say('Diese Stimme … das ist der Schaffner. Die Stimme aus den Lautsprechern.'),
+      () => story.say('Er hat gewarnt. Vom Bahnsteig aus. Aber hier saß niemand am Funk – alle waren bei der Weihnachtsfeier.'),
+      () => story.say('Auch der Schaffner, der in dieser Nacht Dienst hatte. Er hätte es hören müssen. Wer war das?'),
+    ]);
   });
   f.messageHeard = true;
+  f.radioNoise = false;
   story.note('Funkspruch auf 345 kHz, in Morsezeichen: „Hier Bahnhof. Zug 24 sofort halten. Weiche 7 falsch. Bitte antworten.“ Danach die Stimme des Schaffners: „Meine Familie ist in diesem Zug.“ Niemand hat geantwortet – alle waren bei der Weihnachtsfeier, auch der Schaffner, der in dieser Nacht Dienst hatte. Wer war das?');
   story.note(`Am Ende des Funkspruchs vier Ziffern in Morsezeichen: ${morseText(DOOR_CODE)}`);
+}
+
+// Der Papierschnitt-Film (art/wagon16Film.js) läuft, während die Sätze kommen: Satz n = Abschnitt n.
+// Klick überspringt den Satz, Rechtsklick den Film; jeder Funkbogen piept leise, am Ende geht die Lampe aus.
+async function radioFilm(story, lines) {
+  const film = createRadioFilm({
+    onLight: () => { story.sound('click'); story.sound('shimmer'); },
+    onArc: (n) => story.tone(n % 2 ? 760 : 570, { duration: 0.09, type: 'sine', gain: 0.025 }),
+    onOff: () => story.sound('click'),
+  });
+  let open = true;
+  const closed = story.view('picture', {
+    opaque: true,
+    staysInDark: true,
+    backdrop: 1,
+    spots: [],
+    draw: (ctx) => film.draw(ctx),
+    update: (dt, view) => {
+      film.update(dt);
+      if (film.finished) view.close(true);
+    },
+    onMiss: () => story.game.speech.skip(),
+    help: '',
+  }).then(() => { open = false; });
+  for (const [i, line] of lines.entries()) {
+    if (open) film.stage(i);
+    await line();
+  }
+  film.end();
+  await closed;
+}
+
+// Kalte Funken (Empfangsanzeige)
+const COLD_SPARK = ['#0d1a33', '#2f5ea8', '#6fa8ff', '#b8dcff', '#e8f4ff', '#ffffff'];
+
+// Ein Funke an der Morsetaste (im Wagen)
+function keySpark(story) {
+  const ambience = story.scene.ambience;
+  ambience?.pixels?.spawn(hitSpark, { x: 905, y: 388, scale: 1, palette: ['#0d1a33', '#2f5ea8', '#6fa8ff', '#b8dcff', '#e8f4ff', '#ffffff', '#ffffff'], height: 4, aim: -1.6, seed: Math.floor(Math.random() * 1e6) });
 }
 
 // Spielt Morsezeichen als Töne ab. onLight(true/false) für das Lämpchen. Ergebnis: Promise, wenn fertig.
@@ -280,7 +350,10 @@ async function answerMorse(story) {
     story.tone(760, { duration: 0.12, type: 'sine', gain: 0.08 });
     return story.say('Piep. Eine Morsetaste. Aber wem soll ich etwas senden?');
   }
-  for (let i = 0; i < 3; i++) story.tone(760, { duration: 0.12, type: 'sine', gain: 0.08, delay: i * 0.25 });
+  for (let i = 0; i < 3; i++) {
+    story.tone(760, { duration: 0.12, type: 'sine', gain: 0.08, delay: i * 0.25 });
+    setTimeout(() => keySpark(story), i * 250);
+  }
   await story.say('Ich antworte: „Hier Zug 24! Wir hören euch!“ …');
   story.sound('static');
   await story.say('Nichts. Das ist keine Verbindung. Das ist ein Echo von damals.');

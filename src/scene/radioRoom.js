@@ -1,3 +1,4 @@
+import * as radioStatic from '../effects/pixelfx/fx/detective/radio-static.js';
 import { background, box, outside, perspective, train, windowSpots, lampDust } from './wagonKit.js';
 
 // Wagen 16: der Funkraum. Nur DATEN – was passiert, steht in src/story/wagon16.js.
@@ -24,6 +25,14 @@ export const radioRoom = {
   // kleine Effekte (src/effects/ambience.js)
   ambience: [
     lampDust(),
+    // „Noch warm. Seit ewig noch warm.“ – die Kaffeetasse dampft
+    { kind: 'steam', x: 1203, y: 444, size: 13, drift: [3, -22], every: 0.55, strength: 1.4 },
+    // die drei Röhren auf dem Funkgerät glimmen unruhig
+    { kind: 'glow', x: 1034, y: 254, radius: 30, color: '255, 150, 70', strength: 0.22, flicker: 'candle' },
+    { kind: 'glow', x: 1072, y: 247, radius: 34, color: '255, 150, 70', strength: 0.24, flicker: 'candle' },
+    { kind: 'glow', x: 1108, y: 258, radius: 30, color: '255, 150, 70', strength: 0.2, flicker: 'candle' },
+    // pixelfx: Solange nur Rauschen kommt, knistert es am Lautsprechergitter (src/story/wagon16.js setzt radioNoise)
+    { kind: 'pixelfx', fx: radioStatic, x: 1178, y: 345, scale: 2, every: [1.2, 3.2], when: 'radioNoise' },
   ],
 
   hotspots: [
