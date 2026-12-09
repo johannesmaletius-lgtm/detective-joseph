@@ -1,6 +1,9 @@
-import { drawPicture } from './art/common.js';
 import { DARK_JUNCTION, SMUDGED } from '../scene/serviceTunnel.js';
 import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCommon.js';
+import { createExit, prepareExit } from './art/wagon23Exit.js';
+import * as radioStatic from '../effects/pixelfx/fx/detective/radio-static.js';
+import * as fallingDust from '../effects/pixelfx/fx/detective/falling-dust.js';
+import * as hitSpark from '../effects/pixelfx/fx/impacts/hit-spark.js';
 
 // ============================================================================================
 //  TÜR 23 – Der Wartungsgang im Tunnel, mit Herrn Tick
@@ -20,10 +23,42 @@ import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCom
 //
 // ERGEBNIS: Draußen Schnee und Bahnhofslichter. Herr Tick geht hinaus, wird mit jedem Schritt älter
 // und lächelt: „Danke, Junge.“ Joseph versteht: Der Tunnel ist wirklich der Ausgang.
+//
+// ANIMATIONEN (animations-toolkit, Stand 09.12.2026):
+//   - pixelfx: Wassertropfen fallen von der Gewölbedecke in Pfützen (fx/detective/water-drip.js, Ambience der
+//     Szene – an allen Abzweigungen gleich, weit weg von den Lampen, die ein Hinweis sind); Rauschen-Knistern
+//     an Josephs Ohren beim Aufsetzen der Kopfhörer (radio-static); Funken und Staub, wenn das Zahnrad ins
+//     Tor greift (hit-spark, falling-dust).
+//   - Der Ruf: blasse grüne Schallringe ziehen von oben zu Herrn Tick (beim Ruf) bzw. zu Joseph (wenn er ohne
+//     Kopfhörer losgeht) – paintSpot 'voice'.
+//   - Höhepunkt: Statt der starren Ausgangskarte lebt das Bild, während Joseph erzählt (art/wagon23Exit.js):
+//     Gitter hebt sich, Schnee weht herein, Herr Tick geht als Gegenlicht-Gestalt die Spur entlang, wird
+//     krummer und weißhaarig und verschwindet zwischen den Flocken; die Bahnhofsuhr (23:47) glimmt.
 
 const PATH = ['archLeft', 'ahead', 'archRight', 'ahead', 'archLeft', 'archRight']; // die sechs Abzweigungen vor dem Tor
 const GATE = PATH.length; // nach der letzten Abzweigung steht man vor dem Tor
 const VOICE = '#a6f0b6';
+const CALL_FROM = { x: 640, y: 120 };
+const GEAR = { x: 580, y: 300 };
+
+const seed = () => Math.floor(Math.random() * 1e6);
+const sceneFx = (story, module, options) => story.scene?.ambience?.pixels?.spawn(module, { scale: 2, seed: seed(), ...options });
+
+// Schallringe der Stimme: von oben zu einem Ziel (Herr Tick oder Joseph), solange `until` nicht vorbei ist
+const rings = { age: 0, until: 0, target: null };
+function callRings(story, target, seconds) {
+  rings.target = target;
+  rings.until = rings.age + seconds;
+}
+function josephHead(story) {
+  const p = story.player;
+  return { x: p.x, y: p.y - story.scene.characterHeightAt(p.y) * 0.9 };
+}
+function tickChest(story) {
+  const tick = story.character('tick');
+  const head = tick.head(story.scene);
+  return { x: head.x, y: head.y + 70 };
+}
 
 export const wagon23 = {
   flags: { junction: 0 },
@@ -48,6 +83,17 @@ export const wagon23 = {
   async skipIntro(story) {
     skipIntro(story, 140);
     await theCall(story);
+  },
+
+  setup(story) {
+    prepareExit();
+    rings.age = 0;
+    rings.until = 0;
+    story.scene.paintSpot('voice', (ctx) => drawRings(ctx, story));
+  },
+
+  update(story, dt) {
+    rings.age += dt;
   },
 
   hotspots: {
@@ -106,6 +152,7 @@ async function theCall(story) {
   await story.cutscene(async () => {
     story.sound('speaker');
     const walking = tick.moveTo(...spot, 4.2);
+    callRings(story, () => tickChest(story), 6);
     await story.speak('… Fahrgast Tick … bitte zum Tunnel …', { at: { x: 640, y: 120 }, color: VOICE });
     await story.say('Nein! Herr Tick hat den Ruf gehört. Er geht einfach los – hier in den Wartungsgang.');
     await walking;
@@ -121,6 +168,11 @@ async function putOnHeadphones(story) {
   if (f.headphonesOn) return story.say('Die Kopfhörer sitzen. Ich höre nur noch Rauschen.');
   f.headphonesOn = true;
   story.sound('static');
+  rings.until = Math.min(rings.until, rings.age);
+  const head = josephHead(story);
+  sceneFx(story, radioStatic, { x: head.x - 34, y: head.y + 30, scale: 3 });
+  setTimeout(() => sceneFx(story, radioStatic, { x: head.x + 34, y: head.y + 28, scale: 3 }), 260);
+  setTimeout(() => sceneFx(story, radioStatic, { x: head.x - 30, y: head.y + 34, scale: 3 }), 620);
   await story.say('Ich setze die Kopfhörer aus dem Funkraum auf. Rauschen – und die Stimme ist weg.');
   await story.say('Jetzt kann ich ihm folgen, ohne selbst einzuschlafen.');
   story.note('Kopfhörer auf: Die Stimme erreicht mich nicht mehr.');
@@ -154,6 +206,7 @@ async function go(story, way) {
   const f = story.flags;
   if (!f.headphonesOn) {
     await story.cutscene(async () => {
+      callRings(story, () => josephHead(story), 3.2);
       await story.say('Ich gehe ihm nach … die Stimme … so müde …');
       await story.fadeOut(1.2);
       await story.wait(0.8);
@@ -221,21 +274,28 @@ async function insertGear(story) {
     story.sound('chain');
     for (let i = 0; i < 30; i++) {
       f.gearTurn = (f.gearTurn ?? 0) + 0.1;
+      // wo die Zähne ins Torrad greifen, sprühen Funken
+      if (i % 8 === 2) sceneFx(story, hitSpark, { x: GEAR.x + 30, y: GEAR.y - 4, scale: 1, aim: -0.6 - Math.random() * 0.6 });
       await story.wait(0.04);
     }
     story.sound('creak');
+    // das Tor ruckt: Staub rieselt vom Gitter
+    sceneFx(story, fallingDust, { x: 640, y: 190, width: 110, count: 30 });
+    setTimeout(() => sceneFx(story, fallingDust, { x: 560, y: 210, width: 60, count: 14 }), 300);
+    setTimeout(() => sceneFx(story, fallingDust, { x: 720, y: 205, width: 60, count: 14 }), 500);
     await story.say('Die Zahnräder greifen ineinander – das Gitter hebt sich!');
     await story.fadeOut(1.2);
-    await story.card({ draw: drawExit });
-    await story.say('Schnee. Ein Feld. Und weit hinten die Lichter eines Bahnhofs.');
-    await story.speakAs('tick', 'Ach … wie die Luft riecht. Nach Schnee.');
-    await story.say('Herr Tick geht hinaus. Mit jedem Schritt wird er ein bisschen älter. Sein Rücken krümmt sich, seine Haare werden weiß. Er bekommt seine Jahre zurück.');
-    await story.speakAs('tick', 'Jetzt weiß ich es wieder. Meine Tochter. Sie wartet am Bahnsteig. Sie hat immer gewartet.');
-    await story.say('Weit hinten, über dem Bahnhof, leuchtet eine Uhr. Dreiundzwanzig Uhr siebenundvierzig.');
-    await story.speakAs('tick', 'Danke, Junge.');
-    await story.say('Er lächelt. Und dann ist er zwischen den Schneeflocken verschwunden.');
-    await story.say('Der Tunnel ist wirklich der Ausgang. Ich habe niemanden gerettet. Ich habe sie festgehalten.');
-    await story.say('Und die anderen sitzen noch im Zug.');
+    await exitScene(story, [
+      () => story.say('Schnee. Ein Feld. Und weit hinten die Lichter eines Bahnhofs.'),
+      () => story.speakAs('tick', 'Ach … wie die Luft riecht. Nach Schnee.'),
+      () => story.say('Herr Tick geht hinaus. Mit jedem Schritt wird er ein bisschen älter. Sein Rücken krümmt sich, seine Haare werden weiß. Er bekommt seine Jahre zurück.'),
+      () => story.speakAs('tick', 'Jetzt weiß ich es wieder. Meine Tochter. Sie wartet am Bahnsteig. Sie hat immer gewartet.'),
+      () => story.say('Weit hinten, über dem Bahnhof, leuchtet eine Uhr. Dreiundzwanzig Uhr siebenundvierzig.'),
+      () => story.speakAs('tick', 'Danke, Junge.'),
+      () => story.say('Er lächelt. Und dann ist er zwischen den Schneeflocken verschwunden.'),
+      () => story.say('Der Tunnel ist wirklich der Ausgang. Ich habe niemanden gerettet. Ich habe sie festgehalten.'),
+      () => story.say('Und die anderen sitzen noch im Zug.'),
+    ]);
     story.note('Hinter dem Tor: Schnee und die Lichter eines Bahnhofs. Herr Tick ging hinaus, wurde mit jedem Schritt älter – er bekam seine Jahre zurück – und erinnerte sich: Seine Tochter wartet am Bahnsteig. Die Bahnhofsuhr zeigte 23:47. „Danke, Junge.“ Der Tunnel ist der Ausgang. Ich habe niemanden gerettet – ich habe sie festgehalten. Die anderen sitzen noch im Zug.');
     // Am Tor steckt ein Brief des anderen Joseph: warum es am Ende Weiche 7 braucht
     story.sound('paper');
@@ -260,8 +320,61 @@ async function insertGear(story) {
   });
 }
 
-function drawExit(ctx) {
-  drawPicture(ctx, 'assets/photos/ausgang.webp', 0, 0, 1280, 720);
+// Der Ausgang lebt (art/wagon23Exit.js), während die Sätze kommen: Satz n = Abschnitt n.
+// Klick überspringt den Satz (wie sonst auch); danach wird es dunkel und das Bild schließt sich.
+async function exitScene(story, lines) {
+  await prepareExit();
+  const exit = createExit();
+  let close = null;
+  const closed = story.view('picture', {
+    opaque: true,
+    staysInDark: true,
+    backdrop: 1,
+    spots: [],
+    draw: (ctx) => exit.draw(ctx),
+    update: (dt, view) => {
+      exit.update(dt);
+      close ??= () => view.close(true);
+    },
+    onMiss: () => story.game.speech.skip(),
+    help: '',
+  });
+  story.fadeIn(1);
+  story.sound('wind');
+  for (const [i, line] of lines.entries()) {
+    exit.stage(i);
+    await line();
+  }
+  await story.fadeOut(1);
+  close?.();
+  await closed;
+}
+
+// Blasse grüne Schallringe: wandern von oben zum Ziel und werden dabei größer und blasser
+function drawRings(ctx, story) {
+  const left = rings.until - rings.age;
+  if (left <= 0 || !rings.target || story.game.view) return;
+  const to = rings.target();
+  const fade = Math.min(1, left / 0.8);
+  ctx.save();
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 4; i++) {
+    const u = (rings.age * 0.45 + i / 4) % 1;
+    const x = CALL_FROM.x + (to.x - CALL_FROM.x) * u, y = CALL_FROM.y + (to.y - CALL_FROM.y) * u;
+    const r = 14 + u * 34;
+    const a = 0.55 * Math.sin(u * Math.PI) * fade;
+    if (a < 0.01) continue;
+    const angle = Math.atan2(to.y - CALL_FROM.y, to.x - CALL_FROM.x);
+    ctx.strokeStyle = `rgba(166, 240, 182, ${a})`;
+    ctx.beginPath();
+    ctx.arc(x, y, r, angle - 0.8, angle + 0.8);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(166, 240, 182, ${a * 0.4})`;
+    ctx.beginPath();
+    ctx.arc(x - Math.cos(angle) * 6, y - Math.sin(angle) * 6, r * 0.8, angle - 0.7, angle + 0.7);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 // ============================================================================================

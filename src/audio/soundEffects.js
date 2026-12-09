@@ -498,6 +498,11 @@ const EFFECTS = {
     fx.noise(t, { frequency: 2600, q: 0.7, gain: 0.12, duration: 0.18 });
     for (let i = 0; i < 6; i++) fx.noise(t + 0.15 + i * 0.07 + Math.random() * 0.05, { frequency: 5000, q: 3, gain: 0.04, duration: 0.02 });
   },
+  // Kalter Wind weht herein (Wagen 23, Ausgang): weiches, an- und abschwellendes Rauschen
+  wind(fx, t) {
+    fx.noise(t, { type: 'lowpass', frequency: 700, gain: 0.07, attack: 0.9, duration: 2.6, brown: true, pan: -0.2 });
+    fx.noise(t + 0.5, { frequency: 1400, q: 0.6, gain: 0.025, attack: 0.8, duration: 2.4, pan: 0.3 });
+  },
   // Dampf oder Rohrpost zischt
   hiss(fx, t) {
     fx.noise(t, { frequency: 6000, q: 0.5, gain: 0.14, duration: 1.2, attack: 0.08 });
