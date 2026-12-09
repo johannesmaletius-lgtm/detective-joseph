@@ -71,11 +71,11 @@ const ease=x=>{x=clamp(x);return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;};
 const seg=(t,a,b)=>clamp((t-a)/(b-a));
 
 // Positionen im Hintergrundbild (1536 × 1024)
-const GF={x:339,y:205,r:37};           // Standuhr-Zifferblatt
+const GF={x:339.5,y:205.5,rx:42,ry:49,r:42,col:['#eec270','#fbca6c','#f1bd66']};           // Standuhr-Zifferblatt
 const PEND={x:333,y:300,len:140,bob:22}; // Pendel
-const CK={x:1273,y:207,r:26};           // Kuckucksuhr
+const CK={x:1274,y:211.5,rx:30,ry:35,r:30,col:['#e6bb72','#f8c66e','#eebe74']};           // Kuckucksuhr
 const BIRD={x:1266,y:146};
-const WALL=[[100,105,40],[184,135,24],[612,168,28],[910,190,26],[1160,110,26],[1455,140,40],[204,474,24],[1027,353,18]];
+const WALL=[[100,110.5,37,51.5],[185.5,135.5,19.5,29.5],[621,170,30,31],[914,191.5,31,32.5],[1159.5,119,24.5,37],[1453,126.5,40,51.5],[205,475.5,21,29.5],[1026,355.5,19,19.5]];
 const WINDOWS=[[112,198,215,410],[408,238,460,380],[1072,238,1130,380],[1155,250,1222,390],[1368,200,1468,420]];
 
 function drawWindows(dark,time){
@@ -90,16 +90,22 @@ function drawWindows(dark,time){
   }
 }
 
-function dial(c,h,m,s,alpha=1){ // Zeiger über das gemalte Zifferblatt
-  g.save();g.globalAlpha=alpha;g.translate(c.x,c.y);
-  g.fillStyle='#f1dfb4';g.beginPath();g.arc(0,0,c.r,0,7);g.fill();
-  g.strokeStyle='#3a2512';g.lineWidth=Math.max(1.5,c.r/16);
-  for(let i=0;i<12;i++){const a=i*Math.PI/6;g.beginPath();g.moveTo(Math.sin(a)*c.r*.78,-Math.cos(a)*c.r*.78);g.lineTo(Math.sin(a)*c.r*.92,-Math.cos(a)*c.r*.92);g.stroke();}
-  const hand=(ang,len,w,col)=>{g.save();g.rotate(ang);g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(0,len*.15);g.lineTo(0,-len);g.stroke();g.restore();};
-  hand((h%12+m/60)*Math.PI/6,c.r*.5,c.r/7,'#24160a');
-  hand(m*Math.PI/30,c.r*.75,c.r/10,'#24160a');
-  if(s!=null)hand(s*Math.PI/30,c.r*.82,1.5,'#a3271b');
-  g.fillStyle='#24160a';g.beginPath();g.arc(0,0,c.r/9,0,7);g.fill();g.restore();
+function dial(c,h,m,s,alpha=1){ // neues Zifferblatt genau auf das gemalte (Ellipse, Farbe aus dem Bild)
+  g.save();g.globalAlpha=alpha;g.translate(c.x,c.y);g.scale(1,c.ry/c.rx);const r=c.rx;
+  const gr=g.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,c.col[0]);gr.addColorStop(.85,c.col[1]);gr.addColorStop(1,c.col[2]);
+  g.fillStyle=gr;g.beginPath();g.arc(0,0,r+.5,0,7);g.fill();
+  g.strokeStyle='#2b1a0c';g.lineCap='butt';
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;g.lineWidth=r*(i%3?.05:.065);
+    const off=i===0?[-r*.05,r*.05]:[0];
+    for(const o of off){g.save();g.rotate(a);g.beginPath();g.moveTo(o,-r*.72);g.lineTo(o,-r*.88);g.stroke();g.restore();}}
+  const hand=(ang,len,w)=>{g.save();g.rotate(ang);g.fillStyle='#22140a';g.beginPath();
+    g.moveTo(-w,len*.12);g.lineTo(-w*.8,-len*.7);g.lineTo(0,-len);g.lineTo(w*.8,-len*.7);g.lineTo(w,len*.12);g.closePath();g.fill();g.restore();};
+  hand((h%12+m/60)*Math.PI/6,r*.52,r*.07);
+  hand(m*Math.PI/30,r*.78,r*.05);
+  if(s!=null){g.save();g.rotate(s*Math.PI/30);g.strokeStyle='#a3271b';g.lineWidth=Math.max(1.2,r*.025);g.beginPath();g.moveTo(0,r*.18);g.lineTo(0,-r*.84);g.stroke();g.restore();}
+  const hub=g.createRadialGradient(-r*.03,-r*.03,0,0,0,r*.1);hub.addColorStop(0,'#e9c46a');hub.addColorStop(1,'#5a3a10');
+  g.fillStyle=hub;g.beginPath();g.arc(0,0,r*.09,0,7);g.fill();
+  g.restore();
 }
 function pendulum(angle){
   // Fenster der Standuhr dunkel überdecken, dann Pendel neu zeichnen
@@ -115,16 +121,29 @@ function pendulum(angle){
   g.rotate(-angle);g.translate(-PEND.x,-PEND.y);g.fillStyle=gr;g.fillRect(302,288,62,192);
   g.restore();
 }
-function cuckooBird(out){ // out 0..1
+function cuckooBird(out){ // out 0..1: Vogel kommt aus der gemalten Türöffnung nach vorn
   g.save();
-  g.fillStyle='#1a0e06';g.fillRect(BIRD.x-18,BIRD.y-22,36,40); // offene Klappe
-  const dx=out*22;
-  g.translate(BIRD.x-6-dx,BIRD.y+4);g.scale(1+out*.25,1+out*.25);
-  g.fillStyle='#f0c13a';g.beginPath();g.ellipse(0,0,14,10,0,0,7);g.fill();
-  g.beginPath();g.arc(-10,-8,7,0,7);g.fill();
-  g.fillStyle='#e0702a';g.beginPath();g.moveTo(-16,-9);g.lineTo(-25,-6+out*3);g.lineTo(-16,-5);g.fill();
-  g.fillStyle='#000';g.beginPath();g.arc(-11,-10,1.6,0,7);g.fill();
-  g.fillStyle='#c79a24';g.beginPath();g.ellipse(4,1,8,5,.4,0,7);g.fill();
+  // gemalten Vogel mit dunklem Innenraum in genau der Bogenform überdecken
+  g.beginPath();g.moveTo(1255,158);g.lineTo(1255,133);g.arc(1270,133,15,Math.PI,0);g.lineTo(1285,158);g.closePath();
+  const dk=g.createLinearGradient(0,118,0,158);dk.addColorStop(0,'#0e0603');dk.addColorStop(1,'#2a1408');g.fillStyle=dk;g.fill();
+  g.restore();
+  const sc=1+out*.45, bx=1268-out*20, by=146+out*2;
+  g.save();g.translate(bx,by);g.scale(sc,sc);
+  g.strokeStyle='#5a3208';g.lineWidth=1.2;
+  // Schwanz
+  g.fillStyle='#b8861c';g.beginPath();g.moveTo(8,2);g.lineTo(17,-2);g.lineTo(16,6);g.closePath();g.fill();g.stroke();
+  // Körper
+  const bg=g.createRadialGradient(-3,-2,1,0,2,12);bg.addColorStop(0,'#ffe680');bg.addColorStop(1,'#e0a61e');
+  g.fillStyle=bg;g.beginPath();g.ellipse(1,3,11,8,0,0,7);g.fill();g.stroke();
+  // Flügel
+  g.fillStyle='#c99320';g.beginPath();g.ellipse(4,3,6,4,.35,0,7);g.fill();g.stroke();
+  // Kopf
+  g.fillStyle='#ffe070';g.beginPath();g.arc(-7,-5,6,0,7);g.fill();g.stroke();
+  // Schnabel (offen beim Rufen)
+  const o=Math.sin(out*Math.PI)*2;
+  g.fillStyle='#e06a20';g.beginPath();g.moveTo(-12,-6);g.lineTo(-19,-6-o);g.lineTo(-12,-4);g.closePath();g.fill();
+  g.beginPath();g.moveTo(-12,-4);g.lineTo(-18,-3+o);g.lineTo(-12,-3);g.closePath();g.fill();
+  g.fillStyle='#1a0e06';g.beginPath();g.arc(-8.5,-6.5,1.3,0,7);g.fill();
   g.restore();
 }
 function weights(drop){ // Tannenzapfen-Gewichte sinken
@@ -138,8 +157,9 @@ function weights(drop){ // Tannenzapfen-Gewichte sinken
   }
 }
 function wallSeconds(sec,freeze){
-  WALL.forEach(([x,y,r],i)=>{const s=freeze??(sec*(i===2?-1:1)+i*7);const a=Math.floor(s)*Math.PI/30;
-    g.save();g.translate(x,y);g.rotate(a);g.strokeStyle='#a3271b';g.lineWidth=1.6;g.beginPath();g.moveTo(0,r*.15);g.lineTo(0,-r*.8);g.stroke();g.restore();});
+  WALL.forEach(([x,y,rx,ry],i)=>{const s=freeze??(sec*(i===2?-1:1)+i*7);const a=Math.floor(s)*Math.PI/30;
+    g.save();g.translate(x,y);g.scale(1,ry/rx);g.rotate(a);g.strokeStyle='#a3271b';g.lineWidth=1.6;g.beginPath();g.moveTo(0,rx*.15);g.lineTo(0,-rx*.78);g.stroke();
+    g.rotate(-a);g.fillStyle='#a3271b';g.beginPath();g.arc(0,0,2,0,7);g.fill();g.restore();});
 }
 function rings(x,y,age,col){ // Schallringe beim Schlag
   for(let k=0;k<3;k++){const a=age-k*.12;if(a<0||a>1.2)continue;
