@@ -1,6 +1,6 @@
 import {
   FUSES, FUSE_HOMES, FUSE_ORDER, FUSE_SLOTS, RECORDER_SPOTS, SPEEDS, drawFuse, drawFuseBox, drawPower,
-  drawRecorder, drawTapeShelf, roman, tapeSpots,
+  drawRecorder, drawTapeShelf, prepareArt, roman, tapeSpots,
 } from './art/wagon10.js';
 import { FILM_CUES, FILM_LENGTH, drawFilm } from './art/wagon10Film.js';
 import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
@@ -60,7 +60,9 @@ export const wagon10 = {
     'Spiegelwagen: Im Spiegel stand für einen Augenblick jemand hinter mir. Es gibt zwei von mir.',
   ],
 
-  setup(story) {
+  async setup(story) {
+    await prepareArt();
+    warmUpEffects();
     const f = story.flags;
     f.recorder ??= { speed: 0, direction: 'forward', playing: false, loaded: false, power: false };
     story.scene.paintSpot('lights', (ctx) => drawPower(ctx, f.power, story.motion.time));
@@ -461,6 +463,22 @@ async function playFilm(story) {
     });
   });
   overlay.fade = 1;
+}
+
+// Jeder Effekt läuft beim Laden einmal unsichtbar durch: Zeichenflächen liegen bereit, der Browser hat den
+// Code schon übersetzt – der erste echte Funke hakt dann nicht.
+function warmUpEffects() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 8;
+  const ctx = canvas.getContext('2d');
+  for (const module of [hitSpark, collectBurst, fuseSmoke]) {
+    const item = pixels.spawn(module, { x: -999, y: -999 });
+    for (let i = 0; i < 6; i++) {
+      item.fx.update(0.05);
+      pixels.draw(ctx);
+    }
+  }
+  pixels.clear();
 }
 
 // Solange der Schaffner live spricht, flackern die Lampen unruhig

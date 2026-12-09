@@ -8,11 +8,29 @@ import { createFrame, clearFrame, createFx, composite } from './pixelfx/core/ind
 //   fx.spawn(hitSpark, { x: 120, y: 300, scale: 2, palette, … });   // x/y = Ankerpunkt des Effekts im Spielbild
 //   fx.update(dt);  fx.draw(ctx);                                     // in jedem Bild
 //
-// Jeder Effekt bekommt eine eigene kleine Zeichenfläche in seiner Größe (meta.size), einmal angelegt und
-// wiederverwendet. Pro Bild wird nur gezeichnet, was gerade läuft – ohne Effekte kostet die Ebene nichts.
+// Jeder Effekt bekommt eine eigene kleine Zeichenfläche in seiner Größe (meta.size); fertige Effekte geben sie
+// zurück, der nächste gleich große nimmt sie wieder (keine neuen Flächen beim Spielen). Pro Bild wird nur gezeichnet, was gerade läuft – ohne Effekte kostet die Ebene nichts.
 // scale: wie groß ein Effekt-Pixel im Spielbild ist (2 = fein, 3 = gröber).
 
 const MAX = 12;
+const POOL = new Map(); // Größe → freie Zeichenflächen (werden wiederverwendet statt neu angelegt)
+
+function take(w, h) {
+  const free = POOL.get(`${w}x${h}`);
+  if (free?.length) return free.pop();
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  return { canvas, ctx, image: ctx.createImageData(w, h), frame: createFrame(w, h) };
+}
+
+function give(item) {
+  const key = `${item.canvas.width}x${item.canvas.height}`;
+  if (!POOL.has(key)) POOL.set(key, []);
+  const free = POOL.get(key);
+  if (free.length < 4) free.push({ canvas: item.canvas, ctx: item.ctx, image: item.image, frame: item.frame });
+}
 
 export class PixelLayer {
   constructor() {
@@ -24,16 +42,11 @@ export class PixelLayer {
   }
 
   spawn(module, { x, y, scale = 2, alpha = 1, ...options } = {}) {
-    if (this.items.length >= MAX) this.items.shift();
+    if (this.items.length >= MAX) give(this.items.shift());
     const [w, h] = module.meta.size;
     const [ox, oy] = module.meta.origin ?? [w / 2, h / 2];
-    const frame = createFrame(w, h);
     const fx = createFx(module, { ...options, x: ox, y: oy });
-    const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext('2d');
-    const item = { fx, frame, canvas, ctx, image: ctx.createImageData(w, h), x, y, ox, oy, scale, alpha };
+    const item = { fx, ...take(w, h), x, y, ox, oy, scale, alpha };
     this.items.push(item);
     return item;
   }
@@ -44,12 +57,14 @@ export class PixelLayer {
   }
 
   clear() {
+    this.items.forEach(give);
     this.items = [];
   }
 
   update(dt) {
     for (const item of this.items) item.fx.update(dt);
-    this.items = this.items.filter((item) => !item.fx.done());
+    if (!this.items.some((item) => item.fx.done())) return;
+    this.items = this.items.filter((item) => (item.fx.done() ? (give(item), false) : true));
   }
 
   draw(ctx) {

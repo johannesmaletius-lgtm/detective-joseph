@@ -37,3 +37,10 @@ Entwicklungsrechner. Deshalb fällt es oft erst beim Spielen auf.
 - **Nachtprüfung**: liest nach dem Durchspielen mit der Lösung `ruckelBericht()` aus und meldet langsame
   Stellen (siehe `.claude/skills/nachtpruefung/SKILL.md`).
 - **Neue Zeichnungen**: nach dem Bauen einer Nahansicht `node tools/ruckel-check.mjs N` laufen lassen.
+
+## Stand 9.12. (Wagen 10 und allgemein)
+
+- Deckt eine Nahansicht alles ab (`opaque`, z. B. die Zwischensequenz in Wagen 10), malt das Spiel das Abteil gar nicht mehr – vorher wurde es trotzdem einmal pro Sekunde eingefroren neu gemalt (Hänger im Sekundentakt).
+- Hinter sehr dunklem Schleier (ab 0,85, z. B. Sicherungskasten, Ordnen-Ansichten) wird das eingefrorene Abteil nur noch neu gemalt, wenn sich das Licht ändert. Die Fläche dafür wird wiederverwendet statt jedes Mal neu angelegt.
+- Wagen 10 bereitet beim Laden (Bildschirm noch schwarz) Sicherungskasten, Sicherungen, beide Regal-Bilder, den leeren Kasten und das Tonbandgerät-Foto vor und lässt jeden pixelfx-Effekt einmal unsichtbar laufen. Vorher hakte das erste Öffnen (~100 ms).
+- pixelfx-Effekte (`src/effects/pixelLayer.js`) nehmen ihre Zeichenflächen aus einem Vorrat statt neue anzulegen.
