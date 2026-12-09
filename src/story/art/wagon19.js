@@ -16,8 +16,10 @@ const CEILING = [
 const DOME = { x: 640, y: 66, rx: 31, ry: 20 };
 const BULB = { x: 1054, y: 182, rx: 26, ry: 34 };
 
-export function paintTint(ctx, { roomLight, redLight, tunnel }) {
+export function paintTint(ctx, { roomLight, redLight, tunnel, time = 0 }) {
   if (tunnel) return;
+  // Das Rotlicht ist eine alte Birne: es glimmt ein wenig unruhig, ab und zu zuckt es kurz
+  const unrest = 1 + 0.05 * Math.sin(time * 7.1) + 0.04 * Math.sin(time * 12.7 + 1.3) - (Math.sin(time * 0.83) > 0.985 ? 0.18 : 0);
   if (roomLight) {
     CEILING.forEach((quad) => glow(ctx, center(quad).x, 24, 150, '255, 210, 130', 0.18));
     glow(ctx, DOME.x, DOME.y + 8, 120, '255, 210, 130', 0.2);
@@ -39,15 +41,15 @@ export function paintTint(ctx, { roomLight, redLight, tunnel }) {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     const g = ctx.createRadialGradient(BULB.x - 6, BULB.y - 8, 2, BULB.x, BULB.y, BULB.ry);
-    g.addColorStop(0, 'rgba(255, 170, 140, 0.9)');
-    g.addColorStop(0.5, 'rgba(255, 50, 30, 0.55)');
+    g.addColorStop(0, `rgba(255, 170, 140, ${0.9 * unrest})`);
+    g.addColorStop(0.5, `rgba(255, 50, 30, ${0.55 * unrest})`);
     g.addColorStop(1, 'rgba(200, 0, 0, 0.1)');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.ellipse(BULB.x, BULB.y, BULB.rx, BULB.ry, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-    glow(ctx, BULB.x, BULB.y, roomLight ? 160 : 420, '255, 40, 30', roomLight ? 0.3 : 0.4);
+    glow(ctx, BULB.x, BULB.y, roomLight ? 160 : 420, '255, 40, 30', (roomLight ? 0.3 : 0.4) * unrest);
   } else {
     // Rotlicht aus: Glas dunkles Weinrot
     ctx.save();
@@ -58,6 +60,59 @@ export function paintTint(ctx, { roomLight, redLight, tunnel }) {
     ctx.fill();
     ctx.restore();
   }
+}
+
+// ---------------------------------------------------------------- Laborzeituhr im Raum
+// Das Zifferblatt im Hintergrundbild wird übermalt (einmal vorbereitet), der Zeiger springt jede Sekunde weiter.
+export const TIMER = { x: 932, y: 180, size: 64 }; // Ausschnitt; Mitte des Zifferblatts bei (964, 211)
+const TIMER_R = 27;
+export function drawLabTimer(ctx, time) {
+  const cx = TIMER.x + 32, cy = TIMER.y + 31;
+  ctx.drawImage(cached('w19-timer-face', TIMER.size, TIMER.size, paintTimerFace), TIMER.x, TIMER.y);
+  const s = Math.floor(time);
+  const frac = time - s;
+  const step = s + Math.min(1, frac / 0.07) + (frac < 0.2 ? 0.12 * Math.sin(frac * 45) * (1 - frac * 5) : 0);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate((step * Math.PI * 2) / 60);
+  ctx.fillStyle = 'rgb(40, 16, 6)';
+  ctx.beginPath(); // Nadel nach oben, breites Ende nach unten (wie gemalt)
+  ctx.moveTo(0, -25);
+  ctx.lineTo(2, -4);
+  ctx.lineTo(5, 7);
+  ctx.lineTo(0, 13);
+  ctx.lineTo(-5, 7);
+  ctx.lineTo(-2, -4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = 'rgb(95, 60, 30)';
+  ctx.beginPath();
+  ctx.arc(0, 2, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function paintTimerFace(c) {
+  const cx = 32, cy = 31;
+  const g = c.createRadialGradient(cx - 6, cy - 8, 2, cx, cy, TIMER_R);
+  g.addColorStop(0, 'rgb(242, 166, 72)');
+  g.addColorStop(1, 'rgb(222, 140, 54)');
+  c.fillStyle = g;
+  c.beginPath();
+  c.arc(cx, cy, TIMER_R, 0, Math.PI * 2);
+  c.fill();
+  c.strokeStyle = 'rgb(70, 38, 16)';
+  for (let i = 0; i < 60; i++) {
+    const a = (i * Math.PI * 2) / 60, big = i % 5 === 0;
+    c.lineWidth = big ? 1.6 : 0.8;
+    const r0 = big ? 19 : 22.5;
+    line(c, cx + Math.sin(a) * r0, cy - Math.cos(a) * r0, cx + Math.sin(a) * 25.5, cy - Math.cos(a) * 25.5);
+  }
+  c.strokeStyle = 'rgba(40, 20, 8, 0.7)';
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.arc(cx, cy, TIMER_R, 0, Math.PI * 2);
+  c.stroke();
 }
 
 function poly(ctx, points) {
@@ -143,7 +198,9 @@ export const TRAY_SPOTS = [0, 1, 2].map((i) => ({ id: `t${i}`, x: 300 + i * 240,
 export const BOTTLE_SPOTS = BOTTLES.map((b, i) => ({ id: b.id, x: 330 + i * 240, y: 150, w: 140, h: 240, label: b.name }));
 export const DEVELOP_SPOT = { id: 'develop', x: 1060, y: 450, w: 160, h: 120, label: 'Film entwickeln' };
 
-export function drawChemistry(ctx, { trays, held, redLight }) {
+// fx (alles optional): time = Alter der Ansicht, waves[i] = Sekunden seit eine Welle durch Schale i läuft,
+// smear = Sekunden seit die Bäder schwarz wurden, flash = Sekunden seit Licht auf den Film fiel
+export function drawChemistry(ctx, { trays, held, redLight, time = 0, waves = [], smear = null, flash = null }) {
   ctx.drawImage(cached('w19-bench', 1280, 720, paintLabBench), 0, 0);
   // Rotlicht färbt alles, sonst nur eine schwache Glühbirne
   if (redLight) {
@@ -151,7 +208,7 @@ export function drawChemistry(ctx, { trays, held, redLight }) {
     ctx.fillRect(220, 60, 1020, 600);
     glow(ctx, 730, 40, 640, '255, 40, 30', 0.3);
   } else glow(ctx, 730, 40, 560, '255, 220, 150', 0.12);
-  TRAY_SPOTS.forEach((s, i) => drawTray(ctx, s, i, BOTTLES.find((b) => b.id === trays[i])));
+  TRAY_SPOTS.forEach((s, i) => drawTray(ctx, s, i, BOTTLES.find((b) => b.id === trays[i]), { time, wave: waves[i], smear }));
   BOTTLES.forEach((b, i) => {
     if (held === b.id || trays.includes(b.id)) return;
     const s = BOTTLE_SPOTS[i];
@@ -180,6 +237,11 @@ export function drawChemistry(ctx, { trays, held, redLight }) {
     },
   });
   if (held) text(ctx, `${BOTTLES.find((b) => b.id === held).name} in der Hand – auf eine Schale klicken`, 730, 100, { font: `bold 18px ${PRINT}`, color: '#ffe7a0', align: 'center' });
+  // Licht auf dem offenen Film: alles wird grell weiß und verblasst langsam
+  if (flash !== null) {
+    ctx.fillStyle = `rgba(255, 252, 240, ${Math.max(0, 1 - flash / 0.9)})`;
+    ctx.fillRect(0, 0, 1280, 720);
+  }
 }
 
 function paintLabBench(ctx) {
@@ -311,7 +373,7 @@ function drawBottle(ctx, cx, base, bottle, tilt) {
 }
 
 // Entwicklerschale in leichter Draufsicht; gefüllt mit der Flüssigkeit der Flasche
-function drawTray(ctx, s, i, inside) {
+function drawTray(ctx, s, i, inside, { time = 0, wave, smear } = {}) {
   const x = s.x, y = s.y + 30, w = s.w, h = 74;
   const rim = ['#e8e2d4', '#9a9a9a', '#c0392b'][i];
   const deep = ['#b8b0a0', '#6a6a6a', '#8a2018'][i];
@@ -347,12 +409,45 @@ function drawTray(ctx, s, i, inside) {
     ctx.clip();
     ctx.fillStyle = inside.id === 'b2' ? 'rgba(220, 236, 242, 0.55)' : inside.id === 'b1' ? 'rgba(80, 36, 10, 0.75)' : 'rgba(214, 176, 70, 0.7)';
     ctx.fillRect(x, y, w, h);
+    // Oberfläche: die Lichtkringel schaukeln leise (der Zug fährt)
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
     ctx.lineWidth = 1.5;
     for (let k = 0; k < 3; k++) {
+      const sway = Math.sin(time * 1.7 + k * 2.1 + i);
       ctx.beginPath();
-      ctx.ellipse(x + w / 2 + (k - 1) * 30, y + h / 2, 22 + k * 6, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + w / 2 + (k - 1) * 30 + sway * 4, y + h / 2 + sway, 22 + k * 6 + sway * 2, 5, 0, 0, Math.PI * 2);
       ctx.stroke();
+    }
+    // eine Welle läuft vom Eingießen bzw. Hineinlegen nach außen
+    if (wave !== undefined && wave >= 0 && wave < 1.6) {
+      for (let k = 0; k < 3; k++) {
+        const age = wave - k * 0.22;
+        if (age < 0 || age > 1.1) continue;
+        const r = 6 + age * 90;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${0.55 * (1 - age / 1.1)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(x + w / 2, y + h / 2 - 2, r, r * 0.22, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    // falsche Bäder: schwarze Schlieren ziehen durch die Schale
+    if (smear !== null && smear !== undefined) {
+      // breitet sich von der Mitte aus, die Schlieren drehen sich langsam
+      const k = Math.min(1, smear / 1.4);
+      ctx.fillStyle = `rgba(14, 10, 8, ${0.45 * k})`;
+      ctx.beginPath();
+      ctx.ellipse(x + w / 2, y + h / 2 - 2, 20 + 70 * k, 6 + 20 * k, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = `rgba(8, 6, 4, ${0.6 * k})`;
+      ctx.lineCap = 'round';
+      for (let j = 0; j < 5; j++) {
+        const a0 = j * 1.3 + smear * 0.6 + i;
+        ctx.lineWidth = 2 + (j % 3) * 1.5;
+        ctx.beginPath();
+        ctx.ellipse(x + w / 2 + Math.cos(a0) * 10, y + h / 2 - 2 + Math.sin(a0) * 3, (18 + j * 13) * (0.4 + 0.6 * k), (5 + j * 3.5) * (0.4 + 0.6 * k), 0, a0, a0 + 2.2);
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }

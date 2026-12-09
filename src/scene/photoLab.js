@@ -1,3 +1,4 @@
+import * as printDrip from '../effects/pixelfx/fx/detective/print-drip.js';
 import { background, box, outside, perspective, train, windowSpots, lampDust } from './wagonKit.js';
 
 // Wagen 19 (Tür 19): das Fotolabor. Nur DATEN – was passiert, steht in src/story/wagon19.js.
@@ -19,12 +20,17 @@ export const photoLab = {
   outside: outside(WINDOWS),
 
   animations: [
+    { id: 'timer', layer: 'front', x: 932, y: 180, width: 64, height: 64 }, // Laborzeituhr (Zeiger läuft, wagon19.js)
     { id: 'tint', layer: 'over', x: 0, y: 0, width: 1280, height: 720 },
   ],
 
   // kleine Effekte (src/effects/ambience.js)
   ambience: [
     { ...lampDust(), when: 'roomLight' }, // Staub nur im Licht der Deckenlampe
+    // pixelfx: Von den nassen Abzügen an der Leine tropft es ab und zu
+    { kind: 'pixelfx', fx: printDrip, x: 906, y: 353, scale: 3, every: [3, 7], options: { fall: 13 } },
+    { kind: 'pixelfx', fx: printDrip, x: 966, y: 365, scale: 3, every: [4, 9], options: { fall: 8 } },
+    { kind: 'pixelfx', fx: printDrip, x: 1062, y: 372, scale: 3, every: [3.5, 8], options: { fall: 11 } },
   ],
 
   hotspots: [
