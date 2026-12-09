@@ -25,23 +25,25 @@ export function drawCrank(ctx, direction, time) {
   const a = (direction / 8) * Math.PI * 2 - Math.PI / 2;
   const cos = Math.cos(a);
   const sin = Math.sin(a);
+  // Schatten als versetzte, durchsichtige Kopie (ein Weichzeichner-Schatten kostete in jedem Bild viel Zeit)
+  const pointer = (dx, dy, color) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(520 + dx + cos * 176, 380 + dy + sin * 176);
+    ctx.lineTo(520 + dx + cos * 150 - sin * 13, 380 + dy + sin * 150 + cos * 13);
+    ctx.lineTo(520 + dx + cos * 150 + sin * 13, 380 + dy + sin * 150 - cos * 13);
+    ctx.closePath();
+    ctx.fill();
+    // dünner Zeiger vom Rand des Zuges bis zur Schrift – der Zug in der Mitte bleibt sichtbar
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    line(ctx, 520 + dx + cos * 46, 380 + dy + sin * 46, 520 + dx + cos * 92, 380 + dy + sin * 92);
+  };
   ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-  ctx.shadowBlur = 6;
-  ctx.shadowOffsetX = 3;
-  ctx.shadowOffsetY = 4;
-  ctx.fillStyle = '#b3261e';
-  ctx.beginPath();
-  ctx.moveTo(520 + cos * 176, 380 + sin * 176);
-  ctx.lineTo(520 + cos * 150 - sin * 13, 380 + sin * 150 + cos * 13);
-  ctx.lineTo(520 + cos * 150 + sin * 13, 380 + sin * 150 - cos * 13);
-  ctx.closePath();
-  ctx.fill();
-  // dünner Zeiger vom Rand des Zuges bis zur Schrift – der Zug in der Mitte bleibt sichtbar
-  ctx.strokeStyle = '#b3261e';
-  ctx.lineWidth = 4;
-  ctx.lineCap = 'round';
-  line(ctx, 520 + cos * 46, 380 + sin * 46, 520 + cos * 92, 380 + sin * 92);
+  pointer(4, 5, 'rgba(0, 0, 0, 0.14)');
+  pointer(3, 4, 'rgba(0, 0, 0, 0.22)');
+  pointer(0, 0, '#b3261e');
   ctx.restore();
 
   // Empfangsanzeige
@@ -270,12 +272,12 @@ function drawMeter(ctx, cx, cy, value, time) {
   const wobble = Math.sin(time * 13) * 0.04 * (1 - value);
   const a = Math.PI + (value * 0.95 + wobble) * Math.PI;
   ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-  ctx.shadowBlur = 3;
-  ctx.shadowOffsetY = 2;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)'; // Schatten ohne Weichzeichner
+  ctx.lineWidth = 4;
+  line(ctx, cx, cy + 2, cx + Math.cos(a) * 88, cy + 2 + Math.sin(a) * 88);
   ctx.strokeStyle = '#1e1810';
   ctx.lineWidth = 3;
-  ctx.lineCap = 'round';
   line(ctx, cx, cy, cx + Math.cos(a) * 88, cy + Math.sin(a) * 88);
   ctx.restore();
   ctx.fillStyle = '#3a2a18';

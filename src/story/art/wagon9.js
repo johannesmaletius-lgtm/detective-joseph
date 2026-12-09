@@ -1,6 +1,6 @@
 import { loadImage } from '../../core/assets.js';
 import { STAND_MIRRORS, WALL_MIRRORS } from '../../scene/mirrorCar.js';
-import { HAND, PRINT, SERIF, cachedLayer, filteredPicture, fineGrain, glow, grain, line, plank, rivet, rrect, seeded, smudge, text, vignette } from './common.js';
+import { HAND, PRINT, SERIF, cachedLayer, drawPart, filteredCanvas, fineGrain, glow, grain, line, plank, rivet, rrect, seeded, smudge, text, vignette } from './common.js';
 
 // Gezeichnetes für Wagen 9 (Spiegelwagen): was in den Spiegeln zu sehen ist, die Hebel,
 // die Kratzer (Spiegelschrift) und der Lichtplan mit den vier Standspiegeln.
@@ -28,7 +28,11 @@ export function drawMirrors(ctx, { figures = [], time = 0, room = null, live = n
   ];
   // Glas und gespiegelter Raum bewegen sich nicht: alle Spiegel zusammen einmal gemalt, dann wiederverwendet
   // (vorher wurde der ganze Raum in jedem Bild neunmal verkleinert gezeichnet)
-  if (room) ctx.drawImage(glassLayer(all, room), 0, 0, 1280, 720);
+  // (nur die Spiegelflächen daraus, nicht die ganze, fast leere Ebene)
+  if (room) {
+    const glass = glassLayer(all, room);
+    for (const m of all) drawPart(ctx, glass, 0, 0, 1280, 720, m.from - 2, m.top - 2, m.to - m.from + 4, m.bottom - m.top + 4);
+  }
   for (const m of all) {
     const w = m.to - m.from, h = m.bottom - m.top;
     ctx.save();
@@ -156,6 +160,7 @@ const LEVERS = {
   right: { pivot: [875, 229], knob: [842, 172], plate: [837, 199, 64, 57], up: -2.07, down: 0.92, sample: -40 },
 };
 const LEVER_LENGTH = 65, PULLED_LENGTH = 46;
+const PLATE_MARGIN = 24; // so weit reichen Schatten und Kulisse über die Platte hinaus
 const OUTLINE = '#2a1806';
 
 export function drawLevers(ctx, { left = 0, right = 0 } = {}, room = null) {
@@ -182,12 +187,18 @@ function drawLever(ctx, lever, down, room) {
   ctx.lineTo(kx - nx / nl * w, ky - ny / nl * w);
   ctx.closePath();
   ctx.clip();
-  // neben dem Hebel ist die Wand etwas heller als unter ihm (Filter einmal vorbereitet, nicht in jedem Bild)
-  filteredPicture(ctx, room, 'blur(0.6px) brightness(0.87)', -lever.sample, -40, 1280, 853);
+  // neben dem Hebel ist die Wand etwas heller als unter ihm (Filter einmal vorbereitet, nicht in jedem Bild;
+  // gemalt wird nur der Ausschnitt um den alten Griff, nicht das ganze Bild)
+  const wall = filteredCanvas(room, 'blur(0.6px) brightness(0.87)', 1280, 853);
+  if (wall) {
+    const x0 = Math.min(kx - 16, cx - w) - 4, x1 = Math.max(kx + 16, cx + w) + 4;
+    const y0 = Math.min(ky - 16, by + 4) - 4, y1 = Math.max(ky + 16, by + 4) + 4;
+    drawPart(ctx, wall, -lever.sample, -40, 1280, 853, x0, y0, x1 - x0, y1 - y0);
+  }
   ctx.restore();
 
-  // 2) Messingplatte mit Kulisse
-  ctx.drawImage(cachedLayer(`w9-plate-${px}`, (c) => paintLeverPlate(c, lever)), 0, 0, 1280, 720);
+  // 2) Messingplatte mit Kulisse (nur ihr Ausschnitt aus der vorbereiteten Ebene)
+  drawPart(ctx, cachedLayer(`w9-plate-${px}`, (c) => paintLeverPlate(c, lever)), 0, 0, 1280, 720, bx - PLATE_MARGIN, by - PLATE_MARGIN, bw + 2 * PLATE_MARGIN, bh + 2 * PLATE_MARGIN);
 
   // 3) Hebel: Winkel und Länge je nach Stellung
   const e = down * down * (3 - 2 * down);
