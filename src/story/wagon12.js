@@ -2,6 +2,7 @@ import {
   ENDING, KNOCK_SPOT, MESSAGE, NOTES, SONG, drawKeyboard, drawKnocking, drawRecords, drawScore, keySpots, sleeveSpots,
 } from './art/wagon12.js';
 import { PixelLayer } from '../effects/pixelLayer.js';
+import { createMemoryFilm } from './art/wagon12Film.js';
 import * as noteRise from '../effects/pixelfx/fx/music/note-rise.js';
 import * as collectBurst from '../effects/pixelfx/fx/pickups/collect-burst.js';
 import { LETTERS, finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
@@ -420,6 +421,36 @@ async function playEnding(story) {
   await theStory(story);
 }
 
+// Molls Erinnerung als Film (art/wagon12Film.js, Doppelbelichtung): läuft, während er erzählt.
+// Jede Lampe, die angeht, klingt mit einem Ton aus seinem Lied. Klick überspringt den Satz, Rechtsklick den Film.
+async function memoryFilm(story, lines) {
+  const melody = SONG.flat().map((note) => NOTES[note.n].freq);
+  const film = createMemoryFilm({
+    onLamp: (i) => story.tone(melody[i % melody.length] * 2, { duration: 1.4, type: 'sine', gain: 0.05 }),
+    onShutter: () => story.sound('shutter'),
+  });
+  let open = true;
+  const closed = story.view('picture', {
+    opaque: true,
+    staysInDark: true,
+    backdrop: 1,
+    spots: [],
+    draw: (ctx) => film.draw(ctx),
+    update: (dt, view) => {
+      film.update(dt);
+      if (film.finished) view.close(true);
+    },
+    onMiss: () => story.game.speech.skip(),
+    help: '',
+  }).then(() => { open = false; });
+  for (const [i, line] of lines.entries()) {
+    if (open) film.stage(i);
+    await story.speakAs('moll', line);
+  }
+  film.end();
+  await closed;
+}
+
 async function theStory(story) {
   const f = story.flags;
   f.endingPlayed = true;
@@ -438,13 +469,15 @@ async function theStory(story) {
     }
     await story.wait(delay + 0.6);
     moll.pose = 'talk';
-    await story.speakAs('moll', 'Jetzt weiß ich es wieder. Ich habe es an einem Weihnachtsabend gespielt. Hier im Zug. Auf einer Feier.');
-    await story.speakAs('moll', 'Für eine junge Frau und ihre kleine Tochter. Die Familie des Schaffners.');
-    await story.speakAs('moll', 'Er selbst hatte frei. Er wollte sie am Bahnhof erwarten … mit dem Weihnachtsbaum.');
-    await story.speakAs('moll', 'Die Kleine hat mitgesungen. Mit ihrem Stoffhasen im Arm.');
-    await story.speakAs('moll', 'Und dann kam der Tunnel. Und der Bahnhof kam nie.');
+    await memoryFilm(story, [
+      'Jetzt weiß ich es wieder. Ich habe es an einem Weihnachtsabend gespielt. Hier im Zug. Auf einer Feier.',
+      'Für eine junge Frau und ihre kleine Tochter. Die Familie des Schaffners.',
+      'Er selbst hatte frei. Er wollte sie am Bahnhof erwarten … mit dem Weihnachtsbaum.',
+      'Die Kleine hat mitgesungen. Mit ihrem Stoffhasen im Arm.',
+      'Und dann kam der Tunnel. Und der Bahnhof kam nie.',
+      'Seitdem fährt der Zug im Kreis.',
+    ]);
     moll.pose = 'front';
-    await story.speakAs('moll', 'Seitdem fährt der Zug im Kreis.');
     story.sound('unlock');
     f.doorOpen = true;
     await story.wait(0.6);
