@@ -175,6 +175,19 @@ export class Music {
   }
 
   // Ein Durchlauf des Musikstücks, mit weichem Anfang und Ende
+  // Wo die Musik gerade steht (Sekunden ab Anfang des Stücks), oder null, wenn keine läuft – für Effekte
+  // im Takt (z. B. Lichterketten in Wagen 20, Takt aus tools/music-beats.py). Die Schleifen überblenden um
+  // CROSSFADE, deshalb wiederholt sich das Stück alle (Länge − CROSSFADE) Sekunden.
+  position() {
+    const loop = this.playing?.loop;
+    const context = this.sound.context;
+    if (!loop?.end || !context || musicLevel() === 0) return null;
+    const length = loop.buffer.duration;
+    const period = length - CROSSFADE;
+    const since = context.currentTime - (loop.end - length);
+    return ((since % period) + period) % period;
+  }
+
   loopMusic(playing, at) {
     const context = this.sound.context;
     const { buffer } = playing.loop;
