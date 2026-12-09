@@ -1,4 +1,9 @@
-import { CAN_SPOTS, VALVE_SPOTS, bedsWarm, drawCans, drawFingerWriting, drawGuestList, drawHeating, paintSky } from './art/wagon17.js';
+import { CAN_SPOTS, VALVE_SPOTS, bedsWarm, drawCans, drawFingerWriting, drawGuestList, drawHeating, drawRose, paintSky } from './art/wagon17.js';
+import { FILM_CUES, FILM_LENGTH, drawFilm } from './art/wagon17Film.js';
+import { PixelLayer } from '../effects/pixelLayer.js';
+import * as hitSpark from '../effects/pixelfx/fx/impacts/hit-spark.js';
+import * as collectBurst from '../effects/pixelfx/fx/pickups/collect-burst.js';
+import * as drawerDust from '../effects/pixelfx/fx/detective/drawer-dust.js';
 import { finishWagon, hintFor, inTunnel, skipIntro, tunnels, wagonIntro } from './wagonCommon.js';
 
 // ============================================================================================
@@ -18,8 +23,35 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tunnels, wagonIntro } from '
 //
 // ERGEBNIS: „Der Letzte ist J. Dann sind alle wieder zusammen.“ Hinter der beschlagenen Scheibe
 // läuft der andere Joseph davon.
+//
+// ANIMATIONEN (animations-toolkit, Skill wagen-aufwerten)
+//   - Beim Betreten: Zwischensequenz im Lemo-Opuscar-Stil „Thermal Camera“ (art/wagon17Film.js) – eine
+//     Wärmebildkamera findet, was der andere Joseph zurückgelassen hat: den warmen Schlafsack, Fußspuren
+//     zur Tür, den Türgriff. Klick überspringt. Die Heizung bleibt darin kalt (verrät nichts).
+//   - Heizung an: Heizkörper und Beete dampfen (ambience der Szene), an den beschlagenen Scheiben rinnen
+//     Tropfen herunter (art/wagon17.js paintFog).
+//   - pixelfx: Wasserspritzer bei jedem Füllen, Umgießen, Ausleeren und Gießen; goldenes Glitzern in der
+//     Rose, wenn der Schlüssel erscheint; Staub aus der Kiste.
+//   - Die Rose öffnet sich im Wagen sichtbar, Blatt für Blatt (drawRose).
+//   - Der andere Joseph wischt beim Wegrennen eine klare Spur in den Beschlag, die langsam wieder zuläuft.
+//   Alles nur gemalt: Klickflächen, Rätsel und Lösungen sind unverändert.
 
 const DOOR_CODE = '44';
+
+// Pixel-Effekte in der Gießkannen-Ansicht; die im Wagen laufen über die ambience der Szene.
+const pixels = new PixelLayer();
+const WATER = ['#0a1a2a', '#1d4a6e', '#2f7fb0', '#5fb4e0', '#a8e0f6', '#e0f6ff', '#ffffff'];
+const GOLD = ['#2a1d08', '#7a5a1c', '#c99a3a', '#f2cf72', '#fff0b8', '#fffbe8', '#ffffff'];
+const DUST = ['#4a3e30', '#6a5a46', '#8c7a60', '#a89478', '#e8dcc0'];
+const seed = () => Math.floor(Math.random() * 1e6);
+const sceneFx = (story, module, options) => story.scene?.ambience?.pixels?.spawn(module, { scale: 2, seed: seed(), ...options });
+// Wo es bei welchem Knopf spritzt (Öffnung der Kanne, in die Wasser läuft, oder der Boden)
+const SPLASH = {
+  fill3: [330, 300], fill5: [700, 262], pour35: [700, 262], pour53: [330, 300],
+  empty3: [420, 442], empty5: [790, 442], rose: [860, 236],
+};
+let roseAt = null; // Szenenzeit, zu der die Rose aufzublühen begann
+let wipeAt = null; // Szenenzeit, zu der der andere Joseph draußen losrannte
 
 export const wagon17 = {
   flags: {},
@@ -32,6 +64,7 @@ export const wagon17 = {
   ],
 
   async intro(story) {
+    await playFilm(story);
     await wagonIntro(story, {
       number: 17,
       title: 'Das Gewächshaus',
@@ -47,10 +80,15 @@ export const wagon17 = {
   setup(story) {
     story.flags.fog = 0;
     story.flags.skyTime = 0;
+    roseAt = null;
+    wipeAt = null;
     story.scene.paintSpot('sky', (ctx) => paintSky(ctx, {
       time: story.flags.skyTime, dark: story.isDark, fog: story.flags.fog, ghost: story.flags.ghost ?? null,
-      tunnel: story.motion?.tunnel ?? 0,
+      tunnel: story.motion?.tunnel ?? 0, wipe: wipeAt,
     }));
+    story.scene.paintSpot('rose', (ctx) => {
+      if (story.flags.roseOpen && !story.isDark) drawRose(ctx, roseAt === null ? null : story.flags.skyTime - roseAt);
+    });
   },
 
   update(story, dt) {
@@ -168,15 +206,23 @@ async function water(story) {
   // Erst der Gießplan auf der beschlagenen Scheibe verrät die Menge – sonst wäre die Heizung überflüssig
   if (!f.planRead) return story.say('Gießen – aber wie viel? Zu viel, und die Rose ertrinkt. Hier muss doch irgendwo ein Gießplan sein.');
   const state = { a: 0, b: 0 };
+  pixels.clear();
   const done = await story.view('picture', {
     state,
-    draw: (ctx, view) => drawCans(ctx, view.state),
+    draw: (ctx, view) => {
+      drawCans(ctx, view.state);
+      pixels.draw(ctx);
+    },
+    update: (dt) => pixels.update(dt),
     spots: CAN_SPOTS,
     area: { x: 200, y: 70, w: 880, h: 580 },
     help: 'Klicken: füllen, ausleeren, umgießen  ·  Rechtsklick: zurück',
     onClick: async (spot, view) => {
       const s = view.state;
       story.sound('water');
+      const [sx, sy] = SPLASH[spot.id];
+      const down = spot.id.startsWith('empty');
+      pixels.spawn(hitSpark, { x: sx, y: sy, scale: 3, aim: down ? -Math.PI / 2 : -Math.PI / 2 + 0.25, height: down ? 2 : 6, palette: WATER, seed: seed() });
       if (spot.id === 'fill3') s.a = 3;
       if (spot.id === 'fill5') s.b = 5;
       if (spot.id === 'empty3') s.a = 0;
@@ -209,8 +255,10 @@ async function water(story) {
 async function roseBlooms(story) {
   const f = story.flags;
   f.roseOpen = true;
+  roseAt = f.skyTime;
   story.sound('success');
   await story.say('Genau vier Liter … Die Knospe öffnet sich, Blatt für Blatt.');
+  sceneFx(story, collectBurst, { x: 1152, y: 352, palette: GOLD, seed: 17 });
   story.give('tinyKey');
   await story.say('In der Blüte liegt ein winziger Schlüssel!');
   story.note('Mit genau 4 Litern gegossen, hat sich die Rose geöffnet. Darin: ein winziger Schlüssel.');
@@ -227,6 +275,7 @@ async function openBox(story) {
   f.boxOpen = true;
   story.remove('tinyKey');
   story.sound('key');
+  sceneFx(story, drawerDust, { x: 332, y: 522, width: 80, palette: DUST });
   await story.say('Der winzige Schlüssel passt.');
   story.give('guestList');
   await story.say('Ein Notizbuch. Und darin eine Liste – Fahrgäste, mit Haken dahinter.');
@@ -248,6 +297,7 @@ async function readList(story) {
     await story.say('„Beeil dich, Junge.“ Das ist für mich geschrieben.');
     story.sound('dread');
     story.player.facing = 'right';
+    wipeAt = story.flags.skyTime;
     for (let x = 1300; x > -120; x -= 22) {
       story.flags.ghost = x;
       await story.wait(0.03);
@@ -291,6 +341,33 @@ async function tryDoor(story) {
       nextTitle: 'im Schaffnerabteil',
     });
   });
+}
+
+// ============================================================================================
+//  Zwischensequenz beim Betreten
+// ============================================================================================
+
+// Die Wärmebildkamera (art/wagon17Film.js). Klick überspringt.
+async function playFilm(story) {
+  const overlay = story.game.overlay;
+  overlay.fade = 0;
+  let heard = 0;
+  await story.cutscene(async () => {
+    await story.view('picture', {
+      opaque: true,
+      staysInDark: true,
+      backdrop: 1,
+      spots: [],
+      draw: (ctx, view) => drawFilm(ctx, view.age),
+      update: (dt, view) => {
+        while (heard < FILM_CUES.length && view.age >= FILM_CUES[heard].at) story.sound(FILM_CUES[heard++].sound);
+        if (view.age >= FILM_LENGTH) view.close(true);
+      },
+      onMiss: (point, view) => view.close(true),
+      help: '',
+    });
+  });
+  overlay.fade = 1;
 }
 
 // ============================================================================================

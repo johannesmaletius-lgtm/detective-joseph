@@ -19,11 +19,17 @@ export const greenhouse = {
 
   animations: [
     { id: 'sky', layer: 'behind', x: 0, y: 0, width: 1280, height: 720 },
+    { id: 'rose', layer: 'front', x: 1040, y: 250, width: 230, height: 190 }, // die Rose blüht auf (drawRose)
   ],
 
   // kleine Effekte (src/effects/ambience.js)
   ambience: [
     lampDust({ dy: 12 }),
+    // Ist die Heizung an, dampfen Heizkörper und Beete
+    { kind: 'steam', x: 498, y: 228, size: 22, drift: [3, -22], every: 0.5, strength: 1.2, when: 'heated' },
+    { kind: 'steam', x: 860, y: 392, size: 24, drift: [-4, -18], every: 0.6, strength: 1.1, when: 'heated' },
+    { kind: 'steam', x: 950, y: 418, size: 24, drift: [-3, -18], every: 0.6, strength: 1.1, when: 'heated' },
+    { kind: 'steam', x: 1040, y: 446, size: 26, drift: [-5, -20], every: 0.7, strength: 1, when: 'heated' },
   ],
 
   hotspots: [
