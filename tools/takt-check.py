@@ -3,7 +3,7 @@
     python3 tools/takt-check.py [AUSGABEORDNER]      (Standard: /tmp/takt-check)
 
 1. Schienenstöße: Wann hört man das Klacken wirklich (Einsatz im Ton) – und wie weit liegt das
-   neben der Spielzeit, nach der das Klopfen geprüft wird (KNOCK_WINDOW in wagon12.js)?
+   neben der Spielzeit, nach der das Klopfen geprüft wird (KNOCK_EARLY/KNOCK_LATE in wagon12.js)?
 2. Klopfen: Wie viel Spielraum bleibt, wenn man auf das „ta“ oder das „dam“ klopft, mit und ohne
    Bluetooth-Kopfhörer?
 3. Töne: Treffen Molls Lied und der Schluss D H A G wirklich die Noten (stärkste Frequenz im Spektrum)?
@@ -20,7 +20,9 @@ OUT = Path(sys.argv[1] if len(sys.argv) > 1 else '/tmp/takt-check')
 info = json.loads((OUT / 'wagen12.json').read_text())
 y, sr = librosa.load(OUT / 'wagen12.wav', sr=None, mono=True)
 start = info['startTime']
-window = float(re.search(r'KNOCK_WINDOW = ([\d.]+)', Path(__file__).with_name('..').joinpath('src/story/wagon12.js').resolve().read_text()).group(1))
+code = Path(__file__).resolve().parent.parent.joinpath('src/story/wagon12.js').read_text()
+early = float(re.search(r'KNOCK_EARLY = ([\d.]+)', code).group(1))
+late = float(re.search(r'KNOCK_LATE = ([\d.]+)', code).group(1))
 
 # ---------------------------------------------------------------- 1. Schienenstöße
 bumps = [b for b in info['bumps'] if b['audio'] > start + 0.2]
@@ -59,11 +61,11 @@ print(f'   Gerät: outputLatency {info["outputLatency"] * 1000:.0f} ms')
 # ---------------------------------------------------------------- 2. Klopfen
 hear = np.median(offsets[found]) + (info['outputLatency'] or 0)
 gap = float(np.mean(gaps))
-print(f'\n2. Klopfen (Fenster ±{window * 1000:.0f} ms um das „ta“ in Spielzeit)')
+print(f'\n2. Klopfen (Fenster −{early * 1000:.0f} … +{late * 1000:.0f} ms um das „ta“ in Spielzeit)')
 for label, extra in [('Lautsprecher', 0.0), ('Bluetooth (~200 ms)', 0.2)]:
     for target, shift in [('auf „ta“', 0.0), ('auf „dam“', gap)]:
         err = hear + extra + shift  # ein Spieler, der genau mit dem Gehörten klopft
-        reserve = window - abs(err)
+        reserve = (late - err) if err >= 0 else (early + err)
         state = 'ok' if reserve > 0.08 else ('knapp' if reserve > 0 else 'ZÄHLT NICHT')
         print(f'   {label:20s} {target:10s} {err * 1000:+5.0f} ms daneben → Reserve {reserve * 1000:+4.0f} ms  {state}')
 

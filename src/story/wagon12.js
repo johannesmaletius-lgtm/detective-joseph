@@ -22,7 +22,10 @@ import { LETTERS, finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, w
 //      „Seitdem fährt der Zug im Kreis.“ Beim letzten Ton springt die Tür auf.
 
 const KNOCKS = 4;          // so oft muss Joseph im Takt klopfen
-const KNOCK_WINDOW = 0.24; // so genau (Sekunden)
+// So genau (Sekunden) um das „ta“: hinten länger, damit auch das „dam“ (0,13 s später) und
+// Bluetooth-Kopfhörer (~0,2 s Verzögerung) zählen – gemessen mit tools/takt-check.
+const KNOCK_EARLY = 0.15;
+const KNOCK_LATE = 0.4;
 
 export const wagon12 = {
   flags: {},
@@ -320,9 +323,9 @@ async function knockRhythm(story) {
     help: 'Im Takt der Schienenstöße klicken  ·  Rechtsklick: zurück',
     onClick: (spot, view) => {
       const t = story.motion.time;
-      const nearest = f.joints.reduce((best, j) => (Math.abs(j - t) < Math.abs(best - t) ? j : best), -99);
+      const nearest = f.joints.find((j) => t - j >= -KNOCK_EARLY && t - j <= KNOCK_LATE);
       story.sound('click');
-      if (Math.abs(nearest - t) <= KNOCK_WINDOW && nearest !== lastJoint) {
+      if (nearest !== undefined && nearest !== lastJoint) {
         hits += 1;
         lastJoint = nearest;
         if (hits >= KNOCKS) {
