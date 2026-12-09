@@ -1,7 +1,7 @@
 import { loadImage } from '../../core/assets.js';
 import { STAINED } from '../../scene/chapelCar.js';
 import {
-  HAND, INK, PRINT, SERIF, cachedLayer, drawPicture, fineGrain, glow, grain, line, plank, rivet, roundedRect, screw, sheet, smudge, text, vignette,
+  HAND, INK, PRINT, SERIF, cached, cachedLayer, drawPicture, fineGrain, glow, grain, line, plank, rivet, roundedRect, screw, sheet, smudge, text, vignette,
 } from './common.js';
 
 // Gezeichnetes für Wagen 13 (Kapelle): Buntglas, Kerzenschein, der Adventskranz mit zwölf
@@ -45,7 +45,7 @@ export function drawStainedGlass(ctx) {
 // Kerzen auf dem Kranz im Wagen (ungefähre Stellen im Hintergrundbild)
 const WREATH_CANDLES = [[455, 42], [484, 24], [526, 12], [590, 8], [692, 8], [760, 12], [803, 24], [835, 42], [575, 98], [715, 98], [640, 96], [520, 70]];
 
-export function drawChapelLight(ctx, { lit = 0, lanternLit = false, lanternTaken = false, time = 0 }) {
+export function drawChapelLight(ctx, { lit = 0, lanternLit = false, lanternTaken = false, time = 0, doneAge = -1 }) {
   for (let i = 0; i < lit && i < WREATH_CANDLES.length; i++) {
     const [x, y] = WREATH_CANDLES[i];
     const flicker = 0.85 + 0.15 * Math.sin(time * 9 + i * 1.7);
@@ -56,6 +56,11 @@ export function drawChapelLight(ctx, { lit = 0, lanternLit = false, lanternTaken
     ctx.fill();
   }
   if (lit >= 12) glow(ctx, 640, 60, 300, '255, 190, 110', 0.12);
+  // Wenn die zwölfte Kerze brennt, glüht der Kranz einmal warm auf (doneAge = Sekunden seitdem)
+  if (doneAge >= 0 && doneAge < 2.2) {
+    const k = Math.sin(Math.min(1, doneAge / 2.2) * Math.PI);
+    glow(ctx, 640, 60, 380, '255, 200, 120', 0.32 * k);
+  }
   if (lanternTaken) {
     // leerer Haken am Ständer: Laterne übermalen ist zu aufwendig – stattdessen dunkler Schatten
     ctx.fillStyle = 'rgba(20, 12, 6, 0.75)';
@@ -65,6 +70,117 @@ export function drawChapelLight(ctx, { lit = 0, lanternLit = false, lanternTaken
   } else if (lanternLit) {
     glow(ctx, 1152, 440, 90, '255, 160, 90', 0.4);
   }
+}
+
+// ---------------------------------------------------------------- Buntes Licht auf Bänken und Boden
+// Fährt draußen ein Licht vorbei (Signal, Bahnwärterhaus), fällt es durch die Buntglasfenster und wandert
+// als farbiger Fleck über Bänke und Boden – auf jeder Seite von der Tür nach vorne. Die Flecken sind
+// einmal vorbereitete Bildchen; je Bild wird nur ihre Helligkeit geändert (schnell auf dem iPad).
+// Wo jedes Fenster sein Licht hinwirft (Spielkoordinaten): Mitte, Breite, Höhe, Schräge nach innen.
+const GLASS_LIGHT = [
+  { x: 210, y: 600, w: 190, h: 90, skew: 80 },
+  { x: 330, y: 520, w: 120, h: 56, skew: 50 },
+  { x: 430, y: 478, w: 70, h: 36, skew: 30 },
+  { x: 850, y: 478, w: 70, h: 36, skew: -30 },
+  { x: 940, y: 522, w: 120, h: 56, skew: -50 },
+  { x: 950, y: 612, w: 150, h: 76, skew: -70 },
+];
+const LIGHT_GLASS = ['#ff6a50', '#ffd95a', '#6aa8ff', '#86e070', '#d784ff']; // dieselben Farben, als Licht
+const SWEEP = 12;     // alle so viele Sekunden kommt draußen ein Licht vorbei
+const PASS = 2.6;     // so lange braucht es über ein Fenster
+const FROM_DOOR = [2, 1, 0, 0, 1, 2]; // Reihenfolge: zuerst die Fenster an der Tür
+
+function glassPatch(i) {
+  const g = GLASS_LIGHT[i];
+  const w = g.w + Math.abs(g.skew), h = g.h;
+  return cached(`w13-glasslight-${i}`, w + 8, h + 8, (c) => {
+    const left = g.skew > 0 ? 4 : 4 - g.skew;
+    // Zwei Spalten × drei Reihen Farbe, wie das Fensterglas, zur Seite geneigt
+    for (let r = 0; r < 3; r++) {
+      for (let col = 0; col < 2; col++) {
+        const y0 = 4 + (r * h) / 3, y1 = 4 + ((r + 1) * h) / 3;
+        const sx0 = left + (g.skew * r) / 3, sx1 = left + (g.skew * (r + 1)) / 3;
+        c.fillStyle = LIGHT_GLASS[(r * 2 + col + i) % LIGHT_GLASS.length];
+        c.beginPath();
+        c.moveTo(sx0 + (col * g.w) / 2, y0);
+        c.lineTo(sx0 + ((col + 1) * g.w) / 2, y0);
+        c.lineTo(sx1 + ((col + 1) * g.w) / 2, y1);
+        c.lineTo(sx1 + (col * g.w) / 2, y1);
+        c.closePath();
+        c.fill();
+      }
+    }
+    // weicher Rand: nach außen ausblenden
+    c.globalCompositeOperation = 'destination-in';
+    const fade = c.createRadialGradient((w + 8) / 2, (h + 8) / 2, Math.min(w, h) * 0.2, (w + 8) / 2, (h + 8) / 2, Math.max(w, h) * 0.62);
+    fade.addColorStop(0, 'rgba(0, 0, 0, 1)');
+    fade.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    c.fillStyle = fade;
+    c.fillRect(0, 0, w + 8, h + 8);
+  });
+}
+
+export function drawGlassLight(ctx, time) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  GLASS_LIGHT.forEach((g, i) => {
+    const side = i < 3 ? 0 : 0.43; // die rechte Seite etwas später
+    const phase = (((time / SWEEP + side) % 1) * SWEEP) - FROM_DOOR[i] * 0.8;
+    const pass = phase > 0 && phase < PASS ? Math.sin((phase / PASS) * Math.PI) : 0;
+    const alpha = 0.12 + 0.6 * pass;
+    const patch = glassPatch(i);
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(patch, g.x - patch.width / 2 + (i < 3 ? -1 : 1) * pass * 6, g.y - patch.height / 2);
+  });
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- Die Glocken schwingen
+// Die drei Glocken sind aus dem Hintergrundbild ausgeschnitten (tools/cut-bells.py). Läutet eine, liegt
+// ein ausgebesserter Ausschnitt ohne Glocken über dem Bild und die Glocken hängen gedreht darüber.
+const BG = 1280 / 1536; // Hintergrundbild → Spielbild (Hintergrund liegt bei y = −40)
+const BELL_PICTURES = {};
+const BELLS = {
+  H: { file: 'h', cx: 679, top: 227, half: 24, clapper: 303, period: 0.95 },
+  G: { file: 'g', cx: 770, top: 215, half: 48, clapper: 319, period: 1.4 },
+  A: { file: 'a', cx: 865, top: 223, half: 35, clapper: 319, period: 1.1 },
+};
+const PATCH = { x: 640, y: 212, w: 272, h: 114, src: 'assets/scenes/wagon-13/glocken-leer.webp' };
+const SWING_TIME = 4;
+for (const [note, bell] of Object.entries(BELLS)) loadImage(`assets/scenes/wagon-13/glocke-${bell.file}.webp`).then((image) => { BELL_PICTURES[note] = image; });
+let bellPatch = null;
+loadImage(PATCH.src).then((image) => { bellPatch = image; });
+
+// Wo der Staub vom Balken rieselt, wenn eine Glocke läutet (Spielkoordinaten)
+export function bellHook(note) {
+  const b = BELLS[note];
+  return { x: b.cx * BG, y: (b.top + 14) * BG - 40, width: b.half * 1.4 };
+}
+
+// swings: { G: Startzeit, … } – gezeichnet wird nur, solange eine Glocke schwingt
+export function drawBells(ctx, swings, time) {
+  const angles = {};
+  let moving = false;
+  for (const note of Object.keys(BELLS)) {
+    const age = swings[note] === undefined ? Infinity : time - swings[note];
+    if (age >= 0 && age < SWING_TIME) {
+      const b = BELLS[note];
+      angles[note] = 0.11 * Math.exp(-age * 1.05) * Math.sin((age / b.period) * Math.PI * 2);
+      moving = true;
+    } else angles[note] = 0;
+  }
+  if (!moving || !bellPatch || Object.keys(BELL_PICTURES).length < 3) return false;
+  ctx.drawImage(bellPatch, PATCH.x * BG, PATCH.y * BG - 40, PATCH.w * BG, PATCH.h * BG);
+  for (const [note, b] of Object.entries(BELLS)) {
+    const image = BELL_PICTURES[note];
+    const x0 = b.cx - b.half - 3, y0 = b.top - 2;
+    ctx.save();
+    ctx.translate(b.cx * BG, (b.top + 2) * BG - 40);
+    ctx.rotate(angles[note]);
+    ctx.drawImage(image, (x0 - b.cx) * BG, (y0 - b.top - 2) * BG, image.width * BG, image.height * BG);
+    ctx.restore();
+  }
+  return true;
 }
 
 // ---------------------------------------------------------------- Der Adventskranz
@@ -79,6 +195,12 @@ const CANDLES = [
   [1310, 425, 1310, 645], [1100, 525, 1095, 735], [840, 565, 835, 790], [565, 520, 575, 740],
   [360, 430, 365, 645], [240, 275, 245, 490], [360, 115, 390, 315], [575, 45, 595, 230],
 ].map(([wx, wy, cx, cy]) => ({ wx: wx * S, wy: wy * S, cx: cx * S, cy: cy * S }));
+
+// Wo die Flamme einer Kerze in der Nahansicht sitzt (Fuß der Flamme, am Docht)
+export function candleFlame(slot) {
+  const c = CANDLES[slot];
+  return { x: c.wx, y: c.wy + 4 };
+}
 
 export function candleSpots() {
   return SHUFFLED.map((wagon, i) => {

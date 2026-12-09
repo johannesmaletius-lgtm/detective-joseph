@@ -1,7 +1,13 @@
 import {
-  CANDLE_SYMBOLS, LANTERN_WORD, PLAQUE_LINES, candleSpots, drawBellNote, drawChapelLight, drawFamilyPhoto,
-  drawRubbing, drawSootyPlaque, drawStainedGlass, drawWreathCard, rubSpots,
+  CANDLE_SYMBOLS, LANTERN_WORD, PLAQUE_LINES, bellHook, candleFlame, candleSpots, drawBellNote, drawBells, drawChapelLight,
+  drawFamilyPhoto, drawGlassLight, drawRubbing, drawSootyPlaque, drawStainedGlass, drawWreathCard, rubSpots,
 } from './art/wagon13.js';
+import { glow } from './art/common.js';
+import { PixelLayer } from '../effects/pixelLayer.js';
+import * as hitSpark from '../effects/pixelfx/fx/impacts/hit-spark.js';
+import * as collectBurst from '../effects/pixelfx/fx/pickups/collect-burst.js';
+import * as candleSmoke from '../effects/pixelfx/fx/detective/candle-smoke.js';
+import * as fallingDust from '../effects/pixelfx/fx/detective/falling-dust.js';
 import { NOTES } from './art/wagon12.js';
 import { LETTERS, finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
 
@@ -23,8 +29,30 @@ import { LETTERS, finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, w
 //   5. Drei Glocken (groß = G, links klein = H, rechts klein = A) im Anfang von Molls Lied:
 //      G – A – H → die Tür geht auf. Die Töne stehen nicht mehr im Rückblick: Im Notizbuch steht nur der
 //      Schluss aus Wagen 12 (D – H – A – G), der Anfang ist derselbe rückwärts.
+//
+// ANIMATIONEN (animations-toolkit, Skill wagen-aufwerten)
+//   - pixelfx (src/effects/pixelfx): Streichholzfunke an jeder Kerze, beim Luftzug Rauchfäden aus allen
+//     brennenden Kerzen (eigener Effekt fx/detective/candle-smoke.js), goldenes Funkeln und warmes
+//     Aufglühen, wenn alle zwölf brennen; Graphitkrümel beim Abreiben, roter Funke beim Anzünden der
+//     Laterne, Staub aus dem Opferstock, Staub vom Glockenbalken bei jedem Läuten (fx/detective/falling-dust.js).
+//   - Die Glocken schwingen beim Läuten (ausgeschnitten mit tools/cut-bells.py, art/wagon13.js drawBells).
+//   - Buntes Licht: Fährt draußen ein Licht vorbei, wandern farbige Flecken der Fenster über Bänke und
+//     Boden (drawGlassLight), im Tunnel nicht.
+//   Alles nur gemalt: Klickflächen, Rätsel und Lösungen sind unverändert, kein Effekt hängt an der Lösung.
 
 const BELL_SONG = ['G', 'A', 'H'];
+
+// Pixel-Effekte in den Nahansichten; die im Wagen laufen über die ambience der Szene.
+const pixels = new PixelLayer();
+const WARM = ['#2a1206', '#8a3a10', '#e0791c', '#ffb43a', '#ffe48a', '#fff6c8', '#ffffff'];
+const RED = ['#1a0404', '#5a0a0a', '#b01a14', '#f04a2a', '#ff9a6a', '#ffd8c0', '#ffffff'];
+const GOLD = ['#2a1d08', '#7a5a1c', '#c99a3a', '#f2cf72', '#fff0b8', '#fffbe8', '#ffffff'];
+const GRAPHITE = ['#2a2a2e', '#3c3c42', '#55555c', '#6e6e76'];
+const DUST = ['#3e3428', '#6a5a46', '#8c7a60', '#a89478'];
+const seed = () => Math.floor(Math.random() * 1e6);
+const sceneFx = (story, module, options) => story.scene?.ambience?.pixels?.spawn(module, { scale: 2, seed: seed(), ...options });
+const swings = {}; // welche Glocke seit wann schwingt (Szenenzeit)
+let wreathLitAt = null;
 
 export const wagon13 = {
   flags: {},
@@ -41,10 +69,18 @@ export const wagon13 = {
     f.lit ??= [];
     f.rubbed ??= PLAQUE_LINES.map(() => false);
     f.rings ??= [];
+    wreathLitAt = null;
+    for (const note of Object.keys(swings)) delete swings[note];
     story.scene.paintSpot('glass', (ctx) => drawStainedGlass(ctx));
-    story.scene.paintSpot('light', (ctx) => drawChapelLight(ctx, {
-      lit: f.lit.length, lanternLit: false, lanternTaken: f.lanternTaken, time: story.motion.time,
-    }));
+    story.scene.paintSpot('light', (ctx) => {
+      const time = story.motion.time;
+      if (!story.isDark) drawGlassLight(ctx, time);
+      drawChapelLight(ctx, {
+        lit: f.lit.length, lanternLit: false, lanternTaken: f.lanternTaken, time,
+        doneAge: wreathLitAt === null ? -1 : time - wreathLitAt,
+      });
+      drawBells(ctx, swings, time);
+    });
   },
 
   async intro(story) {
@@ -139,16 +175,37 @@ async function lightCandles(story) {
   const f = story.flags;
   if (f.wreathDone) return story.say('Alle zwölf brennen. Schön.');
   if (inTunnel(story)) return story.say('Im Dunkeln sehe ich die Zeichen nicht.');
+  pixels.clear();
+  let doneAt = null;
   const solved = await story.view('picture', {
-    draw: (ctx, view) => drawWreathCard(ctx, f.lit, view.age),
+    draw: (ctx, view) => {
+      drawWreathCard(ctx, f.lit, view.age);
+      if (doneAt !== null) {
+        const k = Math.sin(Math.min(1, (view.age - doneAt) / 1.6) * Math.PI);
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        glow(ctx, 640, 380, 520, '255, 196, 110', 0.35 * k);
+        ctx.restore();
+      }
+      pixels.draw(ctx);
+    },
+    update: (dt) => pixels.update(dt),
     spots: () => candleSpots().filter((spot) => !f.lit.includes(spot.wagon)),
     area: { x: 160, y: 60, w: 960, h: 620 },
     help: 'Kerze anklicken: anzünden  ·  Rechtsklick: zurück',
     onClick: async (spot, view) => {
       story.sound('match');
+      const flame = candleFlame(spot.slot);
+      pixels.spawn(hitSpark, { x: flame.x, y: flame.y, scale: 2, aim: -Math.PI / 2, height: 4, palette: WARM, seed: seed() });
       if (spot.wagon !== f.lit.length) {
         f.lit.push(spot.wagon);
         await story.wait(0.5);
+        // Luftzug: aus jeder Kerze, die eben noch brannte, steigt ein Rauchfaden
+        for (const wagon of f.lit) {
+          const slot = candleSpots().find((s) => s.wagon === wagon).slot;
+          const at = candleFlame(slot);
+          pixels.spawn(candleSmoke, { x: at.x, y: at.y, scale: 2, drift: 10 + Math.random() * 10, seed: seed() });
+        }
         f.lit = [];
         story.sound('sniff');
         await story.say(f.failedCandles ? 'Wieder ein Luftzug. Alle aus.' : 'Ein Luftzug – und alle Kerzen sind aus. Die Reihenfolge stimmt nicht.');
@@ -158,7 +215,9 @@ async function lightCandles(story) {
       f.lit.push(spot.wagon);
       if (f.lit.length === 12) {
         story.sound('success');
-        await story.wait(1);
+        doneAt = view.age;
+        pixels.spawn(collectBurst, { x: 640, y: 420, scale: 3, palette: GOLD, seed: 12 });
+        await story.wait(1.6);
         view.close(true);
       }
     },
@@ -172,6 +231,7 @@ async function lightCandles(story) {
     return;
   }
   f.wreathDone = true;
+  wreathLitAt = story.motion.time;
   await story.say('Abteil, Gepäckwagen, Postwagen, Speisewagen … bis zum Musiksalon. Mein ganzer Weg.');
   story.sound('drawer');
   await story.say('Am Altar ist etwas aufgesprungen.');
@@ -207,14 +267,21 @@ async function rubPlaque(story) {
   const f = story.flags;
   if (f.rubbingDone) return readRubbing(story);
   if (inTunnel(story)) return story.say('Im Dunkeln wird das nichts.');
+  pixels.clear();
   const solved = await story.view('picture', {
-    draw: (ctx) => drawRubbing(ctx, f.rubbed),
+    draw: (ctx) => {
+      drawRubbing(ctx, f.rubbed);
+      pixels.draw(ctx);
+    },
+    update: (dt) => pixels.update(dt),
     spots: () => rubSpots().filter((spot) => !f.rubbed[spot.band]),
     area: { x: 200, y: 110, w: 880, h: 500 },
     help: 'Über die Zeilen reiben (anklicken)  ·  Rechtsklick: zurück',
     onClick: async (spot, view) => {
       f.rubbed[spot.band] = true;
       story.sound('rub');
+      // Graphitkrümel fallen vom Papier
+      pixels.spawn(fallingDust, { x: spot.x + 100 + Math.random() * (spot.w - 200), y: spot.y + spot.h * 0.7, scale: 2, width: 110, count: 20, puff: false, palette: GRAPHITE, seed: seed() });
       if (f.rubbed.every(Boolean)) {
         await story.wait(0.8);
         view.close(true);
@@ -253,6 +320,7 @@ async function lightLantern(story) {
   if (!f.wreathDone) return story.say('Der Kranz brennt ja noch nicht.');
   story.game.inventory.replace('lantern', 'litLantern');
   story.sound('match');
+  sceneFx(story, hitSpark, { x: 640, y: 100, aim: -Math.PI / 2, height: 6, palette: RED });
   await story.say('An einer Kerze angezündet. Die Laterne brennt – und durch die Löcher im roten Glas fallen winzige rote Lichtpunkte.');
 }
 
@@ -288,6 +356,7 @@ async function openOffering(story) {
   if (!opened) return;
   f.offeringOpen = true;
   story.sound('unlock');
+  sceneFx(story, fallingDust, { x: 1072, y: 526, width: 50, count: 10, rise: true, palette: ['#6a5a46', '#9c8a72', '#c9b79a', '#e6dac0'] });
   await story.say('HEIM. Der Opferstock ist offen. Darin liegt ein Foto.');
   story.give('familyPhoto');
   await showPhoto(story);
@@ -333,6 +402,9 @@ async function ringBell(story, note) {
   const pitch = NOTES[note].freq / 2;
   story.tone(pitch, { duration: 2.4, type: 'sine', gain: 0.18 });
   story.tone(pitch * 2, { duration: 1.4, type: 'sine', gain: 0.06 });
+  swings[note] = story.motion.time;
+  const hook = bellHook(note);
+  sceneFx(story, fallingDust, { x: hook.x, y: hook.y, width: hook.width, count: note === 'G' ? 16 : 10, palette: DUST });
   if (f.doorOpen) return;
   f.rings.push(note);
   if (f.rings.length > 3) f.rings.shift();

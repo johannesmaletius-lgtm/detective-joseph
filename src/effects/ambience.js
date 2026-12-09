@@ -36,7 +36,7 @@ export class Ambience {
     this.effects = effects.map((effect, i) => ({ ...effect, seed: hash(i + 1), particles: [], wait: 0 }));
     this.time = 0;
     this.snow = makeSnow(windows);
-    this.pixels = this.effects.some((effect) => effect.kind === 'pixelfx') ? new PixelLayer() : null;
+    this.pixels = new PixelLayer(); // auch für einzelne Effekte aus dem Drehbuch (kostet nichts, solange keiner läuft)
   }
 
   update(dt, scene) {
