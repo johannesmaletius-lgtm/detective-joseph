@@ -447,6 +447,20 @@ export function drawSetClock(ctx, which, minute, running) {
   if (running) text(ctx, 'läuft erst nach dem nächsten Tunnel von hier los', 640, 30, { font: `italic 16px ${SERIF}`, color: '#f3e2b4', align: 'center' });
 }
 
+// Alle Nahansichten einmal unsichtbar vorzeichnen, damit beim ersten Öffnen nichts hakt
+// (Bilder entpacken, Zwischenspeicher füllen)
+export function warmUpWagon11() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1280;
+  canvas.height = 720;
+  const ctx = canvas.getContext('2d');
+  drawSetClock(ctx, 'grandfather', 0, false);
+  drawSetClock(ctx, 'cuckoo', 0, false);
+  drawClockWall(ctx, { progress: 0, age: 1 });
+  drawRoundClockCard(ctx, 0);
+  drawTickNote(ctx);
+}
+
 export function drawTickNote(ctx) {
   sheet(ctx, 380, 150, 520, 400, {
     angle: 0.02,
@@ -466,7 +480,329 @@ export function drawTickNote(ctx) {
 }
 
 // Pendel der Standuhr – schwingt, wenn sie läuft
-export function drawPendulum(ctx, running, time) {
-  if (!running) return;
-  glow(ctx, 276, 300, 30, '255, 220, 140', 0.25 + 0.15 * Math.abs(Math.sin(time * 3)));
+// ---------------------------------------------------------------- Uhren im Wagen (bewegt)
+// Alle Maße in Pixeln des Hintergrundbilds (1536 × 1024), genau auf die gemalten Uhren vermessen;
+// inImage() rechnet sie in den Spielausschnitt um (wie background() in wagonKit.js).
+const GF = { x: 339.5, y: 205.5, rx: 42, ry: 49, colors: ['#eec270', '#fbca6c', '#f1bd66'] }; // Standuhr
+const CK = { x: 1274, y: 211.5, rx: 30, ry: 35, colors: ['#e6bb72', '#f8c66e', '#eebe74'] };   // Kuckucksuhr
+const PENDULUM = { x: 333, y: 300, length: 140, bob: 22 };
+
+function inImage(ctx, paint) {
+  ctx.save();
+  ctx.translate(0, -40);
+  ctx.scale(1280 / 1536, 1280 / 1536);
+  paint();
+  ctx.restore();
+}
+
+// Bildpunkt → Spielpunkt (für Effekte, die nicht mitskaliert werden)
+export function clockPoint(which) {
+  const c = which === 'cuckoo' ? CK : GF;
+  return { x: c.x * 1280 / 1536, y: c.y * 1280 / 1536 - 40 };
+}
+
+// Zifferblatt genau über das gemalte (leicht oval), mit eigenen Zeigern
+function wallDial(ctx, c, minute, hour) {
+  ctx.save();
+  ctx.translate(c.x, c.y);
+  ctx.scale(1, c.ry / c.rx);
+  const r = c.rx;
+  const paper = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+  paper.addColorStop(0, c.colors[0]);
+  paper.addColorStop(0.85, c.colors[1]);
+  paper.addColorStop(1, c.colors[2]);
+  ctx.fillStyle = paper;
+  ctx.beginPath();
+  ctx.arc(0, 0, r + 0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#2b1a0c';
+  for (let i = 0; i < 12; i++) {
+    ctx.lineWidth = r * (i % 3 ? 0.05 : 0.065);
+    for (const offset of i === 0 ? [-r * 0.05, r * 0.05] : [0]) {
+      ctx.save();
+      ctx.rotate((i * Math.PI) / 6);
+      line(ctx, offset, -r * 0.72, offset, -r * 0.88);
+      ctx.restore();
+    }
+  }
+  const hand = (angle, length, width) => {
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.fillStyle = '#22140a';
+    ctx.beginPath();
+    ctx.moveTo(-width, length * 0.12);
+    ctx.lineTo(-width * 0.8, -length * 0.7);
+    ctx.lineTo(0, -length);
+    ctx.lineTo(width * 0.8, -length * 0.7);
+    ctx.lineTo(width, length * 0.12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  };
+  hand(((hour % 12) + minute / 60) * Math.PI / 6, r * 0.52, r * 0.07);
+  hand((minute * Math.PI) / 30, r * 0.78, r * 0.05);
+  const hub = ctx.createRadialGradient(-r * 0.03, -r * 0.03, 0, 0, 0, r * 0.1);
+  hub.addColorStop(0, '#e9c46a');
+  hub.addColorStop(1, '#5a3a10');
+  ctx.fillStyle = hub;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.09, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// Pendel der Standuhr: das gemalte Fenster wird überdeckt und das Pendel neu gezeichnet
+function pendulum(ctx, angle) {
+  ctx.save();
+  ctx.fillStyle = '#2a1a10';
+  ctx.beginPath();
+  ctx.moveTo(302, 320);
+  ctx.quadraticCurveTo(333, 288, 364, 320);
+  ctx.lineTo(364, 480);
+  ctx.lineTo(302, 480);
+  ctx.closePath();
+  ctx.fill();
+  ctx.clip();
+  const { x, y, length, bob } = PENDULUM;
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.strokeStyle = '#c9952f';
+  ctx.lineWidth = 5;
+  line(ctx, 0, 0, 0, length);
+  const brass = ctx.createRadialGradient(-6, length - 6, 2, 0, length, bob);
+  brass.addColorStop(0, '#fff2a8');
+  brass.addColorStop(0.4, '#e2b23a');
+  brass.addColorStop(1, '#7a5410');
+  ctx.fillStyle = brass;
+  ctx.beginPath();
+  ctx.arc(0, length, bob, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#5a3c0a';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+  // Glas des Uhrkastens
+  const glare = ctx.createLinearGradient(302, 0, 364, 0);
+  glare.addColorStop(0, 'rgba(255,255,255,0)');
+  glare.addColorStop(0.3, 'rgba(255,255,255,0.06)');
+  glare.addColorStop(0.5, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glare;
+  ctx.fillRect(302, 290, 62, 190);
+}
+
+// Der Kuckuck kommt aus der gemalten Türöffnung (out: 0 drinnen … 1 ganz draußen)
+function cuckooBird(ctx, out) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(1255, 158);
+  ctx.lineTo(1255, 133);
+  ctx.arc(1270, 133, 15, Math.PI, 0);
+  ctx.lineTo(1285, 158);
+  ctx.closePath();
+  const inside = ctx.createLinearGradient(0, 118, 0, 158);
+  inside.addColorStop(0, '#0e0603');
+  inside.addColorStop(1, '#2a1408');
+  ctx.fillStyle = inside;
+  ctx.fill();
+  ctx.restore();
+  const scale = 1 + out * 0.45;
+  ctx.save();
+  ctx.translate(1268 - out * 20, 146 + out * 2);
+  ctx.scale(scale, scale);
+  ctx.strokeStyle = '#5a3208';
+  ctx.lineWidth = 1.2;
+  ctx.fillStyle = '#b8861c';
+  ctx.beginPath();
+  ctx.moveTo(8, 2);
+  ctx.lineTo(17, -2);
+  ctx.lineTo(16, 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  const body = ctx.createRadialGradient(-3, -2, 1, 0, 2, 12);
+  body.addColorStop(0, '#ffe680');
+  body.addColorStop(1, '#e0a61e');
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.ellipse(1, 3, 11, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#c99320';
+  ctx.beginPath();
+  ctx.ellipse(4, 3, 6, 4, 0.35, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#ffe070';
+  ctx.beginPath();
+  ctx.arc(-7, -5, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  const open = Math.sin(out * Math.PI) * 2;
+  ctx.fillStyle = '#e06a20';
+  ctx.beginPath();
+  ctx.moveTo(-12, -6);
+  ctx.lineTo(-19, -6 - open);
+  ctx.lineTo(-12, -4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-12, -4);
+  ctx.lineTo(-18, -3 + open);
+  ctx.lineTo(-12, -3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#1a0e06';
+  ctx.beginPath();
+  ctx.arc(-8.5, -6.5, 1.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// Standuhr und Kuckucksuhr im Wagen: { swing (Pendelwinkel), grandfather, cuckoo (Minuten), bird (0…1) }
+export function drawWagonClocks(ctx, { swing, grandfather, cuckoo, bird }) {
+  inImage(ctx, () => {
+    pendulum(ctx, swing);
+    wallDial(ctx, GF, grandfather, 11 + grandfather / 60);
+    wallDial(ctx, CK, cuckoo, 11 + cuckoo / 60);
+    if (bird > 0) cuckooBird(ctx, bird);
+  });
+}
+
+// ---------------------------------------------------------------- Der Schlag beim Ruf (Ebene über allem)
+const CALL = '„Fahrgast Tick, bitte zum Tunnel …“';
+
+// fx: { freeze, strikes: [Zeitpunkte], call, gear } – alles Zeitpunkte (Sekunden) auf der Uhr time
+export function drawStrike(ctx, fx, time) {
+  // Erstarren kurz vor dem Ruf: Farbe weicht, schwarze Balken
+  const since = (at) => (at == null ? -1 : time - at);
+  const freeze = since(fx.freeze);
+  let bars = 0;
+  if (freeze >= 0) bars = Math.min(1, freeze / 0.7);
+  if (fx.release != null) bars *= Math.max(0, 1 - since(fx.release) / 0.6);
+  if (bars > 0) {
+    ctx.save();
+    ctx.globalAlpha = bars * 0.35; // graubrauner Schleier statt Entsättigen (Mischmodus kostet viel)
+    ctx.fillStyle = '#4a4540';
+    ctx.fillRect(0, 0, 1280, 720);
+    ctx.restore();
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, 1280, 64 * bars);
+    ctx.fillRect(0, 720 - 64 * bars, 1280, 64 * bars);
+  }
+  // Schläge: Lichtblitz und Schallringe um beide Uhren
+  for (const at of fx.strikes ?? []) {
+    const age = since(at);
+    if (age < 0 || age > 1.4) continue;
+    if (age < 0.25) {
+      ctx.fillStyle = `rgba(255, 240, 200, ${(1 - age / 0.25) * 0.45})`;
+      ctx.fillRect(0, 0, 1280, 720);
+    }
+    for (const which of ['grandfather', 'cuckoo']) {
+      const { x, y } = clockPoint(which);
+      for (let k = 0; k < 3; k++) {
+        const a = age - k * 0.12;
+        if (a < 0 || a > 1.2) continue;
+        ctx.strokeStyle = `rgba(255, 220, 140, ${(1 - a / 1.2) * 0.8})`;
+        ctx.lineWidth = 5 * (1 - a / 1.2) + 1;
+        ctx.beginPath();
+        ctx.arc(x, y, 34 + a * 220, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  }
+  // Der Ruf zerfällt Buchstabe für Buchstabe
+  const call = since(fx.call);
+  if (call >= 0 && call < 2.6) {
+    ctx.save();
+    ctx.font = `italic 34px ${SERIF}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    let x = 640 - ctx.measureText(CALL).width / 2;
+    for (let i = 0; i < CALL.length; i++) {
+      const ch = CALL[i];
+      const width = ctx.measureText(ch).width;
+      const r = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
+      const fall = Math.max(0, call / 2.6 - 0.25 - r * 0.2) * 2;
+      ctx.globalAlpha = Math.max(0, Math.min(1, Math.min(call * 4, 1 - fall * 1.3))) * 0.9;
+      const lx = x + (r - 0.5) * fall * 140, ly = 120 + fall * fall * 240 + Math.sin(i) * fall * 30;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)'; // Umriss statt Weichzeichner-Schatten
+      ctx.lineWidth = 4;
+      ctx.strokeText(ch, lx, ly);
+      ctx.fillStyle = '#cfdcff';
+      ctx.fillText(ch, lx, ly);
+      x += width;
+    }
+    ctx.restore();
+  }
+  // Das Zahnrad: steigt bei Herrn Tick auf und glänzt
+  const gearAge = since(fx.gear);
+  if (fx.gear != null && gearAge >= 0 && gearAge < 3) {
+    const fadeIn = Math.min(1, gearAge / 0.8);
+    const fadeOut = Math.min(1, (3 - gearAge) / 0.5);
+    const a = Math.min(fadeIn, fadeOut);
+    const gx = fx.gearAt.x;
+    const gy = fx.gearAt.y - fadeIn * 25;
+    ctx.save();
+    ctx.globalAlpha = a;
+    const halo = ctx.createRadialGradient(gx, gy, 6, gx, gy, 110);
+    halo.addColorStop(0, 'rgba(255, 220, 130, 0.5)');
+    halo.addColorStop(1, 'rgba(255, 220, 130, 0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(gx - 120, gy - 120, 240, 240);
+    gearShape(ctx, gx, gy, 28, gearAge * 0.8);
+    const glint = gearAge > 1 ? Math.max(0, Math.sin((gearAge - 1) * 2.4)) : 0;
+    if (glint > 0) {
+      ctx.globalAlpha = a * glint;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI) / 4, rr = i % 2 ? 3 : 16;
+        ctx.lineTo(gx + 14 + Math.cos(ang) * rr, gy - 14 + Math.sin(ang) * rr);
+      }
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function gearShape(ctx, x, y, r, rotation) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rotation);
+  const n = 14, inner = r * 0.84, step = Math.PI / n;
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const a = (i * 2 * Math.PI) / n;
+    ctx.lineTo(Math.cos(a - step * 0.55) * inner, Math.sin(a - step * 0.55) * inner);
+    ctx.lineTo(Math.cos(a - step * 0.32) * r, Math.sin(a - step * 0.32) * r);
+    ctx.lineTo(Math.cos(a + step * 0.32) * r, Math.sin(a + step * 0.32) * r);
+    ctx.lineTo(Math.cos(a + step * 0.55) * inner, Math.sin(a + step * 0.55) * inner);
+  }
+  ctx.closePath();
+  for (let i = 0; i < 4; i++) {
+    const a0 = (i * Math.PI) / 2 + 0.22, a1 = ((i + 1) * Math.PI) / 2 - 0.22;
+    ctx.moveTo(Math.cos(a0) * r * 0.66, Math.sin(a0) * r * 0.66);
+    ctx.arc(0, 0, r * 0.66, a0, a1);
+    ctx.arc(0, 0, r * 0.3, a1 - 0.1, a0 + 0.1, true);
+    ctx.closePath();
+  }
+  const brass = ctx.createLinearGradient(-r, -r, r, r);
+  brass.addColorStop(0, '#fff0a0');
+  brass.addColorStop(0.35, '#e2b443');
+  brass.addColorStop(0.7, '#b07d1c');
+  brass.addColorStop(1, '#6e4a0c');
+  ctx.fillStyle = brass;
+  ctx.fill('evenodd');
+  ctx.strokeStyle = '#4a300a';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#8a5e14';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#2a1a0e';
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 }

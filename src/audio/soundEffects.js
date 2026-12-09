@@ -10,6 +10,9 @@
 // Geräusch → [Datei, Lautstärke]
 const SAMPLES = {
   derail: ['assets/sfx/entgleisen.mp3', 0.55], // Wagen 24: der Zug kippt
+  clockStrike: ['assets/sfx/uhren-schlag.mp3', 0.8], // Wagen 11: Standuhr und Kuckucksuhr schlagen zusammen
+  clockGong: ['assets/sfx/uhr-gong.mp3', 0.7],       // Wagen 11: Standuhr schlägt
+  cuckooCall: ['assets/sfx/kuckuck.mp3', 0.7],       // Wagen 11: Kuckuck
 };
 
 export class SoundEffects {
