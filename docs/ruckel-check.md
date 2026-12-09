@@ -1,6 +1,6 @@
-# Ruckel-Prüfung (2026-12-06)
+# Ruckel-Prüfung (2026-12-09)
 
-Gemessen mit `node tools/ruckel-check.mjs`. 103 Stellen geprüft, 0 rot, 4 gelb.
+Gemessen mit `node tools/ruckel-check.mjs`. 102 Stellen geprüft, 0 rot, 4 gelb.
 Was hilft: `docs/ruckeln.md`.
 
 | | Wagen | Stelle | Weichz. | Filter | Flächen | Lesen | Bilder | Befehle | Was tun |
