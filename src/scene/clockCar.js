@@ -25,11 +25,14 @@ export const clockCar = {
   ],
 
   animations: [
+    // Pendel, Zeiger und Kuckuck von Standuhr und Kuckucksuhr (src/story/art/wagon11.js, drawWagonClocks)
     { id: 'pendulum', layer: 'front', x: 0, y: 0, width: 1280, height: 720 },
+    // Blitz, Schallringe, zerfallender Ruf und das Zahnrad bei der Rettung (drawStrike)
+    { id: 'strike', layer: 'over', x: 0, y: 0, width: 1280, height: 720 },
   ],
 
   // Sekundenzeiger an einigen Wanduhren (eine läuft rückwärts), Staub im Licht der Werkbanklampe
-  // (src/effects/ambience.js). Standuhr und Kuckucksuhr gehören zum Rätsel und bekommen keine.
+  // (src/effects/ambience.js). Standuhr und Kuckucksuhr zeichnet src/story/art/wagon11.js (sie gehören zum Rätsel).
   ambience: [
     { kind: 'hand', x: 82, y: 51, length: 26 },
     { kind: 'hand', x: 156, y: 73, length: 15 },
