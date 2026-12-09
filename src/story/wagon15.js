@@ -178,7 +178,7 @@ async function talkMira(story) {
       { id: 'papa', text: 'Wo ist dein Papa?', done: f.askedPapa },
       { id: 'cap', text: 'Warum schaust du mich so an?', when: f.askedPapa, done: f.askedCap },
       { id: 'bye', text: 'Ich sehe mich um.' },
-    ].filter((topic) => topic.when !== false);
+    ].filter((topic) => !('when' in topic) || topic.when); // erst zeigen, wenn die Bedingung erfüllt ist (undefined = noch nicht)
     const choice = await story.choose(topics);
     const topic = topics[choice]?.id ?? 'bye';
     if (topic === 'bye') return;

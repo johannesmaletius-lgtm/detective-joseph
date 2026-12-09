@@ -113,6 +113,15 @@ export class Overlay {
       }
     }
     if (card.age > 1.2 && !card.sticky) {
+      // dunkler Streifen unten, damit der Hinweis nicht auf der Hilfezeile einer offenen Ansicht liegt
+      if (card.kind !== 'end') {
+        const shade = ctx.createLinearGradient(0, 650, 0, 720);
+        shade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        shade.addColorStop(0.45, 'rgba(0, 0, 0, 0.85)');
+        shade.addColorStop(1, 'rgba(0, 0, 0, 0.95)');
+        ctx.fillStyle = shade;
+        ctx.fillRect(0, 650, 1280, 70);
+      }
       ctx.globalAlpha = 0.55 + 0.35 * Math.sin(card.age * 3);
       ctx.font = FONTS.small;
       ctx.textAlign = 'center';
@@ -221,14 +230,15 @@ function drawEnd(ctx, { title, lines, preview, ranking, age }) {
   ctx.fillRect(0, 0, 1280, 720);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const top = preview ? 120 : 270;
+  ctx.font = FONTS.subtitle;
+  // lange Zeilen umbrechen statt am Bildrand abschneiden
+  const rows = lines.flatMap((line) => wrapText(ctx, line, 1120));
+  const top = preview ? (rows.length > 3 ? 96 : 120) : 270;
   ctx.font = FONTS.title;
   ctx.fillStyle = COLORS.brass;
   ctx.fillText(title, 640, top);
   ctx.font = FONTS.subtitle;
   ctx.fillStyle = '#c9b48f';
-  // lange Zeilen umbrechen statt am Bildrand abschneiden
-  const rows = lines.flatMap((line) => wrapText(ctx, line, 1120));
   const gap = preview && rows.length > 3 ? 36 : 42;
   rows.forEach((line, i) => ctx.fillText(line, 640, top + 80 + i * gap));
   if (preview) drawPreview(ctx, preview, age, top + 80 + rows.length * gap);
@@ -331,11 +341,13 @@ function tonedPreview(canvas) {
 
 // Vorschau auf den nächsten Wagen: ein dunkler Ausschnitt, der langsam aus dem Schwarz auftaucht und ein wenig wandert
 function drawPreview(ctx, { canvas, text, label }, age, below) {
-  const w = 640, h = 240, x = 320, y = Math.min(Math.max(below + 10, 330), 390);
+  // Bei langen Endkarten wird der Ausschnitt niedriger, damit der Satz darunter nicht auf „Klicken …“ liegt
+  const w = 640, x = 320, y = Math.min(Math.max(below + 10, 330), 420);
+  const h = Math.max(130, Math.min(240, 572 - y));
   const show = Math.min(1, Math.max(0, (age - 0.5) / 2.5));
   const drift = Math.sin(age * 0.25) * 0.5 + 0.5;
   const zoom = 1.08;
-  const sw = canvas.width / zoom, sh = canvas.height / zoom;
+  const sw = canvas.width / zoom, sh = Math.min(canvas.height, sw * h / w);
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, w, h);

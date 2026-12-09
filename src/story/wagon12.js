@@ -274,7 +274,7 @@ async function talkMoll(story) {
       { id: 'play', text: 'Spielen Sie es mir vor?', when: f.askedSong, done: f.mollPlayed },
       { id: 'end', text: 'Wie endet das Lied?', when: f.mollPlayed && !f.endingPlayed },
       { id: 'bye', text: 'Ich sehe mich um.' },
-    ].filter((topic) => topic.when !== false);
+    ].filter((topic) => !('when' in topic) || topic.when); // erst zeigen, wenn die Bedingung erfüllt ist (undefined = noch nicht)
     const choice = await story.choose(topics);
     const topic = topics[choice]?.id ?? 'bye';
     if (topic === 'bye') return;
