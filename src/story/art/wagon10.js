@@ -750,7 +750,9 @@ function dial(ctx, cx, cy, labels, index, title) {
 // Ohne Strom: Das Hintergrundbild zeigt fünf Sicherungen im Kasten – die malen wir weg (leere Fassungen).
 export function drawPower(ctx, on, time) {
   if (!on) {
-    drawEmptyFuseBox(ctx);
+    // einmal gemalt, danach nur noch ein kleines Bild pro Bild (vorher: Verläufe + 160 Körnchen in jedem Bild)
+    const { x, y, w, h } = EMPTY_BOX;
+    ctx.drawImage(cachedLayer('w10-empty-fusebox', (c) => { c.translate(-x, -y); drawEmptyFuseBox(c); }, w, h), x, y, w, h);
     return;
   }
   glow(ctx, 846, 204, 60, '120, 255, 150', 0.25 + 0.05 * Math.sin(time * 5));
@@ -759,6 +761,7 @@ export function drawPower(ctx, on, time) {
 
 // Der offene Kasten links im Wagen, ohne Sicherungen: dunkle Rückwand, je Reihe zwei leere Messingklemmen
 const BOX_INNER = { x: 104, y: 271, w: 87, h: 180 };
+const EMPTY_BOX = { x: BOX_INNER.x - 2, y: BOX_INNER.y - 2, w: BOX_INNER.w + 4, h: BOX_INNER.h + 4 };
 const BOX_ROWS = [297, 332, 367, 401, 434];
 function drawEmptyFuseBox(ctx) {
   const { x, y, w, h } = BOX_INNER;
@@ -808,4 +811,17 @@ function drawEmptyFuseBox(ctx) {
     screw(ctx, x + w / 2, cy, 2.5);
   }
   ctx.restore();
+}
+
+// Beim Laden des Wagens (Bildschirm noch schwarz): alles, was sonst beim ersten Öffnen gemalt oder entpackt
+// würde, schon einmal vorbereiten – damit nichts hakt, wenn Joseph den Kasten, das Regal oder das Gerät öffnet.
+export async function prepareArt() {
+  cachedLayer('w10-fusebox', paintFuseBox);
+  for (const fuse of FUSES) cachedLayer(`w10-fuse-${fuse.amp}`, (c) => paintFuse(c, fuse), 180, 64);
+  cachedLayer('w10-shelf-0', (c) => paintTapeShelf(c, false));
+  cachedLayer('w10-shelf-1', (c) => paintTapeShelf(c, true));
+  const { x, y, w, h } = EMPTY_BOX;
+  cachedLayer('w10-empty-fusebox', (c) => { c.translate(-x, -y); drawEmptyFuseBox(c); }, w, h);
+  const image = picture(RECORDER);
+  await image.decode?.().catch(() => {});
 }

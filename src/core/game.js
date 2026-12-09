@@ -406,9 +406,13 @@ export class Game {
 
     // 1) Spielwelt – wird mit der Kamera verschoben (nicht nötig, wenn eine Nahansicht sie ganz verdeckt)
     //    Hinter einer abgedunkelten Nahansicht genügt ein eingefrorenes Bild des Abteils (spart viel Rechenzeit)
-    if (this.view?.dimsScene || this.overlay.card?.age > 0.4) this.drawFrozenWorld(ctx); // Karten (Foto, Brief …) dunkeln auch ab
-    else if (!this.view?.covers) {
-      this.frozenWorld = null;
+    //    Deckt die Nahansicht alles ab (opaque, z. B. die Zwischensequenz in Wagen 10), wird gar nichts gemalt –
+    //    auch nicht einmal pro Sekunde das eingefrorene Bild.
+    if (this.view?.covers && !this.overlay.card) {
+      // nichts: die Ansicht malt den ganzen Bildschirm
+    } else if (this.view?.dimsScene || this.overlay.card?.age > 0.4) this.drawFrozenWorld(ctx); // Karten (Foto, Brief …) dunkeln auch ab
+    else {
+      if (this.frozenWorld) this.frozenWorld.at = -Infinity; // Fläche behalten (nicht neu anlegen), beim nächsten Mal neu malen
       this.drawWorld(ctx);
     }
 
@@ -452,7 +456,10 @@ export class Game {
       copy.height = canvas.height;
       frozen = this.frozenWorld = { canvas: copy, at: -Infinity, dark: null };
     }
-    if (now - frozen.at > 1000 || Math.abs(dark - frozen.dark) > 0.04) {
+    // Hinter sehr dunklem Schleier (ab 0,85) sieht man Bewegung im Abteil kaum – dann nur neu malen, wenn sich das
+    // Licht ändert (Tunnel). Sonst einmal pro Sekunde. Das spart den Hänger im Sekundentakt.
+    const every = !this.overlay.card && (this.view?.backdropDarkness ?? 0) >= 0.85 ? Infinity : 1000;
+    if (now - frozen.at > every || Math.abs(dark - frozen.dark) > 0.04) {
       const c = frozen.canvas.getContext('2d');
       c.setTransform(ctx.getTransform());
       c.imageSmoothingEnabled = true;

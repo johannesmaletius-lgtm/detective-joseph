@@ -257,7 +257,7 @@ export function drawFilm(ctx, t) {
     typed(ctx, 'AUSGANG: ALLE WAGEN', SX + SW - 14, SY - 18, hud, { align: 'right' });
     const level = Math.round((peak / (SH * 0.4)) * 100);
     if (t > 1.7 && t < 8.1) {
-      typed(ctx, `PEGEL  = ${String(t < STOP ? level : Math.round((voiceAt(STOP) / (SH * 0.4)) * 100)).padStart(3, ' ')} %`, SX + SW - 14, SY + SH + 34, 1, { align: 'right' });
+      typed(ctx, `PEGEL  = ${String(t < STOP ? level : (stopLevel ??= Math.round((voiceAt(STOP) / (SH * 0.4)) * 100))).padStart(3, ' ')} %`, SX + SW - 14, SY + SH + 34, 1, { align: 'right' });
       typed(ctx, 'ZEIT/DIV = 50 ms', SX + 14, SY + SH + 34, 1);
     }
     // STOP in Bernstein: angehalten, und die Messung zeigt, wer spricht
@@ -284,6 +284,7 @@ export function drawFilm(ctx, t) {
   ctx.restore();
 }
 
+let stopLevel = null; // Pegel beim Anhalten (einmal ausgerechnet, nicht in jedem Bild)
 function voiceAt(time) {
   let peak = 0;
   for (let i = 0; i < N; i += 4) peak = Math.max(peak, Math.abs(voiceY(i / (N - 1), time)));
