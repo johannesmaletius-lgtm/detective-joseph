@@ -1,3 +1,4 @@
+import * as radioStatic from '../effects/pixelfx/fx/detective/radio-static.js';
 import { background, box, outside, perspective, train, windowSpots, lampDust } from './wagonKit.js';
 
 // Wagen 18 (Tür 18): das Schaffnerabteil (der Schaffner nur als Stimme). Nur DATEN – was passiert,
@@ -20,6 +21,17 @@ export const conductorCar = {
   // kleine Effekte (src/effects/ambience.js)
   ambience: [
     lampDust(),
+    // die grüne Schreibtischlampe glimmt ruhig
+    { kind: 'glow', x: 158, y: 312, radius: 60, color: '255, 220, 140', strength: 0.16, flicker: 'lamp' },
+    // pixelfx: Solange der Schaffner durch den Lautsprecher spricht, knistert es am Trichter
+    // (src/story/wagon18.js setzt speakerLive)
+    { kind: 'pixelfx', fx: radioStatic, x: 452, y: 66, scale: 2, every: [0.4, 1.1], when: 'speakerLive',
+      options: { palette: ['#2a1a08', '#8a5a1a', '#e0a040', '#ffe0a0', '#ffffff'] } },
+  ],
+
+  // Der rote Hebel mit der Plombe zittert, wenn Joseph daran zieht (src/story/wagon18.js)
+  animations: [
+    { id: 'redLever', layer: 'front', x: 1090, y: 296, width: 140, height: 270 },
   ],
 
   hotspots: [

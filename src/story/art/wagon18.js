@@ -544,3 +544,40 @@ export function drawInterlocking(ctx, { settings }) {
   ctx.restore();
   return INK;
 }
+
+// Lauflicht: Nach jedem Umstellen läuft ein heller Punkt die gestellte Fahrstraße entlang (vom Ring bis
+// zu ihrem Ende) – er zeigt nur, was die Lämpchen ohnehin zeigen. age = Sekunden seit dem Umstellen.
+const RUN_SPEED = 900; // Bildpunkte pro Sekunde
+export function drawRouteRunner(ctx, settings, age) {
+  if (age < 0 || age > 3) return;
+  const { path, end } = routeFrom(settings);
+  const ok = end === 'W7';
+  const points = path.map((id) => NODES[id]);
+  let total = 0;
+  const lengths = [];
+  for (let i = 1; i < points.length; i++) {
+    const d = Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+    lengths.push(d);
+    total += d;
+  }
+  const head = age * RUN_SPEED;
+  const color = ok ? '160, 255, 175' : '255, 170, 140';
+  const fade = head > total ? Math.max(0, 1 - (head - total) / (RUN_SPEED * 0.5)) : 1;
+  if (fade <= 0) return;
+  // Kopf und kurzer Schweif (einzelne Punkte, kein Weichzeichner)
+  for (let k = 0; k < 6; k++) {
+    let dist = Math.min(head, total) - k * 22;
+    if (dist < 0) break;
+    let i = 0;
+    while (i < lengths.length - 1 && dist > lengths[i]) dist -= lengths[i++];
+    const t = Math.min(1, dist / lengths[i]);
+    const x = points[i].x + (points[i + 1].x - points[i].x) * t;
+    const y = points[i].y + (points[i + 1].y - points[i].y) * t;
+    const a = fade * (1 - k / 6);
+    if (k === 0) glow(ctx, x, y, 30, color, 0.55 * a);
+    ctx.fillStyle = `rgba(${color}, ${0.95 * a})`;
+    ctx.beginPath();
+    ctx.arc(x, y, 6 - k * 0.7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
