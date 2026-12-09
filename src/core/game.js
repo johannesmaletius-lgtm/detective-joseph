@@ -439,8 +439,9 @@ export class Game {
   }
 
   // Das Abteil hinter einer abgedunkelten Nahansicht: einmal gemalt, dann wiederverwendet. Neu gemalt wird
-  // nur ab und zu (jede Sekunde) und sofort, wenn das Licht wechselt (Tunnel) – unter dem Schleier merkt
-  // man davon nichts.
+  // nur, wenn das Licht wechselt (Tunnel) – unter dem Schleier merkt man davon nichts. Früher auch jede
+  // Sekunde: Das ganze Abteil kostet aber ein Vielfaches eines Bildes und ließ Nahansichten und
+  // Gesprächsauswahl im Sekundentakt haken.
   drawFrozenWorld(ctx) {
     const { canvas } = this.screen;
     const now = performance.now();
@@ -452,7 +453,7 @@ export class Game {
       copy.height = canvas.height;
       frozen = this.frozenWorld = { canvas: copy, at: -Infinity, dark: null };
     }
-    if (now - frozen.at > 1000 || Math.abs(dark - frozen.dark) > 0.04) {
+    if (frozen.dark === null || Math.abs(dark - frozen.dark) > 0.04) {
       const c = frozen.canvas.getContext('2d');
       c.setTransform(ctx.getTransform());
       c.imageSmoothingEnabled = true;

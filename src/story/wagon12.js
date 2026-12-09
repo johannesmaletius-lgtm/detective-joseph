@@ -1,6 +1,10 @@
 import {
   ENDING, KNOCK_SPOT, MESSAGE, NOTES, SONG, drawKeyboard, drawKnocking, drawRecords, drawScore, keySpots, sleeveSpots,
 } from './art/wagon12.js';
+import { PixelLayer } from '../effects/pixelLayer.js';
+import { createMemoryFilm } from './art/wagon12Film.js';
+import * as noteRise from '../effects/pixelfx/fx/music/note-rise.js';
+import * as collectBurst from '../effects/pixelfx/fx/pickups/collect-burst.js';
 import { LETTERS, finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
 
 // ============================================================================================
@@ -21,8 +25,15 @@ import { LETTERS, finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, w
 //      Moll erzählt von der Weihnachtsfeier im Zug, für die Frau und die Tochter des Schaffners.
 //      „Seitdem fährt der Zug im Kreis.“ Beim letzten Ton springt die Tür auf.
 
+// Klavier: goldene Noten steigen aus den Tasten (pixelfx), beim richtigen Schluss ein Glitzern auf dem Notenzettel
+const pixels = new PixelLayer();
+const GOLD = ['#1e1206', '#4a2c08', '#86520c', '#c48412', '#f0b424', '#ffe066', '#fff6c4', '#ffffff'];
+
 const KNOCKS = 4;          // so oft muss Joseph im Takt klopfen
-const KNOCK_WINDOW = 0.24; // so genau (Sekunden)
+// So genau (Sekunden) um das „ta“: hinten länger, damit auch das „dam“ (0,13 s später) und
+// Bluetooth-Kopfhörer (~0,2 s Verzögerung) zählen – gemessen mit tools/takt-check.
+const KNOCK_EARLY = 0.15;
+const KNOCK_LATE = 0.4;
 
 export const wagon12 = {
   flags: {},
@@ -320,9 +331,9 @@ async function knockRhythm(story) {
     help: 'Im Takt der Schienenstöße klicken  ·  Rechtsklick: zurück',
     onClick: (spot, view) => {
       const t = story.motion.time;
-      const nearest = f.joints.reduce((best, j) => (Math.abs(j - t) < Math.abs(best - t) ? j : best), -99);
+      const nearest = f.joints.find((j) => t - j >= -KNOCK_EARLY && t - j <= KNOCK_LATE);
       story.sound('click');
-      if (Math.abs(nearest - t) <= KNOCK_WINDOW && nearest !== lastJoint) {
+      if (nearest !== undefined && nearest !== lastJoint) {
         hits += 1;
         lastJoint = nearest;
         if (hits >= KNOCKS) {
@@ -375,8 +386,13 @@ async function playEnding(story) {
   const played = [];
   let pressed = null;
   let pressedAt = 0;
+  pixels.clear();
   const solved = await story.view('picture', {
-    draw: (ctx, view) => drawKeyboard(ctx, { pressed, pressAge: view.age - pressedAt, played }),
+    draw: (ctx, view) => {
+      drawKeyboard(ctx, { pressed, pressAge: view.age - pressedAt, played });
+      pixels.draw(ctx);
+    },
+    update: (dt) => pixels.update(dt),
     spots: keySpots(),
     area: { x: 110, y: 120, w: 1060, h: 520 },
     help: 'Tasten anklicken: spielen  ·  Rechtsklick: zurück',
@@ -386,8 +402,11 @@ async function playEnding(story) {
       story.tone(spot.freq, { duration: 0.7, gain: 0.14 });
       played.push(spot.name);
       if (played.length > 4) played.shift();
+      const seed = Math.floor(view.age * 100);
+      pixels.spawn(noteRise, { x: spot.x + spot.w / 2, y: spot.y - 152, scale: 3, height: 55, kind: seed % 2, seed, palette: GOLD });
       if (played.length === 4 && played.join('') === ENDING.join('')) {
-        setTimeout(() => view.close(true), 700);
+        pixels.spawn(collectBurst, { x: 640, y: 274, scale: 3, palette: GOLD, seed: 12 });
+        setTimeout(() => view.close(true), 1300);
       }
       return null;
     },
@@ -400,6 +419,36 @@ async function playEnding(story) {
     return;
   }
   await theStory(story);
+}
+
+// Molls Erinnerung als Film (art/wagon12Film.js, Doppelbelichtung): läuft, während er erzählt.
+// Jede Lampe, die angeht, klingt mit einem Ton aus seinem Lied. Klick überspringt den Satz, Rechtsklick den Film.
+async function memoryFilm(story, lines) {
+  const melody = SONG.flat().map((note) => NOTES[note.n].freq);
+  const film = createMemoryFilm({
+    onLamp: (i) => story.tone(melody[i % melody.length] * 2, { duration: 1.4, type: 'sine', gain: 0.05 }),
+    onShutter: () => story.sound('shutter'),
+  });
+  let open = true;
+  const closed = story.view('picture', {
+    opaque: true,
+    staysInDark: true,
+    backdrop: 1,
+    spots: [],
+    draw: (ctx) => film.draw(ctx),
+    update: (dt, view) => {
+      film.update(dt);
+      if (film.finished) view.close(true);
+    },
+    onMiss: () => story.game.speech.skip(),
+    help: '',
+  }).then(() => { open = false; });
+  for (const [i, line] of lines.entries()) {
+    if (open) film.stage(i);
+    await story.speakAs('moll', line);
+  }
+  film.end();
+  await closed;
 }
 
 async function theStory(story) {
@@ -420,13 +469,15 @@ async function theStory(story) {
     }
     await story.wait(delay + 0.6);
     moll.pose = 'talk';
-    await story.speakAs('moll', 'Jetzt weiß ich es wieder. Ich habe es an einem Weihnachtsabend gespielt. Hier im Zug. Auf einer Feier.');
-    await story.speakAs('moll', 'Für eine junge Frau und ihre kleine Tochter. Die Familie des Schaffners.');
-    await story.speakAs('moll', 'Er selbst hatte frei. Er wollte sie am Bahnhof erwarten … mit dem Weihnachtsbaum.');
-    await story.speakAs('moll', 'Die Kleine hat mitgesungen. Mit ihrem Stoffhasen im Arm.');
-    await story.speakAs('moll', 'Und dann kam der Tunnel. Und der Bahnhof kam nie.');
+    await memoryFilm(story, [
+      'Jetzt weiß ich es wieder. Ich habe es an einem Weihnachtsabend gespielt. Hier im Zug. Auf einer Feier.',
+      'Für eine junge Frau und ihre kleine Tochter. Die Familie des Schaffners.',
+      'Er selbst hatte frei. Er wollte sie am Bahnhof erwarten … mit dem Weihnachtsbaum.',
+      'Die Kleine hat mitgesungen. Mit ihrem Stoffhasen im Arm.',
+      'Und dann kam der Tunnel. Und der Bahnhof kam nie.',
+      'Seitdem fährt der Zug im Kreis.',
+    ]);
     moll.pose = 'front';
-    await story.speakAs('moll', 'Seitdem fährt der Zug im Kreis.');
     story.sound('unlock');
     f.doorOpen = true;
     await story.wait(0.6);

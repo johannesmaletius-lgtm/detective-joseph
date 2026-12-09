@@ -1,6 +1,6 @@
 import {
-  CALL_MINUTE, RATES, SET_SPOTS, TARGET, clockSpots, drawClockWall, drawPendulum, drawRoundClockCard,
-  drawSetClock, drawTickNote,
+  CALL_MINUTE, RATES, SET_SPOTS, TARGET, clockSpots, drawClockWall, drawRoundClockCard,
+  drawSetClock, drawStrike, drawTickNote, drawWagonClocks, warmUpWagon11,
 } from './art/wagon11.js';
 import { finishWagon, hintFor, inTunnel, roundProgress, skipIntro, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
 
@@ -37,7 +37,11 @@ export const wagon11 = {
     const f = story.flags;
     f.set ??= { grandfather: 0, cuckoo: 0 };
     f.running ??= null; // was beim letzten Verlassen des Tunnels eingestellt war
-    story.scene.paintSpot('pendulum', (ctx) => drawPendulum(ctx, true, story.motion.time));
+    // Was sich an den Uhren bewegt, ist nicht Teil des Spielstands (fängt beim Laden neu an)
+    story.clockFx = { strikes: [], bird: null };
+    story.scene.paintSpot('pendulum', (ctx) => drawWagonClocks(ctx, wagonClocks(story)));
+    story.scene.paintSpot('strike', (ctx) => drawStrike(ctx, story.clockFx, story.scene.time));
+    for (const ms of [1500, 5000]) setTimeout(warmUpWagon11, ms); // nach dem Laden; beim zweiten Mal sind auch die Bilder da
   },
 
   async intro(story) {
@@ -113,6 +117,36 @@ export const wagon11 = {
 
 function minuteOfRound(story) {
   return roundProgress(story) * MINUTES;
+}
+
+// So stehen Standuhr und Kuckucksuhr gerade: Laufen sie (seit dem Tunnel, so wie gestellt), rücken sie
+// mit ihrer Geschwindigkeit vor; sonst zeigen sie, was eingestellt ist. Im Tunnel und beim Erstarren
+// vor dem Ruf steht das Pendel still.
+function wagonClocks(story) {
+  const f = story.flags;
+  const fx = story.clockFx;
+  const time = story.scene.time;
+  const minute = (which) => {
+    const runs = f.running && f.running[which] === f.set[which] && !inTunnel(story);
+    return ((f.set[which] + (runs ? RATES[which] * minuteOfRound(story) : 0)) % MINUTES + MINUTES) % MINUTES;
+  };
+  const still = inTunnel(story) || (fx.freeze != null && fx.release == null);
+  const dt = Math.min(0.1, Math.max(0, time - (fx.lastTime ?? time)));
+  fx.lastTime = time;
+  if (!still) fx.swing = (fx.swing ?? 0) + dt;
+  const birdAge = fx.bird == null ? -1 : time - fx.bird;
+  return {
+    swing: Math.sin((fx.swing ?? 0) * Math.PI) * 0.14,
+    grandfather: minute('grandfather'),
+    cuckoo: minute('cuckoo'),
+    bird: birdAge >= 0 && birdAge < 1.8 ? Math.sin(Math.min(1, birdAge / 1.8) * Math.PI) : 0,
+  };
+}
+
+// Kuckuck: Vogel heraus und rufen
+function cuckooCalls(story) {
+  story.clockFx.bird = story.scene.time;
+  story.sound('cuckooCall');
 }
 
 // ============================================================================================
@@ -298,16 +332,14 @@ async function theCall(story) {
   };
   story.game.closeViews();
   await story.cutscene(async () => {
-    story.sound('speaker');
-    if (strikes.grandfather) story.sound('chime');
-    if (strikes.cuckoo) setTimeout(() => story.sound('cuckoo'), 400);
     if (strikes.grandfather && strikes.cuckoo) {
-      await story.speak('„Fahrg– DONG! – KUCKUCK! – DONG! – … Tunnel.“', { at: { x: 640, y: 120 } });
-      setTimeout(() => story.sound('chime'), 200);
-      await story.wait(0.6);
+      await bothStrike(story);
       await saved(story);
       return;
     }
+    story.sound('speaker');
+    if (strikes.grandfather) story.sound('clockGong');
+    if (strikes.cuckoo) setTimeout(() => cuckooCalls(story), 400);
     const half = strikes.grandfather || strikes.cuckoo;
     await story.speak(half ? '„Fahrgast DONG …, bitte zum Tunnel.“' : '„Fahrgast Tick, bitte zum Tunnel. Fahrgast Tick …“', { at: { x: 640, y: 120 } });
     f.trance = true;
@@ -335,6 +367,31 @@ async function theCall(story) {
     await story.wait(0.4);
     story.fadeIn(0.8);
   });
+}
+
+// Beide Uhren schlagen genau beim Ruf: Alles erstarrt kurz, dann schlagen sie zusammen,
+// und der Ruf zerfällt, ohne dass ihn jemand versteht. Nur Uhrengeräusch, keine Stimme.
+async function bothStrike(story) {
+  const fx = story.clockFx;
+  const now = () => story.scene.time;
+  fx.freeze = now();
+  fx.release = null;
+  await story.wait(1.2);
+  fx.release = now();
+  fx.call = now();
+  fx.strikes = [now()];
+  story.sound('speaker');
+  story.sound('clockStrike');
+  cuckooCalls(story);
+  await story.wait(0.9);
+  fx.strikes.push(now());
+  story.sound('clockGong');
+  await story.wait(0.9);
+  fx.strikes.push(now());
+  story.sound('clockGong');
+  cuckooCalls(story);
+  await story.wait(1.4);
+  fx.freeze = fx.release = null;
 }
 
 async function wakeTick(story) {
@@ -366,6 +423,10 @@ async function saved(story) {
   await story.speakAs('tick', 'Nicht mehr lange. Beeil dich, Junge.');
   story.note('Herr Tick misst den Tunnel: Vor hundert Runden dauerte er drei Ticks, heute elf. Er wird jede Runde länger. Wenn es darin nicht mehr hell wird, kommt keiner mehr heraus. „Nicht mehr lange. Beeil dich.“');
   await story.speakAs('tick', 'Hier, Junge. Das ist für dich. Ein Zahnrad aus meiner besten Uhr.');
+  const height = tick.height(story.scene);
+  story.clockFx.gearAt = { x: tick.x - height * 0.3, y: tick.y - height * 0.3 };
+  story.clockFx.gear = story.scene.time;
+  await story.wait(2);
   story.give('gear');
   await story.speakAs('tick', 'Das wirst du vorne brauchen.');
   await story.say('Vorne? Wo vorne?');
