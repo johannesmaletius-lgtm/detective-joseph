@@ -32,6 +32,13 @@ export const playroom = {
   // kleine Effekte (src/effects/ambience.js)
   ambience: [
     lampDust(),
+    // Puppenhaus-Bahnhof: warm erleuchtete Fenster, die Laterne am Bahnsteig flackert (brennt auch im Tunnel)
+    { kind: 'glow', x: 1022, y: 392, radius: 24, color: '255, 205, 120', strength: 0.2, flicker: 'lamp' },
+    { kind: 'glow', x: 1089, y: 372, radius: 20, color: '255, 205, 120', strength: 0.16, flicker: 'lamp' },
+    { kind: 'glow', x: 1152, y: 404, radius: 24, color: '255, 205, 120', strength: 0.2, flicker: 'lamp' },
+    { kind: 'glow', x: 1195, y: 406, radius: 24, color: '255, 205, 120', strength: 0.2, flicker: 'lamp' },
+    { kind: 'glow', x: 1239, y: 406, radius: 20, color: '255, 205, 120', strength: 0.16, flicker: 'lamp' },
+    { kind: 'glow', x: 959, y: 376, radius: 34, color: '255, 190, 100', strength: 0.32, flicker: 'candle', burns: true, lightRadius: 26 },
   ],
 
   hotspots: [

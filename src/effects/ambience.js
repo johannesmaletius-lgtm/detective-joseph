@@ -36,7 +36,8 @@ export class Ambience {
     this.effects = effects.map((effect, i) => ({ ...effect, seed: hash(i + 1), particles: [], wait: 0 }));
     this.time = 0;
     this.snow = makeSnow(windows);
-    this.pixels = this.effects.some((effect) => effect.kind === 'pixelfx') ? new PixelLayer() : null;
+    // pixelfx-Ebene: für Effekte aus der ambience und für einmalige aus der Geschichte (kostet nichts, solange leer)
+    this.pixels = new PixelLayer();
   }
 
   update(dt, scene) {
@@ -59,7 +60,7 @@ export class Ambience {
       else if (effect.kind === 'dust') updateDust(effect, dt);
       else if (effect.kind === 'pixelfx') this.updatePixelFx(effect, dt, scene);
     }
-    this.pixels?.update(dt);
+    this.pixels.update(dt);
   }
 
   // pixelfx: startet den Effekt in unregelmäßigen Abständen neu, solange seine Bedingung gilt
@@ -130,7 +131,7 @@ export class Ambience {
         default: break;
       }
     }
-    this.pixels?.draw(ctx);
+    this.pixels.draw(ctx);
   }
 }
 
