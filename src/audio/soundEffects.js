@@ -437,6 +437,24 @@ const EFFECTS = {
     fx.noise(t, { frequency: 5200, q: 3, gain: 0.12, duration: 0.05 });
     fx.noise(t + 0.12, { frequency: 4800, q: 3, gain: 0.12, duration: 0.05 });
   },
+  // Wachsmalstift auf Papier (Wagen 15, Film): kratzige Striche – Haftreibung, ungleichmäßig schnell
+  crayon(fx, t) {
+    for (let i = 0; i < 5; i++) {
+      fx.noise(t + i * 0.11 + Math.random() * 0.04, { frequency: 1800 + Math.random() * 1600, q: 2.5, gain: 0.05 + Math.random() * 0.03, attack: 0.01, duration: 0.07 + Math.random() * 0.05, pan: -0.2 + i * 0.1 });
+    }
+  },
+  // nasser Pinsel mit Wasserfarbe zieht über das Blatt (Wagen 15, Film)
+  wash(fx, t) {
+    fx.noise(t, { type: 'lowpass', frequency: 900, gain: 0.12, attack: 0.25, duration: 1.4, pan: -0.4 });
+    fx.noise(t + 0.6, { type: 'lowpass', frequency: 1100, gain: 0.1, attack: 0.25, duration: 1.2, pan: 0.4 });
+  },
+  // Spieluhr: drei helle Töne (Wagen 15, Film)
+  musicBox(fx, t) {
+    [[0, 1568], [0.32, 1319], [0.64, 2093]].forEach(([at, frequency]) => {
+      fx.tone(t + at, { frequency, type: 'sine', gain: 0.05, duration: 1.1 });
+      fx.tone(t + at, { frequency: frequency * 2.01, type: 'sine', gain: 0.012, duration: 0.4 });
+    });
+  },
   // Spielzeugzug
   // Pfeife der Spielzeuglok: zwei kurze, helle Töne
   toyWhistle(fx, t) {

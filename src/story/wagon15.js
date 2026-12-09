@@ -1,7 +1,11 @@
 import {
   FIGURES, FIGURE_SLOTS, MINI, MINI_START, drawDollhouseInside, drawFigure, drawMiraDrawing, drawToyGlow, figuresCorrect,
 } from './art/wagon15.js';
+import { FILM_CUES, FILM_LENGTH, createFilm } from './art/wagon15Film.js';
 import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
+import { Scene } from '../scene/scene.js';
+import * as collectBurst from '../effects/pixelfx/fx/pickups/collect-burst.js';
+import * as dustPuff from '../effects/pixelfx/fx/detective/dust-puff.js';
 
 // ============================================================================================
 //  WAGEN 15 – Das Spielzimmer, Mira
@@ -20,8 +24,31 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTun
 //      Schaffner auf den Bahnsteig, Frau und Mädchen in den Zug. Koch und Hund gehören nicht dazu.
 //      Im Fach: Miras Zeichnung. Rückseite: „Die Tür-Geheimzahl ist mein Geburtstag! Der Tag ist so alt wie
 //      ich. Der Monat kommt gleich vor dem Weihnachts-Monat.“ Mira ist sieben → 7. 11. → 0711.
+//
+// ANIMATIONEN (animations-toolkit)
+//   - Miras Zeichnung (beim ersten Ansehen): kurzer Film im Lemo-Opuscar-Stil „Crayon Picture Book“
+//     (art/wagon15Film.js): Die Seite wird mit Wachsmalstiften gemalt – Schienen, Berg, schwarzer Tunnel,
+//     Mond, Papa mit Laterne, dann die Fahrgäste einer nach dem anderen. Eine Nacht aus Wasserfarbe zieht
+//     darüber; erst jetzt erscheinen der weiße Schal und „PAPA“ (weißes Wachs). Klick überspringt.
+//   - pixelfx: „Ich sehe was …“ – goldenes Glitzern an einem richtigen Treffer, Staubwölkchen bei falschem
+//     Raten (eigener Effekt fx/detective/dust-puff.js), jeweils erst nach dem Klick und genau dort.
+//     Glitzern am Spielzeugtunnel beim Schlüssel und am Puppenhaus, wenn das Fach aufspringt.
+//   - ambience: Die Fenster des Puppenhaus-Bahnhofs leuchten warm, die Laterne am Bahnsteig flackert.
 
 const DOOR_CODE = '0711';
+const GOLD = ['#2a1d08', '#5a3e10', '#8a6420', '#c99a3a', '#e8b84a', '#f2cf72', '#fff0b8', '#ffffff'];
+const DOLLHOUSE_DRAWER = { x: 1100, y: 580 };
+const TOY_TUNNEL = { x: 228, y: 445 };
+
+// pixelfx-Effekt im Abteil (über die ambience-Ebene der Szene)
+const sceneFx = (story, module, options) => story.scene?.ambience?.pixels?.spawn(module, { scale: 2, seed: Math.floor(Math.random() * 1e6), ...options });
+// Effekt genau an der Stelle, die gerade angeklickt wurde
+function fxAtClick(story, id, module, options) {
+  const spot = story.lastHotspot?.id === id ? story.lastHotspot : story.scene?.hotspots.find((h) => h.id === id);
+  if (!spot) return;
+  const c = Scene.centerOf(spot);
+  sceneFx(story, module, { x: c.x, y: c.y + (options.dy ?? 0), ...options });
+}
 const ISPY = [
   { answer: 'drum', clue: '… und das ist rot und rund und macht BUMM.', wrong: 'Nein! Rot und rund und BUMM!' },
   { answer: 'horse', clue: '… und das reitet und reitet und kommt nie an.', wrong: 'Nein! Es reitet und reitet und kommt nie an. Wie wir.' },
@@ -134,6 +161,7 @@ async function ispyOr(story, id, otherwise) {
   const round = ISPY[f.ispyRound];
   if (id === round.answer) {
     story.sound('success');
+    fxAtClick(story, id, collectBurst, { palette: GOLD, dy: 60 }); // Mitte des Glitzerns liegt 30 Effekt-Pixel über dem Anker
     f.ispyRound += 1;
     if (f.ispyRound >= ISPY.length) {
       f.ispyDone = true;
@@ -149,6 +177,7 @@ async function ispyOr(story, id, otherwise) {
     await story.speakAs('mira', ISPY[f.ispyRound].clue);
     return;
   }
+  fxAtClick(story, id, dustPuff, { scale: 3, dy: 20 });
   if (id === 'toyTunnel' && round.answer === 'window') {
     await story.speakAs('mira', 'Nein, nicht der kleine! Der große. Der echte.');
     return;
@@ -251,6 +280,7 @@ async function takeToyKey(story) {
   if (f.keyTaken) return story.say('Leer.');
   f.keyTaken = true;
   story.give('toyKey');
+  sceneFx(story, collectBurst, { ...TOY_TUNNEL, palette: GOLD });
   await story.say('Im Tunnel, unter dem letzten Wagen: ein kleiner roter Schlüssel!');
   await story.speakAs('mira', 'Der ist für den Bahnhof!');
 }
@@ -295,6 +325,7 @@ async function dollhouse(story) {
   await story.cutscene(async () => {
     await story.say('Der Schaffner wartet auf dem Bahnsteig. Seine Frau und seine Tochter sitzen im Zug. Wie in der Zeitung.');
     story.sound('drawer');
+    sceneFx(story, collectBurst, { ...DOLLHOUSE_DRAWER, scale: 3, palette: GOLD });
     await story.say('Unter dem Bahnsteig springt ein kleines Fach auf. Darin: eine Zeichnung.');
     await story.speakAs('mira', 'Die habe ich gemalt. Für dich.');
   });
@@ -306,6 +337,7 @@ async function showDrawing(story) {
   const f = story.flags;
   if (inTunnel(story)) return story.say('Im Dunkeln sehe ich die Zeichnung nicht.');
   story.sound('paper');
+  if (!f.drawingSeen) await playFilm(story);
   await story.card({ draw: (ctx) => drawMiraDrawing(ctx) });
   if (!f.drawingSeen) {
     f.drawingSeen = true;
@@ -322,6 +354,25 @@ async function showDrawing(story) {
     f.backSeen = true;
     story.note('Auf der Rückseite von Miras Zeichnung: „Für Papa – Die Tür-Geheimzahl ist mein Geburtstag! Der Tag ist so alt wie ich. Der Monat kommt gleich vor dem Weihnachts-Monat.“');
   }
+}
+
+// Miras Zeichnung entsteht (Film, art/wagon15Film.js). Klick überspringt.
+async function playFilm(story) {
+  const film = createFilm();
+  let heard = 0;
+  await story.view('picture', {
+    opaque: true,
+    staysInDark: true,
+    backdrop: 1,
+    spots: [],
+    draw: (ctx, view) => film.draw(ctx, Math.min(view.age, FILM_LENGTH)),
+    update: (dt, view) => {
+      while (heard < FILM_CUES.length && view.age >= FILM_CUES[heard].at) story.sound(FILM_CUES[heard++].sound);
+      if (view.age >= FILM_LENGTH) view.close(true);
+    },
+    onMiss: (point, view) => view.close(true),
+    help: '',
+  });
 }
 
 // ============================================================================================

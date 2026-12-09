@@ -295,6 +295,7 @@ export class Story {
     this.cancelAction();
     this.player.movement.stop();
     this.faceToward(Scene.centerOf(hotspot));
+    this.lastHotspot = hotspot; // welche Stelle zuletzt angeklickt wurde (z. B. für einen Effekt genau dort)
     this.event('looked');
     await this.respond(this.reaction(hotspot.id, 'look') ?? 'Nichts Besonderes.');
   }
@@ -302,6 +303,7 @@ export class Story {
   // Linksklick auf etwas im Raum: hinlaufen, dann benutzen / nehmen / ansprechen
   async use(hotspot) {
     if (!(await this.approach(hotspot))) return;
+    this.lastHotspot = hotspot;
     this.event('used');
     const fallback = hotspot.cursor === 'talk' ? ['Hallo?', '…'] : hotspot.cursor === 'look' ? this.reaction(hotspot.id, 'look') : null;
     await this.respond(this.reaction(hotspot.id, 'use') ?? fallback ?? 'Das bringt nichts.');
