@@ -1,6 +1,9 @@
 import {
   ENDING, KNOCK_SPOT, MESSAGE, NOTES, SONG, drawKeyboard, drawKnocking, drawRecords, drawScore, keySpots, sleeveSpots,
 } from './art/wagon12.js';
+import { PixelLayer } from '../effects/pixelLayer.js';
+import * as noteRise from '../effects/pixelfx/fx/music/note-rise.js';
+import * as collectBurst from '../effects/pixelfx/fx/pickups/collect-burst.js';
 import { LETTERS, finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
 
 // ============================================================================================
@@ -20,6 +23,10 @@ import { LETTERS, finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, w
 //   4. „Es endet, wie es anfängt. Nur rückwärts.“ Anfang: G A H D → Schluss: D H A G am Klavier.
 //      Moll erzählt von der Weihnachtsfeier im Zug, für die Frau und die Tochter des Schaffners.
 //      „Seitdem fährt der Zug im Kreis.“ Beim letzten Ton springt die Tür auf.
+
+// Klavier: goldene Noten steigen aus den Tasten (pixelfx), beim richtigen Schluss ein Glitzern auf dem Notenzettel
+const pixels = new PixelLayer();
+const GOLD = ['#1e1206', '#4a2c08', '#86520c', '#c48412', '#f0b424', '#ffe066', '#fff6c4', '#ffffff'];
 
 const KNOCKS = 4;          // so oft muss Joseph im Takt klopfen
 // So genau (Sekunden) um das „ta“: hinten länger, damit auch das „dam“ (0,13 s später) und
@@ -378,8 +385,13 @@ async function playEnding(story) {
   const played = [];
   let pressed = null;
   let pressedAt = 0;
+  pixels.clear();
   const solved = await story.view('picture', {
-    draw: (ctx, view) => drawKeyboard(ctx, { pressed, pressAge: view.age - pressedAt, played }),
+    draw: (ctx, view) => {
+      drawKeyboard(ctx, { pressed, pressAge: view.age - pressedAt, played });
+      pixels.draw(ctx);
+    },
+    update: (dt) => pixels.update(dt),
     spots: keySpots(),
     area: { x: 110, y: 120, w: 1060, h: 520 },
     help: 'Tasten anklicken: spielen  ·  Rechtsklick: zurück',
@@ -389,8 +401,11 @@ async function playEnding(story) {
       story.tone(spot.freq, { duration: 0.7, gain: 0.14 });
       played.push(spot.name);
       if (played.length > 4) played.shift();
+      const seed = Math.floor(view.age * 100);
+      pixels.spawn(noteRise, { x: spot.x + spot.w / 2, y: spot.y - 152, scale: 3, height: 55, kind: seed % 2, seed, palette: GOLD });
       if (played.length === 4 && played.join('') === ENDING.join('')) {
-        setTimeout(() => view.close(true), 700);
+        pixels.spawn(collectBurst, { x: 640, y: 274, scale: 3, palette: GOLD, seed: 12 });
+        setTimeout(() => view.close(true), 1300);
       }
       return null;
     },
