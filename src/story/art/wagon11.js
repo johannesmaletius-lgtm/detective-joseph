@@ -447,6 +447,20 @@ export function drawSetClock(ctx, which, minute, running) {
   if (running) text(ctx, 'läuft erst nach dem nächsten Tunnel von hier los', 640, 30, { font: `italic 16px ${SERIF}`, color: '#f3e2b4', align: 'center' });
 }
 
+// Alle Nahansichten einmal unsichtbar vorzeichnen, damit beim ersten Öffnen nichts hakt
+// (Bilder entpacken, Zwischenspeicher füllen)
+export function warmUpWagon11() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1280;
+  canvas.height = 720;
+  const ctx = canvas.getContext('2d');
+  drawSetClock(ctx, 'grandfather', 0, false);
+  drawSetClock(ctx, 'cuckoo', 0, false);
+  drawClockWall(ctx, { progress: 0, age: 1 });
+  drawRoundClockCard(ctx, 0);
+  drawTickNote(ctx);
+}
+
 export function drawTickNote(ctx) {
   sheet(ctx, 380, 150, 520, 400, {
     angle: 0.02,
@@ -667,9 +681,8 @@ export function drawStrike(ctx, fx, time) {
   if (fx.release != null) bars *= Math.max(0, 1 - since(fx.release) / 0.6);
   if (bars > 0) {
     ctx.save();
-    ctx.globalAlpha = bars * 0.5;
-    ctx.globalCompositeOperation = 'saturation';
-    ctx.fillStyle = '#888';
+    ctx.globalAlpha = bars * 0.35; // graubrauner Schleier statt Entsättigen (Mischmodus kostet viel)
+    ctx.fillStyle = '#4a4540';
     ctx.fillRect(0, 0, 1280, 720);
     ctx.restore();
     ctx.fillStyle = '#000';
@@ -711,10 +724,12 @@ export function drawStrike(ctx, fx, time) {
       const r = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
       const fall = Math.max(0, call / 2.6 - 0.25 - r * 0.2) * 2;
       ctx.globalAlpha = Math.max(0, Math.min(1, Math.min(call * 4, 1 - fall * 1.3))) * 0.9;
+      const lx = x + (r - 0.5) * fall * 140, ly = 120 + fall * fall * 240 + Math.sin(i) * fall * 30;
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)'; // Umriss statt Weichzeichner-Schatten
+      ctx.lineWidth = 4;
+      ctx.strokeText(ch, lx, ly);
       ctx.fillStyle = '#cfdcff';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-      ctx.shadowBlur = 6;
-      ctx.fillText(ch, x + (r - 0.5) * fall * 140, 120 + fall * fall * 240 + Math.sin(i) * fall * 30);
+      ctx.fillText(ch, lx, ly);
       x += width;
     }
     ctx.restore();

@@ -1,6 +1,6 @@
 import {
   CALL_MINUTE, RATES, SET_SPOTS, TARGET, clockSpots, drawClockWall, drawRoundClockCard,
-  drawSetClock, drawStrike, drawTickNote, drawWagonClocks,
+  drawSetClock, drawStrike, drawTickNote, drawWagonClocks, warmUpWagon11,
 } from './art/wagon11.js';
 import { finishWagon, hintFor, inTunnel, roundProgress, skipIntro, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
 
@@ -41,6 +41,7 @@ export const wagon11 = {
     story.clockFx = { strikes: [], bird: null };
     story.scene.paintSpot('pendulum', (ctx) => drawWagonClocks(ctx, wagonClocks(story)));
     story.scene.paintSpot('strike', (ctx) => drawStrike(ctx, story.clockFx, story.scene.time));
+    for (const ms of [1500, 5000]) setTimeout(warmUpWagon11, ms); // nach dem Laden; beim zweiten Mal sind auch die Bilder da
   },
 
   async intro(story) {

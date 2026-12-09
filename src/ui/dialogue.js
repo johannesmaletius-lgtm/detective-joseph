@@ -27,12 +27,14 @@ export class DialogueView extends View {
     return -1;
   }
 
+  // Zeilenumbruch nur einmal je Auswahl berechnen, nicht in jedem Bild
   layout(ctx) {
+    if (this.cachedLayout?.options === this.options) return this.cachedLayout.layout;
     ctx.font = FONTS.speech;
     const rows = this.options.map((option) => wrapText(ctx, option.text, PANEL.width - PANEL.padding * 2 - 30));
     const height = rows.reduce((sum, lines) => sum + lines.length * 28 + 8, 0) + PANEL.padding * 2;
     let y = PANEL.bottom - height + PANEL.padding;
-    return {
+    const layout = {
       top: PANEL.bottom - height,
       height,
       items: rows.map((lines, i) => {
@@ -41,6 +43,8 @@ export class DialogueView extends View {
         return item;
       }),
     };
+    this.cachedLayout = { options: this.options, layout };
+    return layout;
   }
 
   itemAt(point) {
