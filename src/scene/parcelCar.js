@@ -27,6 +27,11 @@ export const parcelCar = {
     },
   ],
 
+  // Lichterketten unter der Decke, im Takt der Musik (gezeichnet in src/story/art/wagon20.js, drawFairyLights)
+  animations: [
+    { id: 'lights', layer: 'front', x: 0, y: 0, width: 1280, height: 720 },
+  ],
+
   // kleine Effekte (src/effects/ambience.js)
   ambience: [
     lampDust(),

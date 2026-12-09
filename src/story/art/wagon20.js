@@ -638,6 +638,11 @@ export function stencilAligned({ dx, dy }) {
   return dx === STENCIL_GOAL.dx && dy === STENCIL_GOAL.dy;
 }
 
+// Mitten der Sternlöcher bei dieser Lage der Schablone (für das Funkeln, wenn sie richtig liegt)
+export function stencilStars({ dx, dy }) {
+  return HOLES.map(([c, r]) => ({ x: G.x + (c + dx) * G.cell + G.cell / 2, y: G.y + 30 + (r + dy) * G.cell + 16 }));
+}
+
 export function drawStencil(ctx, { dx, dy, laid }) {
   sheet(ctx, 260, 110, 760, 460, {
     color: '#ece4cc',
@@ -1051,4 +1056,41 @@ export function drawPaddleAndCard(ctx) {
   ['P. S. Am ersten', 'Weihnachtstag sind', 'wir alle zu Hause!'].forEach((value, i) => text(ctx, value, 652, 372 + i * 38, { font: `bold 26px ${HAND}`, color: RED, align: 'center' }));
   ['Damit du uns', 'nach Hause', 'bringst.', '', 'Deine Mira'].forEach((value, i) => text(ctx, value, 985, 220 + i * 52, { font: `bold 32px ${HAND}`, color: RED, align: 'center' }));
   return INK;
+}
+
+// ---------------------------------------------------------------- Lichterketten im Wagen
+// Die Birnchen der beiden Lichterketten unter der Decke (aus dem Hintergrundbild gesucht, Spielkoordinaten).
+// Sie funkeln im Takt der Wagen-Musik: assets/music/wagen-20.beats.json (librosa, tools/music-beats.py).
+// Auf jeden Schlag wechseln sich zwei Gruppen ab (gerade/ungerade Birnchen), kräftige Schläge leuchten
+// heller. Ohne Musik (stumm oder noch nicht gestartet) funkeln sie nur leise durcheinander.
+export const FAIRY_LIGHTS = [
+  [90, 62], [173, 90], [212, 94], [280, 82], [312, 78], [340, 70], [366, 60], [400, 45], [417, 34],
+  [847, 35], [866, 48], [886, 60], [911, 74], [940, 82], [970, 86], [1038, 98], [1068, 106], [1101, 94], [1196, 61],
+];
+
+function bulbGlow(ctx) {
+  glow(ctx, 32, 32, 32, '255, 200, 100', 0.6);
+  glow(ctx, 32, 32, 9, '255, 248, 220', 1);
+}
+
+// beat = { index, age, strength } des letzten Schlags oder null (dann ohne Takt)
+export function drawFairyLights(ctx, time, beat) {
+  const sprite = cachedLayer('w20-bulb', bulbGlow, 64, 64);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  FAIRY_LIGHTS.forEach(([x, y], i) => {
+    let k;
+    if (beat) {
+      const on = (i + beat.index) % 2 === 0;
+      const flash = Math.exp(-beat.age * 5) * (0.35 + 0.65 * beat.strength);
+      k = on ? 0.3 + 0.7 * flash : 0.08;
+    } else {
+      k = 0.18 + 0.14 * Math.max(0, Math.sin(time * (1.3 + (i % 5) * 0.37) + i * 2.1));
+    }
+    if (k < 0.02) return;
+    ctx.globalAlpha = Math.min(1, k);
+    const size = 26 + 40 * k;
+    ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
+  });
+  ctx.restore();
 }
