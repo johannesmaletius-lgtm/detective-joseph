@@ -1,6 +1,9 @@
-"""Wagen 21 (Kesselwagen): Takt der Musik mit librosa – damit Dampf und Glut im Takt der Musik arbeiten.
+"""Takt der Wagen-Musik mit librosa – damit Dampf und Glut im Takt der Musik arbeiten (Wagen 21, 22).
 
-    python3 tools/takt-wagen21.py        → assets/music/wagen-21-takt.json
+    python3 tools/takt-musik.py 21       → assets/music/wagen-21-takt.json
+    python3 tools/takt-musik.py 22       → assets/music/wagen-22-takt.json
+
+Im Spiel liest src/effects/beat.js die Datei (Beat.update in jedem Bild).
 
 Ergebnis (Zeiten in Sekunden ab Anfang des Musikstücks, das Stück läuft in Schleife):
   duration  Länge des Stücks
@@ -9,14 +12,16 @@ Ergebnis (Zeiten in Sekunden ab Anfang des Musikstücks, das Stück läuft in Sc
   puffs     die kräftigsten Schläge, mindestens 1,6 s auseinander – dort pufft das Dampfrohr
 """
 import json
+import sys
 from pathlib import Path
 
 import librosa
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / 'assets/music/wagen-21.mp3'
-TARGET = ROOT / 'assets/music/wagen-21-takt.json'
+N = int(sys.argv[1]) if len(sys.argv) > 1 else 21
+SOURCE = ROOT / f'assets/music/wagen-{N:02d}.mp3'
+TARGET = ROOT / f'assets/music/wagen-{N:02d}-takt.json'
 
 y, sr = librosa.load(SOURCE, sr=22050, mono=True)
 duration = len(y) / sr

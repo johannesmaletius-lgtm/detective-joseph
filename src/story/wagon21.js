@@ -2,6 +2,7 @@ import { MAX_TURNS, START_PRESSURE, TARGET, VALVES, drawBoiler, drawLockerPhoto,
 import { FILM_CUES, FILM_LENGTH, drawFilm, prepareFilm, resetFilm } from './art/wagon21Film.js';
 import { glow } from './art/common.js';
 import { PixelLayer } from '../effects/pixelLayer.js';
+import { Beat } from '../effects/beat.js';
 import * as steamPuff from '../effects/pixelfx/fx/detective/steam-puff.js';
 import * as coalTumble from '../effects/pixelfx/fx/detective/coal-tumble.js';
 import { finishWagon, hintFor, inTunnel, roundProgress, skipIntro, tryCode, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
@@ -30,7 +31,7 @@ import { finishWagon, hintFor, inTunnel, roundProgress, skipIntro, tryCode, tunn
 //     Kohlenbrocken über die Bunkerkante (fx/detective/coal-tumble.js) – genau das Zeichen, auf das der Heizer hinweist.
 //   - Manometer-Nahansicht: Der Zeiger federt zum neuen Wert und zittert im roten Bereich, die Räder drehen weich.
 //   - Wasserstandsglas im Abteil: ziemlich leer (wie Joseph sagt), nach dem Pumpen steigt es mit Bläschen.
-//   - librosa (tools/takt-wagen21.py → assets/music/wagen-21-takt.json): Die Glut hinter der Feuertür atmet im
+//   - librosa (tools/takt-musik.py 21 → assets/music/wagen-21-takt.json, src/effects/beat.js): Die Glut hinter der Feuertür atmet im
 //     Takt der Musik, auf den kräftigsten Schlägen pufft das Dampfrohr oben am Kessel.
 //   - Lemo-Opuscar, Stil „Scratch Film“ (src/story/art/wagon21Film.js): Wenn der Heizer das Foto aus dem Spind
 //     holt, ritzt sich seine Erinnerung in schwarze Emulsion – alte Lok, Heizer, junger Schaffner, Blitzlicht –
@@ -46,13 +47,8 @@ const COAL_LIP = { x: 930, y: 412, width: 120 }; // Vorderkante des Kohlenbunker
 const STEAM_PIPE = { x: 348, y: 110 }; // Dampfrohr oben am Kessel
 const FIREBOX = { x: 222, y: 492 };
 
-// Takt der Musik (librosa, tools/takt-wagen21.py)
-let takt = null;
-let taktLoading = null;
-function loadTakt() {
-  taktLoading ??= fetch('assets/music/wagen-21-takt.json').then((r) => (r.ok ? r.json() : null)).then((data) => { takt = data; }).catch(() => {});
-}
-const beat = { last: null, glow: 0 };
+// Takt der Musik (librosa, tools/takt-musik.py 21)
+const beat = new Beat(21);
 let waterRiseAt = null;
 let coalWait = 0;
 
@@ -66,10 +62,9 @@ export const wagon21 = {
   ],
 
   setup(story) {
-    loadTakt();
+    beat.load();
     prepareFilm();
-    beat.last = null;
-    beat.glow = 0;
+    beat.reset();
     waterRiseAt = null;
     story.scene.paintSpot('boiler', (ctx) => {
       const time = story.motion.time;
@@ -172,18 +167,11 @@ export const wagon21 = {
 
 // Im Takt der Musik: Glut atmet mit jedem Schlag, auf den kräftigsten pufft das Dampfrohr
 function updateBeat(story, dt) {
-  beat.glow = Math.max(0, beat.glow - dt * 2.4);
-  const now = story.game.music?.position;
-  if (!takt || now === null || now === undefined) return;
-  const last = beat.last;
-  beat.last = now;
-  if (last === null) return;
-  const passed = (t) => (now >= last ? t > last && t <= now : t > last || t <= now); // auch über das Schleifenende
-  const i = takt.beats.findIndex(passed);
-  if (i >= 0) beat.glow = Math.max(beat.glow, 0.35 + 0.65 * (takt.pulse[i] ?? 0.5));
-  if (takt.puffs.some(passed) && !story.isDark && !story.game.view) {
-    sceneFx(story, steamPuff, { x: STEAM_PIPE.x, y: STEAM_PIPE.y, scale: 3, aim: -1.9, power: 0.9 });
-  }
+  beat.update(dt, story.game.music, {
+    onPuff: () => {
+      if (!story.isDark && !story.game.view) sceneFx(story, steamPuff, { x: STEAM_PIPE.x, y: STEAM_PIPE.y, scale: 3, aim: -1.9, power: 0.9 });
+    },
+  });
 }
 
 // ============================================================================================

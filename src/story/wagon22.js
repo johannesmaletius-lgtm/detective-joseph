@@ -1,4 +1,10 @@
 import { OUT_SPOT, STRIP_SPOTS, drawEvidence, drawStrip, drawTender } from './art/wagon22.js';
+import { FILM_CUES, FILM_LENGTH, drawCapFilm, prepareCapFilm } from './art/wagon22Film.js';
+import { glow } from './art/common.js';
+import { Beat } from '../effects/beat.js';
+import { PixelLayer } from '../effects/pixelLayer.js';
+import * as steamPuff from '../effects/pixelfx/fx/detective/steam-puff.js';
+import * as fallingDust from '../effects/pixelfx/fx/detective/falling-dust.js';
 import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
 
 // ============================================================================================
@@ -17,8 +23,26 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTun
 //
 // ERGEBNIS: Er nimmt die Mütze ab – der Schaffner, älter, mit Schnurrbart. „Ich bin du. Der Tunnel ist
 // kein Ende, er ist der Ausgang. Und du holst sie mir jede Runde zurück.“ – „Du lügst.“ Er geht.
+//
+// ANIMATIONEN (animations-toolkit, 09.12.2026) – Rätsel und Lösungen unverändert, kein Effekt verrät etwas:
+//   - Lemo-Opuscar, Stil „Double Exposure“ (src/story/art/wagon22Film.js): Wenn er die Mütze abnimmt, steht er als
+//     Umriss im Schneedunst, darin das Pressefoto; die Mütze hebt sich ab, der Umriss des Schaffners legt sich
+//     darüber, darin das Familienfoto mit den Kerzen; er geht hinaus und lässt es zurück. Klick überspringt.
+//   - Fahrtenschreiber: Der Streifen rollt weich, die Rollen drehen sich mit, der Schreibstift zittert.
+//   - pixelfx: Kohlenstaub steigt aus der Luke, wenn sie aufgeht (fx/detective/falling-dust.js); im Tender fällt um
+//     23:30 Licht durch den Spalt und ein Dampfstoß zieht vorbei (fx/detective/steam-puff.js) – zur selben Zeit wie
+//     die Tür, die man schon hört.
+//   - librosa (tools/takt-musik.py 22, src/effects/beat.js): Die Glut der Feuerbüchse atmet im Takt der Musik,
+//     auf den kräftigsten Schlägen pufft Dampf aus dem Rohr oben links.
 
 const HATCH_CODE = '2343';
+
+const beat = new Beat(22);
+const pixels = new PixelLayer(); // Effekte in der Tender-Ansicht
+const seed = () => Math.floor(Math.random() * 1e6);
+const sceneFx = (story, module, options) => story.scene?.ambience?.pixels?.spawn(module, { scale: 2, seed: seed(), ...options });
+const FIREBOX = { x: 640, y: 385 };
+const STEAM_PIPE = { x: 470, y: 118 };
 const ORDER = ['family', 'press', 'card'];
 const EVIDENCE = { family: 'Das Familienfoto', press: 'Das Pressefoto', card: 'Miras Karte' };
 
@@ -31,6 +55,27 @@ export const wagon22 = {
     'Beweise: das Familienfoto aus der Kapelle, das Pressefoto vom Bahnsteig, Miras Karte.',
     'Der Tunnel: zweiundzwanzig Ticks. Noch drei.',
   ],
+
+  setup(story) {
+    beat.load();
+    beat.reset();
+    prepareCapFilm();
+    story.scene.paintSpot('beat', (ctx) => {
+      if (beat.glow < 0.02 || story.isDark) return;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      glow(ctx, FIREBOX.x, FIREBOX.y, 170, '255, 110, 40', 0.15 * beat.glow);
+      ctx.restore();
+    });
+  },
+
+  update(story, dt) {
+    beat.update(dt, story.game.music, {
+      onPuff: () => {
+        if (!story.isDark && !story.game.view) sceneFx(story, steamPuff, { x: STEAM_PIPE.x, y: STEAM_PIPE.y, scale: 3, aim: -1.8, power: 0.8 });
+      },
+    });
+  },
 
   async intro(story) {
     await wagonIntro(story, {
@@ -95,10 +140,16 @@ export const wagon22 = {
 
 async function readStrip(story) {
   if (inTunnel(story)) return story.say('Im Dunkeln sehe ich die Linie nicht.');
-  const state = { offset: 0 };
+  const state = { offset: 0, shown: 0, time: 0 };
   await story.view('picture', {
     state,
-    draw: (ctx, view) => drawStrip(ctx, view.state),
+    draw: (ctx, view) => drawStrip(ctx, { offset: view.state.shown, time: view.state.time }),
+    // Der Streifen rollt weich zur neuen Stellung
+    update: (dt, view) => {
+      const s = view.state;
+      s.time += dt;
+      s.shown += (s.offset - s.shown) * Math.min(1, dt * 7);
+    },
     spots: STRIP_SPOTS,
     area: { x: 120, y: 90, w: 1040, h: 560 },
     help: 'Pfeile: Streifen rollen  ·  Rechtsklick: zurück',
@@ -124,6 +175,7 @@ async function openHatch(story) {
   if (!opened) return;
   f.hatchOpen = true;
   story.sound('creak');
+  sceneFx(story, fallingDust, { x: 190, y: 650, width: 120, count: 26, rise: true, palette: ['#1e1814', '#3a3028', '#5a4e42', '#867868'] });
   await story.say('Dreiundzwanzig Uhr dreiundvierzig. Genau da ist der Zug an Weiche 7 abgebogen. Die Luke ist auf.');
   await hide(story);
 }
@@ -137,25 +189,34 @@ async function hide(story) {
   if (f.caught) return story.say('Ich muss mich nicht mehr verstecken.');
   await story.say('Ich klettere in den Tender und ziehe die Luke fast zu. Durch den Spalt sehe ich den Führerstand.');
   const state = { minute: 24, seconds: 0 };
+  pixels.clear();
   const result = await story.view('picture', {
     state,
     backdrop: 1,
-    draw: (ctx, view) => drawTender(ctx, { ...view.state, background: story.scene.background }),
+    draw: (ctx, view) => {
+      drawTender(ctx, { ...view.state, background: story.scene.background });
+      pixels.draw(ctx);
+    },
     spots: [OUT_SPOT],
     help: 'Warten … und im richtigen Moment herauskommen  ·  Rechtsklick: zurück',
     update: (dt, view) => {
       const s = view.state;
       s.seconds += dt * 30; // eine Minute alle zwei Sekunden
+      pixels.update(dt);
       if (s.seconds >= 60) {
         s.seconds -= 60;
         s.minute += 1;
-        if (s.minute === 30) story.sound('door');
+        if (s.minute === 30) {
+          story.sound('door');
+          pixels.spawn(steamPuff, { x: 330, y: 330, scale: 4, aim: -0.35, power: 1.2, seed: seed() }); // Luftzug durch die offene Tür
+        }
         if (s.minute === 31) story.sound('key');
         if (s.minute >= 33) view.close('late');
       }
     },
     onClick: async (spot, view) => view.close(view.state.minute < 30 ? 'early' : 'ok'),
   });
+  pixels.clear();
   if (result === false) return story.say('Ich klettere wieder hinaus. Noch ist es nicht so weit.');
   if (result !== 'ok') return missed(story, result);
   f.caught = true;
@@ -251,7 +312,8 @@ async function reveal(story) {
     await story.say('Er hebt langsam die Hand … und nimmt die Mütze ab.');
     f.otherHere = false;
     f.capOff = true;
-    await story.wait(0.8);
+    await playFilm(story);
+    await story.wait(0.4);
     await story.say('Graue Schläfen. Ein Schnurrbart. Ein älteres Gesicht. Das Gesicht vom Familienfoto.');
     await story.say('Der Schaffner.');
     await story.speakAs('conductor', 'Ich bin du, Junge.');
@@ -278,6 +340,28 @@ async function reveal(story) {
       lines: ['„Ich bin du. Der Tunnel ist kein Ende, er ist der Ausgang. Und du holst sie mir jede Runde zurück.“', '„Du lügst.“'],
       nextTitle: 'im Wartungsgang',
     });
+  });
+}
+
+// ============================================================================================
+//  Zwischensequenz: die Mütze (Double Exposure)
+// ============================================================================================
+
+async function playFilm(story) {
+  let heard = 0;
+  await prepareCapFilm();
+  await story.view('picture', {
+    opaque: true,
+    staysInDark: true,
+    backdrop: 1,
+    spots: [],
+    draw: (ctx, view) => drawCapFilm(ctx, view.age),
+    update: (dt, view) => {
+      while (heard < FILM_CUES.length && view.age >= FILM_CUES[heard].at) story.sound(FILM_CUES[heard++].sound);
+      if (view.age >= FILM_LENGTH) view.close(true);
+    },
+    onMiss: (point, view) => view.close(true),
+    help: '',
   });
 }
 
