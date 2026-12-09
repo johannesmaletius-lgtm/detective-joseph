@@ -1,4 +1,5 @@
 import { background, box, outside, perspective, train, windowSpots, lampDust } from './wagonKit.js';
+import * as collectBurst from '../effects/pixelfx/fx/pickups/collect-burst.js';
 
 // Wagen 14: der Zeitungswagen. Nur DATEN – was passiert, steht in src/story/wagon14.js.
 
@@ -25,6 +26,11 @@ export const newspaperCar = {
     lampDust(),
     { kind: 'glow', x: 1020, y: 290, radius: 60, color: '230, 240, 160', strength: 0.14, flicker: 'lamp' },
     { kind: 'dust', x: 960, y: 290, width: 120, height: 70, count: 6 },
+    // pixelfx: Im Licht der Leselampe blitzt ab und zu das Glas der Lupe auf (solange sie da liegt)
+    {
+      kind: 'pixelfx', fx: collectBurst, x: 1070, y: 432, scale: 1, every: [6, 11], when: '!magnifierTaken',
+      options: { palette: ['#2a1d08', '#7a5a1c', '#c99a3a', '#f2cf72', '#fff0b8', '#fffbe8', '#ffffff'] },
+    },
   ],
 
   hotspots: [

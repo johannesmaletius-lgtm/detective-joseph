@@ -13,10 +13,12 @@ Arbeitsweise mit Johannes: immer nur **eine** Frage, Antworten A/B/C, kurz halte
 ## 0. Vorbereitung
 
 1. `docs/planung.md` ganz lesen (Pflicht laut CLAUDE.md), besonders den Abschnitt
-   **„Stand (09.12.2026, Wagen 10 mit animations-toolkit)“** – das ist das Vorbild.
+   **„Stand (09.12.2026, Wagen 10 mit animations-toolkit)“** – das ist das Vorbild
+   (zweites Beispiel: „Wagen 14 mit animations-toolkit“).
 2. Den Wagen kennenlernen: `src/story/wagonN.js` (Kopfkommentar = Rätselkette), `src/story/art/wagonN.js`,
-   Szene in `src/advent/doors.js` (Eintrag `ambience`), Abschnitt in `docs/geschichte.md`,
-   Bilder in `assets/reference/tuer-NN/`, Musik `assets/music/wagen-NN.mp3`, Geräusche in `assets/sfx/`.
+   Szene in `src/scene/<name>.js` (Eintrag `ambience`; welche Szene zu welcher Tür gehört: `src/advent/doors.js`),
+   Abschnitt in `docs/geschichte.md`, Bilder in `assets/reference/tuer-NN/`, Musik `assets/music/wagen-NN.mp3`,
+   Geräusche in `assets/sfx/` und `src/audio/soundEffects.js`.
 3. Wagen einmal im Browser ansehen (`node server.js`, `http://localhost:8150/?test&tuer=N&skipintro`,
    „Ohne Konto spielen“), Hintergrund + jede Nahansicht fotografieren (Scratchpad, deviceScaleFactor 1).
 4. Die **Momente** des Wagens auflisten: Betreten, jede Entdeckung, jedes gelöste Rätsel, falsche Eingabe,
@@ -25,11 +27,14 @@ Arbeitsweise mit Johannes: immer nur **eine** Frage, Antworten A/B/C, kurz halte
 ## 1. Was schon da ist (wiederverwenden, nicht neu bauen)
 
 - **pixelfx** liegt unter `src/effects/pixelfx/` (MIT), Brücke `src/effects/pixelLayer.js`,
-  Ambience-Art `{ kind: 'pixelfx', fx, x, y, scale, every, options }` in `src/effects/ambience.js`.
-  Eigene Effekte unter `src/effects/pixelfx/fx/detective/` (Beispiel: `fuse-smoke.js`).
-- **Zwischensequenz im Lemo-Opuscar-Stil:** Vorbild `src/story/art/wagon10Film.js` + `playFilm()` in
-  `src/story/wagon10.js` (Klick überspringt, `FILM_CUES` für Geräusche).
+  Ambience-Art `{ kind: 'pixelfx', fx, x, y, scale, every, options }` in `src/effects/ambience.js`
+  (die Szene braucht mindestens einen solchen Eintrag, sonst gibt es `scene.ambience.pixels` nicht).
+  Eigene Effekte unter `src/effects/pixelfx/fx/detective/` (`fuse-smoke.js`, `paper-scraps.js`, `drawer-dust.js`).
+- **Zwischensequenz im Lemo-Opuscar-Stil:** Vorbilder `src/story/art/wagon10Film.js` (Oscilloscope Math) und
+  `src/story/art/wagon14Film.js` (1920s Newsreel) + `playFilm()` im jeweiligen Wagen (Klick überspringt,
+  `FILM_CUES` für Geräusche).
 - `arrange` in Nahansichten kann `update`, `drawOver`, `onWrong`. Licht flackern: `motion.flickerNow()`.
+  `story.card` hat kein `update` – Effekte darauf wie `withPixels()` in `src/story/wagon14.js` über das Kartenalter.
 - Kleine Effekte (Flamme, Schein, Dampf, Funken, Staub, Zeiger): `ambience` der Szene.
 
 ## 2. Die sieben Tools – was im Spiel geht
