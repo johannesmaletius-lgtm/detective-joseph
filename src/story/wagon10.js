@@ -3,7 +3,11 @@ import {
   drawRecorder, drawTapeShelf, prepareArt, roman, tapeSpots,
 } from './art/wagon10.js';
 import { FILM_CUES, FILM_LENGTH, drawFilm } from './art/wagon10Film.js';
-import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
+import {
+  CW_CELLS, CW_SOLUTION, CW_WORDS, activeWord, crosswordSpots, cwCellRect, cwFull, cwKeyWord, cwSolved, drawCrossword, drawDeskPaper,
+  drawShelfChain, prepareCrossword,
+} from './art/wagon10Crossword.js';
+import { LETTERS, finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
 import { PixelLayer } from '../effects/pixelLayer.js';
 import * as hitSpark from '../effects/pixelfx/fx/impacts/hit-spark.js';
 import * as collectBurst from '../effects/pixelfx/fx/pickups/collect-burst.js';
@@ -19,7 +23,11 @@ import * as fuseSmoke from '../effects/pixelfx/fx/detective/fuse-smoke.js';
 //   1. Kein Strom: Die fünf Sicherungen liegen lose daneben. Nur die Schilder am dünnsten (1 mm²) und
 //      am dicksten Kabel (6 mm²) sind lesbar, der Zettel nennt nur 1 → 6 A und 1,5 → 10 A. Die drei
 //      abgegriffenen Kabel nach Dicke ordnen (1 → 6 A, 1,5 → 10 A, 2,5 → 16 A, 4 → 20 A, 6 → 25 A).
-//   2. Das Tonband der Runde, in der Herr K. verschwand: 108 (Filmrand im Bordkino). Das Archiv ist
+//   2. Das Regal ist mit einer Kette und einem Buchstabenschloss gesichert. Auf dem Tisch beim Mikrofon liegt das
+//      Weihnachtskreuzworträtsel aus der Zeitungsbeilage (art/wagon10Crossword.js), am Rand die Notiz des Sprechers:
+//      „Kennwort fürs Bandarchiv = Kästchen 1 bis 5!“ Tannenbaum, Lichterkette, Schnee, Wolle, Krippenspiel,
+//      Geschenkpapier, Schleife, Stern, Eis → SPULE.
+//   2b. Das Tonband der Runde, in der Herr K. verschwand: 108 (Filmrand im Bordkino). Das Archiv ist
 //      römisch beschriftet (wie die Fächer im Postwagen): CVIII – daneben stehen CIII und CVII.
 //   3. Tonbandgerät: Auf der Hülle: „Ruf K. – doppelt so schnell aufgenommen. Nachsatz wie immer.“
 //      Schild am Gerät: „Durchsagen stets mit 9½ cm/s aufnehmen“. Also vorwärts bei 19:
@@ -62,11 +70,15 @@ export const wagon10 = {
 
   async setup(story) {
     await prepareArt();
+    prepareCrossword();
     warmUpEffects();
     const f = story.flags;
     f.recorder ??= { speed: 0, direction: 'forward', playing: false, loaded: false, power: false };
+    f.crossword ??= {};
     story.scene.paintSpot('lights', (ctx) => {
       drawPower(ctx, f.power, story.motion.time);
+      drawDeskPaper(ctx);
+      if (!f.archiveOpen) drawShelfChain(ctx);
       if (f.cabinetOpen) drawCabinet(ctx, f.doorOpen);
     });
   },
@@ -92,8 +104,14 @@ export const wagon10 = {
       use: (story) => fuseBox(story),
     },
     tapes: {
-      look: 'Ein Regal voller Tonbänder. Auf jeder Hülle steht eine Runde – in römischen Zahlen.',
-      use: (story) => tapeShelf(story),
+      look: (story) => story.say(story.flags.archiveOpen
+        ? 'Ein Regal voller Tonbänder. Auf jeder Hülle steht eine Runde – in römischen Zahlen.'
+        : 'Ein Regal voller Tonbänder. Davor eine Kette mit einem Schloss – fünf Buchstabenrädchen.'),
+      use: (story) => (story.flags.archiveOpen ? tapeShelf(story) : openArchive(story)),
+    },
+    crossword: {
+      look: 'Ein Kreuzworträtsel aus einer Zeitungsbeilage. Daneben ein Bleistift.',
+      use: (story) => crossword(story),
     },
     boxes: { look: 'Kisten mit Ersatzröhren und Kabeln.' },
     recorder: {
@@ -220,6 +238,138 @@ function shortCircuit(story) {
     story.say(story.flags.shorted ? 'Pfff … wieder Rauch. So nicht.' : 'Pfff! Es knallt und raucht. Irgendeine sitzt an der falschen Stelle.');
   }
   story.flags.shorted = true;
+}
+
+// ============================================================================================
+//  Kreuzworträtsel und Kette am Regal
+// ============================================================================================
+
+async function crossword(story) {
+  const f = story.flags;
+  if (inTunnel(story)) return story.say('Im Dunkeln kann ich nichts lesen.');
+  const fill = f.crossword;
+  const state = { fill, cursor: CW_WORDS[0].cells[0], dir: CW_WORDS[0].d, hover: null, solvedAt: f.crosswordSolved ? -99 : 0 };
+  // beim Wiederöffnen beim ersten noch leeren Feld weitermachen
+  const firstEmpty = CW_WORDS.flatMap((w) => w.cells.map((key) => [key, w.d])).find(([key]) => !fill[key]);
+  if (firstEmpty) [state.cursor, state.dir] = firstEmpty;
+  let time = 0;
+  let solving = null; // Joseph liest das Kennwort vor, sobald alles stimmt
+
+  const step = (delta) => {
+    const word = activeWord(state);
+    const i = word.cells.indexOf(state.cursor) + delta;
+    if (i >= 0 && i < word.cells.length) state.cursor = word.cells[i];
+  };
+  const write = (letter) => {
+    if (state.solvedAt) return;
+    fill[state.cursor] = letter;
+    story.sound('crayon');
+    step(1);
+    if (cwSolved(fill)) {
+      f.crosswordSolved = true;
+      state.solvedAt = time;
+      story.sound('shimmer');
+      solving = true;
+    } else if (cwFull(fill) && !f.crosswordFullWrong) {
+      f.crosswordFullWrong = true;
+      story.say('Alles voll … aber irgendwo passt etwas noch nicht zusammen.');
+    }
+  };
+  const erase = () => {
+    if (state.solvedAt) return;
+    if (!fill[state.cursor]) step(-1);
+    delete fill[state.cursor];
+  };
+  const move = (dr, dc) => {
+    const [r, c] = state.cursor.split(',').map(Number);
+    for (let k = 1; k < 15; k++) {
+      const key = `${r + dr * k},${c + dc * k}`;
+      if (CW_CELLS[key]) {
+        state.cursor = key;
+        state.dir = dr ? 'D' : 'A';
+        if (!activeWord(state).cells.includes(key) || activeWord(state).d !== state.dir) state.dir = activeWord(state).d;
+        return;
+      }
+    }
+  };
+
+  await story.view('picture', {
+    draw: (ctx, view) => {
+      state.hover = view.running ? null : view.spotAt(view.mouse);
+      drawCrossword(ctx, state, time);
+    },
+    update: (dt, view) => {
+      time += dt;
+      if (solving && time - state.solvedAt > 1.1) {
+        solving = null;
+        view.close(true);
+      }
+    },
+    spots: crosswordSpots(),
+    area: { x: 84, y: 42, w: 1112, h: 630 },
+    help: 'Feld anklicken, dann Buchstaben tippen (oder unten antippen)  ·  Rechtsklick: zurück',
+    onKey: (key) => {
+      if (/^[a-z]$/.test(key)) write(key.toUpperCase());
+      else if (key === 'ä' || key === 'ö' || key === 'ü') write({ ä: 'Ä', ö: 'Ö', ü: 'Ü' }[key]);
+      else if (key === 'backspace' || key === 'delete') erase();
+      else if (key === 'arrowleft') move(0, -1);
+      else if (key === 'arrowright') move(0, 1);
+      else if (key === 'arrowup') move(-1, 0);
+      else if (key === 'arrowdown') move(1, 0);
+      else return false;
+      return true;
+    },
+    onClick: (spot) => {
+      if (spot.letter) {
+        if (spot.letter === '⌫') erase();
+        else write(spot.letter);
+        return null;
+      }
+      // Feld: erst auswählen; ein zweiter Klick auf dasselbe Feld wechselt zwischen waagerecht und senkrecht
+      if (spot.key === state.cursor) {
+        const other = CW_WORDS.find((w) => w.d !== state.dir && w.cells.includes(spot.key));
+        if (other) state.dir = other.d;
+      } else {
+        state.cursor = spot.key;
+        const same = CW_WORDS.find((w) => w.d === state.dir && w.cells.includes(spot.key));
+        if (!same) state.dir = activeWord(state).d;
+      }
+      story.sound('click');
+      return null;
+    },
+  });
+  if (!f.crosswordSeen && !inTunnel(story)) {
+    f.crosswordSeen = true;
+    story.note('Auf dem Tisch beim Mikrofon: das Weihnachtskreuzworträtsel aus der Zeitungsbeilage. Am Rand in Bleistift: „Kennwort fürs Bandarchiv = Kästchen 1 bis 5!“');
+  }
+  if (f.crosswordSolved && !f.crosswordRead) {
+    f.crosswordRead = true;
+    await story.say(`Kästchen eins bis fünf: ${[...CW_SOLUTION].join(' – ')}. ${CW_SOLUTION}.`);
+    await story.say('Spule. Wie bei einem Tonband. Das Kennwort fürs Archiv.');
+    story.note(`Kreuzworträtsel gelöst. Kästchen 1 bis 5: ${CW_SOLUTION} – das Kennwort fürs Bandarchiv.`);
+  }
+}
+
+async function openArchive(story) {
+  const f = story.flags;
+  if (!f.chainSeen && !inTunnel(story)) {
+    f.chainSeen = true;
+    story.note('Tonbandregal: Eine Kette liegt quer davor, mit einem Buchstabenschloss (fünf Buchstaben).');
+  }
+  const opened = await tryCode(story, {
+    id: 'archive10',
+    code: CW_SOLUTION,
+    alphabet: LETTERS,
+    style: 'brass',
+    dark: 'Im Dunkeln sehe ich die Buchstaben nicht.',
+    wrong: (s) => (s.flags.crosswordSeen ? 'Falsch. Das Kennwort fürs Bandarchiv …' : 'Falsch. Fünf Buchstaben – irgendein Kennwort.'),
+  });
+  if (!opened) return;
+  f.archiveOpen = true;
+  story.sound('chain');
+  sceneFx(story, hitSpark, { x: 268, y: 410, aim: -1.4, height: 5, palette: GLINT_PALETTE });
+  await story.say('Klick. Die Kette rasselt herunter.');
+  await tapeShelf(story);
 }
 
 // ============================================================================================
@@ -506,6 +656,18 @@ function currentGoal(story) {
     return { id: 'fuses', lines: [
       'Hier ist nirgends Strom. Im Sicherungskasten links sind die Kabel verschieden dick – und der Zettel zeigt, wie es losgeht.',
       'Dünnstes Kabel – kleinste Sicherung, dickstes Kabel – größte. Die drei abgegriffenen Kabel dazwischen nach ihrer Dicke ordnen.',
+    ] };
+  }
+  if (!f.archiveOpen) {
+    if (!f.crosswordSolved) {
+      return { id: 'crossword', lines: [
+        'Vor dem Tonbandregal hängt eine Kette mit Buchstabenschloss. Auf dem Tisch beim Mikrofon liegt ein Kreuzworträtsel – am Rand steht, was es mit dem Schloss zu tun hat.',
+        'Lauter Weihnachtswörter. Am besten mit dem längsten anfangen (14 Buchstaben: Geschenkpapier), die Kreuzungen helfen weiter. Die Kästchen 1 bis 5 sind das Kennwort.',
+      ] };
+    }
+    return { id: 'archive', lines: [
+      'Das Kennwort aus dem Kreuzworträtsel gehört an das Schloss der Kette vor dem Regal.',
+      `Kästchen 1 bis 5: ${CW_SOLUTION}. Am Schloss einstellen und den Bügel anklicken.`,
     ] };
   }
   if (!f.tapeTaken) {

@@ -14,6 +14,7 @@ import { View } from './view.js';
 //     area: { x, y, w, h },                          // (optional) das Bild – ein Klick daneben schließt
 //     update: (dt, view) => { … },                   // (optional) in jedem Bild
 //     help: 'Klicken: …',
+//     onKey: (key, view) => true,                    // (optional) Taste gedrückt; true = verbraucht (nicht weiterreichen)
 //     staysInDark: false,
 //     opaque: false,                                 // (optional) true: das Bild deckt alles ab
 //   });
@@ -76,6 +77,12 @@ export class PictureView extends View {
     } finally {
       this.running = false;
     }
+  }
+
+  // Tastendruck an die Nahansicht (options.onKey); true heißt: die Taste ist verbraucht
+  handleKey(key) {
+    if (!this.isOpen || this.running || !this.options.onKey) return false;
+    return Boolean(this.options.onKey(key, this));
   }
 
   // Maustaste losgelassen (z. B. Ziehen und Ablegen): options.onRelease(spot, view)

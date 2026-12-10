@@ -608,6 +608,8 @@ export class Game {
       else if (this.calendar.leaderboard.isOpen && key === KEYS.close) this.calendar.leaderboard.close();
       return;
     }
+    // Eine Nahansicht, die Tasten selbst braucht (z. B. Kreuzworträtsel), bekommt sie zuerst – außer Esc
+    if (key !== KEYS.close && !this.settings.isOpen && this.view?.handleKey?.(key)) return;
     if (key === KEYS.toggleDebug && DEBUG_ALLOWED) this.debug.toggle();
     if (key === KEYS.toggleGrid && DEBUG_ALLOWED) this.debug.toggleGrid();
     if (key === KEYS.toggleSound) this.sound.toggleMute();

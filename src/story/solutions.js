@@ -75,6 +75,7 @@ export const SOLUTIONS = {
   ],
   10: [
     'Sicherungen nach Kabeldicke einsetzen (dickes Kabel = große Sicherung). Lesbar sind nur 1 mm² und 6 mm², die drei abgegriffenen nach Dicke ordnen. Von oben: 20 A, 6 A, 25 A, 10 A, 16 A.',
+    'Kreuzworträtsel auf dem Tisch beim Mikrofon: waagerecht 5 SCHLEIFE, 6 GESCHENKPAPIER, 8 TANNENBAUM, 9 WOLLE; senkrecht 1 SCHNEE, 2 STERN, 3 LICHTERKETTE, 4 KRIPPENSPIEL, 7 EIS. Kästchen 1–5: SPULE → Buchstabenschloss an der Kette vor dem Regal.',
     'Tonband der Runde, in der Herr K. verschwand (108) – das Archiv ist römisch beschriftet: Band „CVIII“ (nicht CIII oder CVII).',
     'Am Tonbandgerät: Hülle „Ruf K. – doppelt so schnell aufgenommen“ + Schild „Durchsagen stets mit 9½ cm/s“ → vorwärts bei 19 abspielen.',
     'Am Ende Gebrabbel „… nerednA eid eiw …“ – von hinten gelesen „wie die anderen“: der Nachsatz läuft rückwärts. „Wie immer“ = 9½ cm/s: Richtung „zurück“, 9½ → „… wie die anderen. Elf ist der Nächste.“',

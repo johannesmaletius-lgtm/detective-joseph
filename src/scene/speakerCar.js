@@ -37,6 +37,7 @@ export const speakerCar = {
     { id: 'tapes', name: 'Regal mit Tonbändern', area: box(206, 236, 442, 560), walkTo: [470, 600], facing: 'left' },
     { id: 'boxes', name: 'Kisten', cursor: 'look', area: box(232, 234, 410, 280) },
     { id: 'recorder', name: 'Tonbandgerät', area: box(906, 240, 1100, 432), walkTo: [800, 560], facing: 'right' },
+    { id: 'crossword', name: 'Kreuzworträtsel', area: box(832, 384, 872, 426), walkTo: [790, 560], facing: 'right' },
     { id: 'mic', name: 'Mikrofon', area: box(846, 312, 906, 380), walkTo: [790, 600], facing: 'right' },
     { id: 'mixer', name: 'Mischpult', area: box(1000, 350, 1262, 528), walkTo: [860, 660], facing: 'right' },
     { id: 'cabinet', name: 'Schrank mit Vorhängeschloss', area: box(1010, 528, 1262, 718), walkTo: [860, 680], facing: 'right' },
