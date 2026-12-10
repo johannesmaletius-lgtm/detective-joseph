@@ -12,3 +12,4 @@ Geplante Aufgabe: läuft in Johannes' Claude-Konto, jede Nacht um 1:47 Uhr deuts
 | Datum | Wagen | Bilder (Noten) | Selbst behoben | Offen / Fragen |
 | --- | --- | --- | --- | --- |
 | 05.12.2026 | 5–10 (von Hand) | W5 Abteil 4→2/3, W6 Uhr 4→3/2, Vorhängeschloss 4→3, W7 Zeitung 4→2, W10 Schrankschloss 4→3; übrige 2–3 | fünf Ansichten neu gezeichnet (Abteil-Spuren, Taschenuhr mit Kronen, Vorhängeschloss + Schranktür für alle Wagen, Zeitung), Regalschild W10 „Runden C – CX“ | Filmbild W8 zeigt Herrn K. mit Hut (laut W7 liegt der Hut in der Bar); Rückblicke W6/W7 „Spuren zum Tunnel“ statt Fenster; „Klicken zum Weiterspielen“ überlappt Hilfezeile, wenn eine Karte über einer Ansicht aufgeht |
+| 10.12.2026 | 10 (von Hand, nach Animationen) | offener Schrank 4→neu; Kasten 2–3, Kurzschluss 3, Regal 2, Tonband 3 (Schilder verbessert), Schloss 2, Film 1 | offener Schrank gezeichnet, Knopfschilder Tonband, Schaffner-Livestimme als Zwischensequenz | keine |

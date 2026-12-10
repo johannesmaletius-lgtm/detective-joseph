@@ -1,5 +1,5 @@
 import {
-  FUSES, FUSE_HOMES, FUSE_ORDER, FUSE_SLOTS, RECORDER_SPOTS, SPEEDS, drawFuse, drawFuseBox, drawPower,
+  FUSES, FUSE_HOMES, FUSE_ORDER, FUSE_SLOTS, RECORDER_SPOTS, SPEEDS, drawCabinet, drawFuse, drawFuseBox, drawPower,
   drawRecorder, drawTapeShelf, prepareArt, roman, tapeSpots,
 } from './art/wagon10.js';
 import { FILM_CUES, FILM_LENGTH, drawFilm } from './art/wagon10Film.js';
@@ -65,7 +65,10 @@ export const wagon10 = {
     warmUpEffects();
     const f = story.flags;
     f.recorder ??= { speed: 0, direction: 'forward', playing: false, loaded: false, power: false };
-    story.scene.paintSpot('lights', (ctx) => drawPower(ctx, f.power, story.motion.time));
+    story.scene.paintSpot('lights', (ctx) => {
+      drawPower(ctx, f.power, story.motion.time);
+      if (f.cabinetOpen) drawCabinet(ctx, f.doorOpen);
+    });
   },
 
   async intro(story) {
@@ -332,16 +335,19 @@ async function playTape(story, view) {
       r.playing = false;
       f.reversedHeard = true;
       view.close(true);
-      await story.say('„Wie die anderen.“ Herr K. war nicht der Erste. Und er ist nicht der Letzte.');
-      await story.say('Und das ist SEINE Stimme. Die Stimme des Schaffners. Er ruft sie.');
-      await story.wait(0.6);
-      story.sound('speaker');
-      story.motion.flickerNow();
-      flickerWhile(story, 4.5);
-      await story.speak('„Lass die Bänder liegen, Junge.“', { at: { x: 640, y: 150 }, color: '#f5d7a1' });
-      await story.speak('„Du verstehst das noch nicht. Geh zurück in dein Abteil und schlaf.“', { at: { x: 640, y: 150 }, color: '#f5d7a1' });
-      story.sound('dread');
-      await story.say('Das war kein Band. Das war jetzt. Er sieht mich.');
+      // Als Zwischensequenz: Der Schaffner spricht live – kein Klick ins Abteil soll dazwischenreden
+      await story.cutscene(async () => {
+        await story.say('„Wie die anderen.“ Herr K. war nicht der Erste. Und er ist nicht der Letzte.');
+        await story.say('Und das ist SEINE Stimme. Die Stimme des Schaffners. Er ruft sie.');
+        await story.wait(0.6);
+        story.sound('speaker');
+        story.motion.flickerNow();
+        flickerWhile(story, 4.5);
+        await story.speak('„Lass die Bänder liegen, Junge.“', { at: { x: 640, y: 150 }, color: '#f5d7a1' });
+        await story.speak('„Du verstehst das noch nicht. Geh zurück in dein Abteil und schlaf.“', { at: { x: 640, y: 150 }, color: '#f5d7a1' });
+        story.sound('dread');
+        await story.say('Das war kein Band. Das war jetzt. Er sieht mich.');
+      });
       story.note('Tonband CVIII, der Nachsatz rückwärts: „… wie die anderen. Elf ist der Nächste.“ Der Schaffner ruft die Fahrgäste. Dann sprach er live aus den Trichtern – zu mir: „Lass die Bänder liegen, Junge. Geh zurück in dein Abteil und schlaf.“');
       return;
     }

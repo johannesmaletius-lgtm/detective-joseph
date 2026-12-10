@@ -1,5 +1,5 @@
 import {
-  HAND, INK, PRINT, TYPEWRITER, brassPlate, cachedLayer, drawPicture, glow, grain, line, picture, rrect, screw, seeded, sheet, text, wood,
+  HAND, INK, PRINT, TYPEWRITER, brassPlate, cachedLayer, contactShadow, drawPicture, glow, grain, line, picture, rrect, screw, seeded, sheet, text, wood,
 } from './common.js';
 
 // Gezeichnetes für Wagen 10 (Lautsprecherwagen): Sicherungskasten, Tonbandregal, Tonbandgerät.
@@ -731,11 +731,19 @@ function sleeve(ctx) {
 function dial(ctx, cx, cy, labels, index, title) {
   const n = labels.length;
   labels.forEach((label, i) => {
-    const a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.7;
-    const lx = cx + Math.cos(a) * 92, ly = cy + Math.sin(a) * 92 + 6;
-    ctx.fillStyle = 'rgba(30, 18, 8, 0.7)';
-    ctx.fillRect(lx - 26, ly - 17, 52, 22);
-    text(ctx, label, lx, ly, { font: `bold 16px ${PRINT}`, color: i === index ? '#ffe9a6' : '#a8987a', align: 'center' });
+    // kleine Emailschildchen im Bogen über dem Knopf (nicht auf der Spulenhalterung)
+    const a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.78;
+    const lx = cx + Math.cos(a) * 84, ly = cy + Math.sin(a) * 84 + 8;
+    const on = i === index;
+    ctx.font = `bold 16px ${PRINT}`;
+    const w = Math.max(40, ctx.measureText(label).width + 16);
+    rrect(ctx, lx - w / 2, ly - 17, w, 23, 4);
+    ctx.fillStyle = on ? 'rgba(52, 32, 12, 0.92)' : 'rgba(30, 18, 8, 0.82)';
+    ctx.fill();
+    ctx.strokeStyle = on ? 'rgba(255, 220, 140, 0.85)' : 'rgba(190, 150, 90, 0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    text(ctx, label, lx, ly, { font: `bold 16px ${PRINT}`, color: on ? '#ffe9a6' : '#cdbb95', align: 'center' });
   });
   const a = -Math.PI / 2 + (index - (n - 1) / 2) * 0.7;
   ctx.strokeStyle = '#f4e3b8';
@@ -822,6 +830,229 @@ export async function prepareArt() {
   cachedLayer('w10-shelf-1', (c) => paintTapeShelf(c, true));
   const { x, y, w, h } = EMPTY_BOX;
   cachedLayer('w10-empty-fusebox', (c) => { c.translate(-x, -y); drawEmptyFuseBox(c); }, w, h);
+  for (const open of [false, true]) cachedLayer(`w10-cabinet-${open ? 1 : 0}`, (c) => { c.translate(-CAB.x, -CAB.y); paintOpenCabinet(c, open); }, CAB.w, CAB.h);
   const image = picture(RECORDER);
   await image.decode?.().catch(() => {});
+}
+
+// ---------------------------------------------------------------- Offener Schrank unter dem Mischpult
+// Nach dem Code 11: Die Schranktür ist nach links aufgeschwungen, das Vorhängeschloss hängt offen an der Öse,
+// innen der große Schalter „Tür“ (oben = offen). Nur gemalt, solange der Schrank offen ist – einmal pro Zustand.
+const CAB = { x: 940, y: 500, w: 240, h: 220 };                 // gemalter Ausschnitt (Bildschirmkoordinaten)
+const CAB_HOLE = [[1026, 523], [1161, 556], [1161, 699], [1026, 646]]; // Türöffnung (perspektivisch)
+
+export function drawCabinet(ctx, doorOpen) {
+  const { x, y, w, h } = CAB;
+  ctx.drawImage(cachedLayer(`w10-cabinet-${doorOpen ? 1 : 0}`, (c) => { c.translate(-x, -y); paintOpenCabinet(c, doorOpen); }, w, h), x, y, w, h);
+}
+
+function poly(ctx, points) {
+  ctx.beginPath();
+  points.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+  ctx.closePath();
+}
+
+function paintOpenCabinet(ctx, doorOpen) {
+  const random = seeded(1011);
+  ctx.save();
+  ctx.lineJoin = 'round';
+
+  // Innenraum: dunkel, oben und links im Schatten der Rahmenkante
+  poly(ctx, CAB_HOLE);
+  const inside = ctx.createLinearGradient(1026, 530, 1150, 690);
+  inside.addColorStop(0, '#0c0907');
+  inside.addColorStop(1, '#2b2117');
+  ctx.fillStyle = inside;
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  // Rückwand mit senkrechten Blechfalzen
+  for (let i = 0; i < 4; i++) {
+    const fx = 1048 + i * 30;
+    ctx.strokeStyle = 'rgba(120, 100, 70, 0.14)';
+    ctx.lineWidth = 2;
+    line(ctx, fx, 528 + (fx - 1026) * 0.24, fx, 700);
+  }
+  // Boden des Schranks
+  poly(ctx, [[1026, 628], [1161, 676], [1161, 699], [1026, 646]]);
+  ctx.fillStyle = 'rgba(70, 54, 36, 0.55)';
+  ctx.fill();
+  // Kabel kommen von hinten zum Schalter
+  ctx.strokeStyle = '#120d09';
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(1150, 540);
+  ctx.bezierCurveTo(1140, 575, 1118, 570, 1106, 586);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(150, 50, 30, 0.85)';
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+  // Schatten von Rahmen oben und links
+  const top = ctx.createLinearGradient(0, 524, 0, 560);
+  top.addColorStop(0, 'rgba(0, 0, 0, 0.75)');
+  top.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = top;
+  ctx.fillRect(1020, 515, 150, 50);
+  const left = ctx.createLinearGradient(1026, 0, 1046, 0);
+  left.addColorStop(0, 'rgba(0, 0, 0, 0.7)');
+  left.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = left;
+  ctx.fillRect(1026, 515, 22, 190);
+  grain(ctx, 1026, 523, 136, 178, { seed: 21, count: 140, alpha: 0.12, light: true });
+  ctx.restore();
+
+  // Der Schalter „Tür“: Messingplatte, schwarzer Hebel mit rotem Knauf
+  const sx = 1094, sy = 598;
+  contactShadow(ctx, sx + 4, sy + 40, 26, 6, 0.5);
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.transform(1, 0.2, 0, 1, 0, 0); // leicht schräg wie die Rückwand
+  rrect(ctx, -20, -30, 40, 64, 5);
+  const plate = ctx.createLinearGradient(-20, -30, 20, 34);
+  plate.addColorStop(0, '#d8b56a');
+  plate.addColorStop(0.5, '#a57a36');
+  plate.addColorStop(1, '#6e4a1e');
+  ctx.fillStyle = plate;
+  ctx.fill();
+  ctx.strokeStyle = '#3a2610';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  screw(ctx, -13, -23, 2.5);
+  screw(ctx, 13, -23, 2.5);
+  screw(ctx, -13, 27, 2.5);
+  screw(ctx, 13, 27, 2.5);
+  // Schlitz und Hebel (oben = offen)
+  ctx.fillStyle = '#1a120a';
+  rrect(ctx, -4, -14, 8, 28, 3);
+  ctx.fill();
+  const tip = doorOpen ? -26 : 26;
+  ctx.strokeStyle = '#151515';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  line(ctx, 0, 0, 0, tip);
+  ctx.fillStyle = '#b3261e';
+  ctx.beginPath();
+  ctx.arc(0, tip, 6.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255, 220, 200, 0.6)';
+  ctx.beginPath();
+  ctx.arc(-2, tip - 2, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  // Schildchen „TÜR“ darunter
+  ctx.save();
+  ctx.translate(sx, sy + 48);
+  ctx.transform(1, 0.2, 0, 1, 0, 0);
+  rrect(ctx, -17, -8, 34, 15, 2);
+  ctx.fillStyle = '#efe3c2';
+  ctx.fill();
+  ctx.strokeStyle = '#3a2610';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  text(ctx, 'TÜR', 0, 4, { font: `bold 10px ${PRINT}`, color: INK, align: 'center' });
+  ctx.restore();
+
+  // Aufgeschwungene Tür: links an den Scharnieren, schmal in der Verkürzung
+  const door = [[1026, 523], [1026, 646], [988, 672], [988, 528]];
+  ctx.save();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetX = -4;
+  poly(ctx, door);
+  ctx.fillStyle = '#3f3c25';
+  ctx.fill();
+  ctx.restore();
+  poly(ctx, door);
+  const face = ctx.createLinearGradient(988, 0, 1026, 0);
+  face.addColorStop(0, '#5a5532');
+  face.addColorStop(0.6, '#45412a');
+  face.addColorStop(1, '#2c2a1a');
+  ctx.fillStyle = face;
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  // Rostflecken wie auf dem Blech im Bild
+  for (let i = 0; i < 16; i++) {
+    ctx.fillStyle = `rgba(${150 + random() * 40}, ${80 + random() * 30}, 30, ${0.35 + random() * 0.3})`;
+    ctx.beginPath();
+    ctx.ellipse(992 + random() * 32, 535 + random() * 125, 1.5 + random() * 3, 2 + random() * 4, random(), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  grain(ctx, 988, 523, 38, 150, { seed: 33, count: 70, alpha: 0.18 });
+  ctx.restore();
+  // Kante und Innenseite der Tür
+  ctx.strokeStyle = '#1d1c10';
+  ctx.lineWidth = 2;
+  poly(ctx, door);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(230, 170, 90, 0.35)';
+  ctx.lineWidth = 1.5;
+  line(ctx, 989, 530, 989, 670);
+  // Scharniere
+  for (const hy of [540, 626]) {
+    ctx.fillStyle = '#8a7340';
+    rrect(ctx, 1021, hy, 8, 16, 2);
+    ctx.fill();
+    ctx.strokeStyle = '#2a1d0c';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  // Griffmulde, jetzt schmal von der Seite
+  ctx.fillStyle = '#b48a3e';
+  rrect(ctx, 995, 560, 6, 22, 2);
+  ctx.fill();
+  ctx.strokeStyle = '#3a2610';
+  ctx.stroke();
+
+  // Offenes Vorhängeschloss an der Öse (über dem alten, geschlossenen)
+  paintOpenPadlock(ctx, 1146, 548);
+  ctx.restore();
+}
+
+function paintOpenPadlock(ctx, x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(0.18);
+  // Bügel offen: rechter Schenkel steckt im Körper, der linke ist herausgesprungen und gedreht
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#3d2c10';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(8, 18);
+  ctx.lineTo(8, -2);
+  ctx.arc(-1, -2, 9, 0, Math.PI, true);
+  ctx.lineTo(-10, 4);
+  ctx.stroke();
+  ctx.strokeStyle = '#c9a24e';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255, 240, 190, 0.7)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(-1, -2, 9, -0.3, -2.6, true);
+  ctx.stroke();
+  // Körper mit zwei Zahlenrädchen
+  contactShadow(ctx, 4, 52, 16, 4, 0.4);
+  rrect(ctx, -14, 16, 36, 34, 5);
+  const body = ctx.createLinearGradient(-14, 16, 22, 50);
+  body.addColorStop(0, '#e6c578');
+  body.addColorStop(0.45, '#b88a3a');
+  body.addColorStop(1, '#6b4a1c');
+  ctx.fillStyle = body;
+  ctx.fill();
+  ctx.strokeStyle = '#3a2610';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.fillStyle = '#2a1d0c';
+  rrect(ctx, -7, 25, 22, 15, 2);
+  ctx.fill();
+  ctx.fillStyle = '#e9dcb8';
+  rrect(ctx, -5, 27, 8, 11, 1.5);
+  ctx.fill();
+  rrect(ctx, 5, 27, 8, 11, 1.5);
+  ctx.fill();
+  text(ctx, '1', -1, 36, { font: `bold 9px ${PRINT}`, color: INK, align: 'center' });
+  text(ctx, '1', 9, 36, { font: `bold 9px ${PRINT}`, color: INK, align: 'center' });
+  ctx.restore();
 }
