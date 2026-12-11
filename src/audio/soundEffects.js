@@ -515,6 +515,15 @@ const EFFECTS = {
   water(fx, t) {
     for (let i = 0; i < 8; i++) fx.noise(t + i * 0.07, { frequency: 1200 + (i % 3) * 400, q: 4, gain: 0.07, duration: 0.06 });
   },
+  // Holzklapper des Schattentheaters (Wagen 24, Film): zwei harte, helle Schläge
+  clapper(fx, t) {
+    fx.noise(t, { frequency: 2600, q: 5, gain: 0.2, duration: 0.03 });
+    fx.noise(t + 0.09, { frequency: 2150, q: 5, gain: 0.15, duration: 0.03 });
+  },
+  // Glas springt und Splitter klirren (Wagen 24, Entgleisen)
+  shatter(fx, t) {
+    for (let i = 0; i < 12; i++) fx.noise(t + i * 0.035 + Math.random() * 0.03, { frequency: 4500 + Math.random() * 3500, q: 6, gain: 0.06 + Math.random() * 0.05, duration: 0.04 + Math.random() * 0.05, pan: Math.random() * 1.2 - 0.6 });
+  },
   // Entgleisen: Kreischen, Krachen
   crash(fx, t) {
     fx.noise(t, { frequency: 4000, q: 2, gain: 0.2, duration: 1.2, attack: 0.05 });

@@ -1,5 +1,15 @@
 import { ENDING } from '../audio/music.js';
-import { CANDLE_SPOT, LAST_CHANCE, MIRA_WAGONS, OCCUPIED, PADDLE_SPOT, drawFinal, drawPanel, drawSnow, drawWindowRun, panelSpots, stoneAt } from './art/wagon24.js';
+import {
+  CANDLE_SPOT, KICKS, LAST_CHANCE, MIRA_WAGONS, OCCUPIED, PADDLE_SPOT, TREE_STAR, TREE_TOP, drawDoorPasses, drawFinal, drawPanel, drawSnow, drawStubeLife, drawWindowRun,
+  panelSpots, panelSwitch, stoneAt,
+} from './art/wagon24.js';
+import { createProcessionFilm, prepareProcessionFilm } from './art/wagon24Film.js';
+import { createCreditsFilm, prepareCreditsFilm } from './art/wagon24Credits.js';
+import { PixelLayer } from '../effects/pixelLayer.js';
+import * as hitSpark from '../effects/pixelfx/fx/impacts/hit-spark.js';
+import * as collectBurst from '../effects/pixelfx/fx/pickups/collect-burst.js';
+import * as dustPuff from '../effects/pixelfx/fx/detective/dust-puff.js';
+import * as fallingDust from '../effects/pixelfx/fx/detective/falling-dust.js';
 import { preloadConductorCap } from '../player/conductorCap.js';
 import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCommon.js';
 
@@ -22,13 +32,114 @@ import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCom
 //      Weiche 7 springt halb um, der Zug entgleist.
 //   5. Schluss: warme Stube, Joseph ist der Schaffner, Mira: „Papa, du bist ja wach! Frohe Weihnachten!“
 //      Er zündet die letzte Kerze am Baum an. Die Wanduhr zeigt 23:47.
+//
+// ANIMATIONEN (animations-toolkit, Paket „Abschied“ + „Ankunft“; Rätsel und Lösungen unverändert)
+//   - Schaffnerstimme UND Josephs eigene Durchsage kommen aus dem Lautsprecher: es knistert am Trichter
+//     (pixelfx radio-static, Merker speakerLive, Ambience aus src/scene/conductorCar.js), das Licht flackert.
+//   - Mütze: Messingglanz am leeren Haken. Pult: Messingfunke an JEDEM umgelegten Schalter (verrät nichts);
+//     erst nach der richtigen Durchsage leuchten die eingeschalteten Lämpchen nacheinander grün auf.
+//   - Die Fahrgäste gehen: Schattenrisse im warmen Licht hinter dem Türfenster (drawDoorPasses), dann ein
+//     Schattentheater-Film (Lemo-Opuscar „Shadow Puppetry“, art/wagon24Film.js): Bruno, der Barkeeper,
+//     Herr Moll und der Heizer steigen aus und gehen ins Licht des Tunnels, der Heizer dreht sich um und
+//     winkt. Danach geht Oma Ilse am Türfenster vorbei. Klick = Satz weiter, Rechtsklick = Film aus.
+//   - Plombe: der rote Hebel zittert, Metallfunke und Staub. Entgleisen: harte Stöße, Funken an den Rädern
+//     (pixelfx), Staub von der Decke, Tunnellampen gehen eine nach der anderen aus, Glassplitter fliegen ins
+//     Abteil (kleine eigene Wurfphysik – die Idee aus React Three Rapier, ohne Bibliothek).
+//   - Stube: die Baumkerzen flackern und leuchten im Takt der Schlussmusik (librosa: tools/music-beats.py ende
+//     → assets/music/ende.beats.json), draußen schneit es; die letzte Kerze: Funke am Docht, ein goldener
+//     Schein läuft den Baum hinunter, der Strohstern glitzert.
+//   - Abspann (Lemo-Opuscar „Firefly Pointillism“, art/wagon24Credits.js): die Kerze wird zum führenden
+//     Licht, Schnee wird zum Ring mit 24 Wagen, die nacheinander aufleuchten, der Ring wird zur Bahnhofsuhr
+//     (23:47), der Zug fährt ein: „Alle sind angekommen.“ Klick überspringt.
 
 const VOICE = '#a6f0b6';
 const SPEAKER = { x: 420, y: 120 };
 
+// Eine Stimme aus dem Lautsprecher (der Schaffner oder Josephs eigene Durchsage): es knistert am Trichter,
+// das Licht im Abteil flackert (wie in Wagen 18)
+async function overSpeaker(story, line) {
+  story.flags.speakerLive = true;
+  story.motion.flickerNow();
+  let talking = true;
+  (async () => {
+    while (talking) {
+      await story.wait(0.5 + Math.random() * 0.9);
+      if (talking) story.motion.flickerNow();
+    }
+  })();
+  try {
+    await story.speak(line, { at: SPEAKER, color: VOICE });
+  } finally {
+    talking = false;
+    story.flags.speakerLive = false;
+  }
+}
+
+const sceneFx = (story, module, options) => story.scene?.ambience?.pixels?.spawn(module, { scale: 2, seed: Math.floor(Math.random() * 1e6), ...options });
+const BRASS_SPARK = ['#3a2408', '#8a5a1a', '#c9902e', '#f0c060', '#ffe6a0', '#fff6d8', '#ffffff'];
+const BRASS_GLINT = ['#1a1006', '#3a2408', '#6a4a14', '#a8822e', '#e8cc7c', '#f6e2a8', '#fff6d8', '#ffffff'];
+const GREEN_GLINT = ['#06140a', '#0e3a1a', '#1a6a30', '#2ea84a', '#62e07a', '#a8f5b4', '#dcffe2', '#ffffff'];
+const GOLD_GLINT = ['#2a1404', '#6a3a0a', '#b8701a', '#f0a830', '#ffd270', '#ffeaa8', '#fff8e0', '#ffffff'];
+const STEEL_SPARK = ['#202428', '#5a6470', '#a8b4c0', '#dfe6ee', '#ffffff', '#ffffff', '#ffffff'];
+const WHEEL_SPARK = ['#4a1a08', '#a8401a', '#f07a20', '#ffb040', '#ffe080', '#fff4c0', '#ffffff'];
+
+// Der rote Hebel zittert (Ausschnitt des Hintergrundbilds, wird nur gemalt, solange er zittert)
+let shakeUntil = 0;
+function paintLever(story) {
+  return (ctx, x, y, w, h) => {
+    const left = shakeUntil - story.motion.time;
+    if (left <= 0) return;
+    const scene = story.scene;
+    const source = scene.scaledBackground?.canvas ?? scene.background;
+    if (!source) return;
+    const bg = scene.data.background;
+    const kx = source.width / bg.width, ky = source.height / bg.height;
+    const a = Math.min(1, left / 0.7);
+    const dx = Math.sin(story.motion.time * 70) * 2.2 * a;
+    const dy = Math.sin(story.motion.time * 53) * 0.8 * a;
+    ctx.drawImage(source, (x - bg.x) * kx, (y - bg.y) * ky, w * kx, h * ky, x + dx, y + dy, w, h);
+  };
+}
+
+// Fahrgäste hinter dem Türfenster: { start (story.motion.time), kind }
+let passes = [];
+function passBy(story, kind, delay = 0) {
+  passes.push({ start: story.motion.time + delay, kind });
+}
+
+// Takt der Schlussmusik (librosa, tools/music-beats.py ende) – wird einmal geladen
+let beats = null;
+function loadBeats() {
+  beats ??= fetch('assets/music/ende.beats.json').then((res) => (res.ok ? res.json() : null)).then((data) => { beats = data; }).catch(() => null);
+}
+function currentBeat(story) {
+  const at = story.game?.music?.position?.();
+  const list = beats?.beats;
+  if (at === null || at === undefined || !list?.length) return null;
+  if (at < list[0][0]) return { index: 0, age: 1, strength: 0 };
+  let lo = 0, hi = list.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (list[mid][0] <= at) lo = mid;
+    else hi = mid - 1;
+  }
+  return { index: lo, age: at - list[lo][0], strength: list[lo][1] };
+}
+
 export const wagon24 = {
   flags: {},
   startItems: ['flashlight', 'paddle'],
+
+  setup(story) {
+    story.flags.speakerLive = false;
+    shakeUntil = 0;
+    passes = [];
+    story.scene.paintSpot('redLever', paintLever(story));
+    story.scene.paintSpot('doorPasses', (ctx) => drawDoorPasses(ctx, passes, story.motion.time));
+    prepareProcessionFilm();
+    prepareCreditsFilm();
+    loadBeats();
+  },
   recap: [
     'Der Tunnel ist kein Ende, er ist der Ausgang. Herr Tick ging hinaus in den Schnee und sagte: „Danke, Junge.“',
     'Ich habe niemanden gerettet. Ich habe sie festgehalten. Die anderen sitzen noch im Zug.',
@@ -51,7 +162,7 @@ export const wagon24 = {
     });
     await story.cutscene(async () => {
       story.sound('speaker');
-      await story.speak('Bist du so weit, Junge? Ich stehe in der Lok. Der Schlüssel steckt.', { at: SPEAKER, color: VOICE });
+      await overSpeaker(story, 'Bist du so weit, Junge? Ich stehe in der Lok. Der Schlüssel steckt.');
       await story.say('Ja. Ich bin so weit.');
     });
   },
@@ -109,6 +220,7 @@ async function putOnCap(story) {
   preloadConductorCap();
   f.capOn = true;
   story.sound('pickup');
+  sceneFx(story, collectBurst, { x: 850, y: 168 + 60, palette: BRASS_GLINT }); // Ursprung des Effekts liegt 60 px unter seiner Mitte
   await story.say('Ich setze die Mütze des Schaffners auf. Sie passt. Natürlich passt sie.');
   story.note('Ich trage die Mütze des Schaffners.');
 }
@@ -123,10 +235,15 @@ async function announce(story) {
   if (!f.capOn) return story.say('Erst die Mütze. Wenn ich sie rufe, dann als Schaffner.');
   f.on ??= [];
   const state = { on: f.on };
+  const pixels = new PixelLayer();
   const result = await story.view('picture', {
     state,
     opaque: true,
-    draw: (ctx, view) => drawPanel(ctx, view.state),
+    draw: (ctx, view) => {
+      drawPanel(ctx, view.state);
+      pixels.draw(ctx);
+    },
+    update: (dt) => pixels.update(dt),
     spots: panelSpots(),
     area: { x: 150, y: 70, w: 980, h: 600 },
     help: 'Klicken: Wagen ein- oder ausschalten, dann Durchsage sprechen  ·  Rechtsklick: zurück',
@@ -144,6 +261,16 @@ async function announce(story) {
           story.sound('wrong');
           return story.say('Es fehlt noch jemand. Ich darf niemanden zurücklassen.');
         }
+        // richtig: die eingeschalteten Lämpchen leuchten nacheinander grün auf, dann geht die Durchsage raus
+        story.sound('power');
+        const lamps = [...s.on].sort((a, b) => a - b);
+        for (const n of lamps) {
+          const lamp = panelSwitch(n);
+          pixels.spawn(collectBurst, { x: lamp.x + 30, y: lamp.y - 30 + 60, scale: 2, palette: GREEN_GLINT, seed: n * 13 });
+          story.tone(520 + lamps.indexOf(n) * 70, { duration: 0.25, type: 'sine', gain: 0.03 });
+          await story.wait(0.12);
+        }
+        await story.wait(0.5);
         view.close(true);
         return;
       }
@@ -151,8 +278,12 @@ async function announce(story) {
       s.on = s.on.includes(n) ? s.on.filter((m) => m !== n) : [...s.on, n];
       f.on = s.on;
       story.sound('click');
+      // Messingfunke am Kippschalter – bei jedem, ob richtig oder nicht
+      const sw = panelSwitch(n);
+      pixels.spawn(hitSpark, { x: sw.x - 6, y: sw.y + 6, scale: 1, aim: -1.4, height: 5, palette: BRASS_SPARK, seed: Math.floor(Math.random() * 1e6) });
     },
   });
+  pixels.clear();
   if (result !== true) return;
   f.announced = true;
   await theCall(story);
@@ -167,13 +298,19 @@ async function theCall(story) {
   await story.cutscene(async () => {
     story.sound('speaker');
     await story.say('Ich drücke den Knopf und spreche:');
-    await story.speak('„Liebe Fahrgäste. Hier spricht der Schaffner.“', { at: SPEAKER, color: VOICE });
-    await story.speak('„Bruno. Ilse. Herr Moll. Mira. Und alle anderen. Bitte zum Tunnel.“', { at: SPEAKER, color: VOICE });
-    await story.speak('„Es ist Zeit, nach Hause zu gehen.“', { at: SPEAKER, color: VOICE });
+    await overSpeaker(story, '„Liebe Fahrgäste. Hier spricht der Schaffner.“');
+    await overSpeaker(story, '„Bruno. Ilse. Herr Moll. Mira. Und alle anderen. Bitte zum Tunnel.“');
+    await overSpeaker(story, '„Es ist Zeit, nach Hause zu gehen.“');
     story.sound('footsteps');
+    passBy(story, 'plain', 0.3);
+    passBy(story, 'hat', 1.5);
+    passBy(story, 'plain', 2.9);
     await story.wait(0.8);
     await story.say('Schritte im ganzen Zug. Ruhige Schritte. Einer nach dem anderen gehen sie nach hinten, zum Tunnel.');
-    await story.say('Bruno mit seiner Schürze. Der Barkeeper. Herr Moll. Der Heizer, der mir zuzwinkert.');
+    await procession(story, 'Bruno mit seiner Schürze. Der Barkeeper. Herr Moll. Der Heizer, der mir zuzwinkert.');
+    story.sound('footsteps');
+    passBy(story, 'bun', 0);
+    await story.wait(0.6);
     await story.say('Oma Ilse mit ihrem Strickzeug. Im Vorbeigehen zupft sie mir den Schal zurecht: „Steht dir immer noch, Junge.“');
     // Mira kommt durch die Tür herein und läuft zu Joseph
     const mira = story.character('mira');
@@ -203,6 +340,33 @@ async function theCall(story) {
   story.note('Die letzte Durchsage: Alle Fahrgäste sind ruhig zum Tunnel gegangen. Mira als Letzte: „Kommst du nach, Papa?“ – „Ja. Versprochen.“');
 }
 
+// Der Schattentheater-Film (art/wagon24Film.js): die Fahrgäste gehen ins Licht des Tunnels. Josephs Satz
+// kommt, sobald Bruno aus dem Zug steigt. Klick = Satz weiter, Rechtsklick = Film aus.
+async function procession(story, line) {
+  const film = createProcessionFilm({
+    onLamp: () => story.sound('match'),
+    onStep: () => { story.sound('clapper'); story.sound('footsteps'); },
+    onLeave: (i) => story.tone([523, 659, 784, 1047][i], { duration: 1.4, type: 'sine', gain: 0.035 }),
+  });
+  let open = true;
+  const closed = story.view('picture', {
+    opaque: true,
+    staysInDark: true,
+    backdrop: 1,
+    spots: [],
+    draw: (ctx) => film.draw(ctx),
+    update: (dt, view) => {
+      film.update(dt);
+      if (film.finished) view.close(true);
+    },
+    onMiss: () => story.game.speech.skip(),
+    help: '',
+  }).then(() => { open = false; });
+  await story.wait(1.4);
+  if (open) await story.say(line);
+  await closed;
+}
+
 // ============================================================================================
 //  3. Plombe, 4. Kilometerstein und Kelle
 // ============================================================================================
@@ -213,9 +377,12 @@ async function cutSeal(story) {
   f.sealCut = true;
   story.remove('punch');
   story.sound('snap');
+  shakeUntil = story.motion.time + 0.6;
+  sceneFx(story, hitSpark, { x: 1144, y: 494, scale: 1, aim: -0.6, height: 5, palette: STEEL_SPARK });
+  sceneFx(story, dustPuff, { x: 1150, y: 560, width: 30 });
   await story.say('Knips. Der Draht ist durch, das Bleisiegel fällt zu Boden.');
   story.sound('speaker');
-  await story.speak('Ich bin bereit. Von hier vorne sehe ich keinen Stein – die Stirnlampe der Lok ist aus. Heb die Kelle und ruf „Jetzt!“ ins Mikrofon, dann ziehe ich. Bei 24,7 – nicht früher, nicht später.', { at: SPEAKER, color: VOICE });
+  await overSpeaker(story, 'Ich bin bereit. Von hier vorne sehe ich keinen Stein – die Stirnlampe der Lok ist aus. Heb die Kelle und ruf „Jetzt!“ ins Mikrofon, dann ziehe ich. Bei 24,7 – nicht früher, nicht später.');
   story.note('Plombe ab. Vorne in der Lok sieht er keinen Stein – die Stirnlampe ist aus. Genau bei Kilometer 24,7 hebe ich die Kelle und rufe ins Mikrofon der Lautsprecheranlage „Jetzt!“. Dann zieht er.');
 }
 
@@ -231,18 +398,32 @@ async function watchStones(story) {
       story.sound(name);
     }
   };
+  const pixels = new PixelLayer();
   const result = await story.view('picture', {
     state,
     backdrop: 1,
-    draw: (ctx, view) => drawWindowRun(ctx, view.state),
+    draw: (ctx, view) => {
+      drawWindowRun(ctx, view.state);
+      pixels.draw(ctx);
+    },
     spots: () => (state.raised ? [] : [PADDLE_SPOT]),
     help: 'Kilometersteine zählen – bei 24,7 die Kelle heben und „Jetzt!“ rufen  ·  Rechtsklick: zurück',
     update: (dt, view) => {
       const s = view.state;
       s.t += dt;
+      pixels.update(dt);
       if (s.derail !== null) {
         // Das Entgleisen: Hebel, Bremsen, Krachen – dann weißer Blitz und Stille
+        const before = s.derail;
         s.derail += dt;
+        // Funken an den Rädern (immer wieder, immer mehr), bei jedem Stoß Staub von der Decke
+        if (Math.floor(s.derail * (6 + s.derail * 4)) !== Math.floor(before * (6 + before * 4)) && s.derail < 2.6) {
+          pixels.spawn(hitSpark, { x: 200 + Math.random() * 880, y: 500, scale: 2, aim: -Math.PI / 2 + (Math.random() - 0.5) * 1.4, height: 10, palette: WHEEL_SPARK, seed: Math.floor(Math.random() * 1e6) });
+        }
+        for (const [at] of KICKS.slice(2)) {
+          if (before < at && s.derail >= at) for (const x of [260, 640, 1020]) pixels.spawn(fallingDust, { x, y: 30, scale: 2, width: 90, count: 26, seed: Math.floor(Math.random() * 1e6) });
+        }
+        if (before < 1.62 && s.derail >= 1.62) story.sound('shatter');
         once('lever', 0);
         if (state.derail < 0.1) story.game.music.stop(1.2);
         if (story.game.effects.hasSample('derail')) once('derail', 0.3); // Bremsen, Kreischen, Krachen (Datei)
@@ -276,7 +457,7 @@ async function watchStones(story) {
   story.sound('wrong');
   await story.say(result === 'missed' ? 'Zu spät! Der Stein ist vorbei.' : `Falsch! Ich habe zu ${Number(result.slice(6).replace(',', '.')) < 24.7 ? 'früh' : 'spät'} „Jetzt!“ gerufen.`);
   story.sound('speaker');
-  await story.speak('Ruhig, Junge. Noch wird es hell. Noch eine Runde. Bei 24,7.', { at: SPEAKER, color: VOICE });
+  await overSpeaker(story, 'Ruhig, Junge. Noch wird es hell. Noch eine Runde. Bei 24,7.');
 }
 
 // ============================================================================================
@@ -313,24 +494,41 @@ async function finale(story) {
   } finally {
     story.scenes -= 1;
   }
+  // schwarz zwischen Schnee und Stube (sonst blitzt beim Wechsel kurz das Abteil auf)
+  story.game.overlay.fade = 1;
   story.game.views.picture.close();
   await falling;
-  story.game.overlay.fade = 0;
   // Erst erzählt Joseph, wo er aufgewacht ist – danach lässt sich die letzte Kerze anzünden.
   // (Früher kamen diese Sätze nur bei einem Klick neben die Kerze und gingen leicht verloren.)
-  const state = { lit: false, time: 0, ready: false };
+  const state = { lit: false, time: 0, ready: false, litAt: null, beat: null };
+  const pixels = new PixelLayer();
   const shown = story.view('picture', {
     state,
     backdrop: 1,
-    draw: (ctx, view) => drawFinal(ctx, view.state),
+    draw: (ctx, view) => {
+      drawFinal(ctx, view.state);
+      drawStubeLife(ctx, view.state);
+      pixels.draw(ctx);
+    },
     spots: () => (state.lit || !state.ready ? [] : [CANDLE_SPOT]),
     update: (dt, view) => {
       view.state.time += dt;
+      view.state.beat = currentBeat(story);
+      pixels.update(dt);
+      // der goldene Schein erreicht den Strohstern: er glitzert
+      const since = state.litAt === null ? -1 : state.time - state.litAt;
+      if (since >= 0.48 && !state.starGlint) {
+        state.starGlint = true;
+        pixels.spawn(collectBurst, { x: TREE_STAR[0], y: TREE_STAR[1] + 60, scale: 2, palette: GOLD_GLINT, seed: 24 });
+      }
     },
     help: 'Klicken: die letzte Kerze anzünden',
     onClick: async (spot, view) => {
       view.state.lit = true;
+      view.state.litAt = view.state.time;
+      pixels.spawn(hitSpark, { x: TREE_TOP[0] - 4, y: TREE_TOP[1] + 12, scale: 1, aim: -Math.PI / 2, height: 6, palette: GOLD_GLINT.slice(1), seed: 7 });
       story.sound('match');
+      story.sound('shimmer');
       await story.wait(1.2);
       await story.say('Frohe Weihnachten.');
       await story.wait(1.5);
@@ -340,6 +538,7 @@ async function finale(story) {
       story.game.speech.skip();
     },
   });
+  story.fadeIn(1.2);
   story.game.music.play(ENDING, 1.5); // warme Musik, Kaminfeuer
   await story.wait(1.6);
   if (!f.finalSaid) {
@@ -358,6 +557,8 @@ async function finale(story) {
   }
   state.ready = true;
   await shown;
+  pixels.clear();
+  await credits(story);
   story.note('Ich bin zu Hause – und nicht mehr zwei. Mira, Martha, Oma Ilse, der Weihnachtsbaum. Die Wanduhr zeigt 23:47 – der Zug ist angekommen. Frohe Weihnachten.');
   await story.cutscene(async () => {
     await finishWagon(story, {
@@ -366,6 +567,37 @@ async function finale(story) {
       lines: ['Die Ringbahn ist angekommen – um 23:47 Uhr, am Heiligabend.', 'Danke fürs Mitspielen, 24 Tage lang.'],
     });
   });
+}
+
+// Abspann aus Lichtpunkten (art/wagon24Credits.js). Klick überspringt. Die Schlussmusik läuft weiter.
+async function credits(story) {
+  const notes = [523, 587, 659, 784, 880]; // Pentatonik, steigt mit jedem Wagen
+  const film = createCreditsFilm({
+    onGather: () => story.sound('shimmer'),
+    onWagon: (k) => story.tone(notes[k % 5] * (Math.floor(k / 5) % 2 ? 2 : 1), { duration: 0.9, type: 'sine', gain: 0.03 }),
+    onFlash: () => story.sound('shimmer'),
+    onClock: () => story.sound('chime'),
+    onTitle: () => story.sound('musicBox'),
+  });
+  story.scenes += 1; // wie eine Zwischensequenz: Joseph läuft nicht los
+  try {
+    await story.view('picture', {
+      opaque: true,
+      staysInDark: true,
+      backdrop: 1,
+      spots: [],
+      draw: (ctx) => film.draw(ctx),
+      update: (dt, view) => {
+        film.update(dt);
+        if (film.finished) view.close(true);
+      },
+      onMiss: (point, view) => view.close(true),
+      help: '',
+    });
+  } finally {
+    story.scenes -= 1;
+    story.game.overlay.fade = 1; // bis zur Endkarte schwarz bleiben (kein Abteil dazwischen)
+  }
 }
 
 // ============================================================================================

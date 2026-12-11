@@ -1,4 +1,4 @@
-import { INK, PRINT, SERIF, drawPicture, glow, line, picture, text, filteredPicture} from './common.js';
+import { INK, PRINT, SERIF, cachedLayer, drawPicture, glow, line, picture, text, filteredPicture } from './common.js';
 
 // Gezeichnetes für Tür 24 (Heiligabend): Lautsprecheranlage mit 24 Wagen, der Blick aus dem Fenster
 // auf die Kilometersteine, das Entgleisen und das Schlussbild (ChatGPT-Bild) mit Wanduhr und Kerze.
@@ -21,6 +21,11 @@ function switchAt(n) {
   const y = [135, 320, 500][row];
   const plate = [211, 398, 580][row];
   return { x: x * S, y: y * S, plate: plate * S };
+}
+
+// Drehpunkt eines Kippschalters (für Funken und Lämpchen)
+export function panelSwitch(n) {
+  return switchAt(n);
 }
 
 function switchRect(n) {
@@ -103,6 +108,8 @@ export const PADDLE_SPOT = { id: 'paddle', x: 960, y: 560, w: 250, h: 120, label
 // Fensterausschnitt (Blick hinaus in den Tunnel)
 const WIN = { x: 150, y: 64, w: 980, h: 452 };
 const SPEED = { wall: 420, ground: 980 }; // Pixel pro Sekunde: die Wand weiter weg, das Gleis ganz nah
+// Stöße beim Entgleisen: [Sekunden nach dem Hebelzug, Stärke] – Hebel, Kreischen, zweimal Krachen
+export const KICKS = [[0.05, 0.35], [0.5, 0.45], [1.4, 1], [2.3, 0.8]];
 
 // Kleiner, fester Zufall (immer dieselben Werte für dieselbe Zahl)
 function noise(n) {
@@ -116,9 +123,11 @@ export function drawWindowRun(ctx, { t, raised, derail = null }) {
   const d = derail ?? -1;
   const chaos = d < 0 ? 0 : Math.min(1, d / 2.2);           // 0 … 1: wie wild es zugeht
   const shake = 1.6 + chaos * 26;
-  const jx = (noise(Math.floor(t * 30)) - 0.5) * shake * (d < 0 ? 0.4 : 1);
-  const jy = Math.sin(t * 31) * shake * 0.5 + (noise(Math.floor(t * 30) + 7) - 0.5) * shake * 0.6;
-  const tilt = chaos * chaos * 0.2;
+  // harte Stöße beim Hebelzug und bei jedem Krachen (klingen schnell ab)
+  const kick = d < 0 ? 0 : KICKS.reduce((sum, [at, k]) => sum + (d >= at ? k * Math.exp(-(d - at) * 9) : 0), 0);
+  const jx = (noise(Math.floor(t * 30)) - 0.5) * shake * (d < 0 ? 0.4 : 1) + kick * 38;
+  const jy = Math.sin(t * 31) * shake * 0.5 + (noise(Math.floor(t * 30) + 7) - 0.5) * shake * 0.6 - kick * 22;
+  const tilt = chaos * chaos * 0.2 + kick * 0.03;
 
   // ---- Wand des Schaffnerabteils (dunkles, poliertes Holz) ----
   const wall = ctx.createLinearGradient(0, 0, 0, 720);
@@ -193,6 +202,9 @@ export function drawWindowRun(ctx, { t, raised, derail = null }) {
 
   // ---- Miras Kelle (liegt bereit oder wird gehoben) ----
   drawPaddle(ctx, raised, t, d);
+
+  // ---- Glassplitter fliegen ins Abteil (wenn die Scheibe springt) ----
+  if (d > 1.62) drawShards(ctx, d - 1.62);
 
   if (d < 0) {
     text(ctx, '„Bei 24,7 – nicht früher, nicht später.“', 520, 612, { font: `italic 22px ${SERIF}`, color: '#f1e0b8', align: 'center' });
@@ -301,7 +313,7 @@ function drawTunnel(ctx, t, d) {
   const lampOff = (t * SPEED.wall) % spacing;
   for (let lx = x - lampOff + spacing; lx < x + w + spacing; lx += spacing) {
     const id = Math.floor((lx + t * SPEED.wall) / spacing);
-    const dead = noise(id * 3.3) < 0.18;
+    const dead = noise(id * 3.3) < 0.18 || (d > 0.4 && noise(id * 7.7) < (d - 0.4) / 1.8); // beim Entgleisen geht eine nach der anderen aus
     const flicker = dead ? 0 : 0.85 + noise(Math.floor(t * 20) + id) * 0.15 + (d > 0 ? Math.sin(t * 40) * 0.3 : 0);
     const ly = wallTop + 70;
     if (flicker > 0) {
@@ -432,6 +444,42 @@ function drawCracks(ctx, amount) {
   ctx.beginPath();
   ctx.arc(cx, cy, 26 * amount, 0, Math.PI * 2);
   ctx.stroke();
+}
+
+// Glassplitter: springen vom Mittelpunkt der Sprünge ab, fliegen auf den Betrachter zu (werden größer),
+// drehen sich und fallen. Rein aus der Zeit gerechnet (Wurfparabel), kein Zustand – wie eine kleine
+// Physik (Idee aus React Three Rapier, hier ohne Bibliothek in Canvas nachgebaut).
+const SHARDS = Array.from({ length: 30 }, (_, i) => {
+  const a = noise(i * 3.7) * Math.PI * 2;
+  const speed = 260 + noise(i * 5.1) * 520;
+  return {
+    vx: Math.cos(a) * speed, vy: Math.sin(a) * speed * 0.8 - 120,
+    spin: (noise(i * 2.3) - 0.5) * 16, size: 8 + noise(i * 9.4) * 22, grow: 0.6 + noise(i * 1.9) * 1.6,
+    shape: [0, 1, 2].map((k) => [Math.cos(k * 2.1 + noise(i + k)) * (0.6 + noise(i * 4 + k) * 0.5), Math.sin(k * 2.1 + noise(i + k)) * (0.6 + noise(i * 6 + k) * 0.5)]),
+  };
+});
+function drawShards(ctx, s) {
+  if (s > 1.3) return;
+  const cx = 820, cy = 210;
+  ctx.save();
+  for (const p of SHARDS) {
+    const x = cx + p.vx * s, y = cy + p.vy * s + 900 * s * s;
+    const k = p.size * (1 + p.grow * s * 2);
+    const alpha = Math.max(0, 1 - s / 1.3);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(p.spin * s);
+    ctx.beginPath();
+    p.shape.forEach(([px, py], i) => (i ? ctx.lineTo(px * k, py * k) : ctx.moveTo(px * k, py * k)));
+    ctx.closePath();
+    ctx.fillStyle = `rgba(210, 228, 240, ${0.22 * alpha})`;
+    ctx.fill();
+    ctx.strokeStyle = `rgba(255, 255, 255, ${0.85 * alpha})`;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 // Miras Pappkelle: rot-weiße Scheibe am Stiel. Liegt auf der Fensterbank – oder wird hochgehalten.
@@ -665,5 +713,141 @@ function drawWallClock(ctx, cx, cy, rx, ry, time = 0) {
   ctx.ellipse(-R * 0.35, -R * 0.45, R * 0.75, R * 0.38, -0.6, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
+  ctx.restore();
+}
+
+
+// ---------------------------------------------------------------- Das Türfenster während der Durchsage
+// Hinter dem Fenster der Tür (Gang zum nächsten Wagen) gehen Fahrgäste vorbei: jeweils ein warmer
+// Lichtschein und darin ihr Schattenriss (Kopf und Schultern im Profil). passes = [{ start, kind }].
+export const DOOR_WINDOW = { x: 594, y: 146, w: 102, h: 80, r: 12 };
+const PASS_TIME = 1.7;
+
+export function drawDoorPasses(ctx, passes, time) {
+  const { x, y, w, h, r } = DOOR_WINDOW;
+  const active = passes.filter((p) => time >= p.start && time < p.start + PASS_TIME);
+  if (!active.length) return;
+  ctx.save();
+  roundRect(ctx, x, y, w, h, r);
+  ctx.clip();
+  for (const pass of active) {
+    const u = (time - pass.start) / PASS_TIME;
+    const light = Math.sin(Math.PI * u);
+    // warmes Licht im Gang (eine Laterne, die mitgetragen wird)
+    const gx = x + w * (1.2 - u * 1.4);
+    glow(ctx, gx, y + h * 0.55, 90, '255, 196, 120', 0.55 * light);
+    // der Schattenriss geht von rechts nach links vorbei, leicht auf und ab
+    const sx = x + w + 40 - u * (w + 80);
+    const sy = y + h + 6 + Math.abs(Math.sin(u * Math.PI * 5)) * -3;
+    bust(ctx, sx, sy, pass.kind, `rgba(14, 8, 4, ${0.45 + 0.5 * light})`);
+  }
+  ctx.restore();
+}
+
+// Kopf und Schultern im Profil (nach links), Unterkante bei y
+function bust(ctx, x, y, kind, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(x, y - 4, 34, 22, 0, Math.PI, 0);               // Schultern
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(x, y - 40, 14, 17, 0, 0, Math.PI * 2);         // Kopf
+  ctx.fill();
+  ctx.beginPath();                                            // Nase nach links
+  ctx.moveTo(x - 13, y - 44);
+  ctx.lineTo(x - 19, y - 37);
+  ctx.lineTo(x - 12, y - 34);
+  ctx.fill();
+  ctx.fillRect(x - 6, y - 26, 12, 10);                        // Hals
+  if (kind === 'cap') {                                       // Mütze (Heizer)
+    ctx.beginPath();
+    ctx.ellipse(x + 1, y - 54, 16, 7, 0, Math.PI, 0);
+    ctx.fill();
+    ctx.fillRect(x - 24, y - 54, 14, 4);
+  } else if (kind === 'toque') {                              // Kochmütze (Bruno)
+    ctx.beginPath();
+    ctx.ellipse(x + 2, y - 70, 17, 16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(x - 12, y - 64, 26, 14);
+  } else if (kind === 'hat') {                                // Hut (Herr Moll)
+    ctx.fillRect(x - 20, y - 54, 40, 4);
+    ctx.fillRect(x - 12, y - 72, 24, 19);
+  } else if (kind === 'bun') {                                // Haarknoten und Tuch (Oma Ilse)
+    ctx.beginPath();
+    ctx.arc(x + 12, y - 52, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x, y - 8, 38, 24, 0, Math.PI, 0);
+    ctx.fill();
+  }
+}
+
+// ---------------------------------------------------------------- Leben in der Stube
+// Schlussbild (assets/photos/schluss.webp, gezeichnet bei y = FINAL_Y): die gemalten Kerzen am Baum flackern,
+// draußen im Fenster schneit es, die Tischlampe glimmt. Die Kerzen leuchten im Takt der Schlussmusik
+// (assets/music/ende.beats.json, librosa: tools/music-beats.py ende) – abwechselnd in zwei Gruppen.
+// Wird die letzte Kerze angezündet, läuft ein goldener Schein von der Spitze den Baum hinunter.
+export const TREE_CANDLES = [[590, 159], [499, 191], [630, 261], [474, 286], [569, 386], [441, 421]]; // Flammenspitzen
+export const TREE_TOP = [551, 31];
+export const TREE_STAR = [555, 216];
+// Fensterscheiben (draußen schneit es) – nur dort, wo weder Vorhang noch Joseph davor sind
+const PANES = [[222, 0, 56, 62], [296, 0, 86, 72], [222, 75, 56, 76], [296, 79, 86, 76], [222, 165, 40, 26], [338, 163, 44, 120]];
+
+function flameGlow(ctx) {
+  glow(ctx, 48, 48, 48, '255, 190, 90', 0.55);
+  glow(ctx, 48, 48, 14, '255, 240, 200', 0.9);
+}
+
+export function drawStubeLife(ctx, { time, lit, litAt = null, beat = null }) {
+  // Schnee vor dem Fenster
+  ctx.save();
+  ctx.beginPath();
+  for (const [px, py, pw, ph] of PANES) ctx.rect(px, py + FINAL_Y + 10, pw, ph);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  for (let i = 0; i < 46; i++) {
+    const depth = 0.4 + noise(i * 2.9) * 0.6;
+    const fx = 214 + ((noise(i) * 180 + Math.sin(time * 0.7 + i) * 8 * depth + time * 6) % 180);
+    const fy = ((noise(i * 5.3) * 300 + time * (18 + depth * 26)) % 300);
+    ctx.beginPath();
+    ctx.arc(fx, fy, 0.7 + depth * 1.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Kerzen: Flackern, Takt, goldener Schein nach dem Anzünden
+  const sprite = cachedLayer('w24-flame', flameGlow, 96, 96);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const since = litAt === null ? -1 : time - litAt;
+  const candles = lit ? [TREE_TOP, ...TREE_CANDLES] : TREE_CANDLES;
+  candles.forEach(([cx, cy], i) => {
+    const y = cy + FINAL_Y + 10;
+    let k = 0.22 + 0.08 * Math.sin(time * (9 + i * 1.7) + i) * Math.sin(time * (3.1 + i * 0.6));
+    if (beat) {
+      const on = (i + beat.index) % 2 === 0;
+      k += on ? 0.22 * Math.exp(-beat.age * 4) * (0.4 + 0.6 * beat.strength) : 0;
+    }
+    if (since >= 0) {
+      // der Schein erreicht jede Kerze je nach Abstand zur Spitze
+      const reach = Math.hypot(cx - TREE_TOP[0], cy - TREE_TOP[1]) / 380;
+      const wave = since - reach;
+      if (wave > 0) k += 0.9 * Math.exp(-wave * 2.2) + 0.1;
+    }
+    const size = 40 + 70 * k;
+    ctx.globalAlpha = Math.min(1, k);
+    ctx.drawImage(sprite, cx - size / 2, y - size / 2 + 4, size, size);
+  });
+  // der Strohstern glänzt auf, wenn der Schein vorbeikommt
+  if (since >= 0) {
+    const wave = since - Math.hypot(TREE_STAR[0] - TREE_TOP[0], TREE_STAR[1] - TREE_TOP[1]) / 380;
+    if (wave > 0) {
+      ctx.globalAlpha = Math.min(1, 0.8 * Math.exp(-wave * 1.6));
+      ctx.drawImage(sprite, TREE_STAR[0] - 70, TREE_STAR[1] + FINAL_Y + 10 - 70, 140, 140);
+    }
+  }
+  // die Tischlampe links glimmt ruhig
+  ctx.globalAlpha = 0.18 + 0.04 * Math.sin(time * 1.3);
+  ctx.drawImage(sprite, -40, 400, 180, 180);
   ctx.restore();
 }

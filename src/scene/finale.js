@@ -21,5 +21,10 @@ export const finale = {
     ...(conductorCar.props ?? []),
     { id: 'noCap', image: 'assets/scenes/wagon-18/ohne-muetze.webp', x: 811.67, y: 123.33, width: 75, height: 103.33, when: 'capOn' },
   ],
+  // Hinter dem Türfenster gehen während der letzten Durchsage Fahrgäste vorbei (src/story/wagon24.js malt hinein)
+  animations: [
+    ...(conductorCar.animations ?? []),
+    { id: 'doorPasses', layer: 'front', x: 594, y: 146, width: 102, height: 80 },
+  ],
   hotspots: conductorCar.hotspots.filter((h) => KEEP.includes(h.id)),
 };

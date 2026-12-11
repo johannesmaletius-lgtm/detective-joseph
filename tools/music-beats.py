@@ -6,14 +6,15 @@
 #
 #   pip install librosa
 #   python3 tools/music-beats.py 20
+#   python3 tools/music-beats.py ende     (Schlussmusik der Stube in Wagen 24 → assets/music/ende.beats.json)
 import json
 import sys
 
 import librosa
 import numpy as np
 
-door = int(sys.argv[1])
-name = f'assets/music/wagen-{door:02d}'
+arg = sys.argv[1]
+name = f'assets/music/wagen-{int(arg):02d}' if arg.isdigit() else f'assets/music/{arg}'
 y, sr = librosa.load(f'{name}.mp3', sr=22050, mono=True)
 onset = librosa.onset.onset_strength(y=y, sr=sr)
 tempo, frames = librosa.beat.beat_track(onset_envelope=onset, sr=sr)
