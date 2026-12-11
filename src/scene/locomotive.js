@@ -29,6 +29,9 @@ export const locomotive = {
     },
   ],
 
+  // Glut im Takt der Musik malt src/story/wagon22.js (paintSpot 'beat')
+  animations: [{ id: 'beat', layer: 'front', x: 0, y: 0, width: 1280, height: 720 }],
+
   // Glut in der Feuerbüchse, Funken, Dampf aus den Rohrverbindungen (src/effects/ambience.js)
   ambience: [
     lampDust(),

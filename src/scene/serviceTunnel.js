@@ -1,6 +1,7 @@
 import { background, box, perspective, train } from './wagonKit.js';
 import { drawSymbol } from '../ui/symbols.js';
 import { cachedLayer } from '../story/art/common.js';
+import * as waterDrip from '../effects/pixelfx/fx/detective/water-drip.js';
 
 // Wagen 23 (Tür 23): der Wartungsgang im Tunnel. Nur DATEN – was passiert, steht in src/story/wagon23.js.
 // Links und rechts zweigen Gänge ab, hinten das Gittertor mit dem Zahnradmechanismus.
@@ -26,6 +27,17 @@ export const serviceTunnel = {
       x: 730, y: 490, pose: 'front', size: 0.8, when: 'tickHere',
       walkTo: [640, 560], facing: 'back', color: '#f3d9a0', idle: ['blink', 'busy'],
     },
+  ],
+
+  // Schallringe der Stimme malt src/story/wagon23.js (paintSpot 'voice')
+  animations: [{ id: 'voice', layer: 'front', x: 0, y: 0, width: 1280, height: 720 }],
+
+  // Wasser tropft von der Gewölbedecke in die Pfützen – an jeder Abzweigung gleich und weit weg von den
+  // Lampen (die sind ein Hinweis). fall = Höhe bis zum Boden in Effekt-Pixeln (scale 2).
+  ambience: [
+    { kind: 'pixelfx', fx: waterDrip, x: 548, y: 172, scale: 2, every: [2.5, 5.5], options: { fall: 158 } },
+    { kind: 'pixelfx', fx: waterDrip, x: 736, y: 176, scale: 2, every: [3, 6.5], options: { fall: 182 } },
+    { kind: 'pixelfx', fx: waterDrip, x: 712, y: 122, scale: 2, every: [4, 8], options: { fall: 240 } },
   ],
 
   props: [

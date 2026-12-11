@@ -87,6 +87,17 @@ export class Music {
     this.track = { ...track, startAt: performance.now() + delay * 1000 };
   }
 
+  // Wo das Musikstück gerade steht (Sekunden ab seinem Anfang; es läuft in Schleife) – für Effekte im Takt
+  // (Wagen 21). null, solange keine Musik läuft.
+  get position() {
+    const loop = this.playing?.loop;
+    const context = this.sound.context;
+    if (!loop?.end || !context) return null;
+    const length = loop.buffer.duration;
+    const at = context.currentTime - (loop.end - length);
+    return at < 0 ? null : at % length;
+  }
+
   // Leise ausblenden
   stop(seconds = 2) {
     this.track = null;

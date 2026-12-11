@@ -14,7 +14,8 @@ export const STRIP_SPOTS = [
   { id: 'forward', x: 1000, y: 560, w: 120, h: 60, label: 'Streifen weiterrollen' },
 ];
 
-export function drawStrip(ctx, { offset }) {
+// offset darf zwischen zwei Stellungen liegen (der Streifen rollt weich); time lässt den Schreibstift zittern
+export function drawStrip(ctx, { offset, time = 0 }) {
   ctx.drawImage(cached('w22-recorder', 1280, 720, paintRecorder), 0, 0);
   const step = 240;
   const shift = offset * step;
@@ -84,16 +85,32 @@ export function drawStrip(ctx, { offset }) {
     ctx.fillStyle = g;
     ctx.fillRect(Math.min(x0, x0 + dir * 50), 180, 50, 320);
   }
+  // Rillen der Rollen drehen sich mit dem Streifen
+  ctx.save();
+  for (const cx of [170, 1110]) {
+    ctx.beginPath();
+    ctx.rect(cx - 26, 186, 52, 308);
+    ctx.clip();
+    for (let k = 0; k < 8; k++) {
+      const a = (((k / 8 + shift / 260) % 1) + 1) % 1; // Winkel auf der Rolle
+      const x = cx - Math.cos(a * Math.PI) * 24;
+      ctx.strokeStyle = `rgba(60, 40, 10, ${0.12 + 0.18 * Math.sin(a * Math.PI)})`;
+      ctx.lineWidth = 1.5;
+      line(ctx, x, 188, x, 492);
+    }
+  }
+  ctx.restore();
   // Legende des Schreibers
   text(ctx, 'Weg: 1 Kästchen = 100 m', 1080, 520, { font: `bold 14px ${PRINT}`, color: '#e8dcc0', align: 'right' });
   // Schreibstift oben rechts
   ctx.strokeStyle = '#8a6a2a';
   ctx.lineWidth = 6;
   ctx.lineCap = 'round';
-  line(ctx, 1110, 150, 1040, 248);
+  const jitter = Math.sin(time * 37) * 0.9 + Math.sin(time * 61) * 0.6;
+  line(ctx, 1110, 150, 1040 + jitter, 248);
   ctx.fillStyle = '#a8201a';
   ctx.beginPath();
-  ctx.arc(1040, 250, 5, 0, Math.PI * 2);
+  ctx.arc(1040 + jitter, 250, 5, 0, Math.PI * 2);
   ctx.fill();
   for (const spot of STRIP_SPOTS) rollerButton(ctx, spot, spot.id === 'back' ? '◀◀' : '▶▶');
 }
@@ -187,6 +204,23 @@ export function drawTender(ctx, { minute, seconds, background }) {
   if (background) ctx.drawImage(background, 0, -150, 1280, 853);
   ctx.fillStyle = 'rgba(0,0,0,0.25)';
   ctx.fillRect(slit.x, slit.y, slit.w, slit.h);
+  // Um 23:30 geht die Tür auf: warmes Licht fällt in den Führerstand und bleibt, solange er da ist
+  if (minute >= 30 && minute < 33) {
+    const open = minute === 30 ? Math.min(1, seconds / 20) : 1;
+    const k = open * (minute === 32 ? 1 - seconds / 60 : 1);
+    const light = ctx.createLinearGradient(slit.x, 0, slit.x + 520, 0);
+    light.addColorStop(0, `rgba(255, 200, 120, ${0.42 * k})`);
+    light.addColorStop(1, 'rgba(255, 200, 120, 0)');
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = light;
+    ctx.beginPath();
+    ctx.moveTo(slit.x, slit.y);
+    ctx.lineTo(slit.x + 140 + 380 * open, slit.y + slit.h);
+    ctx.lineTo(slit.x, slit.y + slit.h);
+    ctx.fill();
+    ctx.restore();
+  }
   if (minute >= 30 && minute < 32) {
     const x = minute === 30 ? 560 : 820;
     drawPicture(ctx, 'assets/characters/anderer-joseph/right.webp', x, 230, 80, 380);

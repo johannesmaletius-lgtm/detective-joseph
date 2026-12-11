@@ -25,6 +25,9 @@ export const boilerCar = {
     },
   ],
 
+  // Wasserstandsglas und Glut im Takt malt src/story/wagon21.js (paintSpot 'boiler')
+  animations: [{ id: 'boiler', layer: 'front', x: 0, y: 0, width: 1280, height: 720 }],
+
   // Glut hinter der Feuertür, Funken, Dampf aus den Rohren (src/effects/ambience.js)
   ambience: [
     lampDust(),
