@@ -118,8 +118,14 @@ export function picture(src) {
 // wiederverwendet. ctx.filter in jedem Bild ist sehr teuer und lässt Nahansichten ruckeln (docs/ruckeln.md).
 const FILTERED = new Map();
 export function filteredPicture(ctx, src, filter, x, y, w, h) {
+  const ready = filteredCanvas(src, filter, w, h);
+  if (ready) ctx.drawImage(ready, x, y, w, h);
+}
+
+// Die vorbereitete Fläche von filteredPicture selbst (doppelte Auflösung) – z. B. um nur einen Ausschnitt zu malen
+export function filteredCanvas(src, filter, w, h) {
   const image = typeof src === 'string' ? picture(src) : src;
-  if (!(image?.complete && image.naturalWidth)) return;
+  if (!(image?.complete && image.naturalWidth)) return null;
   const key = `${image.src}|${filter}|${Math.round(w)}x${Math.round(h)}`;
   let ready = FILTERED.get(key);
   if (!ready) {
@@ -130,7 +136,18 @@ export function filteredPicture(ctx, src, filter, x, y, w, h) {
     });
     FILTERED.set(key, ready);
   }
-  ctx.drawImage(ready, x, y, w, h);
+  return ready;
+}
+
+// Nur einen Ausschnitt (x, y, w, h – Bildschirmpunkte) einer vorbereiteten Fläche malen, die als Ganzes
+// bei (left, top) in der Größe fullW × fullH läge. Viel billiger, als die ganze Fläche zu malen,
+// wenn nur ein kleines Stück davon zu sehen ist.
+export function drawPart(ctx, canvas, left, top, fullW, fullH, x, y, w, h) {
+  const s = canvas.width / fullW;
+  const x0 = Math.max(x, left), y0 = Math.max(y, top);
+  const x1 = Math.min(x + w, left + fullW), y1 = Math.min(y + h, top + fullH);
+  if (x1 <= x0 || y1 <= y0) return;
+  ctx.drawImage(canvas, (x0 - left) * s, (y0 - top) * s, (x1 - x0) * s, (y1 - y0) * s, x0, y0, x1 - x0, y1 - y0);
 }
 
 export function drawPicture(ctx, src, x, y, w, h) {
