@@ -1,7 +1,10 @@
 import {
   BOTTLES, BOTTLE_SPOTS, DEVELOP_SPOT, NEG_SLOTS, TRAY_SPOTS, checkNegatives, drawChemistry, drawContactSheet, drawEnlargement,
-  drawExposureTable, drawNegative, negativeTokens, paintTint,
+  drawExposureTable, drawLabTimer, drawNegative, negativeTokens, paintTint,
 } from './art/wagon19.js';
+import { PixelLayer } from '../effects/pixelLayer.js';
+import * as collectBurst from '../effects/pixelfx/fx/pickups/collect-burst.js';
+import * as liquidSplash from '../effects/pixelfx/fx/detective/liquid-splash.js';
 import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTunnel, wagonIntro } from './wagonCommon.js';
 
 // ============================================================================================
@@ -21,6 +24,16 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTun
 //      Kilometerstein 24,7 → Türcode 247 (Joseph liest ihn nicht vor – man muss selbst hinsehen).
 //
 // ERGEBNIS: Der Zug ist nicht verunglückt, er ist an Weiche 7 abgebogen. Den Lok-Schlüssel hat der andere Joseph.
+//
+// ANIMATIONEN (animations-toolkit, Paket „Dunkelkammer-Stimmung“) – kein Effekt verrät eine Lösung:
+//   - Ambience: Das Rotlicht glimmt unruhig (alte Birne, paintTint), der Zeiger der Laborzeituhr springt jede
+//     Sekunde (drawLabTimer, Zifferblatt übermalt), von den nassen Abzügen an der Leine tropft es
+//     (pixelfx, eigener Effekt fx/detective/print-drip.js).
+//   - Chemie: Die Oberfläche in den Schalen schaukelt; beim Eingießen spritzt es (pixelfx, eigener Effekt
+//     fx/detective/liquid-splash.js, in der Farbe der Flüssigkeit) und eine Welle läuft durch die Schale;
+//     beim Entwickeln laufen Wellen nacheinander durch alle drei Schalen. Falsche Bäder: schwarze Schlieren in
+//     allen Schalen (zeigt nicht, welche falsch ist). Licht auf dem Film: grellweißer Blitz.
+//   - Kontaktbogen: Glitzern über der Reihe, sobald sie stimmt.
 
 export const wagon19 = {
   flags: {},
@@ -45,7 +58,8 @@ export const wagon19 = {
     const f = story.flags;
     f.roomLight = true;
     f.redLight = false;
-    story.scene.paintSpot('tint', (ctx) => paintTint(ctx, { roomLight: f.roomLight, redLight: f.redLight, tunnel: story.isDark }));
+    story.scene.paintSpot('tint', (ctx) => paintTint(ctx, { roomLight: f.roomLight, redLight: f.redLight, tunnel: story.isDark, time: story.scene.time }));
+    story.scene.paintSpot('timer', (ctx) => drawLabTimer(ctx, story.scene.time));
   },
 
   hotspots: {
@@ -108,6 +122,17 @@ export const wagon19 = {
   },
 };
 
+// Pixel-Effekte in den Nahansichten (die im Raum laufen über die ambience der Szene)
+const pixels = new PixelLayer();
+const seed = () => Math.floor(Math.random() * 1e6);
+const GLINT_PALETTE = ['#2a1d08', '#7a5a1c', '#c99a3a', '#f2cf72', '#fff0b8', '#fffbe8', '#ffffff'];
+const LIQUID = {
+  b1: ['#1e0e04', '#4a2208', '#7a4418', '#b0804a'], // braun, seifig
+  b2: ['#5a6a70', '#9fb4ba', '#d6e6ea', '#ffffff'], // klar
+  b3: ['#4a3810', '#8a6a24', '#d6b056', '#f6e6a8'], // gelblich
+};
+const trayCenter = (i) => ({ x: TRAY_SPOTS[i].x + TRAY_SPOTS[i].w / 2, y: TRAY_SPOTS[i].y + 66 });
+
 // ============================================================================================
 //  1. Kameratasche
 // ============================================================================================
@@ -163,10 +188,22 @@ async function develop(story) {
   if (inTunnel(story)) return story.say('Im Tunnel warte ich lieber.');
   if (!f.roomLight && !f.redLight) return story.say('Ich sehe nichts. Ohne Rotlicht geht hier gar nichts.');
   f.trays ??= [null, null, null];
-  const state = { trays: f.trays, held: null, redLight: f.redLight && !f.roomLight };
+  const state = { trays: f.trays, held: null, redLight: f.redLight && !f.roomLight, time: 0, waves: [], smear: null, flash: null };
+  pixels.clear();
   const done = await story.view('picture', {
     state,
-    draw: (ctx, view) => drawChemistry(ctx, view.state),
+    draw: (ctx, view) => {
+      drawChemistry(ctx, view.state);
+      pixels.draw(ctx);
+    },
+    update: (dt, view) => {
+      const s = view.state;
+      s.time += dt;
+      s.waves = s.waves.map((w) => (w === undefined ? w : w + dt));
+      if (s.smear !== null) s.smear += dt;
+      if (s.flash !== null) s.flash += dt;
+      pixels.update(dt);
+    },
     spots: () => [...BOTTLE_SPOTS.filter((s) => !state.trays.includes(s.id)), ...TRAY_SPOTS, DEVELOP_SPOT],
     area: { x: 220, y: 60, w: 1020, h: 600 },
     help: 'Klicken: Flasche nehmen (und riechen), dann in eine Schale gießen  ·  Rechtsklick: zurück',
@@ -186,6 +223,8 @@ async function develop(story) {
           s.trays[i] = s.held;
           s.held = null;
           story.sound('water');
+          s.waves[i] = 0;
+          pixels.spawn(liquidSplash, { ...trayCenter(i), scale: 3, palette: LIQUID[s.trays[i]], width: 20, seed: seed() });
         } else if (s.trays[i]) {
           s.trays[i] = null;
           story.sound('water');
@@ -197,10 +236,16 @@ async function develop(story) {
       if (!story.has('film')) return story.say('Ich habe keinen Film.');
       if (s.trays.some((t) => !t)) return story.say('Erst alle drei Schalen füllen.');
       if (!darkroomReady(f)) {
+        if (f.roomLight) {
+          // Licht fällt auf den offenen Film: grell weiß
+          s.flash = 0;
+          story.sound('wrong');
+          await story.wait(0.85);
+        }
         view.close(false);
         f.filmRuined = true;
         story.remove('film');
-        story.sound('wrong');
+        if (!f.roomLight) story.sound('wrong');
         await story.say(f.roomLight ? 'Ich öffne die Dose – Licht! Der Film ist belichtet. Verdorben.' : 'Ohne Rotlicht? Ich sehe nichts … Der Film rutscht mir weg. Verdorben.');
         await story.say('Licht aus, Rotlicht an – das muss stimmen, bevor ich die Dose öffne.');
         if (!f.ruinNoted) {
@@ -212,11 +257,15 @@ async function develop(story) {
       const chems = s.trays.map((id) => BOTTLES.find((b) => b.id === id).chem);
       if (chems.join() !== 'dev,stop,fix') {
         story.sound('wrong');
+        s.smear = 0;
         await story.say('Das Bild wird schwarz und schmierig. Falsche Reihenfolge der Bäder. Zum Glück nur ein Probestreifen.');
         s.trays.fill(null);
+        s.smear = null;
         return;
       }
       story.sound('water');
+      // der Film wandert von Bad zu Bad – in jeder Schale läuft eine Welle
+      s.waves = [0, -1.1, -2.2];
       await story.say('Entwickler, drei Minuten … Stoppbad, eine Minute … Fixierer.');
       view.close(true);
     },
@@ -237,6 +286,8 @@ async function develop(story) {
 async function sortNegatives(story) {
   const f = story.flags;
   if (f.sorted) return story.say('Geordnet. Das letzte Bild gehört in den Vergrößerer.');
+  let glinted = false;
+  pixels.clear();
   const solved = await story.view('arrange', {
     id: 'negatives19',
     title: 'Kontaktbogen',
@@ -245,6 +296,16 @@ async function sortNegatives(story) {
     drawBackground: drawContactSheet,
     drawToken: drawNegative,
     check: checkNegatives,
+    // stimmt die Reihe, glitzert es über dem Filmstreifen
+    update: (dt, view) => {
+      if (view.solved && !glinted) {
+        glinted = true;
+        NEG_SLOTS.forEach((slot, i) => pixels.spawn(collectBurst, { x: slot.x + slot.w / 2, y: slot.y + slot.h / 2 + 30, scale: 2, palette: GLINT_PALETTE, seed: 60 + i }));
+        story.sound('shimmer');
+      }
+      pixels.update(dt);
+    },
+    drawOver: (ctx) => pixels.draw(ctx),
     help: 'Negative in die Reihe ziehen (oder anklicken, dann Platz anklicken)  ·  Rechtsklick: zurück',
   });
   if (!solved) return;
