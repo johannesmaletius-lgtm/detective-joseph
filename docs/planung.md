@@ -1,6 +1,6 @@
 # Detective Joseph – „Die Ringbahn“ – Planungsstand
 
-Detective Joseph für Johannes' Freundin: 24 Waggons, jeden Tag (1.–24. Dezember 2026) ein neuer Wagen.
+Detective Joseph: 24 Waggons, jeden Tag (1.–24. Dezember 2026) ein neuer Wagen.
 Planungsseite (Artifact, mit Grafik-Befehlen und Haken pro Bild): https://claude.ai/artifact/PJZU72QAUCiWMff7BHSQmT
 Die ganze Geschichte als Erzählung (mit Hintergrund und Korrekturliste): `docs/geschichte.md` und Reiter „Geschichte“ auf der Planungsseite.
 
