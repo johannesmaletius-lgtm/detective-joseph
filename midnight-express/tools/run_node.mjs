@@ -4,7 +4,7 @@ const bake = fs.readFileSync(process.argv[2] || 'out/bake_fast.bin');
 const W = +(process.argv[3] || 320), H = +(process.argv[4] || 180), frames = +(process.argv[5] || 3);
 const { instance } = await WebAssembly.instantiate(wasm, {});
 const e = instance.exports;
-e.me_init(W, H, 640, 360);
+e.me_init(W, H, +(process.env.MW || 640), +(process.env.MH || 360));
 let t0 = performance.now();
 const stepNames = [];
 // scene must exist before baking can be validated: run steps 0..4, then load bake
