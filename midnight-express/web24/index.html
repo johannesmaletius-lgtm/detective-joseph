@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wagen 24 – Detective Joseph</title>
+<meta name="claude:search" content="Wagen 24 is a walkable real-time 3D version of the conductor's compartment from the adventure game Detective Joseph: an announcement console with 23 toggle switches, a red lever with its seal, a wardrobe with uniform and cap, a desk with a green lamp, and snowy night windows with passing kilometre boards. Walk through the car in first person or watch the slow camera tour. Rendered by a small C++ software renderer compiled to WebAssembly; also known as a cozy night train interior or 3D art piece.">
+<style>
+  :root { --amber: #e8b25c; --ink: #07090d; }
+  html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; color: #b9b2a3; font-family: ui-serif, "Iowan Old Style", Georgia, serif; }
+  #stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  canvas { max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; object-fit: contain; background: #000; opacity: 0; transition: opacity 2.4s ease; image-rendering: auto; cursor: pointer; touch-action: none; }
+  canvas.on { opacity: 1; }
+  #grain { position: fixed; inset: 0; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.2 -.1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  #load { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 22px; transition: opacity 1.6s ease; text-align: center; }
+  #load.off { opacity: 0; pointer-events: none; }
+  #load h1 { margin: 0; font-weight: 400; font-size: clamp(26px, 5.2vw, 64px); letter-spacing: .06em; color: #ece4d2; }
+  #load h1 i { color: var(--amber); font-style: normal; }
+  #load p { margin: 0; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: #6f6a5f; font-family: ui-sans-serif, system-ui, sans-serif; }
+  #bar { width: min(260px, 52vw); height: 1px; background: #1b1f27; position: relative; overflow: hidden; }
+  #bar b { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--amber); transition: width .35s ease; }
+  #hint { position: fixed; left: 0; right: 0; bottom: 18px; text-align: center; font: 11px/1.6 ui-sans-serif, system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #8d867a; opacity: 0; transition: opacity 1.6s ease; pointer-events: none; text-shadow: 0 1px 8px #000; }
+  #hint.on { opacity: .85; }
+  #hint u { text-decoration: none; color: var(--amber); }
+  #act { position: fixed; left: 0; right: 0; bottom: 64px; text-align: center; font: 12px/1.6 ui-sans-serif, system-ui, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: var(--amber); opacity: 0; transition: opacity .5s ease; pointer-events: none; text-shadow: 0 1px 10px #000; }
+  #act.on { opacity: .95; }
+  #dbg { position: fixed; left: 12px; top: 10px; margin: 0; padding: 8px 10px; display: none; font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #cfc8b8; background: rgba(5,7,10,.72); border: 1px solid #2a2f3a; pointer-events: none; white-space: pre; }
+  #dbg.on { display: block; }
+  #end { position: fixed; inset: 0; background: #000; display: grid; place-items: center; text-align: center; opacity: 0; pointer-events: none; transition: opacity 1.4s ease; }
+  #end.on { opacity: 1; pointer-events: auto; }
+  #end p { margin: 0 0 14px; font-size: clamp(22px, 3.6vw, 44px); letter-spacing: .06em; color: #ece4d2; }
+  #end small { font: 11px/1.6 ui-sans-serif, system-ui, sans-serif; letter-spacing: .26em; text-transform: uppercase; color: #6f6a5f; }
+  #end video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: none; background: #000; }
+  #end.vid video { display: block; } #end.vid div { display: none; }
+  #err { position: fixed; inset: 0; display: none; place-content: center; text-align: center; padding: 24px; font: 14px/1.7 ui-sans-serif, system-ui, sans-serif; color: #d9a07a; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="480" height="270"></canvas></div>
+<div id="grain"></div>
+<div id="load"><h1>Wagen <i>24</i></h1><p id="msg">Die Lampen werden entzündet</p><div id="bar"><b id="fill"></b></div></div>
+<div id="hint"><u>Klick</u> umsehen &nbsp;·&nbsp; <u>W A S D</u> gehen &nbsp;·&nbsp; <u>C</u> Kamerafahrt &nbsp;·&nbsp; <u>F3</u> Debug &nbsp;·&nbsp; <u>Leertaste</u> Pause</div>
+<div id="act">E &nbsp;·&nbsp; Hebel ziehen</div>
+<pre id="dbg"></pre>
+<div id="end"><div><p id="endmsg">Hier folgt das Video.</p><small>Esc · zurück in den Wagen</small></div><video id="vid" playsinline></video></div>
+<div id="err"></div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('c'), ctx = canvas.getContext('2d', { alpha: false });
+  const MAXW = 640, MAXH = 360;
+  let ex = null, mem = null, W = 400, H = 225, scale = 1.0, ready = false, mode = 0, paused = false;
+
+  function fail(e) { console.error(e); $('load').classList.add('off'); const el = $('err'); el.style.display = 'grid'; el.textContent = 'Die Szene konnte nicht gestartet werden. (' + (e && e.message ? e.message : e) + ')'; }
+
+  function pickRes() {
+    const aspect = Math.min(2.4, Math.max(1.2, innerWidth / Math.max(1, innerHeight)));
+    H = Math.max(120, Math.min(MAXH, Math.round(MAXH * 0.62 * scale)));
+    W = Math.round(H * aspect); if (W > MAXW) { W = MAXW; H = Math.round(W / aspect); }
+    W &= ~1; H &= ~1;
+  }
+
+  async function boot() {
+    try {
+      pickRes();
+      const [wasmBuf, bakeBuf] = await Promise.all([
+        fetch('wagen24.wasm').then((r) => { if (!r.ok) throw new Error('wasm ' + r.status); return r.arrayBuffer(); }),
+        fetch('bake24.wasm').then((r) => { if (!r.ok) throw new Error('bake ' + r.status); return r.arrayBuffer(); }).then((b) => WebAssembly.compile(b)).then((m) => WebAssembly.Module.customSections(m, 'bake')[0]),
+      ]);
+      const { instance } = await WebAssembly.instantiate(wasmBuf, {});
+      ex = instance.exports; mem = ex.memory;
+      ex.me_init(W, H, MAXW, MAXH);
+      let n = 0; const fill = $('fill');
+      const total = 16;
+      const msgs = ['Die Lampen werden entzündet', 'Mahagoni und Messing', 'Schnee zieht auf', 'Der Mond geht auf'];
+      // steps 0..4 build the scene; then the baked light is attached; the rest renders reflection probes
+      for (; n < 5; n++) { ex.me_step(); fill.style.width = (n / total * 100) + '%'; $('msg').textContent = msgs[Math.min(3, n >> 1)]; await new Promise(requestAnimationFrame); }
+      const bytes = new Uint8Array(bakeBuf); const p = ex.me_alloc(bytes.length);
+      new Uint8Array(mem.buffer, p, bytes.length).set(bytes);
+      const rc = ex.me_bake(p, bytes.length); if (rc !== 0) throw new Error('bake mismatch ' + rc);
+      for (;;) { const more = ex.me_step(); n++; fill.style.width = Math.min(100, n / total * 100) + '%'; if (!more) break; await new Promise(requestAnimationFrame); }
+      fill.style.width = '100%';
+      ex.me_res(W, H); canvas.width = W; canvas.height = H;
+      ready = true; $('load').classList.add('off'); canvas.classList.add('on');
+      setTimeout(() => $('hint').classList.add('on'), 3500); setTimeout(() => $('hint').classList.remove('on'), 14000);
+      last = performance.now(); requestAnimationFrame(loop);
+    } catch (e) { fail(e); }
+  }
+
+  let last = 0, ema = 33, frames = 0;
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (document.hidden) return;
+    const t0 = performance.now();
+    ex.me_frame(dt);
+    const fb = new Uint8ClampedArray(mem.buffer, ex.me_fb(), W * H * 4);
+    ctx.putImageData(new ImageData(fb, W, H), 0, 0);
+    updateOverlay();
+    const cost = performance.now() - t0; ema += (Math.max(cost, dt * 1000 * 0.9) - ema) * 0.08; frames++;
+    // keep the picture near 30 fps by trading resolution
+    if (frames % 24 === 0) {
+      let s = scale; if (ema > 42) s = Math.max(0.42, scale * 0.88); else if (ema < 25) s = Math.min(1.0, scale * 1.08);
+      if (Math.abs(s - scale) > 0.01) { scale = s; applyRes(); }
+    }
+  }
+  function applyRes() { pickRes(); ex.me_res(W, H); canvas.width = W; canvas.height = H; }
+  addEventListener('resize', () => { if (ready) applyRes(); });
+
+  // ---- input
+  const keyMap = { KeyW: 0, ArrowUp: 0, KeyS: 1, ArrowDown: 1, KeyA: 2, ArrowLeft: 2, KeyD: 3, ArrowRight: 3, ShiftLeft: 4, ShiftRight: 4 };
+  function setMode(m) { mode = m; if (ready) ex.me_mode(m); }
+  addEventListener('keydown', (e) => {
+    if (!ready) return;
+    if (e.code in keyMap) { ex.me_key(keyMap[e.code], 1); if (mode === 0 && keyMap[e.code] < 4) setMode(1); e.preventDefault(); }
+    else if (e.code === 'KeyC') setMode(mode ? 0 : 1);
+    else if (e.code === 'Space') { paused = !paused; ex.me_pause(paused ? 1 : 0); e.preventDefault(); }
+  });
+  addEventListener('keyup', (e) => { if (ready && e.code in keyMap) ex.me_key(keyMap[e.code], 0); });
+  addEventListener('blur', () => { if (ready) for (let k = 0; k < 5; k++) ex.me_key(k, 0); });
+
+  let dragging = false, lx = 0, ly = 0;
+  const locked = () => document.pointerLockElement === canvas;
+  canvas.addEventListener('click', () => {
+    if (!ready) return;
+    if (mode === 0) setMode(1);
+    try { const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (_) {}
+  });
+  document.addEventListener('mousemove', (e) => { if (ready && mode === 1 && locked()) ex.me_look(e.movementX * 0.0024, e.movementY * 0.0024); });
+  canvas.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || !locked()) { dragging = true; lx = e.clientX; ly = e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch (_) {} } });
+  canvas.addEventListener('pointermove', (e) => { if (dragging && ready && !locked()) { if (mode === 0) setMode(1); ex.me_look((e.clientX - lx) * 0.0032, (e.clientY - ly) * 0.0032); lx = e.clientX; ly = e.clientY; } });
+  addEventListener('pointerup', () => { dragging = false; });
+  // touch: left half of the screen walks forward while held
+  canvas.addEventListener('touchstart', (e) => { if (ready && e.touches.length >= 2) { setMode(1); ex.me_key(0, 1); } }, { passive: true });
+  canvas.addEventListener('touchend', (e) => { if (ready && e.touches.length < 2) ex.me_key(0, 0); }, { passive: true });
+  document.addEventListener('visibilitychange', () => { last = performance.now(); });
+
+
+  // ---- red lever -> hand-over to the film; F3 debug panel
+  const act = $('act'), dbg = $('dbg'), endEl = $('end'), vid = $('vid');
+  let ending = false, dbgOn = false, tick = 0;
+  function updateOverlay() {
+    if (++tick % 6) return;
+    const near = mode === 1 && !ending && ex.me_get(7) === 1; act.classList.toggle('on', near);
+    if (dbgOn) {
+      const p = (i) => ex.me_pos(i).toFixed(2);
+      dbg.textContent = 'Auflösung ' + W + '×' + H + '  (Skala ' + scale.toFixed(2) + ')\nBild ' + ema.toFixed(1) + ' ms  ≈ ' + (1000 / ema).toFixed(0) + ' fps\nPosition x ' + p(0) + '  y ' + p(1) + '  z ' + p(2) + '\nBlick ' + (ex.me_pos(3) * 57.2958).toFixed(0) + '°  ·  Modus ' + (mode ? 'frei' : 'Kamerafahrt (Einstellung ' + (ex.me_get(6) + 1) + ')') + '\nDreiecke ' + ex.me_get(5) + '  ·  Hebel ' + (ex.me_get(7) ? 'in Reichweite' : '-');
+    }
+  }
+  async function pullLever() {
+    if (ending) return; ending = true; act.classList.remove('on'); ex.me_key(0, 0);
+    try { if (document.exitPointerLock) document.exitPointerLock(); } catch (_) {}
+    endEl.classList.add('on');
+    let ok = false; try { const r = await fetch('ende.mp4', { method: 'HEAD' }); ok = r.ok; } catch (_) {}
+    if (ok) { vid.src = 'ende.mp4'; endEl.classList.add('vid'); try { await vid.play(); } catch (_) {} vid.onended = leaveEnding; }
+  }
+  function leaveEnding() { ending = false; vid.pause(); vid.removeAttribute('src'); endEl.classList.remove('on', 'vid'); }
+  addEventListener('keydown', (e) => {
+    if (!ready) return;
+    if (e.code === 'F3') { dbgOn = !dbgOn; dbg.classList.toggle('on', dbgOn); e.preventDefault(); }
+    else if (e.code === 'KeyE' && mode === 1 && !ending && ex.me_get(7) === 1) pullLever();
+    else if (e.code === 'Escape' && ending) leaveEnding();
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>

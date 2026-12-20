@@ -1,6 +1,9 @@
 // Scene assembly
 #pragma once
 #include "scene_props.h"
+#ifdef SCENE_W24
+#include "scene_w24.h"
+#else
 
 static V3 g_walkMin, g_walkMax;
 
@@ -37,3 +40,4 @@ static void buildScene() {
   }
   g_walkMin = v3(-HW + 0.25f, 0, -ZEND + 0.5f); g_walkMax = v3(HW - 0.25f, 0, ZEND - 0.5f);
 }
+#endif

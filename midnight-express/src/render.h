@@ -196,7 +196,7 @@ static inline f32 windowMoon(V3 P, V3 md) {
   f32 sx = md.x > 0 ? 1.f : -1.f; if (P.x * sx > HW - 0.03f) return 0;
   f32 t = (sx * HW - P.x) / md.x; if (t <= 0) return 0;
   f32 y = P.y + md.y * t, z = P.z + md.z * t;
-  int bi = (int)floor_(z / PITCH + 2.5f + 0.5f); if (bi < 0 || bi >= NBAY) return 0;
+  int bi = (int)floor_(z / PITCH + BAYC + 0.5f); if (bi < 0 || bi >= NBAY) return 0;
   f32 dz = fabs_(z - bayZ(bi));
   f32 w = WIN_HW - 0.13f;
   return smoothstep(w, w - 0.06f, dz) * smoothstep(WIN_Y0, WIN_Y0 + 0.05f, y) * smoothstep(WIN_Y1, WIN_Y1 - 0.05f, y);
@@ -322,6 +322,7 @@ static V3 shadeOpaque(const Camera& cam, V3 d, u32 tid) {
   if (mi.flags & MF_EMISSIVE) {
     V3 ec = mi.emitCol; f32 k = 1.0f;
     switch (s.mat) {
+      case MAT_GREENSHADE:
       case MAT_LAMPSHADE: { f32 view = clamp_(NdV, 0.f, 1.f); k = (2.6f + 1.6f * view) * (0.85f + 0.3f * vnoise(s.uv.x * 40.f, s.uv.y * 9.f)); out = out * 0.3f + ec * k * (0.7f + 0.3f * clamp_(0.5f + 0.5f * Np.y * -1.f, 0.f, 1.f)); } break;
       case MAT_BULB: out = ec * 18.0f; break;
       case MAT_FLAME: { f32 h = clamp_(s.uv.y * 0.0f + 0.5f, 0.f, 1.f); (void)h; V3 core = v3(1.0f, 0.82f, 0.50f); f32 rimf = 1.0f - NdV * NdV; out = lerp(core, ec, rimf) * (11.0f * g_flick[L.candle & 63]); } break;

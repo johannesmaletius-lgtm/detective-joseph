@@ -3,7 +3,7 @@
 #include "gfx.h"
 #include "materials.h"
 
-enum { TX_WOOD, TX_VELVET, TX_CARPET, TX_CLOTH, TX_PARQUET, TX_BRASS, TX_WALL, TX_LEATHER, TX_BOOK, TX_LETTER, TX_STAINED, TX_MIRROR, TX_BOARD, TX_WATCH, TX_FROST, TX_CEILING, TX_COUNT };
+enum { TX_WOOD, TX_VELVET, TX_CARPET, TX_CLOTH, TX_PARQUET, TX_BRASS, TX_WALL, TX_LEATHER, TX_BOOK, TX_LETTER, TX_STAINED, TX_MIRROR, TX_BOARD, TX_WATCH, TX_FROST, TX_CEILING, TX_PLAN, TX_COUNT };
 static Tex g_texA[TX_COUNT], g_texB[TX_COUNT];
 
 struct MatMap { int tex; f32 mu, mv, ou, ov; V3 tint; };
@@ -60,12 +60,19 @@ static void genWood() {
 }
 
 // ------------------------------------------------------------------------------------------------ velvet
+#ifdef SCENE_W24
+static const V3 g_velvetBase = {0.200f, 0.022f, 0.032f};   // deep red (the conductor's curtains)
+static const V3 g_wallBase = {0.085f, 0.034f, 0.030f};     // dark wine-brown wall silk
+#else
+static const V3 g_velvetBase = {0.018f, 0.145f, 0.072f};   // emerald
+static const V3 g_wallBase = {0.040f, 0.115f, 0.082f};
+#endif
 static void genVelvet() {
   makeMaterialTex(g_texA[TX_VELVET], g_texB[TX_VELVET], 512, 512, 0.9f, [&](int x, int y, f32 u, f32 v, TexTexel& t) {
     f32 fib = vnP(u * 220, v * 220, 220, 220, 3), fib2 = vnP(u * 90, v * 90, 90, 90, 5);
     f32 crush = fbmP(u * 4, v * 4, 4, 4, 3, 21);
     f32 brush = fbmP(u * 6, v * 2, 6, 2, 3, 33);
-    V3 base = v3(0.018f, 0.145f, 0.072f);
+    V3 base = g_velvetBase;
     f32 k = 0.78f + 0.5f * crush + 0.12f * (fib - 0.5f) + 0.1f * (fib2 - 0.5f);
     V3 c = base * k; c.y *= 1.0f + 0.25f * (brush - 0.5f); c.z *= 1.0f + 0.15f * (brush - 0.5f);
     t.alb = c; t.rough = 0.72f; t.height = 0.5f * fib + 0.3f * fib2 + 0.6f * crush; t.aux = 0.5f + 0.5f * brush; t.cav = 0.85f + 0.15f * fib;
@@ -169,7 +176,7 @@ static void genWall() {
   makeMaterialTex(g_texA[TX_WALL], g_texB[TX_WALL], 512, 512, 0.8f, [&](int x, int y, f32 u, f32 v, TexTexel& t) {
     f32 n = fbmP(u * 40, v * 40, 40, 40, 3, 2);
     f32 sil = 0.5f + 0.5f * fsin(u * 512.f * PI_F * 0.5f);
-    V3 c = v3(0.040f, 0.115f, 0.082f) * (0.85f + 0.3f * n); f32 gm = 0;
+    V3 c = g_wallBase * (0.85f + 0.3f * n); f32 gm = 0;
     for (int k = 0; k < 2; k++) {
       f32 px = fract_(u + k * 0.5f) - 0.5f, py = fract_(v + k * 0.5f) - 0.5f; f32 d = sqrt_(px * px + py * py), a = fatan2(py, px);
       f32 r = (k == 0 ? 0.13f : 0.07f) * (0.62f + 0.38f * fabs_(fcos(a * 4.0f)));
@@ -376,6 +383,49 @@ static void genCeiling() {
   texMips(A);
 }
 
+
+// ------------------------------------------------------------------------------------------------ track plan of the ring line (hand-inked on aged paper, 1024 x 544 for 1.15 x 0.61 m)
+static void genPlan() {
+  const int w = 1024, h = 544; Canvas ink, red, thick;
+  ink.init(w, h); red.init(w, h); thick.init(w, h);
+  // frame and fine grid
+  ink.line(14, 14, w - 14, 14, 1.6f); ink.line(14, h - 14, w - 14, h - 14, 1.6f); ink.line(14, 14, 14, h - 14, 1.6f); ink.line(w - 14, 14, w - 14, h - 14, 1.6f);
+  for (int i = 1; i < 16; i++) ink.line(14 + i * (w - 28) / 16.f, 14, 14 + i * (w - 28) / 16.f, 24, 1.0f);
+  for (int i = 1; i < 9; i++) ink.line(14, 14 + i * (h - 28) / 9.f, 24, 14 + i * (h - 28) / 9.f, 1.0f);
+  // the ring: a rounded loop, drawn as a double rail
+  const int N = 160; f32 cx = w * 0.5f, cy = h * 0.52f, rx = w * 0.36f, ry = h * 0.30f;
+  f32 px[N + 1], py[N + 1];
+  for (int i = 0; i <= N; i++) { f32 a = TAU_F * i / N; f32 e = 0.18f; f32 ca = fcos(a), sa = fsin(a);
+    f32 sx = ca < 0 ? -1.f : 1.f, sy = sa < 0 ? -1.f : 1.f;
+    px[i] = cx + rx * sx * fpow(fabs_(ca), 1.0f - e); py[i] = cy + ry * sy * fpow(fabs_(sa), 1.0f - e); }
+  for (int i = 0; i < N; i++) {
+    f32 dx = px[i + 1] - px[i], dy = py[i + 1] - py[i]; f32 L = sqrt_(dx * dx + dy * dy) + 1e-6f; f32 nx = -dy / L * 3.0f, ny = dx / L * 3.0f;
+    ink.line(px[i] + nx, py[i] + ny, px[i + 1] + nx, py[i + 1] + ny, 1.1f); ink.line(px[i] - nx, py[i] - ny, px[i + 1] - nx, py[i + 1] - ny, 1.1f);
+    if ((i & 3) == 0) ink.line(px[i] + nx * 1.8f, py[i] + ny * 1.8f, px[i] - nx * 1.8f, py[i] - ny * 1.8f, 0.9f);    // sleepers
+  }
+  // the tunnel: a thick bar over the upper left of the ring
+  for (int i = 18; i < 44; i++) thick.line(px[i], py[i] - 9, px[i + 1], py[i + 1] - 9, 3.2f);
+  // 24 stations as tick marks around the ring
+  for (int i = 0; i < 24; i++) { int k = i * N / 24; f32 dx = px[k + 1] - px[k], dy = py[k + 1] - py[k]; f32 L = sqrt_(dx * dx + dy * dy) + 1e-6f; f32 nx = -dy / L, ny = dx / L;
+    ink.line(px[k] + nx * 10, py[k] + ny * 10, px[k] + nx * 22, py[k] + ny * 22, 1.2f); ink.disc(px[k] + nx * 25, py[k] + ny * 25, 3.0f); }
+  // a siding with switch 7 on the lower right, marked in red
+  int ks = N * 3 / 8; f32 sx0 = px[ks], sy0 = py[ks];
+  ink.line(sx0, sy0, sx0 + 70, sy0 + 46, 1.6f); ink.line(sx0 + 70, sy0 + 46, sx0 + 150, sy0 + 46, 1.6f); ink.line(sx0 + 150, sy0 + 40, sx0 + 150, sy0 + 52, 1.6f);
+  red.disc(sx0, sy0, 12.0f); for (int i = 0; i < 40; i++) { f32 a = TAU_F * i / 40; red.disc(sx0 + fcos(a) * 24, sy0 + fsin(a) * 24, 1.7f); }
+  red.line(sx0 + 34, sy0 - 52, sx0 + 62, sy0 - 52, 2.2f); red.line(sx0 + 62, sy0 - 52, sx0 + 46, sy0 - 22, 2.2f);   // a hand-drawn 7
+  red.line(sx0 + 22, sy0 - 20, sx0 + 38, sy0 - 40, 1.2f);
+  // little ink notes
+  for (int i = 0; i < 9; i++) { f32 yy = 70 + i * 11; ink.line(40, yy, 40 + 90 + 26 * ((i * 7) % 5), yy, 0.9f); }
+  makeMaterialTex(g_texA[TX_PLAN], g_texB[TX_PLAN], w, h, 0.8f, [&](int x, int y, f32 u, f32 v, TexTexel& t) {
+    f32 n = fbmP(u * 12, v * 8, 12, 8, 4, 3), fib = vnP(u * 300, v * 200, 300, 200, 4);
+    V3 paper = v3(0.50f, 0.43f, 0.29f) * (0.82f + 0.30f * n + 0.06f * (fib - 0.5f));
+    f32 edge = smoothstep(0.0f, 0.08f, min_(min_(u, 1 - u), min_(v, 1 - v)) * 2.0f); paper = paper * (0.78f + 0.22f * edge);   // foxing towards the edges
+    f32 gi = ink.a[y * w + x] * (1 / 255.f), gt = thick.a[y * w + x] * (1 / 255.f), gr = red.a[y * w + x] * (1 / 255.f);
+    V3 c = lerp(paper, v3(0.025f, 0.02f, 0.025f), max_(gi, gt) * 0.92f); c = lerp(c, v3(0.50f, 0.030f, 0.030f), gr);
+    t.alb = c; t.rough = 0.72f; t.height = 0.15f * fib - 0.1f * max_(gi, gr); t.aux = 1; t.cav = 1;
+  }, false);
+}
+
 static void matMapSet(int m, int tex, f32 mu, f32 mv, f32 ou, f32 ov, V3 tint = v3(1, 1, 1)) { g_map[m].tex = tex; g_map[m].mu = mu; g_map[m].mv = mv; g_map[m].ou = ou; g_map[m].ov = ov; g_map[m].tint = tint; }
 
 static void texMapInit() {
@@ -392,12 +442,14 @@ static void texMapInit() {
   matMapSet(MAT_PAPER, TX_BOOK, 1, 1, 0, 0); matMapSet(MAT_LETTER, TX_LETTER, 1, 1, 0, 0);
   matMapSet(MAT_STAINED, TX_STAINED, 1.0f / 0.3f, 1.0f / 0.3f, 0, 0);
   matMapSet(MAT_MIRROR, TX_MIRROR, 1.0f / 0.76f, 1.0f / 1.0f, 0, 0);
+  matMapSet(MAT_PLAN, TX_PLAN, 1.0f / 1.10f, 1.0f / 0.58f, 0, 0);
+  matMapSet(MAT_UNIFORM, TX_CLOTH, 7, 7, 0.1f, 0.2f, v3(0.085f, 0.125f, 0.29f));
   matMapSet(MAT_BOARD, TX_BOARD, 1, 1, 0, 0); matMapSet(MAT_WATCH, TX_WATCH, 1.0f / 0.047f, 1.0f / 0.047f, 0.5f, 0.5f);
 }
 
 static void texFinish() { texMapInit(); }
 static void texInit() {
   gfxInit(); matInit();
-  genWood(); genVelvet(); genCarpet(); genCloth(); genParquet(); genBrass(); genWall(); genLeather(); genBook(); genLetter(); genStained(); genMirror(); genBoard(); genWatch(); genFrost(); genCeiling();
+  genWood(); genVelvet(); genCarpet(); genCloth(); genParquet(); genBrass(); genWall(); genLeather(); genBook(); genLetter(); genStained(); genMirror(); genBoard(); genWatch(); genFrost(); genCeiling(); genPlan();
   texMapInit();
 }

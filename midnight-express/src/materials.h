@@ -61,7 +61,18 @@ static void matInit() {
   matSet(MAT_WATCH, v3(0.7f, 0.7f, 0.65f), 0.3f, 0.05f, 0);
   matSet(MAT_SEAL, v3(0.35f, 0.025f, 0.03f), 0.25f, 0.06f, 0);
   matSet(MAT_INK, v3(0.01f, 0.01f, 0.015f), 0.05f, 0.04f, 0);
+  matSet(MAT_UNIFORM, v3(0.035f, 0.045f, 0.095f), 0.8f, 0.03f, 0, 0.5f, MF_CLOTH);
+  matSet(MAT_PLAN, v3(0.52f, 0.47f, 0.34f), 0.7f, 0.03f, 0);
+  matSet(MAT_RED, v3(0.40f, 0.018f, 0.018f), 0.2f, 0.06f, 0);
+  matSet(MAT_GREENSHADE, v3(0.10f, 0.35f, 0.15f), 0.2f, 0.04f, 0, 0, MF_EMISSIVE | MF_DOUBLE);
+  matSet(MAT_IRON, v3(0.06f, 0.06f, 0.065f), 0.42f, 0.5f, 0.85f);
+#ifdef SCENE_W24
+  matSet(MAT_VELVET, v3(0.150f, 0.018f, 0.026f), 0.75f, 0.03f, 0, 1.0f, MF_CLOTH);
+  matSet(MAT_CURTAIN, v3(0.105f, 0.013f, 0.020f), 0.8f, 0.03f, 0, 1.0f, MF_CLOTH | MF_DOUBLE);
+  matSet(MAT_WALL, v3(0.085f, 0.034f, 0.030f), 0.55f, 0.04f, 0, 0.6f, MF_CLOTH);
+#endif
   g_mat[MAT_LAMPSHADE].emit = 1; g_mat[MAT_LAMPSHADE].emitCol = v3(1.0f, 0.55f, 0.20f);
   g_mat[MAT_BULB].emit = 1; g_mat[MAT_BULB].emitCol = v3(1.0f, 0.78f, 0.45f);
+  g_mat[MAT_GREENSHADE].emit = 1; g_mat[MAT_GREENSHADE].emitCol = v3(0.10f, 0.70f, 0.24f);
   g_mat[MAT_FLAME].emit = 1; g_mat[MAT_FLAME].emitCol = v3(1.0f, 0.60f, 0.22f);
 }

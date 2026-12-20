@@ -62,3 +62,22 @@ Standbild: `./out/still name px py pz tx ty tz fov W H frames [S] [time]`
    von den vorbeiziehenden Bäumen verdeckt. Spiegelungen kommen aus acht Reflexions-Probes entlang des Gangs.
 3. **Post:** HDR → TAA → Tiefenunschärfe → Bloom → Farbkorrektur (blaue Schatten, bernsteinfarbene Lichter,
    smaragdgrüne Mitten) → ACES-ähnliches Tone-Mapping → Vignette und Korn.
+
+## Wagen 24 (begehbares Schaffnerabteil)
+
+Dieselbe Engine, anderer Wagen: `-DSCENE_W24` baut statt des Speisewagens das Schaffnerabteil aus Detective Joseph
+(`src/scene_w24.h`, Entwurf in `docs/wagen24-design.md`). Nur der Wagen ist 3D – das Video danach entsteht getrennt.
+
+```bash
+./build.sh w24                                  # web24/wagen24.wasm + out/still_w24 + out/bake_w24
+./out/bake_w24 192 3 4 12 out/w24_final.bin     # Licht vorberechnen (~80 s CPU)
+python3 tools/pack_bake.py out/w24_final.bin web24/bake24.wasm
+(cd web24 && python3 -m http.server 8766)       # http://localhost:8766
+```
+
+- **Steuerung:** wie oben; zusätzlich **E** am roten Hebel (Anzeige „E · Hebel ziehen“) und **F3** für das Debug-Feld
+  (Auflösung, fps, Position, Blickrichtung, Hebel in Reichweite).
+- **Übergabe ans Video:** E am Hebel blendet auf Schwarz und spielt `web24/ende.mp4`, wenn die Datei da ist; sonst steht
+  dort „Hier folgt das Video“. Esc geht zurück in den Wagen.
+- **Kollision:** Rechtecke per `addCol(...)` in `scene_w24.h`; Gehgrenzen `g_walkMin/g_walkMax`.
+- **Wichtig:** Jede Geometrieänderung braucht einen neuen Bake, sonst meldet die Seite „bake mismatch“.

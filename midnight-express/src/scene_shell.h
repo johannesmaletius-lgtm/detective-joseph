@@ -3,17 +3,30 @@
 #include "meshgen.h"
 
 #define HW 1.45f        // interior half width
+#ifdef SCENE_W24
+#define ZEND 4.7f       // interior half length (conductor's compartment, 9.4 m)
+#define NBAY 3
+#define PITCH 2.6f
+#else
 #define ZEND 8.0f       // interior half length
-#define SPRING 2.30f    // wall top / ceiling springline
-#define APEX 2.88f      // ceiling apex
 #define NBAY 6
 #define PITCH 2.4f
+#endif
+#define SPRING 2.30f    // wall top / ceiling springline
+#define APEX 2.88f      // ceiling apex
 #define WIN_HW 0.65f    // window half width
 #define WIN_Y0 0.90f
 #define WIN_Y1 1.92f
 #define WIN_X 0.075f    // glass depth behind wall plane
 
-static inline f32 bayZ(int i) { return ((f32)i - 2.5f) * PITCH; }
+#define BAYC (((f32)NBAY - 1.0f) * 0.5f)    // index of the middle bay
+static inline f32 bayZ(int i) { return ((f32)i - BAYC) * PITCH; }
+
+// floor-plan colliders for free walking (xz boxes): furniture builders register them
+struct Col { f32 x0, z0, x1, z1; };
+static Col g_cols[160]; static int g_ncols = 0;
+static void addCol(f32 x0, f32 z0, f32 x1, f32 z1) { if (g_ncols < 160) g_cols[g_ncols++] = {min_(x0, x1), min_(z0, z1), max_(x0, x1), max_(z0, z1)}; }
+static bool colBlocked(f32 x, f32 z, f32 r) { for (int i = 0; i < g_ncols; i++) if (x > g_cols[i].x0 - r && x < g_cols[i].x1 + r && z > g_cols[i].z0 - r && z < g_cols[i].z1 + r) return true; return false; }
 static inline f32 archR() { return (HW * HW + (APEX - SPRING) * (APEX - SPRING)) / (2 * (APEX - SPRING)); }
 static inline f32 archCY() { return APEX - archR(); }
 static inline f32 archTheta() { return fasin(HW / archR()); }
@@ -218,7 +231,11 @@ static void buildWalls(Bld& B) {
       f32 zr = (i == NBAY) ? ZEND : zb + (PITCH - 2 * WIN_HW) * 0.5f;
       if (i == 0) zr = bayZ(0) - WIN_HW - 0.07f; else if (i == NBAY) zl = bayZ(NBAY - 1) + WIN_HW + 0.07f;
       else { zl = bayZ(i - 1) + WIN_HW + 0.07f; zr = bayZ(i) - WIN_HW - 0.07f; }
-      bool mir = (i == 2 || i == 4) ;
+#ifdef SCENE_W24
+      bool mir = false;
+#else
+      bool mir = (i == 2 || i == 4);
+#endif
       buildPilaster(B, s, zl, zr, WIN_Y0, SPRING, mir && ((i + s) & 1));
     }
     // wall strip between window head and cornice that sits above the transom/at window bays is the transom itself

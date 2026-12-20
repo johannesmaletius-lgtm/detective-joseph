@@ -1,5 +1,5 @@
 import fs from 'fs';
-const wasm = fs.readFileSync('web/midnight.wasm');
+const wasm = fs.readFileSync(process.env.WASM || 'web/midnight.wasm');
 const bake = fs.readFileSync(process.argv[2] || 'out/bake_fast.bin');
 const W = +(process.argv[3] || 320), H = +(process.argv[4] || 180), frames = +(process.argv[5] || 3);
 const { instance } = await WebAssembly.instantiate(wasm, {});

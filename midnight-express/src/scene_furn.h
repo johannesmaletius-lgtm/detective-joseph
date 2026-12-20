@@ -363,8 +363,10 @@ static void buildPendant(Bld& B, f32 z, int id, Rng& r) {
 }
 
 // wall sconce at wall z, side s
-static void buildSconce(Bld& B, int s, f32 z, f32 y, int id) {
-  B.push(); B.xf = sideFrame(s, z);
+static void buildSconceF(Bld& B, const M4& frame, f32 y, int id, f32 I = 0.42f);
+static void buildSconce(Bld& B, int s, f32 z, f32 y, int id, f32 I = 0.42f) { buildSconceF(B, sideFrame(s, z), y, id, I); }
+static void buildSconceF(Bld& B, const M4& frame, f32 y, int id, f32 I) {
+  B.push(); B.xf = frame;
   B.mat = MAT_BRASS; B.begin(AN_NONE, 0);
   f32 rr[] = {0.06f, 0.06f, 0.04f, 0.02f}; f32 yy[] = {0.0f, 0.01f, 0.03f, 0.04f};
   // back plate facing aisle (disc rotated)
@@ -382,7 +384,7 @@ static void buildSconce(Bld& B, int s, f32 z, f32 y, int id) {
   B.push(); B.T(0.18f, y + 0.19f, 0); B.sphere(0.022f, 10, 6, 1.4f); B.pop();
   B.end();
   V3 wpos = B.P(v3(0.18f, y + 0.22f, 0)); B.pop();
-  addLight(LT_SCONCE, wpos, v3(0, -1, 0), v3(1.0f, 0.62f, 0.30f), 0.42f, 0.06f, 0, 200 + id);
+  addLight(LT_SCONCE, wpos, v3(0, -1, 0), v3(1.0f, 0.62f, 0.30f), I, 0.06f, 0, 200 + id);
 }
 
 static void buildDownlight(Bld& B, f32 z, int id) {

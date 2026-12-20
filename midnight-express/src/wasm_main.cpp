@@ -16,11 +16,23 @@ EXPORT(me_key) void me_key(int k, int down) { if (k >= 0 && k < 8) A.keys[k] = d
 EXPORT(me_look) void me_look(f32 dx, f32 dy) { A.yaw += dx; A.pitch = clamp_(A.pitch - dy, -1.2f, 1.2f); }
 EXPORT(me_mode) void me_mode(int m) {
   if (m == A.mode) return; A.mode = m;
-  if (m == 1) { A.yaw = fatan2(A.cam.fwd.x, A.cam.fwd.z); A.pitch = fasin(clamp_(A.cam.fwd.y, -1.f, 1.f)); A.fx = clamp_(A.cam.pos.x, -0.4f, 0.4f); A.fz = clamp_(A.cam.pos.z, -ZEND + 0.5f, ZEND - 0.5f); }
+  if (m == 1) { A.yaw = fatan2(A.cam.fwd.x, A.cam.fwd.z); A.pitch = fasin(clamp_(A.cam.fwd.y, -1.f, 1.f)); 
+#ifdef SCENE_W24
+    A.fx = clamp_(A.cam.pos.x, g_walkMin.x, g_walkMax.x); A.fz = clamp_(A.cam.pos.z, g_walkMin.z, g_walkMax.z);
+    for (int k = 0; k < 40 && colBlocked(A.fx, A.fz, 0.18f); k++) A.fx += (A.fx > 0 ? -0.06f : 0.06f);   // step out of furniture
+#else
+    A.fx = clamp_(A.cam.pos.x, -0.4f, 0.4f); A.fz = clamp_(A.cam.pos.z, -ZEND + 0.5f, ZEND - 0.5f);
+#endif
+  }
   A.P.haveHist = false;
 }
 EXPORT(me_pause) void me_pause(int p) { A.paused = p != 0; }
-EXPORT(me_get) int me_get(int what) { switch (what) { case 0: return A.W; case 1: return A.H; case 2: return A.ready; case 3: return A.mode; case 4: return A.step; case 5: return (int)(A.T.R.tris); case 6: return A.shot; } return 0; }
+EXPORT(me_get) int me_get(int what) { switch (what) { case 0: return A.W; case 1: return A.H; case 2: return A.ready; case 3: return A.mode; case 4: return A.step; case 5: return (int)(A.T.R.tris); case 6: return A.shot;
+#ifdef SCENE_W24
+    case 7: return (A.mode == 1 && (A.fx - g_leverPos.x) * (A.fx - g_leverPos.x) + (A.fz - g_leverPos.z) * (A.fz - g_leverPos.z) < 1.1f * 1.1f) ? 1 : 0;   // near the red lever
+#endif
+  } return 0; }
 EXPORT(me_dbg) u32 me_dbg(int w) { return w == 0 ? S.v.n : (w == 1 ? meshHashRT() : S.nTri()); }
 EXPORT(me_obj) u32 me_obj(int o, int w) { const Obj& ob = S.obj[o]; return w == 0 ? ob.t1 - ob.t0 : ob.v1 - ob.v0; }
 EXPORT(me_nobj) u32 me_nobj() { return S.obj.n; }
+EXPORT(me_pos) f32 me_pos(int w) { return w == 0 ? A.cam.pos.x : (w == 1 ? A.cam.pos.y : (w == 2 ? A.cam.pos.z : A.yaw)); }

@@ -219,7 +219,7 @@ static void bakeLighting(BakeCfg cfg) {
     moonV[i] = vis;
     f32 ndm = max_(0.f, dot(N, md));
     // through-window test (side wall in direction of the moon)
-    f32 win = 0; { f32 sx = md.x > 0 ? 1.f : -1.f; f32 t = (sx * HW - P.x) / md.x; if (t > 0) { f32 y = P.y + md.y * t, z = P.z + md.z * t; f32 bz = (z / PITCH) + 2.5f; int bi = (int)floor_(bz + 0.5f); if (bi >= 0 && bi < NBAY && fabs_(z - bayZ(bi)) < WIN_HW - 0.05f && y > WIN_Y0 && y < WIN_Y1) win = 1; } }
+    f32 win = 0; { f32 sx = md.x > 0 ? 1.f : -1.f; f32 t = (sx * HW - P.x) / md.x; if (t > 0) { f32 y = P.y + md.y * t, z = P.z + md.z * t; f32 bz = (z / PITCH) + BAYC; int bi = (int)floor_(bz + 0.5f); if (bi >= 0 && bi < NBAY && fabs_(z - bayZ(bi)) < WIN_HW - 0.05f && y > WIN_Y0 && y < WIN_Y1) win = 1; } }
     Cmoon[i] = g_moonCol * (g_moonIntensity * ndm * vis * win * 0.5f);
   });
   fprintf(stderr, "bake: direct done\n");

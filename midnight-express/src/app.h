@@ -6,6 +6,26 @@ struct Shot { f32 dur; V3 p0, t0, p1, t1; f32 fov0, fov1; f32 focus; f32 coc; f3
 
 static f32 BZ(int i) { return bayZ(i); }
 static Shot g_shots[16]; static int g_nshots = 0;
+#ifdef SCENE_W24
+static void shotsInit() {
+  g_nshots = 0;
+  auto add = [&](f32 dur, V3 p0, V3 t0, V3 p1, V3 t1, f32 f0, f32 f1, f32 focus, f32 coc) { Shot s; s.dur = dur; s.p0 = p0; s.t0 = t0; s.p1 = p1; s.t1 = t1; s.fov0 = f0; s.fov1 = f1; s.focus = focus; s.coc = coc; s.S0 = 0; s.roll = 0; g_shots[g_nshots++] = s; };
+  // 1. in through the door: slow dolly toward the console
+  add(20, v3(0.0f, 1.58f, -4.2f), v3(0.0f, 1.45f, 4.7f), v3(0.0f, 1.55f, -0.6f), v3(0.0f, 1.50f, 4.7f), 64, 56, 8.0f, 0.0f);
+  // 2. the announcement console: switches, red button, microphone
+  add(16, v3(0.35f, 1.56f, 2.55f), v3(-0.05f, 1.52f, 4.7f), v3(-0.05f, 1.54f, 3.25f), v3(0.0f, 1.50f, 4.7f), 48, 40, 1.7f, 1.6f);
+  // 3. the desk: green lamp, service book, punch, the plush rabbit
+  add(18, v3(0.05f, 1.36f, -0.55f), v3(-1.25f, 0.92f, -2.05f), v3(-0.18f, 1.28f, -1.15f), v3(-1.25f, 0.90f, -2.10f), 46, 40, 1.6f, 2.0f);
+  // 4. the uniform and the cap
+  add(16, v3(0.10f, 1.52f, -2.30f), v3(1.40f, 1.38f, -4.00f), v3(0.55f, 1.48f, -3.00f), v3(1.40f, 1.40f, -4.00f), 54, 46, 1.9f, 1.2f);
+  // 5. the red lever and its seal
+  add(18, v3(-0.15f, 1.30f, 2.05f), v3(1.0f, 0.85f, 3.95f), v3(0.35f, 1.20f, 3.00f), v3(1.0f, 0.95f, 3.95f), 56, 44, 1.2f, 1.6f);
+  // 6. the night through the glass
+  add(20, v3(-0.35f, 1.40f, 0.20f), v3(1.6f, 1.62f, 0.95f), v3(0.05f, 1.42f, -0.30f), v3(1.6f, 1.76f, 0.55f), 64, 52, 1.8f, 1.0f);
+  // 7. the length of the compartment, back toward the door
+  add(20, v3(0.0f, 1.62f, 4.0f), v3(0.0f, 1.40f, -4.7f), v3(0.0f, 1.50f, 2.2f), v3(0.0f, 1.40f, -4.7f), 66, 60, 8.0f, 0.0f);
+}
+#else
 static void shotsInit() {
   g_nshots = 0;
   auto add = [&](f32 dur, V3 p0, V3 t0, V3 p1, V3 t1, f32 f0, f32 f1, f32 focus, f32 coc) { Shot s; s.dur = dur; s.p0 = p0; s.t0 = t0; s.p1 = p1; s.t1 = t1; s.fov0 = f0; s.fov1 = f1; s.focus = focus; s.coc = coc; s.S0 = 0; s.roll = 0; g_shots[g_nshots++] = s; };
@@ -26,6 +46,7 @@ static void shotsInit() {
   // 8. the night, once more, through the glass
   add(20, v3(0.3f, 1.30f, BZ(5) + 0.2f), v3(1.6f, 1.62f, BZ(5) + 1.3f), v3(0.55f, 1.34f, BZ(5) + 0.0f), v3(1.6f, 1.72f, BZ(5) + 0.9f), 62, 50, 1.9f, 1.0f);
 }
+#endif
 
 struct AppState {
   int W, H, maxW, maxH; Targets T; Post P; u32* out; Camera cam;
@@ -52,7 +73,7 @@ static int appStep() {
   switch (A.step) {
     case 0: buildScene(); break;
     case 1: gfxInit(); matInit(); genWood(); genVelvet(); genCarpet(); genCloth(); break;
-    case 2: genParquet(); genBrass(); genWall(); genLeather(); genBook(); genLetter(); genStained(); genMirror(); genBoard(); genWatch(); genFrost(); break;
+    case 2: genParquet(); genBrass(); genWall(); genLeather(); genBook(); genLetter(); genStained(); genMirror(); genBoard(); genWatch(); genFrost(); genPlan(); break;
     case 3: genCeiling(); break;
     case 4: texFinish(); worldInit(); shotsInit(); break;
     case 5: animInit(); updateFlicker(0); animate(0); break;
@@ -73,7 +94,11 @@ static int appStep() {
 
 static void appInitState(int W, int H, int maxW, int maxH) {
   mzero(&A, sizeof A); A.W = W; A.H = H; A.maxW = maxW; A.maxH = maxH; A.mode = 0; A.time = 0; A.speedScale = 1.0f;
+#ifdef SCENE_W24
+  A.fx = 0.1f; A.fz = -3.9f; A.fy = 1.62f; A.yaw = 0; A.pitch = -0.02f; g_ws.S = 0; g_ws.time = 0;
+#else
   A.fx = 0; A.fz = -6.5f; A.fy = 1.58f; A.yaw = 0; A.pitch = 0.0f; g_ws.S = 0; g_ws.time = 0;
+#endif
 }
 
 static void cinematicCam(f32 tour, Camera& cam, f32& fovOut) {
@@ -107,11 +132,18 @@ static void freeCam(f32 dt, Camera& cam) {
   V3 mv = v3(0, 0, 0); if (A.keys[0]) mv += fw; if (A.keys[1]) mv -= fw; if (A.keys[2]) mv -= rt; if (A.keys[3]) mv += rt;
   if (len2(mv) > 0) mv = norm(mv) * sp; if (A.keys[4]) mv = mv * 0.4f;     // shift = slower
   f32 nx = A.fx + mv.x, nz = A.fz + mv.z;
+#ifdef SCENE_W24
+  { const f32 rad = 0.18f;                      // slide along furniture: axis by axis
+    f32 tx = clamp_(nx, g_walkMin.x, g_walkMax.x), tz = clamp_(nz, g_walkMin.z, g_walkMax.z);
+    if (!colBlocked(tx, A.fz, rad)) A.fx = tx;
+    if (!colBlocked(A.fx, tz, rad)) A.fz = tz; }
+#else
   f32 lim = (fabs_(nz) < 6.9f) ? 0.46f : HW - 0.3f;
   // aisle only (tables and seats on both sides); the vestibules at the ends are wide
   if (fabs_(A.fz) >= 6.9f && fabs_(nz) < 6.9f) lim = 0.46f;
   nx = clamp_(nx, -lim, lim); nz = clamp_(nz, -ZEND + 0.45f, ZEND - 0.45f);
   A.fx = nx; A.fz = nz;
+#endif
   f32 bob = 0.004f * fsin(A.time * 6.0f) * (len2(mv) > 0 ? 1.f : 0.f);
   V3 pos = v3(A.fx, A.fy + bob, A.fz); f32 cp = fcos(A.pitch), sp2 = fsin(A.pitch);
   V3 tg = pos + v3(fsin(A.yaw) * cp, sp2, fcos(A.yaw) * cp);
