@@ -14,6 +14,7 @@ import * as collectBurst from '../effects/pixelfx/fx/pickups/collect-burst.js';
 import * as dustPuff from '../effects/pixelfx/fx/detective/dust-puff.js';
 import * as fallingDust from '../effects/pixelfx/fx/detective/falling-dust.js';
 import { preloadConductorCap } from '../player/conductorCap.js';
+import { playAusgang, preloadAusgang } from './ausgang3d.js';
 import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCommon.js';
 
 // ============================================================================================
@@ -112,6 +113,7 @@ function passBy(story, kind, delay = 0) {
 
 // Takt der Schlussmusik (librosa, tools/music-beats.py ende) – wird einmal geladen
 let beats = null;
+let ausgang = null; // der 3D-Ausgang nach dem Entgleisen (src/story/ausgang3d.js), lädt unsichtbar im Hintergrund
 function loadBeats() {
   beats ??= fetch('assets/music/ende.beats.json').then((res) => (res.ok ? res.json() : null)).then((data) => { beats = data; }).catch(() => null);
 }
@@ -139,6 +141,8 @@ export const wagon24 = {
     passes = [];
     story.scene.paintSpot('redLever', paintLever(story));
     story.scene.paintSpot('doorPasses', (ctx) => drawDoorPasses(ctx, passes, story.motion.time));
+    ausgang?.dispose();
+    ausgang = preloadAusgang(); // lädt und backt schon jetzt, während der Spieler die Rätsel löst
     prepareCab();
     prepareProcessionFilm();
     prepareCreditsFilm();
@@ -535,6 +539,8 @@ async function finale(story) {
   story.game.speech.finish();
   story.game.music.stop(1.5);
   story.sceneVolume = 0;
+  // Erst der Gang durch den zerstörten Wagen bis zur Tür (3D). Klappt etwas nicht, geht es wie bisher mit der Stille weiter.
+  const walked = await playAusgang(ausgang);
   const snow = { time: 0 };
   const falling = story.view('picture', {
     state: snow,
@@ -548,6 +554,8 @@ async function finale(story) {
     onMiss: () => story.game.speech.skip(),
   });
   story.game.views.picture.age = 1; // sofort ganz zeigen – sonst blitzt kurz das Abteil zwischen Weiß und Schnee auf
+  ausgang?.dispose(walked === 'fertig' ? 2.2 : 0); // das Weiß der Tür löst sich langsam in die dunkle Stille auf
+  ausgang = null;
   story.scenes += 1; // wie eine Zwischensequenz: Joseph läuft nicht los
   try {
     await story.wait(1.8);

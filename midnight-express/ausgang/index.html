@@ -189,6 +189,7 @@
   let pid = null, sx = 0, sy = 0, lx = 0, ly = 0, dragged = false, holdT = 0;
   canvas.addEventListener('pointerdown', (e) => {
     if (!started || finished) return;
+    if (e.pointerType === 'mouse' && e.button === 2) { skip(); return; }          // Rechtsklick (nur Maus) überspringt – wie sonst im Spiel
     pid = e.pointerId; sx = lx = e.clientX; sy = ly = e.clientY; dragged = false;
     try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
     if (e.pointerType === 'mouse') { walk(true); try { if (!locked() && canvas.requestPointerLock) { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } } catch (_) {} }
@@ -202,6 +203,7 @@
   });
   document.addEventListener('mousemove', (e) => { if (started && !finished && locked()) { lastInput = performance.now(); activeUntil = lastInput + 450; ex.me_look(e.movementX * 0.0024, e.movementY * 0.0024); } });
   function release(e) { if (e.pointerId !== pid) return; pid = null; clearTimeout(holdT); walk(false); }
+  addEventListener('contextmenu', (e) => e.preventDefault());                       // auch langes Drücken mit dem Finger darf kein Menü öffnen
   canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
   skipEl.addEventListener('click', () => skip());

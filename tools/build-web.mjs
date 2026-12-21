@@ -25,6 +25,9 @@ cpSync(join(root, 'assets'), join(out, 'assets'), {
   filter: (src) => !src.includes(`${join('assets', 'reference')}`) && !src.includes(join('assets', 'voices')),
 });
 
+// Der 3D-Ausgang nach dem Entgleisen (Wagen 24): Seite, Worker, Programm und Beleuchtung aus midnight-express/ausgang/
+cpSync(join(root, 'midnight-express', 'ausgang'), join(out, 'ausgang'), { recursive: true });
+
 // Seite: index.html wie im Projekt, nur ohne den Hinweis für lokal geöffnete Dateien
 const html = readFileSync(join(root, 'index.html'), 'utf8').replace(/\s*<script>[\s\S]*?<\/script>/, '');
 writeFileSync(join(out, 'index.html'), html);
