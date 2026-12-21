@@ -40,21 +40,6 @@
   "kind": "intro"
  },
  {
-  "text": "Rückwärts – und viel zu langsam.",
-  "file": "wagon10.js",
-  "kind": "say"
- },
- {
-  "text": "Der Ruf läuft verdreht – und das Ende rauscht nur so vorbei.",
-  "file": "wagon10.js",
-  "kind": "say"
- },
- {
-  "text": "Wie die anderen? Ich sollte mir das Band erst einmal richtig herum anhören.",
-  "file": "wagon10.js",
-  "kind": "say"
- },
- {
   "text": "„Wie die anderen.“ Herr K. war nicht der Erste. Und er ist nicht der Letzte.",
   "file": "wagon10.js",
   "kind": "say"
@@ -66,26 +51,6 @@
  },
  {
   "text": "Das war kein Band. Das war jetzt. Er sieht mich.",
-  "file": "wagon10.js",
-  "kind": "say"
- },
- {
-  "text": "Viel zu langsam. Wie ein Brummbär.",
-  "file": "wagon10.js",
-  "kind": "say"
- },
- {
-  "text": "Immer noch zu langsam.",
-  "file": "wagon10.js",
-  "kind": "say"
- },
- {
-  "text": "„Fahrgast K., bitte zum Tunnel.“ Das ist der Ruf, dem Herr K. gefolgt ist.",
-  "file": "wagon10.js",
-  "kind": "say"
- },
- {
-  "text": "Und dieses Gebrabbel am Ende … was soll das sein?",
   "file": "wagon10.js",
   "kind": "say"
  },
@@ -395,31 +360,6 @@
   "kind": "intro"
  },
  {
-  "text": "Ich setze die Kopfhörer auf …",
-  "file": "wagon16.js",
-  "kind": "say"
- },
- {
-  "text": "Und dann noch etwas. Vier Zeichen. Die kann ich nicht lesen.",
-  "file": "wagon16.js",
-  "kind": "say"
- },
- {
-  "text": "Diese Stimme … das ist der Schaffner. Die Stimme aus den Lautsprechern.",
-  "file": "wagon16.js",
-  "kind": "say"
- },
- {
-  "text": "Er hat gewarnt. Vom Bahnsteig aus. Aber hier saß niemand am Funk – alle waren bei der Weihnachtsfeier.",
-  "file": "wagon16.js",
-  "kind": "say"
- },
- {
-  "text": "Auch der Schaffner, der in dieser Nacht Dienst hatte. Er hätte es hören müssen. Wer war das?",
-  "file": "wagon16.js",
-  "kind": "say"
- },
- {
   "text": "Ein Funkraum. Ein Funkgerät mit Röhren, eine Morsetaste, ein Logbuch.",
   "file": "wagon16.js",
   "kind": "intro"
@@ -440,22 +380,12 @@
   "kind": "intro"
  },
  {
-  "text": "Er weiß, wer ich bin. Woher?",
-  "file": "wagon18.js",
-  "kind": "say"
- },
- {
-  "text": "Hallo? Wer sind Sie? Wo sind Sie?",
-  "file": "wagon18.js",
-  "kind": "say"
- },
- {
-  "text": "Wo ist der Lok-Schlüssel?",
-  "file": "wagon18.js",
-  "kind": "say"
- },
- {
   "text": "Das Abteil des Schaffners. Sein Mantel hängt hier. Seine Mütze.",
+  "file": "wagon18.js",
+  "kind": "intro"
+ },
+ {
+  "text": "Er weiß, wer ich bin. Woher?",
   "file": "wagon18.js",
   "kind": "intro"
  },
@@ -615,12 +545,17 @@
   "kind": "say"
  },
  {
-  "text": "Ich pumpe … die Pumpe zieht nur Luft.",
+  "text": "Der Hebel klemmt. Erst den Heizer fragen.",
   "file": "wagon21.js",
   "kind": "say"
  },
  {
-  "text": "Vielleicht weiß der Heizer, wie das geht.",
+  "text": "Wo war der Rohrplan? Hinter dem Wasserstandsglas.",
+  "file": "wagon21.js",
+  "kind": "say"
+ },
+ {
+  "text": "Ich pumpe … die Pumpe zieht nur Luft.",
   "file": "wagon21.js",
   "kind": "say"
  },
@@ -660,12 +595,12 @@
   "kind": "say"
  },
  {
-  "text": "Er schüttelt nur den Kopf. Und geht wortlos an mir vorbei.",
+  "text": "Welche Aussage kann ich widerlegen?",
   "file": "wagon22.js",
   "kind": "say"
  },
  {
-  "text": "Nächste Runde. Die Reihenfolge muss stimmen: Wie war es vorher, was geschah in jener Nacht – und was wünscht sich Mira?",
+  "text": "Das beweist es nicht. ",
   "file": "wagon22.js",
   "kind": "say"
  },
@@ -676,6 +611,16 @@
  },
  {
   "text": "Graue Schläfen. Ein Schnurrbart. Ein älteres Gesicht. Das Gesicht vom Familienfoto.",
+  "file": "wagon22.js",
+  "kind": "say"
+ },
+ {
+  "text": "Als er die Mütze sinken lässt, rutscht sein Ärmel hoch.",
+  "file": "wagon22.js",
+  "kind": "say"
+ },
+ {
+  "text": "„Nicht einschlafen.“ Selbst der Strich darunter … Das ist meine Schrift.",
   "file": "wagon22.js",
   "kind": "say"
  },
@@ -735,54 +680,9 @@
   "kind": "say"
  },
  {
-  "text": "„Das wirst du vorne brauchen.“ Herrn Ticks Zahnrad. Es passt genau.",
-  "file": "wagon23.js",
-  "kind": "say"
- },
- {
-  "text": "Die Zahnräder greifen ineinander – das Gitter hebt sich!",
-  "file": "wagon23.js",
-  "kind": "say"
- },
- {
-  "text": "Schnee. Ein Feld. Und weit hinten die Lichter eines Bahnhofs.",
-  "file": "wagon23.js",
-  "kind": "say"
- },
- {
-  "text": "Herr Tick geht hinaus. Mit jedem Schritt wird er ein bisschen älter. Sein Rücken krümmt sich, seine Haare werden weiß. Er bekommt seine Jahre zurück.",
-  "file": "wagon23.js",
-  "kind": "say"
- },
- {
-  "text": "Weit hinten, über dem Bahnhof, leuchtet eine Uhr. Dreiundzwanzig Uhr siebenundvierzig.",
-  "file": "wagon23.js",
-  "kind": "say"
- },
- {
-  "text": "Er lächelt. Und dann ist er zwischen den Schneeflocken verschwunden.",
-  "file": "wagon23.js",
-  "kind": "say"
- },
- {
-  "text": "Der Tunnel ist wirklich der Ausgang. Ich habe niemanden gerettet. Ich habe sie festgehalten.",
-  "file": "wagon23.js",
-  "kind": "say"
- },
- {
-  "text": "Und die anderen sitzen noch im Zug.",
-  "file": "wagon23.js",
-  "kind": "say"
- },
- {
   "text": "Dreiundzwanzig Ticks Dunkelheit. Noch zwei.",
   "file": "wagon23.js",
   "kind": "intro"
- },
- {
-  "text": "Ja. Ich bin so weit.",
-  "file": "wagon24.js",
-  "kind": "say"
  },
  {
   "text": "Ich drücke den Knopf und spreche:",
@@ -791,11 +691,6 @@
  },
  {
   "text": "Schritte im ganzen Zug. Ruhige Schritte. Einer nach dem anderen gehen sie nach hinten, zum Tunnel.",
-  "file": "wagon24.js",
-  "kind": "say"
- },
- {
-  "text": "Bruno mit seiner Schürze. Der Barkeeper. Herr Moll. Der Heizer, der mir zuzwinkert.",
   "file": "wagon24.js",
   "kind": "say"
  },
@@ -815,37 +710,7 @@
   "kind": "say"
  },
  {
-  "text": "Erst müssen alle aus dem Zug. Vorher stelle ich keine Weiche.",
-  "file": "wagon24.js",
-  "kind": "say"
- },
- {
-  "text": "Knips. Der Draht ist durch, das Bleisiegel fällt zu Boden.",
-  "file": "wagon24.js",
-  "kind": "say"
- },
- {
-  "text": "Erst müssen alle Fahrgäste aus dem Zug.",
-  "file": "wagon24.js",
-  "kind": "say"
- },
- {
-  "text": "Der rote Hebel ist noch verplombt. Erst die Plombe ab.",
-  "file": "wagon24.js",
-  "kind": "say"
- },
- {
-  "text": "Zu spät! Der Stein ist vorbei.",
-  "file": "wagon24.js",
-  "kind": "say"
- },
- {
-  "text": "Falsch! Ich habe zu früh „Jetzt!“ gerufen.",
-  "file": "wagon24.js",
-  "kind": "say"
- },
- {
-  "text": "Falsch! Ich habe zu spät „Jetzt!“ gerufen.",
+  "text": "Weiche 7 springt nur halb um!",
   "file": "wagon24.js",
   "kind": "say"
  },
@@ -861,6 +726,11 @@
  },
  {
   "text": "Diesmal weiß ich, was zu tun ist.",
+  "file": "wagon24.js",
+  "kind": "intro"
+ },
+ {
+  "text": "Ja. Ich bin so weit.",
   "file": "wagon24.js",
   "kind": "intro"
  },
@@ -1620,6 +1490,41 @@
   "kind": "moment"
  },
  {
+  "text": "Rückwärts – und viel zu langsam.",
+  "file": "wagon10.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Der Ruf läuft verdreht – und das Ende rauscht nur so vorbei.",
+  "file": "wagon10.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Wie die anderen? Ich sollte mir das Band erst einmal richtig herum anhören.",
+  "file": "wagon10.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Viel zu langsam. Wie ein Brummbär.",
+  "file": "wagon10.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Immer noch zu langsam.",
+  "file": "wagon10.js",
+  "kind": "moment"
+ },
+ {
+  "text": "„Fahrgast K., bitte zum Tunnel.“ Das ist der Ruf, dem Herr K. gefolgt ist.",
+  "file": "wagon10.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Und dieses Gebrabbel am Ende … was soll das sein?",
+  "file": "wagon10.js",
+  "kind": "moment"
+ },
+ {
   "text": "Der Schalter steht auf „offen“.",
   "file": "wagon10.js",
   "kind": "moment"
@@ -1875,6 +1780,31 @@
   "kind": "moment"
  },
  {
+  "text": "Ich setze die Kopfhörer auf …",
+  "file": "wagon16.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Und dann noch etwas. Vier Zeichen. Die kann ich nicht lesen.",
+  "file": "wagon16.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Diese Stimme … das ist der Schaffner. Die Stimme aus den Lautsprechern.",
+  "file": "wagon16.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Er hat gewarnt. Vom Bahnsteig aus. Aber hier saß niemand am Funk – alle waren bei der Weihnachtsfeier.",
+  "file": "wagon16.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Auch der Schaffner, der in dieser Nacht Dienst hatte. Er hätte es hören müssen. Wer war das?",
+  "file": "wagon16.js",
+  "kind": "moment"
+ },
+ {
   "text": "23:41. Sechs Minuten, bevor der Zug ankommen sollte, hat er gewarnt.",
   "file": "wagon16.js",
   "kind": "moment"
@@ -1967,6 +1897,11 @@
  {
   "text": "Ein Notizbuch. Und darin eine Liste – Fahrgäste, mit Haken dahinter.",
   "file": "wagon17.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Wo ist der Lok-Schlüssel?",
+  "file": "wagon18.js",
   "kind": "moment"
  },
  {
@@ -2200,6 +2135,11 @@
   "kind": "moment"
  },
  {
+  "text": "Der richtige Moment, aber hier knarrt das Brett. Direkt unter dem Fahrpult wäre ich nah genug.",
+  "file": "wagon22.js",
+  "kind": "moment"
+ },
+ {
   "text": "Ich klettere hinaus – zu früh! Die Tür geht auf, er sieht mich …",
   "file": "wagon22.js",
   "kind": "moment"
@@ -2215,7 +2155,7 @@
   "kind": "moment"
  },
  {
-  "text": "Neue Runde. Gleiche Zeit. Noch einmal – genau um halb zwölf, wenn er am Pult steht.",
+  "text": "Neue Runde. Gleiche Zeit. Noch einmal – erst wenn rechts am Pult der Schlüssel klickt.",
   "file": "wagon22.js",
   "kind": "moment"
  },
@@ -2235,7 +2175,7 @@
   "kind": "moment"
  },
  {
-  "text": "Sackgasse. Und die Lampen hingen ganz unregelmäßig. Ich habe Herrn Tick verloren – zurück zum Anfang.",
+  "text": "Sackgasse. Und die Lampen hingen ganz unregelmäßig. Zurück zur letzten Abzweigung.",
   "file": "wagon23.js",
   "kind": "moment"
  },
@@ -2251,6 +2191,46 @@
  },
  {
   "text": "Herr Tick ist noch vor mir. Die nächste Abzweigung. Wieder ein Zeichen an der Wand.",
+  "file": "wagon23.js",
+  "kind": "moment"
+ },
+ {
+  "text": "„Das wirst du vorne brauchen.“ Herrn Ticks Zahnrad. Es passt genau.",
+  "file": "wagon23.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Die Zahnräder greifen ineinander – das Gitter hebt sich!",
+  "file": "wagon23.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Schnee. Ein Feld. Und weit hinten die Lichter eines Bahnhofs.",
+  "file": "wagon23.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Herr Tick geht hinaus. Mit jedem Schritt wird er ein bisschen älter. Sein Rücken krümmt sich, seine Haare werden weiß. Er bekommt seine Jahre zurück.",
+  "file": "wagon23.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Weit hinten, über dem Bahnhof, leuchtet eine Uhr. Dreiundzwanzig Uhr siebenundvierzig.",
+  "file": "wagon23.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Er lächelt. Und dann ist er zwischen den Schneeflocken verschwunden.",
+  "file": "wagon23.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Der Tunnel ist wirklich der Ausgang. Ich habe niemanden gerettet. Ich habe sie festgehalten.",
+  "file": "wagon23.js",
+  "kind": "moment"
+ },
+ {
+  "text": "Und die anderen sitzen noch im Zug.",
   "file": "wagon23.js",
   "kind": "moment"
  },
@@ -2866,6 +2846,11 @@
  },
  {
   "text": "Die Tür nach vorne – zur Lok. Ein Zahlenschloss mit drei Rädchen.",
+  "file": "wagon21.js",
+  "kind": "door"
+ },
+ {
+  "text": "Falsch. Die Nummer am Ärmel …",
   "file": "wagon21.js",
   "kind": "door"
  },
@@ -5055,6 +5040,16 @@
   "kind": "rest"
  },
  {
+  "text": "Ein Regal voller Tonbänder. Auf jeder Hülle steht eine Runde – in römischen Zahlen.",
+  "file": "wagon10.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Ein Regal voller Tonbänder. Davor eine Kette mit einem Schloss – fünf Buchstabenrädchen.",
+  "file": "wagon10.js",
+  "kind": "rest"
+ },
+ {
   "text": "Ein großes Tonbandgerät. Die Lämpchen leuchten.",
   "file": "wagon10.js",
   "kind": "rest"
@@ -5120,6 +5115,36 @@
   "kind": "rest"
  },
  {
+  "text": "Pfff … wieder Rauch. So nicht.",
+  "file": "wagon10.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Pfff! Es knallt und raucht. Irgendeine sitzt an der falschen Stelle.",
+  "file": "wagon10.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Im Dunkeln kann ich nichts lesen.",
+  "file": "wagon10.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Alles voll … aber irgendwo passt etwas noch nicht zusammen.",
+  "file": "wagon10.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Spule. Wie bei einem Tonband. Das Kennwort fürs Archiv.",
+  "file": "wagon10.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Klick. Die Kette rasselt herunter.",
+  "file": "wagon10.js",
+  "kind": "rest"
+ },
+ {
   "text": "Eingelegt. Auf die Hülle hat jemand etwas geschrieben.",
   "file": "wagon10.js",
   "kind": "rest"
@@ -5160,7 +5185,7 @@
   "kind": "rest"
  },
  {
-  "text": "Ein Regal voller Tonbänder. Auf jeder Hülle steht eine Runde – in römischen Zahlen.",
+  "text": "Ein Kreuzworträtsel aus einer Zeitungsbeilage. Daneben ein Bleistift.",
   "file": "wagon10.js",
   "kind": "rest"
  },
@@ -5191,6 +5216,16 @@
  },
  {
   "text": "Schalter: „Durchsage“, „Alle Wagen“, „Ruf“. Der Ruf-Schalter ist verplombt.",
+  "file": "wagon10.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Falsch. Das Kennwort fürs Bandarchiv …",
+  "file": "wagon10.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Falsch. Fünf Buchstaben – irgendein Kennwort.",
   "file": "wagon10.js",
   "kind": "rest"
  },
@@ -5241,11 +5276,6 @@
  },
  {
   "text": "Oben ein Tunnel. Und bei der 50 ein roter Strich.",
-  "file": "wagon11.js",
-  "kind": "rest"
- },
- {
-  "text": "Im Dunkeln kann ich nichts lesen.",
   "file": "wagon11.js",
   "kind": "rest"
  },
@@ -5521,6 +5551,36 @@
  },
  {
   "text": "Falsch. Vier Buchstaben …",
+  "file": "wagon12.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Jetzt weiß ich es wieder. Ich habe es an einem Weihnachtsabend gespielt. Hier im Zug. Auf einer Feier.",
+  "file": "wagon12.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Für eine junge Frau und ihre kleine Tochter. Die Familie des Schaffners.",
+  "file": "wagon12.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Er selbst hatte frei. Er wollte sie am Bahnhof erwarten … mit dem Weihnachtsbaum.",
+  "file": "wagon12.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Die Kleine hat mitgesungen. Mit ihrem Stoffhasen im Arm.",
+  "file": "wagon12.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Und dann kam der Tunnel. Und der Bahnhof kam nie.",
+  "file": "wagon12.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Seitdem fährt der Zug im Kreis.",
   "file": "wagon12.js",
   "kind": "rest"
  },
@@ -6320,6 +6380,11 @@
   "kind": "rest"
  },
  {
+  "text": "Hallo? Wer sind Sie? Wo sind Sie?",
+  "file": "wagon18.js",
+  "kind": "rest"
+ },
+ {
   "text": "Verriegelt. Das Stellwerk gibt sie nicht frei.",
   "file": "wagon18.js",
   "kind": "rest"
@@ -6430,7 +6495,22 @@
   "kind": "rest"
  },
  {
+  "text": "Näher, als du denkst, Junge.",
+  "file": "wagon18.js",
+  "kind": "rest"
+ },
+ {
   "text": "Ein Papierkorb. Leer bis auf eine zerknüllte Fahrkarte nach „Ringstadt“.",
+  "file": "wagon18.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Wer ist da in meinem Abteil? …",
+  "file": "wagon18.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Ach. Du bist es. Du bist früh dran, Junge. Sieh dich ruhig um.",
   "file": "wagon18.js",
   "kind": "rest"
  },
@@ -6441,6 +6521,16 @@
  },
  {
   "text": "Falsch. Vier Buchstaben – ein Name?",
+  "file": "wagon18.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Weiche sieben stellt man nicht allein, Junge. Und nicht ohne Schlüssel.",
+  "file": "wagon18.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Da, wo er immer ist.",
   "file": "wagon18.js",
   "kind": "rest"
  },
@@ -6745,12 +6835,42 @@
   "kind": "rest"
  },
  {
+  "text": "Hinter dem Glas klemmt ein Blatt. Ich frage erst den Heizer.",
+  "file": "wagon21.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Hier endet der Dampf. Die Anschlüsse müssen sich berühren.",
+  "file": "wagon21.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Dampf am Leck! Ich muss oben herum.",
+  "file": "wagon21.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Die Warnpfeife! Vor ihr muss der Dampf nach unten.",
+  "file": "wagon21.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Jetzt kommt der Dampf an. Ich warte, bis die Kohlen rutschen.",
+  "file": "wagon21.js",
+  "kind": "rest"
+ },
+ {
   "text": "Der Heizer – und ein junger Schaffner. Er sieht aus … wie ich.",
   "file": "wagon21.js",
   "kind": "rest"
  },
  {
   "text": "Auf seinem Ärmel ein Abzeichen mit einer Nummer.",
+  "file": "wagon21.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Drei Ziffern. Vielleicht hat der Heizer einen Hinweis im Spind.",
   "file": "wagon21.js",
   "kind": "rest"
  },
@@ -6800,11 +6920,6 @@
   "kind": "rest"
  },
  {
-  "text": "Falsch. Die Nummer am Ärmel …",
-  "file": "wagon21.js",
-  "kind": "rest"
- },
- {
   "text": "Die Luke zum Kohlentender ist offen.",
   "file": "wagon22.js",
   "kind": "rest"
@@ -6830,7 +6945,17 @@
   "kind": "rest"
  },
  {
+  "text": "Weiterrollen. Ich muss die Marken für Kilometer 24 und 25 zusammen sehen.",
+  "file": "wagon22.js",
+  "kind": "rest"
+ },
+ {
   "text": "Der Streifen aus der Weihnachtsnacht. Die Geschwindigkeit bleibt die ganze Zeit oben – niemand hat gebremst.",
+  "file": "wagon22.js",
+  "kind": "rest"
+ },
+ {
+  "text": "„Zeit an Weiche 7“. Ich brauche den Streifen vom Fahrtenschreiber. Weiche 7 liegt bei Kilometer 24,7.",
   "file": "wagon22.js",
   "kind": "rest"
  },
@@ -6850,12 +6975,12 @@
   "kind": "rest"
  },
  {
-  "text": "Ich klettere wieder hinaus. Noch ist es nicht so weit.",
+  "text": "An der Tür sieht er mich. Ich muss dort hoch, wo er den Schlüssel dreht. Erst wenn das Schloss klickt.",
   "file": "wagon22.js",
   "kind": "rest"
  },
  {
-  "text": "Ich muss ihm etwas zeigen. Sonst geht er.",
+  "text": "Ich klettere wieder hinaus. Noch ist es nicht so weit.",
   "file": "wagon22.js",
   "kind": "rest"
  },
@@ -6905,17 +7030,12 @@
   "kind": "rest"
  },
  {
-  "text": "Falsch. Wann genau war der Zug an Weiche 7?",
+  "text": "„In jener Nacht war ich nie am Bahnsteig.“",
   "file": "wagon22.js",
   "kind": "rest"
  },
  {
-  "text": "Falsch. Vier Ziffern – eine Uhrzeit?",
-  "file": "wagon22.js",
-  "kind": "rest"
- },
- {
-  "text": "Das bist du. Mit deiner Frau und deiner Tochter. Vor dem Weihnachtsbaum.",
+  "text": "Ich brauche eine Aufnahme aus genau dieser Nacht.",
   "file": "wagon22.js",
   "kind": "rest"
  },
@@ -6925,7 +7045,42 @@
   "kind": "rest"
  },
  {
+  "text": "„Mira wollte, dass wir für immer im Zug bleiben.“",
+  "file": "wagon22.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Was hat Mira selbst geschrieben?",
+  "file": "wagon22.js",
+  "kind": "rest"
+ },
+ {
   "text": "„Für Papa. Damit du uns nach Hause bringst.“ Von Mira.",
+  "file": "wagon22.js",
+  "kind": "rest"
+ },
+ {
+  "text": "„Mit Martha und Mira habe ich nie Weihnachten gefeiert.“",
+  "file": "wagon22.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Wer steht mit ihm unter dem Baum?",
+  "file": "wagon22.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Das bist du. Mit deiner Frau und deiner Tochter. Vor dem Weihnachtsbaum.",
+  "file": "wagon22.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Falsch. Wann genau war der Zug an Weiche 7?",
+  "file": "wagon22.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Falsch. Vier Ziffern – eine Uhrzeit?",
   "file": "wagon22.js",
   "kind": "rest"
  },
@@ -6965,6 +7120,21 @@
   "kind": "rest"
  },
  {
+  "text": "Papierfetzen unter der Kreide! Ein Wartungsplan. Ich sollte mir die Zeichen an der Wand ansehen.",
+  "file": "wagon23.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Der Anfang muss zum letzten Ziel passen. Und jedes Loch steht für einen Schritt.",
+  "file": "wagon23.js",
+  "kind": "rest"
+ },
+ {
+  "text": ". Zwei Abzweigungen, dann brauche ich das nächste Stück.",
+  "file": "wagon23.js",
+  "kind": "rest"
+ },
+ {
   "text": "Taschenlampe an … da ist es!",
   "file": "wagon23.js",
   "kind": "rest"
@@ -6976,6 +7146,16 @@
  },
  {
   "text": "Nein. Das Turmzeichen – hier ist das Ziel. Das Tor.",
+  "file": "wagon23.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Mir fehlt das nächste Kartenstück. Ich sehe unter dem Kreidezeichen links nach.",
+  "file": "wagon23.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Ich muss die Wand mit der Taschenlampe beleuchten.",
   "file": "wagon23.js",
   "kind": "rest"
  },
@@ -7105,52 +7285,47 @@
   "kind": "rest"
  },
  {
-  "text": "Vierundzwanzig Komma sieben. Jetzt!",
+  "text": "Erst müssen alle aus dem Zug. Vorher stelle ich keine Weiche.",
   "file": "wagon24.js",
   "kind": "rest"
  },
  {
-  "text": "Vorne in der Lok hört er mich. Wir ziehen beide – Weiche 7 springt halb um. Der Zug bäumt sich auf, kreischt – und kippt.",
+  "text": "Knips. Der Draht ist durch, das Bleisiegel fällt zu Boden.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Das war die Probe. Beim nächsten Blick aus dem Fenster gilt es. Sieben Tafeln nach der 24.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Erst müssen alle Fahrgäste aus dem Zug.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Der rote Hebel ist noch verplombt. Erst die Plombe ab.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Zu spät! Der Stein ist vorbei.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Falsch! Ich habe zu früh „Jetzt!“ gerufen.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Falsch! Ich habe zu spät „Jetzt!“ gerufen.",
   "file": "wagon24.js",
   "kind": "rest"
  },
  {
   "text": "Irgendwo in der Stille greift eine Hand nach meiner. Eine ältere Hand. Sie fühlt sich an wie meine eigene.",
-  "file": "wagon24.js",
-  "kind": "rest"
- },
- {
-  "text": "Frohe Weihnachten.",
-  "file": "wagon24.js",
-  "kind": "rest"
- },
- {
-  "text": "Eine warme Stube. Ein Weihnachtsbaum. Und ich – in meinem Sessel, mit Schnurrbart.",
-  "file": "wagon24.js",
-  "kind": "rest"
- },
- {
-  "text": "Ich erinnere mich. An alles. An Martha, an Mira, an die Nacht am Bahnsteig. Ich bin nicht mehr zwei.",
-  "file": "wagon24.js",
-  "kind": "rest"
- },
- {
-  "text": "Mira: „Papa, du bist ja wach! Frohe Weihnachten!“ Und in der Tür steht Martha und lacht.",
-  "file": "wagon24.js",
-  "kind": "rest"
- },
- {
-  "text": "Aus der Küche ruft Oma Ilse, die Plätzchen sind fertig. Am Haken hängt meine Uniform – und darüber ein weißer Schal.",
-  "file": "wagon24.js",
-  "kind": "rest"
- },
- {
-  "text": "Die Wanduhr zeigt 23:47. Die Zeit, zu der der Zug ankommen sollte. Jetzt ist er angekommen.",
-  "file": "wagon24.js",
-  "kind": "rest"
- },
- {
-  "text": "Oben auf dem Baum brennt eine Kerze noch nicht.",
   "file": "wagon24.js",
   "kind": "rest"
  },
@@ -7186,6 +7361,76 @@
  },
  {
   "text": "Ich bleibe hier. Hier werde ich gebraucht.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Bist du so weit, Junge? Ich stehe in der Lok. Der Schlüssel steckt.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "„Liebe Fahrgäste. Hier spricht der Schaffner.“",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "„Bruno. Ilse. Herr Moll. Mira. Und alle anderen. Bitte zum Tunnel.“",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "„Es ist Zeit, nach Hause zu gehen.“",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Oma Ilse: „Ich nehme mein Strickzeug mit.“",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Herr Moll: „Wir hören Sie, Herr Schaffner.“",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Heizer: „Hinten ist alles frei.“",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Bruno mit seiner Schürze. Der Barkeeper. Herr Moll. Der Heizer, der mir zuzwinkert.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Ich bin bereit. Von hier vorne sehe ich keinen Stein – die Stirnlampe der Lok ist aus. Heb die Kelle und ruf „Jetzt!“ ins Mikrofon, dann ziehe ich. Bei 24,7 – nicht früher, nicht später.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Nach dem Stein 23 die dritte kleine Tafel treffen.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Die dritte Tafel ist vorbei. Noch einmal.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Zu früh. Erst beim dritten Klick nach Stein 23.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Richtige Tafel, aber zu nah am Rand. Die Mitte abwarten.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Ruhig, Junge. Noch wird es hell. Noch eine Runde. Bei 24,7.",
   "file": "wagon24.js",
   "kind": "rest"
  },

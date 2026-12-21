@@ -172,4 +172,18 @@ export const AUSSPRACHE = {
     "Alles einsortiert. Leer bleiben die Fächer eins, vier, sechs und neun.",
   "Fertig sortiert. Leer bleiben I, IV, VI und IX.":
     "Fertig sortiert. Leer bleiben eins, vier, sechs und neun.",
+  "Weiche 7 springt nur halb um!":
+    "Weiche sieben springt nur halb um!",
+  "Weiterrollen. Ich muss die Marken für Kilometer 24 und 25 zusammen sehen.":
+    "Weiterrollen. Ich muss die Marken für Kilometer vierundzwanzig und fünfundzwanzig zusammen sehen.",
+  "„Zeit an Weiche 7“. Ich brauche den Streifen vom Fahrtenschreiber. Weiche 7 liegt bei Kilometer 24,7.":
+    "„Zeit an Weiche sieben“. Ich brauche den Streifen vom Fahrtenschreiber. Weiche sieben liegt bei Kilometer vierundzwanzig Komma sieben.",
+  "Das war die Probe. Beim nächsten Blick aus dem Fenster gilt es. Sieben Tafeln nach der 24.":
+    "Das war die Probe. Beim nächsten Blick aus dem Fenster gilt es. Sieben Tafeln nach der vierundzwanzig.",
+  "Nach dem Stein 23 die dritte kleine Tafel treffen.":
+    "Nach dem Stein dreiundzwanzig die dritte kleine Tafel treffen.",
+  "Zu früh. Erst beim dritten Klick nach Stein 23.":
+    "Zu früh. Erst beim dritten Klick nach Stein dreiundzwanzig.",
+  "Abteil 1. Leer. Das Bett ist frisch bezogen – da könnte ich mich kurz hinlegen.":
+    "Abteil eins. Leer. Das Bett ist frisch bezogen – da könnte ich mich kurz hinlegen.",
 };

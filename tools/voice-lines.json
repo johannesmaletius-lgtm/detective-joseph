@@ -340,36 +340,6 @@
   "file": "wagon12.js"
  },
  {
-  "speaker": "moll",
-  "text": "Jetzt weiß ich es wieder. Ich habe es an einem Weihnachtsabend gespielt. Hier im Zug. Auf einer Feier.",
-  "file": "wagon12.js"
- },
- {
-  "speaker": "moll",
-  "text": "Für eine junge Frau und ihre kleine Tochter. Die Familie des Schaffners.",
-  "file": "wagon12.js"
- },
- {
-  "speaker": "moll",
-  "text": "Er selbst hatte frei. Er wollte sie am Bahnhof erwarten … mit dem Weihnachtsbaum.",
-  "file": "wagon12.js"
- },
- {
-  "speaker": "moll",
-  "text": "Die Kleine hat mitgesungen. Mit ihrem Stoffhasen im Arm.",
-  "file": "wagon12.js"
- },
- {
-  "speaker": "moll",
-  "text": "Und dann kam der Tunnel. Und der Bahnhof kam nie.",
-  "file": "wagon12.js"
- },
- {
-  "speaker": "moll",
-  "text": "Seitdem fährt der Zug im Kreis.",
-  "file": "wagon12.js"
- },
- {
   "speaker": "mira",
   "text": "Ja … das Fenster. Da draußen ist der Tunnel. Da fahren wir jede Runde hinein.",
   "file": "wagon15.js"
@@ -550,31 +520,6 @@
   "file": "wagon16.js"
  },
  {
-  "speaker": "conductor",
-  "text": "Wer ist da in meinem Abteil? …",
-  "file": "wagon18.js"
- },
- {
-  "speaker": "conductor",
-  "text": "Ach. Du bist es. Du bist früh dran, Junge. Sieh dich ruhig um.",
-  "file": "wagon18.js"
- },
- {
-  "speaker": "conductor",
-  "text": "Näher, als du denkst, Junge.",
-  "file": "wagon18.js"
- },
- {
-  "speaker": "conductor",
-  "text": "Weiche sieben stellt man nicht allein, Junge. Und nicht ohne Schlüssel.",
-  "file": "wagon18.js"
- },
- {
-  "speaker": "conductor",
-  "text": "Da, wo er immer ist.",
-  "file": "wagon18.js"
- },
- {
   "speaker": "mira",
   "text": "Frohe Weihnachten, Papa.",
   "file": "wagon20.js"
@@ -676,6 +621,11 @@
  },
  {
   "speaker": "heizer",
+  "text": "Vorher die Leitung prüfen! Der Plan steckt hinter dem Wasserstandsglas.",
+  "file": "wagon21.js"
+ },
+ {
+  "speaker": "heizer",
   "text": "Ah, das läuft wieder. Danke, Herr Schaffner.",
   "file": "wagon21.js"
  },
@@ -711,7 +661,7 @@
  },
  {
   "speaker": "heizer",
-  "text": "Na also! Jetzt können wir reden.",
+  "text": "Danke, Herr Schaffner.",
   "file": "wagon21.js"
  },
  {
@@ -801,27 +751,37 @@
  },
  {
   "speaker": "conductor",
-  "text": "Bist du so weit, Junge? Ich stehe in der Lok. Der Schlüssel steckt.",
+  "text": "Eine warme Stube. Ein Weihnachtsbaum. Und ich – in meinem Sessel, mit Schnurrbart.",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "Ich erinnere mich. An alles. An Martha, an Mira, an die Nacht am Bahnsteig. Ich bin nicht mehr zwei.",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "Mira: „Papa, du bist ja wach!“ Und in der Tür steht Martha und lacht.",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "Aus der Küche ruft Oma Ilse, die Plätzchen sind fertig. Am Haken hängt meine Uniform – und darüber ein weißer Schal.",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "Die Wanduhr zeigt 23:47. Die Zeit, zu der der Zug ankommen sollte. Jetzt ist er angekommen.",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "Oben auf dem Baum brennt eine Kerze noch nicht.",
   "file": "wagon24.js"
  },
  {
   "speaker": "mira",
   "text": "Kommst du nach, Papa?",
-  "file": "wagon24.js"
- },
- {
-  "speaker": "conductor",
-  "text": "„Liebe Fahrgäste. Hier spricht der Schaffner.“",
-  "file": "wagon24.js"
- },
- {
-  "speaker": "conductor",
-  "text": "„Bruno. Ilse. Herr Moll. Mira. Und alle anderen. Bitte zum Tunnel.“",
-  "file": "wagon24.js"
- },
- {
-  "speaker": "conductor",
-  "text": "„Es ist Zeit, nach Hause zu gehen.“",
   "file": "wagon24.js"
  },
  {
@@ -836,12 +796,12 @@
  },
  {
   "speaker": "conductor",
-  "text": "Ich bin bereit. Von hier vorne sehe ich keinen Stein – die Stirnlampe der Lok ist aus. Heb die Kelle und ruf „Jetzt!“ ins Mikrofon, dann ziehe ich. Bei 24,7 – nicht früher, nicht später.",
+  "text": "Jetzt!",
   "file": "wagon24.js"
  },
  {
   "speaker": "conductor",
-  "text": "Ruhig, Junge. Noch wird es hell. Noch eine Runde. Bei 24,7.",
+  "text": "Frohe Weihnachten, Papa.",
   "file": "wagon24.js"
  },
  {
