@@ -176,8 +176,11 @@ static void depthOfField(Post& P, Targets& T, V3* hdr, V3* tmp, f32 focus, f32 c
   for (int i = 0; i < W * H; i++) hdr[i] = tmp[i];
 }
 
-static void appFrame(f32 dt) {
-  if (!A.ready) return;
+// ---- one frame = prep (state + camera) -> raster + shade (optionally split over worker instances) -> post
+static f32 g_hp[32];      // frame parameters handed to shading helpers (see appHelperFrame)
+static f32 g_jx = 0, g_jy = 0;
+static_assert(sizeof(V3) == 12, "V3 must be 3 floats");
+static void appPrep(f32 dt) {
   dt = clamp_(dt, 0.001f, 0.1f);
   if (!A.paused) { A.time += dt; A.tourTime += dt; }
   g_ws.time = A.time; g_cloudT = A.time;
@@ -188,12 +191,15 @@ static void appFrame(f32 dt) {
   f32 fov = 62;
   if (A.mode == 0) cinematicCam(A.tourTime, A.cam, fov); else freeCam(dt, A.cam);
   railMotion(A.cam, A.time);
-  f32 jx = hal2t[A.frameNo & 15] - 0.5f, jy = hal3t[A.frameNo & 15] - 0.5f;
-  rasterScene(A.T, A.cam, jx, jy, true);
-  shadeFrame(A.T, A.cam);
+  g_jx = hal2t[A.frameNo & 15] - 0.5f; g_jy = hal3t[A.frameNo & 15] - 0.5f;
+  const Camera& c = A.cam;
+  f32* p = g_hp; p[0] = c.pos.x; p[1] = c.pos.y; p[2] = c.pos.z; p[3] = c.fwd.x; p[4] = c.fwd.y; p[5] = c.fwd.z; p[6] = c.right.x; p[7] = c.right.y; p[8] = c.right.z;
+  p[9] = c.up.x; p[10] = c.up.y; p[11] = c.up.z; p[12] = c.tanY; p[13] = c.aspect; p[14] = c.znear; p[15] = g_jx; p[16] = g_jy; p[17] = A.time; p[18] = g_ws.S; p[19] = (f32)A.W; p[20] = (f32)A.H;
+}
+static void appPost() {
   drawParticles(A.T, A.cam, A.time);
   moonShafts(A.T, A.cam, A.time);
-  taaResolve(A.P, A.T, A.cam, jx, jy, 0.2f);
+  taaResolve(A.P, A.T, A.cam, g_jx, g_jy, 0.2f);
   depthOfField(A.P, A.T, A.P.cur, A.P.tmp, A.focus, A.coc, A.W, A.H);
   // fade through black at the cut between shots
   f32 fade = 1.0f; if (A.mode == 0) { const Shot& s = g_shots[A.shot]; f32 a = A.shotT * s.dur; fade = smoothstep(0.0f, 1.2f, a) * smoothstep(0.0f, 1.2f, s.dur - a); }
@@ -201,4 +207,22 @@ static void appFrame(f32 dt) {
   finishFrame(A.P, A.P.cur, A.out, A.time, A.frameNo);
   g_look.exposure = ex;
   A.frameNo++;
+}
+static void appFrame(f32 dt) {
+  if (!A.ready) return;
+  appPrep(dt);
+  rasterScene(A.T, A.cam, g_jx, g_jy, true);
+  shadeFrame(A.T, A.cam);
+  appPost();
+}
+// main instance, parallel mode: raster the whole frame, shade only its own strips
+static void appShadeStrips(int k, int K) { rasterScene(A.T, A.cam, g_jx, g_jy, true); shadeFrame(A.T, A.cam, k, K); }
+// helper instance: takes the frame parameters from g_hp (filled by the page), shades strips k of K, the page collects T.col
+static void appHelperFrame(int k, int K) {
+  const f32* p = g_hp; Camera& c = A.cam;
+  c.pos = v3(p[0], p[1], p[2]); c.fwd = v3(p[3], p[4], p[5]); c.right = v3(p[6], p[7], p[8]); c.up = v3(p[9], p[10], p[11]); c.tanY = p[12]; c.aspect = p[13]; c.znear = p[14];
+  f32 jx = p[15], jy = p[16], t = p[17]; g_ws.S = p[18]; g_ws.time = t; g_cloudT = t;
+  int W = (int)p[19], H = (int)p[20]; if (W != A.W || H != A.H) appSetRes(W, H);
+  animate(t);
+  rasterScene(A.T, A.cam, jx, jy, true); shadeFrame(A.T, A.cam, k, K);
 }

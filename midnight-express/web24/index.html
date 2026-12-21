@@ -68,6 +68,7 @@
         fetch('wagen24.wasm').then((r) => { if (!r.ok) throw new Error('wasm ' + r.status); return r.arrayBuffer(); }),
         fetch('bake24.wasm').then((r) => { if (!r.ok) throw new Error('bake ' + r.status); return r.arrayBuffer(); }).then((b) => WebAssembly.compile(b)).then((m) => WebAssembly.Module.customSections(m, 'bake')[0]),
       ]);
+      spawnHelpers(wasmBuf, bakeBuf);
       const { instance } = await WebAssembly.instantiate(wasmBuf, {});
       ex = instance.exports; mem = ex.memory;
       ex.me_init(W, H, MAXW, MAXH);
@@ -88,13 +89,60 @@
     } catch (e) { fail(e); }
   }
 
-  let last = 0, ema = 33, frames = 0, stillN = 0;
+
+  // ---- helper instances: each one renders its share of 8-row strips (no shared memory needed, rows come back as transferables)
+  const helpers = []; let fid = 0;
+  function spawnHelpers(wasmBuf, bakeBuf) {
+    const n = Math.max(0, Math.min(4, (navigator.hardwareConcurrency || 2) - 2));
+    for (let i = 0; i < n; i++) {
+      let w; try { w = new Worker('worker24.js'); } catch (_) { break; }
+      const h = { w, ready: false, dead: false, resolve: null };
+      w.onmessage = (e) => {
+        const m = e.data;
+        if (m.type === 'ready') h.ready = true;
+        else if (m.type === 'rows') { if (h.resolve) { const r = h.resolve; h.resolve = null; r(m.data); } }
+        else if (m.type === 'fail') kill(h);
+      };
+      w.onerror = () => kill(h);
+      w.postMessage({ type: 'init', wasm: wasmBuf, bake: bakeBuf, W, H, MAXW, MAXH });
+      helpers.push(h);
+    }
+  }
+  function kill(h) { h.dead = true; h.ready = false; try { h.w.terminate(); } catch (_) {} if (h.resolve) { const r = h.resolve; h.resolve = null; r(null); } }
+  function request(h, hp, k, K) {
+    return new Promise((res) => {
+      h.resolve = res; h.w.postMessage({ type: 'frame', id: ++fid, hp, k, K });
+      setTimeout(() => { if (h.resolve === res) { kill(h); } }, 2500);
+    });
+  }
+  let kNow = 1;
+  async function renderFrame(dt) {
+    const hs = helpers.filter((h) => h.ready && !h.dead);
+    if (!hs.length) { kNow = 1; ex.me_frame(dt); return; }
+    const K = hs.length + 1; kNow = K;
+    ex.me_prep(dt);
+    const hp = new Float32Array(mem.buffer, ex.me_hp(), 32).slice();
+    const waits = hs.map((h, i) => request(h, hp, i + 1, K));
+    ex.me_shade(0, K);
+    const got = await Promise.all(waits);
+    const row = W * 3, col = new Float32Array(mem.buffer, ex.me_col(), W * H * 3);
+    got.forEach((buf, i) => {
+      if (!buf) { ex.me_shade(i + 1, K); return; }      // helper vanished: shade its strips here
+      const src = new Float32Array(buf); let o = 0;
+      for (let y = 0; y < H; y++) if (((y >> 3) % K) === i + 1) { col.set(src.subarray(o, o + row), y * row); o += row; }
+    });
+    ex.me_post(1);
+  }
+  let last = 0, ema = 33, frames = 0, stillN = 0, busy = false;
   function loop(now) {
     requestAnimationFrame(loop);
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    if (document.hidden) return;
+    if (busy || document.hidden) return;
+    busy = true; const dt = Math.min(0.1, (now - last) / 1000); last = now;
     const t0 = performance.now();
-    ex.me_frame(dt);
+    renderFrame(dt).then(() => { frameDone(t0, dt); busy = false; }).catch((e) => { busy = false; console.error(e); });
+  }
+  function frameDone(t0, dt) {
+    if (pendingRes) { pendingRes = false; applyRes(); }
     const fb = new Uint8ClampedArray(mem.buffer, ex.me_fb(), W * H * 4);
     ctx.putImageData(new ImageData(fb, W, H), 0, 0);
     updateOverlay();
@@ -117,7 +165,7 @@
     }
   }
   function applyRes() { pickRes(); ex.me_res(W, H); canvas.width = W; canvas.height = H; }
-  addEventListener('resize', () => { if (ready) applyRes(); });
+  let pendingRes = false; addEventListener('resize', () => { pendingRes = true; });
 
   // ---- input
   const keyMap = { KeyW: 0, ArrowUp: 0, KeyS: 1, ArrowDown: 1, KeyA: 2, ArrowLeft: 2, KeyD: 3, ArrowRight: 3, ShiftLeft: 4, ShiftRight: 4 };
@@ -156,7 +204,7 @@
     const near = mode === 1 && !ending && ex.me_get(7) === 1; act.classList.toggle('on', near);
     if (dbgOn) {
       const p = (i) => ex.me_pos(i).toFixed(2);
-      dbg.textContent = 'Auflösung ' + W + '×' + H + (still ? '  (Ruhe, scharf ' + sscale.toFixed(2) + ')' : '  (Bewegung, Skala ' + scale.toFixed(2) + ')') + '\nBild ' + ema.toFixed(1) + ' ms  ≈ ' + (1000 / ema).toFixed(0) + ' fps\nPosition x ' + p(0) + '  y ' + p(1) + '  z ' + p(2) + '\nBlick ' + (ex.me_pos(3) * 57.2958).toFixed(0) + '°  ·  Modus ' + (mode ? 'frei' : 'Kamerafahrt (Einstellung ' + (ex.me_get(6) + 1) + ')') + '\nDreiecke ' + ex.me_get(5) + '  ·  Hebel ' + (ex.me_get(7) ? 'in Reichweite' : '-');
+      dbg.textContent = 'Auflösung ' + W + '×' + H + (still ? '  (Ruhe, scharf ' + sscale.toFixed(2) + ')' : '  (Bewegung, Skala ' + scale.toFixed(2) + ')') + '\nBild ' + ema.toFixed(1) + ' ms  ≈ ' + (1000 / ema).toFixed(0) + ' fps\nPosition x ' + p(0) + '  y ' + p(1) + '  z ' + p(2) + '\nBlick ' + (ex.me_pos(3) * 57.2958).toFixed(0) + '°  ·  Modus ' + (mode ? 'frei' : 'Kamerafahrt (Einstellung ' + (ex.me_get(6) + 1) + ')') + '\nKerne ' + kNow + ' (Helfer bereit ' + helpers.filter((h) => h.ready).length + '/' + helpers.length + ')  ·  Dreiecke ' + ex.me_get(5) + '  ·  Hebel ' + (ex.me_get(7) ? 'in Reichweite' : '-');
     }
   }
   async function pullLever() {

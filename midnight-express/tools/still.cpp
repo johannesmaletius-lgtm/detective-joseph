@@ -35,7 +35,7 @@ int main(int argc, char** argv) {
     double a = now(); rasterScene(T, cam, jx, jy, true); double b = now(); shadeFrame(T, cam); double c = now();
     drawParticles(T, cam, g_ws.time); double d = now(); moonShafts(T, cam, g_ws.time); double e = now();
     taaResolve(P, T, cam, jx, jy, 0.18f); double g = now(); if (f == frames - 1) fprintf(stderr, "raster %.0fms shade %.0fms part %.0fms shafts %.0fms taa %.0fms (tris %u)\n", (b - a) * 1e3, (c - b) * 1e3, (d - c) * 1e3, (e - d) * 1e3, (g - e) * 1e3, T.R.tris);
-    finishFrame(P, P.cur, out, g_ws.time, f);
+    double h0 = now(); double h1 = h0; finishFrame(P, P.cur, out, g_ws.time, f); double h2 = now(); if (f == frames - 1) fprintf(stderr, "dof %.0fms finish %.0fms\n", (h1 - h0) * 1e3, (h2 - h1) * 1e3);
   }
   fprintf(stderr, "exposure %.3f\n", P.exposure);
   fprintf(stderr, "window px %ld, %.0f ms total (%.2f us/px)\n", g_nWindow, g_tWindow*1e3, g_tWindow/(g_nWindow?g_nWindow:1)*1e6);

@@ -10,6 +10,12 @@ EXPORT(me_init) void me_init(int W, int H, int maxW, int maxH) { appInitState(W,
 EXPORT(me_bake) int me_bake(u8* p, u32 n) { return bakeLoadMem(p, n); }
 EXPORT(me_step) int me_step() { return appStep(); }
 EXPORT(me_frame) void me_frame(f32 dt) { appFrame(dt); }
+EXPORT(me_prep) void me_prep(f32 dt) { if (A.ready) appPrep(dt); }
+EXPORT(me_hp) f32* me_hp() { return g_hp; }
+EXPORT(me_shade) void me_shade(int k, int K) { if (A.ready) appShadeStrips(k, K); }
+EXPORT(me_hframe) void me_hframe(int k, int K) { if (A.ready) appHelperFrame(k, K); }
+EXPORT(me_col) f32* me_col() { return (f32*)A.T.col; }
+EXPORT(me_post) void me_post(int merged) { if (!A.ready) return; if (merged) shadeGlassPass(A.T, A.cam); appPost(); }
 EXPORT(me_fb) u32* me_fb() { return A.out; }
 EXPORT(me_res) void me_res(int W, int H) { if (W > A.maxW) W = A.maxW; if (H > A.maxH) H = A.maxH; A.cam.aspect = (f32)W / H; appSetRes(W, H); }
 EXPORT(me_key) void me_key(int k, int down) { if (k >= 0 && k < 8) A.keys[k] = down != 0; }

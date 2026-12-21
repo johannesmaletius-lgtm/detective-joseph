@@ -4,12 +4,12 @@
 
 struct Post {
   int W, H;
-  V3* hist; V3* cur; V3* tmp; V3* bl[4]; int bw[4], bh[4]; bool haveHist; Camera prevCam; f32 prevJx, prevJy;
+  V3* hist; V3* cur; V3* tmp; V3* bsum; f32* vg; int vgW, vgH; V3* bl[4]; int bw[4], bh[4]; bool haveHist; Camera prevCam; f32 prevJx, prevJy;
   f32 exposure; f32 expSmoothed;
 };
 
 static void postInit(Post& P, int W, int H) {
-  P.W = W; P.H = H; P.hist = aalloc<V3>(W * H); P.cur = aalloc<V3>(W * H); P.tmp = aalloc<V3>(W * H);
+  P.W = W; P.H = H; P.hist = aalloc<V3>(W * H); P.cur = aalloc<V3>(W * H); P.tmp = aalloc<V3>(W * H); P.bsum = aalloc<V3>(((W + 1) / 2) * ((H + 1) / 2)); P.vg = aalloc<f32>(W * H); P.vgW = P.vgH = 0;
   int w = W, h = H; for (int i = 0; i < 4; i++) { w = (w + 1) / 2; h = (h + 1) / 2; P.bw[i] = w; P.bh[i] = h; P.bl[i] = aalloc<V3>(w * h); }
   P.haveHist = false; P.exposure = 1.0f; P.expSmoothed = 1.0f;
 }
@@ -99,17 +99,22 @@ static void taaResolve(Post& P, Targets& T, const Camera& cam, f32 jx, f32 jy, f
   int W = P.W, H = P.H; Frame& F = T.F;
   if (!P.haveHist) { for (int i = 0; i < W * H; i++) P.hist[i] = T.col[i]; P.haveHist = true; P.prevCam = cam; P.prevJx = jx; P.prevJy = jy; for (int i = 0; i < W * H; i++) P.cur[i] = T.col[i]; return; }
   const Camera& pc = P.prevCam; f32 pfy = F.fy, pfx = F.fx;
+  V3* tm = P.tmp; for (int i = 0; i < W * H; i++) tm[i] = tonemapLite(T.col[i]);
   for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
-    int i = y * W + x; V3 c = tonemapLite(T.col[i]);
+    int i = y * W + x; V3 c = tm[i];
     // 3x3 neighbourhood bounds
     V3 mn = c, mx = c;
-    for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
-      int xx = iclamp(x + dx, 0, W - 1), yy = iclamp(y + dy, 0, H - 1); V3 n = tonemapLite(T.col[yy * W + xx]); mn = min3(mn, n); mx = max3(mx, n);
+    if (x > 0 && y > 0 && x < W - 1 && y < H - 1) {
+      for (int dy = -1; dy <= 1; dy++) { const V3* row = tm + (y + dy) * W + x; for (int dx = -1; dx <= 1; dx++) { mn = min3(mn, row[dx]); mx = max3(mx, row[dx]); } }
+    } else {
+      for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
+        int xx = iclamp(x + dx, 0, W - 1), yy = iclamp(y + dy, 0, H - 1); V3 n = tm[yy * W + xx]; mn = min3(mn, n); mx = max3(mx, n);
+      }
     }
     // reproject
     f32 w = T.id[i] ? T.z[i] : (T.id2[i] ? T.z2[i] : 0.f);
-    V3 d = norm(cam.fwd + cam.right * ((x + 0.5f - F.cx) / F.fx) - cam.up * ((y + 0.5f - F.cy) / F.fy));
-    f32 depth = w > 1e-6f ? 1.0f / w : 60.0f; V3 wpos = cam.pos + d * (depth / max_(dot(d, cam.fwd), 0.1f));
+    V3 d = cam.fwd + cam.right * ((x + 0.5f - F.cx) / F.fx) - cam.up * ((y + 0.5f - F.cy) / F.fy);   // fwd-component is 1, so depth (view z) scales it directly
+    f32 depth = w > 1e-6f ? 1.0f / w : 60.0f; V3 wpos = cam.pos + d * depth;
     V3 r = wpos - pc.pos; f32 zv = dot(r, pc.fwd); V3 hcol = c; f32 conf = 0;
     if (zv > 0.05f) {
       f32 inv = 1.0f / zv; f32 hx = (F.W * 0.5f + P.prevJx) + dot(r, pc.right) * inv * pfx, hy = (F.H * 0.5f + P.prevJy) - dot(r, pc.up) * inv * pfy;
@@ -158,6 +163,11 @@ static inline V3 acesFilm(V3 x) {
   return v3(f(x.x), f(x.y), f(x.z));
 }
 static inline f32 toSRGB(f32 c) { c = clamp_(c, 0.f, 1.f); return c <= 0.0031308f ? 12.92f * c : 1.055f * fpow(c, 1.0f / 2.4f) - 0.055f; }
+static f32 g_srgbLut[4097]; static bool g_srgbInit = false;
+static inline f32 toSRGBfast(f32 c) {   // LUT with linear interpolation, error far below one 8-bit step
+  if (!g_srgbInit) { for (int i = 0; i <= 4096; i++) g_srgbLut[i] = toSRGB((f32)i * (1.0f / 4096.f)); g_srgbInit = true; }
+  c = clamp_(c, 0.f, 1.f) * 4096.f; int i = (int)c; if (i > 4095) i = 4095; f32 t = c - (f32)i; return g_srgbLut[i] + (g_srgbLut[i + 1] - g_srgbLut[i]) * t;
+}
 
 static void finishFrame(Post& P, V3* hdr, u32* out, f32 time, int frameNo) {
   int W = P.W, H = P.H;
@@ -166,9 +176,21 @@ static void finishFrame(Post& P, V3* hdr, u32* out, f32 time, int frameNo) {
   f32 avg = fexp2(sum / (f32)cnt); f32 target = clamp_(0.027f / avg, 0.24f, 1.1f);
   if (frameNo == 0) P.expSmoothed = target; else P.expSmoothed += (target - P.expSmoothed) * 0.03f; P.exposure = (g_look.fixedExposure > 0 ? g_look.fixedExposure : P.expSmoothed) * g_look.exposure;
   bloomBuild(P, hdr);
+  // the four bloom levels are merged once on a half-resolution grid; full resolution then needs a single bilinear tap
+  int hw = (W + 1) / 2, hh = (H + 1) / 2; V3* bs = P.bsum;
+  for (int y = 0; y < hh; y++) for (int x = 0; x < hw; x++) {
+    f32 px = 2 * x + 1.0f, py = 2 * y + 1.0f;
+    bs[y * hw + x] = bloomAt(P, 0, px, py) * 0.35f + bloomAt(P, 1, px, py) * 0.30f + bloomAt(P, 2, px, py) * 0.22f + bloomAt(P, 3, px, py) * 0.20f;
+  }
+  if (P.vgW != W || P.vgH != H) {   // vignette depends on the resolution only
+    P.vgW = W; P.vgH = H;
+    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { f32 fx = ((f32)x + 0.5f) / W * 2 - 1, fy = ((f32)y + 0.5f) / H * 2 - 1; P.vg[y * W + x] = 1.0f - g_look.vignette * fpow(fx * fx * 0.8f + fy * fy, 1.2f) * 0.8f; }
+  }
   for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
     V3 c = hdr[y * W + x];
-    V3 b = (bloomAt(P, 0, x + 0.5f, y + 0.5f) * 0.35f + bloomAt(P, 1, x + 0.5f, y + 0.5f) * 0.30f + bloomAt(P, 2, x + 0.5f, y + 0.5f) * 0.22f + bloomAt(P, 3, x + 0.5f, y + 0.5f) * 0.20f);
+    f32 bx = clamp_(((f32)x + 0.5f) * 0.5f - 0.5f, 0.f, (f32)(hw - 1)), by = clamp_(((f32)y + 0.5f) * 0.5f - 0.5f, 0.f, (f32)(hh - 1));
+    int bx0 = (int)bx, by0 = (int)by, bx1 = bx0 + 1 < hw ? bx0 + 1 : bx0, by1 = by0 + 1 < hh ? by0 + 1 : by0; f32 btx = bx - (f32)bx0, bty = by - (f32)by0;
+    V3 b = lerp(lerp(bs[by0 * hw + bx0], bs[by0 * hw + bx1], btx), lerp(bs[by1 * hw + bx0], bs[by1 * hw + bx1], btx), bty);
     c = c + b * g_look.bloom * 4.0f;
     c = c * P.exposure;
     // grade: amber highlights, emerald mids, midnight-blue shadows
@@ -178,12 +200,11 @@ static void finishFrame(Post& P, V3* hdr, u32* out, f32 time, int frameNo) {
     c = c * lerp(v3(1, 1, 1), v3(1.10f, 1.015f, 0.82f), hi * 0.9f);
     c = c * lerp(v3(1, 1, 1), v3(0.97f, 1.04f, 1.0f), mid * 0.7f);
     // vignette
-    f32 fx = ((f32)x + 0.5f) / W * 2 - 1, fy = ((f32)y + 0.5f) / H * 2 - 1; f32 vg = 1.0f - g_look.vignette * fpow(fx * fx * 0.8f + fy * fy, 1.2f) * 0.8f;
-    c = c * vg;
+    c = c * P.vg[y * W + x];
     V3 t = acesFilm(c);
     // grain
     f32 gr = (h2f(hash3i(x, y, frameNo & 1023)) - 0.5f + h2f(hash3i(x + 91, y + 17, (frameNo & 1023) + 5)) - 0.5f) * g_look.grain * (0.45f + 0.55f * smoothstep(0.0f, 0.25f, luma(t)));   // applied in display space: calm shadows
-    u32 r = (u32)(clamp_(toSRGB(t.x) + gr, 0.f, 1.f) * 255.f + 0.5f), g = (u32)(clamp_(toSRGB(t.y) + gr, 0.f, 1.f) * 255.f + 0.5f), bb = (u32)(clamp_(toSRGB(t.z) + gr, 0.f, 1.f) * 255.f + 0.5f);
+    u32 r = (u32)(clamp_(toSRGBfast(t.x) + gr, 0.f, 1.f) * 255.f + 0.5f), g = (u32)(clamp_(toSRGBfast(t.y) + gr, 0.f, 1.f) * 255.f + 0.5f), bb = (u32)(clamp_(toSRGBfast(t.z) + gr, 0.f, 1.f) * 255.f + 0.5f);
     out[y * W + x] = r | (g << 8) | (bb << 16) | 0xFF000000u;
   }
 }

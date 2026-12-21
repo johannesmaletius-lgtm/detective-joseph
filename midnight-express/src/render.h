@@ -22,7 +22,7 @@ struct Look {
 static Look g_look;
 
 // ------------------------------------------------------------------------------------------------ octahedral probes (RGBE)
-struct Probe { V3 pos; int nm; int mres[8]; u32* mip[8]; };
+struct Probe { V3 pos; int nm; int mres[8]; u32* mip[8]; V3* mipF[8]; };
 static const int NPROBE = 8;
 static Probe g_probe[NPROBE];
 static int g_nprobe = 0;
@@ -44,8 +44,8 @@ static inline V3 octDecF(f32 u, f32 v) {
 static inline V3 probeFetch(const Probe& p, int m, f32 u, f32 v) {
   int w = p.mres[m]; f32 x = u * w - 0.5f, y = v * w - 0.5f; f32 fx = floor_(x), fy = floor_(y); f32 tx = x - fx, ty = y - fy;
   int x0 = iclamp((int)fx, 0, w - 1), x1 = iclamp((int)fx + 1, 0, w - 1), y0 = iclamp((int)fy, 0, w - 1), y1 = iclamp((int)fy + 1, 0, w - 1);
-  const u32* q = p.mip[m];
-  V3 a = unpackRGBE(q[y0 * w + x0]), b = unpackRGBE(q[y0 * w + x1]), c = unpackRGBE(q[y1 * w + x0]), d = unpackRGBE(q[y1 * w + x1]);
+  const V3* q = p.mipF[m];
+  V3 a = q[y0 * w + x0], b = q[y0 * w + x1], c = q[y1 * w + x0], d = q[y1 * w + x1];
   return lerp(lerp(a, b, tx), lerp(c, d, tx), ty);
 }
 static V3 probeSample(const Probe& p, V3 P, V3 R, f32 rough) {
@@ -235,14 +235,14 @@ static inline V3 sampleLightE(const Bk& k, u8 grp, f32 flick) { (void)grp; (void
 
 struct LightSample { V3 E; V3 dir; f32 dirn, ao, moon; int candle; V3 Ea, Eb, Ec; };
 static inline void fetchBake(const Surf& s, LightSample& L) {
-  const Bk &a = g_bk[s.i0], &b = g_bk[s.i1], &c = g_bk[s.i2]; f32 w0 = s.b0, w1 = s.b1, w2 = s.b2;
-  L.Ea = unpackRGBE(a.A) * w0 + unpackRGBE(b.A) * w1 + unpackRGBE(c.A) * w2;
-  L.Eb = unpackRGBE(a.B) * w0 + unpackRGBE(b.B) * w1 + unpackRGBE(c.B) * w2;
-  L.Ec = unpackRGBE(a.C) * w0 + unpackRGBE(b.C) * w1 + unpackRGBE(c.C) * w2;
-  L.dir = octDecode(a.ox, a.oy) * w0 + octDecode(b.ox, b.oy) * w1 + octDecode(c.ox, c.oy) * w2;
-  L.dirn = ((f32)a.dirn * w0 + (f32)b.dirn * w1 + (f32)c.dirn * w2) * (1.0f / 255.f);
-  L.ao = ((f32)a.ao * w0 + (f32)b.ao * w1 + (f32)c.ao * w2) * (1.0f / 255.f);
-  L.moon = ((f32)a.moon * w0 + (f32)b.moon * w1 + (f32)c.moon * w2) * (1.0f / 255.f);
+  const BkF &a = g_bkf[s.i0], &b = g_bkf[s.i1], &c = g_bkf[s.i2]; f32 w0 = s.b0, w1 = s.b1, w2 = s.b2;
+  L.Ea = a.A * w0 + b.A * w1 + c.A * w2;
+  L.Eb = a.B * w0 + b.B * w1 + c.B * w2;
+  L.Ec = a.C * w0 + b.C * w1 + c.C * w2;
+  L.dir = a.dir * w0 + b.dir * w1 + c.dir * w2;
+  L.dirn = a.dirn * w0 + b.dirn * w1 + c.dirn * w2;
+  L.ao = a.ao * w0 + b.ao * w1 + c.ao * w2;
+  L.moon = a.moon * w0 + b.moon * w1 + c.moon * w2;
   L.candle = w0 >= w1 && w0 >= w2 ? a.candle : (w1 >= w2 ? b.candle : c.candle);
 }
 
@@ -401,15 +401,35 @@ static V3 glassShade(const Camera& cam, V3 d, u32 tid, V3 behind) {
 static double g_tOpaque = 0, g_tWindow = 0, g_tGlass = 0; static long g_nOpaque = 0, g_nWindow = 0;
 static inline double nowS() { timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec * 1e-9; }
 #endif
-static void shadeFrame(Targets& T, const Camera& cam) {
+// refraction cheat for glass that is not a window pane: needs the already shaded opaque pixels around it (whole frame)
+static void shadeGlassPass(Targets& T, const Camera& cam) {
+  if (g_probeMode) return;
+  int W = T.W, H = T.H; Frame& F = T.F;
+  for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
+    int i = y * W + x; u32 tid = T.id2[i]; if (!tid || S.tmat[tid - 1] == MAT_WINDOW) continue;
+    V3 d = norm(cam.fwd + cam.right * ((x + 0.5f - F.cx) / F.fx) - cam.up * ((y + 0.5f - F.cy) / F.fy));
+    Surf s; surfAt(cam, d, tid, s); V3 N = s.N; if (dot(N, d) > 0) N = -N;
+    f32 k = 5.0f * (f32)W * (1.0f / 480.f); f32 ox = dot(N, cam.right) * k, oy = -dot(N, cam.up) * k;
+    int sx = iclamp((int)(x + ox), 0, W - 1), sy = iclamp((int)(y + oy), 0, H - 1);
+    V3 behind = T.col[sy * W + sx]; if (T.id2[sy * W + sx]) behind = T.col[i];
+    T.col[i] = glassShade(cam, d, tid, behind);
+  }
+}
+
+// Shades the frame. With K > 1 only the 8-row strips (y / 8) % K == k are shaded (parallel workers), the rest stays untouched.
+static const int STRIP_H = 8;
+static void shadeFrame(Targets& T, const Camera& cam, int sk = 0, int sK = 1) {
   int W = T.W, H = T.H; Frame& F = T.F;
   g_pixAng = 1.0f / F.fy;
-  for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
-    int i = y * W + x;
-    V3 d = norm(cam.fwd + cam.right * ((x + 0.5f - F.cx) / F.fx) - cam.up * ((y + 0.5f - F.cy) / F.fy));
-    V3 c = v3(0, 0, 0);
-    if (T.id[i]) { c = shadeOpaque(cam, d, T.id[i]); }
-    T.col[i] = c;
+  for (int y = 0; y < H; y++) {
+    if (sK > 1 && ((y / STRIP_H) % sK) != sk) continue;
+    for (int x = 0; x < W; x++) {
+      int i = y * W + x;
+      V3 d = norm(cam.fwd + cam.right * ((x + 0.5f - F.cx) / F.fx) - cam.up * ((y + 0.5f - F.cy) / F.fy));
+      V3 c = v3(0, 0, 0);
+      if (T.id[i]) { c = shadeOpaque(cam, d, T.id[i]); }
+      T.col[i] = c;
+    }
   }
   // exterior seen through the windows is evaluated on a half-resolution grid and interpolated
   {
@@ -417,10 +437,13 @@ static void shadeFrame(Targets& T, const Camera& cam) {
     static u8* need = 0; static V3* ext = 0; static int cap = 0;
     if (cap < gw * gh) { cap = gw * gh + 4096; need = aalloc<u8>(cap); ext = aalloc<V3>(cap); }
     for (int i = 0; i < gw * gh; i++) need[i] = 0;
-    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
-      int i = y * W + x; u32 tid = T.id2[i]; if (!tid || S.tmat[tid - 1] != MAT_WINDOW) continue;
-      int i0 = x >> 1, j0 = y >> 1; need[j0 * gw + i0] = 1;
-      if (x & 1) need[j0 * gw + i0 + 1] = 1; if (y & 1) need[(j0 + 1) * gw + i0] = 1; if ((x & 1) && (y & 1)) need[(j0 + 1) * gw + i0 + 1] = 1;
+    for (int y = 0; y < H; y++) {
+      if (sK > 1 && ((y / STRIP_H) % sK) != sk) continue;
+      for (int x = 0; x < W; x++) {
+        int i = y * W + x; u32 tid = T.id2[i]; if (!tid || S.tmat[tid - 1] != MAT_WINDOW) continue;
+        int i0 = x >> 1, j0 = y >> 1; need[j0 * gw + i0] = 1;
+        if (x & 1) need[j0 * gw + i0 + 1] = 1; if (y & 1) need[(j0 + 1) * gw + i0] = 1; if ((x & 1) && (y & 1)) need[(j0 + 1) * gw + i0 + 1] = 1;
+      }
     }
     for (int j = 0; j < gh; j++) for (int ii = 0; ii < gw; ii++) {
       if (!need[j * gw + ii]) continue;
@@ -439,26 +462,19 @@ static void shadeFrame(Targets& T, const Camera& cam) {
       }
       ext[j * gw + ii] = c;
     }
-    // glass layer
-    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) {
-      int i = y * W + x; u32 tid = T.id2[i]; if (!tid) continue;
-      V3 d = norm(cam.fwd + cam.right * ((x + 0.5f - F.cx) / F.fx) - cam.up * ((y + 0.5f - F.cy) / F.fy));
-      u8 mat = S.tmat[tid - 1];
-      if (mat == MAT_WINDOW) {
+    // window panes (glass that is not a window follows in shadeGlassPass)
+    for (int y = 0; y < H; y++) {
+      if (sK > 1 && ((y / STRIP_H) % sK) != sk) continue;
+      for (int x = 0; x < W; x++) {
+        int i = y * W + x; u32 tid = T.id2[i]; if (!tid || S.tmat[tid - 1] != MAT_WINDOW) continue;
+        V3 d = norm(cam.fwd + cam.right * ((x + 0.5f - F.cx) / F.fx) - cam.up * ((y + 0.5f - F.cy) / F.fy));
         int i0 = x >> 1, j0 = y >> 1; f32 tx = (x & 1) * 0.5f, ty = (y & 1) * 0.5f;
         V3 e = lerp(lerp(ext[j0 * gw + i0], ext[j0 * gw + i0 + ((x & 1) ? 1 : 0)], tx), lerp(ext[(j0 + ((y & 1) ? 1 : 0)) * gw + i0], ext[(j0 + ((y & 1) ? 1 : 0)) * gw + i0 + ((x & 1) ? 1 : 0)], tx), ty);
         T.col[i] = windowShade(cam, d, tid, e, g_probeMode);
       }
-    else if (!g_probeMode) {
-      Surf s; surfAt(cam, d, tid, s); V3 N = s.N; if (dot(N, d) > 0) N = -N;
-      // refraction cheat: sample the image behind, displaced by the surface normal in view space
-      f32 k = 5.0f * (f32)W * (1.0f / 480.f); f32 ox = dot(N, cam.right) * k, oy = -dot(N, cam.up) * k;
-      int sx = iclamp((int)(x + ox), 0, W - 1), sy = iclamp((int)(y + oy), 0, H - 1);
-      V3 behind = T.col[sy * W + sx]; if (T.id2[sy * W + sx]) behind = T.col[i];
-      T.col[i] = glassShade(cam, d, tid, behind);
-    }
     }
   }
+  if (sK == 1) shadeGlassPass(T, cam);
 }
 
 // ------------------------------------------------------------------------------------------------ reflection probes
@@ -501,6 +517,7 @@ static void probeBuild(int pi, V3 pos, int faceRes) {
     }
     P.mip[P.nm] = dst; P.mres[P.nm] = nr; P.nm++; r = nr;
   }
+  for (int m = 0; m < P.nm; m++) { int w = P.mres[m]; P.mipF[m] = aalloc<V3>(w * w); for (int i = 0; i < w * w; i++) P.mipF[m][i] = unpackRGBE(P.mip[m][i]); }
 }
 static void probesBuild(int faceRes) {
   g_boxMin = v3(-HW, 0.0f, -ZEND); g_boxMax = v3(HW, APEX, ZEND);

@@ -9,6 +9,9 @@ struct Bk {            // 20 bytes per vertex
   u8 moon, candle, p0, p1;
 };
 static Bk* g_bk = 0;
+struct BkF { V3 A, B, C, dir; f32 dirn, ao, moon; int candle; };   // decoded copy used by the shader (no per-pixel RGBE unpacking)
+static BkF* g_bkf = 0;
+static void bakeDecode();
 
 static f32 g_expTab[256];
 static void bkInitTables() { for (int e = 0; e < 256; e++) { union { f32 f; u32 u; } c; int ee = e - 136 + 127; c.u = ee <= 0 ? 0 : (u32)ee << 23; g_expTab[e] = c.f; } g_expTab[0] = 0; }
@@ -281,9 +284,19 @@ static bool bakeSave(const char* path) {
 static bool bakeLoadFile(const char* path) {
   FILE* f = fopen(path, "rb"); if (!f) return false; u32 hdr[4]; if (fread(hdr, 4, 4, f) != 4) { fclose(f); return false; }
   if (hdr[0] != 0x4D455842u || hdr[1] != S.v.n || hdr[2] != meshHash() || hdr[3] != sizeof(Bk)) { fclose(f); return false; }
-  bkInitTables(); g_bk = aalloc<Bk>(S.v.n); size_t r = fread(g_bk, sizeof(Bk), S.v.n, f); fclose(f); return r == S.v.n;
+  bkInitTables(); g_bk = aalloc<Bk>(S.v.n); size_t r = fread(g_bk, sizeof(Bk), S.v.n, f); fclose(f); if (r == S.v.n) bakeDecode(); return r == S.v.n;
 }
 #endif
+
+
+static void bakeDecode() {
+  u32 n = S.v.n; g_bkf = aalloc<BkF>(n);
+  for (u32 i = 0; i < n; i++) {
+    const Bk& k = g_bk[i]; BkF& o = g_bkf[i];
+    o.A = unpackRGBE(k.A); o.B = unpackRGBE(k.B); o.C = unpackRGBE(k.C); o.dir = octDecode(k.ox, k.oy);
+    o.dirn = (f32)k.dirn * (1.0f / 255.f); o.ao = (f32)k.ao * (1.0f / 255.f); o.moon = (f32)k.moon * (1.0f / 255.f); o.candle = k.candle;
+  }
+}
 
 // runtime loader from memory (works in wasm as well)
 static u32 meshHashRT() {
@@ -294,5 +307,5 @@ static int bakeLoadMem(const u8* data, size_t n) {   // returns 0 ok, 1 bad head
   if (n < 16) return 1; const u32* hdr = (const u32*)data;
   if (hdr[0] != 0x4D455842u || hdr[3] != sizeof(Bk)) return 1;
   if (hdr[1] != S.v.n || hdr[2] != meshHashRT()) return 2;
-  bkInitTables(); g_bk = (Bk*)(data + 16); return 0;
+  bkInitTables(); g_bk = (Bk*)(data + 16); bakeDecode(); return 0;
 }

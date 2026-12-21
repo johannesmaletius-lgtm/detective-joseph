@@ -81,3 +81,7 @@ python3 tools/pack_bake.py out/w24_final.bin web24/bake24.wasm
   dort „Hier folgt das Video“. Esc geht zurück in den Wagen.
 - **Kollision:** Rechtecke per `addCol(...)` in `scene_w24.h`; Gehgrenzen `g_walkMin/g_walkMax`.
 - **Wichtig:** Jede Geometrieänderung braucht einen neuen Bake, sonst meldet die Seite „bake mismatch“.
+- **Mehrkern:** Die Seite startet bis zu vier Helfer (`worker24.js`, je eine eigene Instanz derselben wasm). Jeder shadet
+  seine 8-Zeilen-Streifen, der Hauptthread setzt sie zusammen und macht Nachbearbeitung und Glas. Ohne Worker läuft alles
+  im Hauptthread weiter; das Ergebnis ist bitgleich (`out/par24.mjs`-Vergleich, siehe `tools/`).
+- **Auflösung:** in Bewegung passt sie sich an (ca. 22 fps), im Stand rendert die Seite bis 1024×576 scharf. F3 zeigt beides.
