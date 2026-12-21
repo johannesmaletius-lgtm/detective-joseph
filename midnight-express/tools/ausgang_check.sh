@@ -7,7 +7,8 @@ cd "$(dirname "$0")/.."
 rm -f out_build.log
 [ -x out/still_ausgang ] && [ -x out/bake_ausgang ] || { echo "FEHLER: out/still_ausgang oder out/bake_ausgang fehlt"; exit 1; }
 ./out/lane_ausgang 2>&1 | tail -3; ./out/lane_ausgang 2>/dev/null || { echo "FEHLER: Gehbahn/Wrack"; exit 1; }
-[ -s out/ausgang_fast.bin ] || ./out/bake_ausgang 32 1 4 4 out/ausgang_fast.bin 2>/dev/null
+# Schnell-Bake neu rechnen, sobald sich eine Quelle geändert hat (sonst stimmt der Mesh-Hash nicht mehr)
+if [ ! -s out/ausgang_fast.bin ] || [ -n "$(find src -newer out/ausgang_fast.bin -name '*.h' | head -1)" ]; then ./out/bake_ausgang 32 1 4 4 out/ausgang_fast.bin 2>/dev/null; fi
 shot() { # name px py pz tx ty tz [env...]
   local n=$1; shift
   env "${@:7}" BAKE=out/ausgang_fast.bin PROBE=24 ./out/still_ausgang "$n" "${@:1:6}" 70 640 360 4 0 20 2>/dev/null
@@ -34,4 +35,5 @@ zu = float(open("out/ausg_tuer_zu.stats").read().split()[2]); auf = float(open("
 print(f"Tür: Mitte zu {zu:.1f} -> auf {auf:.1f}")
 assert auf >= 2 * zu, "offene Tür muss in der Bildmitte mindestens doppelt so hell sein"
 PY
+node tools/ausgang_check.mjs || { echo "FEHLER: Erinnerungsstücke"; exit 1; }
 echo "OK: Ausgang-Szene rendert"

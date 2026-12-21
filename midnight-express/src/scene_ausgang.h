@@ -67,6 +67,7 @@ static void buildScene() {
   ausgFallenLamp(B, 1.12f, 0.1f, 0);
   ausgSnowDrift(B, -1, -0.9f, 1.0f);
   ausgSnowDrift(B, 1, -3.3f, 1.15f);
+  ausgKeepsakes(B);
   ausgPapers(B, r, 16);
   ausgShards(B, r, 46);
   ausgCable(B, 0.35f, 1.3f, 0.07f); ausgCable(B, -0.25f, -2.6f, 0.06f);

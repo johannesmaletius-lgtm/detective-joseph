@@ -50,6 +50,16 @@ EXPORT(me_res) void me_res(int W, int H) { if (W > A.maxW) W = A.maxW; if (H > A
 EXPORT(me_key) void me_key(int k, int down) { if (k >= 0 && k < 8) A.keys[k] = down != 0; }
 EXPORT(me_tp) void me_tp(f32 x, f32 z, f32 yaw, f32 pitch) { A.fx = x; A.fz = z; A.yaw = yaw; A.pitch = pitch; }   // debug: put the player somewhere
 #ifdef SCENE_AUSGANG
+// Erinnerungsstück in Blickrichtung (nur die Peilung zählt, die Neigung nicht): Id aus scene_ausgang_props.h, 0 = keines
+EXPORT(me_look_at) int me_look_at() {
+  int best = 0; f32 ba = 0.16f;
+  for (int i = 0; i < g_ninter; i++) {
+    const Inter& n = g_inter[i]; f32 dx = n.p.x - A.fx, dz = n.p.z - A.fz, d2 = dx * dx + dz * dz; if (d2 > 25.0f || d2 < 0.04f) continue;
+    f32 d = fatan2(dx, dz) - A.yaw; while (d > PI_F) d -= 2 * PI_F; while (d < -PI_F) d += 2 * PI_F; d = fabs_(d);
+    if (d < ba) { ba = d; best = n.id; }
+  }
+  return best;
+}
 // nur nach links/rechts schauen, ungefähr zur Tür (yaw = π ist die Blickrichtung -z), kaum nach oben/unten
 EXPORT(me_look) void me_look(f32 dx, f32 dy) { A.yaw = clamp_(A.yaw + dx, PI_F - 1.15f, PI_F + 1.15f); A.pitch = clamp_(A.pitch - dy, -0.35f, 0.30f); }
 #else
