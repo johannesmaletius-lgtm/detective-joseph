@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Detective Joseph – Ausgang</title>
+<meta name="claude:search" content="Kurzer 3D-Spaziergang durch einen zerstörten, schief liegenden Eisenbahnwagen bis zur Tür, hinter der Licht wartet. Man geht mit W oder gedrückter Maustaste (am Handy: Finger halten) und schaut sich um; im Wagen liegen kleine Erinnerungsstücke, zu denen Untertitel erscheinen. Dunkle, warme Stimmung mit Notlicht und Schnee. Ausschnitt eines Point-and-Click-Rätselspiels.">
 <style>
   :root { --amber: #e8b25c; --ink: #07090d; }
   html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; color: #b9b2a3; font-family: ui-serif, "Iowan Old Style", Georgia, serif; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -92,6 +93,10 @@
       ready = true; window.__ausgang = { ex, get state() { return { started, finished, doorOpen, leaving, W, H, scale }; } };
       send('bereit');
       if (!EMBED) start();
+      else {                                   // eingebettet ohne das Spiel (z. B. zum Ansehen): erster Tastendruck oder Fingertipp startet selbst; im Spiel kommt „start“ per Nachricht
+        $('msg').textContent = 'Zum Starten tippen oder eine Taste drücken';
+        const go = () => start(); addEventListener('pointerdown', go, { once: true }); addEventListener('keydown', go, { once: true });
+      }
     } catch (e) { fail(e); }
   }
 

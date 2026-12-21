@@ -3,6 +3,7 @@
 //   gehen       umschauen (Zeilen zu Erinnerungsstücken), mit W bis zur Tür, "fertig" genau einmal, Bild nie schwarz
 //   esc         Esc mitten im Gang → schnell genau ein "fertig" (übersprungen), weiteres Esc/Rechtsklick ändert nichts
 //   rechtsklick Rechtsklick (Maus) mitten im Gang → ebenso
+//   selbst      eingebettet ohne Spiel: ein Klick startet die Seite
 //   touch       Finger ruhig halten = gehen, Seite scrollt/zoomt nicht, langes Drücken öffnet kein Menü
 //   langsam     ein Kern, 6× gedrosselt: Auflösung sinkt, "Weiter" wird deutlich, Überspringen klappt
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -100,6 +101,14 @@ const scenarios = {
   },
   rechtsklick: (browser) => scenarios.esc(browser, 'rechtsklick'),
 
+  async selbst(browser) {                                                 // eingebettet, aber ohne Spiel: ein Klick startet
+    const t = await open(browser, 'selbst'); const { page } = t;
+    await page.mouse.click(480, 270); await wait(2000);
+    const st = await t.state(); console.log('Zustand nach Klick:', JSON.stringify(st));
+    if (!st.started) fail('ein Klick startet die eingebettete Seite nicht');
+    checkErrors(t, 'selbst'); await t.ctx.close();
+  },
+
   async touch(browser) {
     const t = await open(browser, 'touch', { touch: true }); const { page, cdp, frame } = t;
     await t.start();
@@ -140,7 +149,7 @@ const scenarios = {
 
 (async () => {
   await new Promise((r) => server.listen(0, r));
-  const arg = process.argv[2] || 'gehen'; const list = arg === 'alle' ? ['gehen', 'esc', 'rechtsklick', 'touch', 'langsam'] : [arg];
+  const arg = process.argv[2] || 'gehen'; const list = arg === 'alle' ? ['gehen', 'esc', 'rechtsklick', 'selbst', 'touch', 'langsam'] : [arg];
   const browser = await chromium.launch();
   try {
     for (const name of list) {
