@@ -3,6 +3,9 @@
 #include "scene_props.h"
 #ifdef SCENE_W24
 #include "scene_w24.h"
+#ifdef SCENE_AUSGANG
+#include "scene_ausgang.h"
+#endif
 #else
 
 static V3 g_walkMin, g_walkMax;

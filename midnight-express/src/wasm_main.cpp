@@ -46,7 +46,12 @@ EXPORT(me_fb) u32* me_fb() { return A.out; }
 EXPORT(me_res) void me_res(int W, int H) { if (W > A.maxW) W = A.maxW; if (H > A.maxH) H = A.maxH; A.cam.aspect = (f32)W / H; appSetRes(W, H); }
 EXPORT(me_key) void me_key(int k, int down) { if (k >= 0 && k < 8) A.keys[k] = down != 0; }
 EXPORT(me_tp) void me_tp(f32 x, f32 z, f32 yaw, f32 pitch) { A.fx = x; A.fz = z; A.yaw = yaw; A.pitch = pitch; }   // debug: put the player somewhere
+#ifdef SCENE_AUSGANG
+// nur nach links/rechts schauen, ungefähr zur Tür (yaw = π ist die Blickrichtung -z), kaum nach oben/unten
+EXPORT(me_look) void me_look(f32 dx, f32 dy) { A.yaw = clamp_(A.yaw + dx, PI_F - 1.15f, PI_F + 1.15f); A.pitch = clamp_(A.pitch - dy, -0.35f, 0.30f); }
+#else
 EXPORT(me_look) void me_look(f32 dx, f32 dy) { A.yaw += dx; A.pitch = clamp_(A.pitch - dy, -1.2f, 1.2f); }
+#endif
 EXPORT(me_mode) void me_mode(int m) {
   if (m == A.mode) return; A.mode = m;
   if (m == 1) { A.yaw = fatan2(A.cam.fwd.x, A.cam.fwd.z); A.pitch = fasin(clamp_(A.cam.fwd.y, -1.f, 1.f)); 
@@ -57,11 +62,17 @@ EXPORT(me_mode) void me_mode(int m) {
     A.fx = clamp_(A.cam.pos.x, -0.4f, 0.4f); A.fz = clamp_(A.cam.pos.z, -ZEND + 0.5f, ZEND - 0.5f);
 #endif
   }
+#ifdef SCENE_AUSGANG
+  if (m == 1) { A.fx = 0; A.fz = AUSG_START_Z; A.fy = 1.55f; A.yaw = PI_F; A.pitch = -0.03f; }   // am Pult, Blick zur Tür
+#endif
   A.P.haveHist = false;
 }
 EXPORT(me_pause) void me_pause(int p) { A.paused = p != 0; }
 EXPORT(me_get) int me_get(int what) { switch (what) { case 0: return A.W; case 1: return A.H; case 2: return A.ready; case 3: return A.mode; case 4: return A.step; case 5: return (int)(A.T.R.tris); case 6: return A.shot;
 #ifdef SCENE_W24
+#ifdef SCENE_AUSGANG
+    case 8: return (int)((A.fz - AUSG_DOOR_Z) * 100.0f);   // Abstand zur Tür in cm
+#endif
     case 7: return (A.mode == 1 && (A.fx - g_leverPos.x) * (A.fx - g_leverPos.x) + (A.fz - g_leverPos.z) * (A.fz - g_leverPos.z) < 1.1f * 1.1f) ? 1 : 0;   // near the red lever
 #endif
   } return 0; }

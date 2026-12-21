@@ -128,7 +128,12 @@ static void railMotion(Camera& cam, f32 t) {
 }
 
 static void freeCam(f32 dt, Camera& cam) {
-  f32 sp = 1.55f * dt; V3 fw = v3(fsin(A.yaw), 0, fcos(A.yaw)), rt = v3(fcos(A.yaw), 0, -fsin(A.yaw));
+#ifdef SCENE_AUSGANG
+  f32 sp = 0.9f * dt;                           // benommen, langsam: der Gang soll Zeit zum Schauen lassen
+#else
+  f32 sp = 1.55f * dt;
+#endif
+  V3 fw = v3(fsin(A.yaw), 0, fcos(A.yaw)), rt = v3(fcos(A.yaw), 0, -fsin(A.yaw));
   V3 mv = v3(0, 0, 0); if (A.keys[0]) mv += fw; if (A.keys[1]) mv -= fw; if (A.keys[2]) mv -= rt; if (A.keys[3]) mv += rt;
   if (len2(mv) > 0) mv = norm(mv) * sp; if (A.keys[4]) mv = mv * 0.4f;     // shift = slower
   f32 nx = A.fx + mv.x, nz = A.fz + mv.z;
@@ -148,6 +153,9 @@ static void freeCam(f32 dt, Camera& cam) {
   V3 pos = v3(A.fx, A.fy + bob, A.fz); f32 cp = fcos(A.pitch), sp2 = fsin(A.pitch);
   V3 tg = pos + v3(fsin(A.yaw) * cp, sp2, fcos(A.yaw) * cp);
   camLook(cam, pos, tg, 0, 68.f, (f32)A.W / A.H); A.focus = 3.0f; A.coc = 0.0f;
+#ifdef SCENE_AUSGANG
+  { f32 roll = 0.07f, c = fcos(roll), sn = fsin(roll); V3 r = cam.right * c + cam.up * sn; cam.up = cam.up * c - cam.right * sn; cam.right = r; }   // der Wagen liegt schief
+#endif
 }
 
 static const f32 hal2t[16] = {0.5f, 0.25f, 0.75f, 0.125f, 0.625f, 0.375f, 0.875f, 0.0625f, 0.5625f, 0.3125f, 0.8125f, 0.1875f, 0.6875f, 0.4375f, 0.9375f, 0.03125f};

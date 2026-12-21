@@ -396,6 +396,7 @@ static void buildShellW24(Bld& B) {
   buildEndWallSolid(B, 1);
 }
 
+#ifndef SCENE_AUSGANG
 static void buildScene() {
   sceneInit(); g_steam.init(64); g_ncols = 0; g_ninter = 0;
   addInter(IN_DOOR, v3(0, 1.25f, -ZEND), 0.85f);
@@ -430,3 +431,4 @@ static void buildScene() {
     S.lights.push(l); }
   g_walkMin = v3(-HW + 0.35f, 0, -ZEND + 0.45f); g_walkMax = v3(HW - 0.35f, 0, ZEND - 0.45f);
 }
+#endif  // SCENE_AUSGANG
