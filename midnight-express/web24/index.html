@@ -24,7 +24,15 @@
   #hint.on { opacity: .85; }
   #hint u { text-decoration: none; color: var(--amber); }
   #act { position: fixed; left: 0; right: 0; bottom: 64px; text-align: center; font: 12px/1.6 ui-sans-serif, system-ui, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: var(--amber); opacity: 0; transition: opacity .5s ease; pointer-events: none; text-shadow: 0 1px 10px #000; }
-  #act.on { opacity: .95; }
+  #act.on { opacity: .95; pointer-events: auto; cursor: pointer; }
+  #cap { position: fixed; left: 50%; bottom: 112px; transform: translateX(-50%); width: min(760px, 88vw); text-align: center; font-size: clamp(15px, 1.7vw, 21px); line-height: 1.55; letter-spacing: .02em; color: #ece4d2; opacity: 0; transition: opacity .45s ease; pointer-events: none; text-shadow: 0 1px 2px #000, 0 0 18px #000, 0 0 40px rgba(0,0,0,.8); }
+  #cap.on { opacity: 1; } #cap.v { color: #a6f0b6; font-style: italic; } #cap.m { color: #f0cf9a; font-style: italic; }
+  #dot { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: #f1e6c8; opacity: .0; pointer-events: none; transition: opacity .3s ease, transform .2s ease, background .2s ease; }
+  #dot.on { opacity: .35; } #dot.hot { opacity: .95; transform: scale(2.2); background: var(--amber); }
+  #inv { position: fixed; right: 18px; top: 14px; font: 10px/1.6 ui-sans-serif, system-ui, sans-serif; letter-spacing: .26em; text-transform: uppercase; color: var(--amber); opacity: 0; transition: opacity .6s ease; pointer-events: none; text-shadow: 0 1px 8px #000; text-align: right; }
+  #inv.on { opacity: .85; }
+  #veil { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .6s ease; }
+  #veil.on { opacity: 1; } #veil.white { background: #fff; transition-duration: .12s; } #veil.slow { transition-duration: 2.2s; }
   #dbg { position: fixed; left: 12px; top: 10px; margin: 0; padding: 8px 10px; display: none; font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #cfc8b8; background: rgba(5,7,10,.72); border: 1px solid #2a2f3a; pointer-events: none; white-space: pre; }
   #dbg.on { display: block; }
   #end { position: fixed; inset: 0; background: #000; display: grid; place-items: center; text-align: center; opacity: 0; pointer-events: none; transition: opacity 1.4s ease; }
@@ -33,6 +41,8 @@
   #end small { font: 11px/1.6 ui-sans-serif, system-ui, sans-serif; letter-spacing: .26em; text-transform: uppercase; color: #6f6a5f; }
   #end video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: none; background: #000; }
   #end.vid video { display: block; } #end.vid div { display: none; }
+  #end small { opacity: 0; transition: opacity 1.2s ease; } #end.fin small { opacity: 1; }
+  #end p { min-height: 1.4em; max-width: 780px; padding: 0 24px; line-height: 1.5; }
   #err { position: fixed; inset: 0; display: none; place-content: center; text-align: center; padding: 24px; font: 14px/1.7 ui-sans-serif, system-ui, sans-serif; color: #d9a07a; }
 </style>
 </head>
@@ -40,10 +50,14 @@
 <div id="stage"><canvas id="c" width="480" height="270"></canvas></div>
 <div id="grain"></div>
 <div id="load"><h1>Wagen <i>24</i></h1><p id="msg">Die Lampen werden entzündet</p><div id="bar"><b id="fill"></b></div></div>
-<div id="hint"><u>Klick</u> umsehen &nbsp;·&nbsp; <u>W A S D</u> gehen &nbsp;·&nbsp; <u>C</u> Kamerafahrt &nbsp;·&nbsp; <u>F3</u> Debug &nbsp;·&nbsp; <u>Leertaste</u> Pause</div>
-<div id="act">E &nbsp;·&nbsp; Hebel ziehen</div>
+<div id="hint"><u>Klick</u> umsehen &nbsp;·&nbsp; <u>W A S D</u> gehen &nbsp;·&nbsp; <u>E</u> benutzen (aus etwa 1 m) &nbsp;·&nbsp; <u>H</u> Tipp &nbsp;·&nbsp; <u>C</u> Kamerafahrt &nbsp;·&nbsp; <u>F3</u> Debug &nbsp;·&nbsp; <u>Leertaste</u> Pause</div>
+<div id="dot"></div>
+<div id="act"></div>
+<div id="cap"></div>
+<div id="inv"></div>
+<div id="veil"></div>
 <pre id="dbg"></pre>
-<div id="end"><div><p id="endmsg">Hier folgt das Video.</p><small>Esc · zurück in den Wagen</small></div><video id="vid" playsinline></video></div>
+<div id="end"><div><p id="endmsg"></p><small>Esc · zurück in den Wagen</small></div><video id="vid" playsinline></video></div>
 <div id="err"></div>
 <script>
 (() => {
@@ -84,7 +98,7 @@
       fill.style.width = '100%';
       ex.me_res(W, H); canvas.width = W; canvas.height = H;
       ready = true; $('load').classList.add('off'); canvas.classList.add('on');
-      setTimeout(() => $('hint').classList.add('on'), 3500); setTimeout(() => $('hint').classList.remove('on'), 14000);
+      setTimeout(() => $('hint').classList.add('on'), 3500); setTimeout(() => $('hint').classList.remove('on'), 16000);
       last = performance.now(); requestAnimationFrame(loop);
     } catch (e) { fail(e); }
   }
@@ -121,7 +135,7 @@
     if (!hs.length) { kNow = 1; ex.me_frame(dt); return; }
     const K = hs.length + 1; kNow = K;
     ex.me_prep(dt);
-    const hp = new Float32Array(mem.buffer, ex.me_hp(), 32).slice();
+    const hp = new Float32Array(mem.buffer, ex.me_hp(), 96).slice();
     const waits = hs.map((h, i) => request(h, hp, i + 1, K));
     ex.me_shade(0, K);
     const got = await Promise.all(waits);
@@ -169,7 +183,7 @@
 
   // ---- input
   const keyMap = { KeyW: 0, ArrowUp: 0, KeyS: 1, ArrowDown: 1, KeyA: 2, ArrowLeft: 2, KeyD: 3, ArrowRight: 3, ShiftLeft: 4, ShiftRight: 4 };
-  function setMode(m) { mode = m; if (ready) ex.me_mode(m); }
+  function setMode(m) { mode = m; if (ready) { ex.me_mode(m); if (m === 1 && !P.intro) intro(); } }
   addEventListener('keydown', (e) => {
     if (!ready) return;
     if (e.code in keyMap) { if (keyMap[e.code] < 4 && !e.repeat) held++; activeUntil = performance.now() + 500; ex.me_key(keyMap[e.code], 1); if (mode === 0 && keyMap[e.code] < 4) setMode(1); e.preventDefault(); }
@@ -183,6 +197,7 @@
   const locked = () => document.pointerLockElement === canvas;
   canvas.addEventListener('click', () => {
     if (!ready) return;
+    if (mode === 1 && locked() && tgt) { interact(tgt); return; }
     if (mode === 0) setMode(1);
     try { const r = canvas.requestPointerLock && canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (_) {}
   });
@@ -196,32 +211,190 @@
   document.addEventListener('visibilitychange', () => { last = performance.now(); });
 
 
-  // ---- red lever -> hand-over to the film; F3 debug panel
-  const act = $('act'), dbg = $('dbg'), endEl = $('end'), vid = $('vid');
-  let ending = false, dbgOn = false, tick = 0;
-  function updateOverlay() {
-    if (++tick % 6) return;
-    const near = mode === 1 && !ending && ex.me_get(7) === 1; act.classList.toggle('on', near);
-    if (dbgOn) {
-      const p = (i) => ex.me_pos(i).toFixed(2);
-      dbg.textContent = 'Auflösung ' + W + '×' + H + (still ? '  (Ruhe, scharf ' + sscale.toFixed(2) + ')' : '  (Bewegung, Skala ' + scale.toFixed(2) + ')') + '\nBild ' + ema.toFixed(1) + ' ms  ≈ ' + (1000 / ema).toFixed(0) + ' fps\nPosition x ' + p(0) + '  y ' + p(1) + '  z ' + p(2) + '\nBlick ' + (ex.me_pos(3) * 57.2958).toFixed(0) + '°  ·  Modus ' + (mode ? 'frei' : 'Kamerafahrt (Einstellung ' + (ex.me_get(6) + 1) + ')') + '\nKerne ' + kNow + ' (Helfer bereit ' + helpers.filter((h) => h.ready).length + '/' + helpers.length + ')  ·  Dreiecke ' + ex.me_get(5) + '  ·  Hebel ' + (ex.me_get(7) ? 'in Reichweite' : '-');
+  // ---- puzzles: the "about one metre" rule lives in the engine (me_target answers only for things near the eye, under the crosshair)
+  const act = $('act'), dbg = $('dbg'), endEl = $('end'), vid = $('vid'), capEl = $('cap'), dot = $('dot'), invEl = $('inv'), veil = $('veil'), endmsg = $('endmsg');
+  const NAMES = ['', 'Abteil', 'Gepäck', 'Post', 'Speise', 'Schlaf', 'Fundbüro', 'Bar', 'Kino', 'Spiegel', 'Lautsprecher', 'Uhren', 'Musik', 'Kapelle', 'Zeitung', 'Spielzimmer', 'Funk', 'Glashaus', 'Schaffner', 'Foto', 'Pack', 'Kessel', 'Lok', 'Gang'];
+  const OCC = [4, 5, 7, 12, 21], MIRA = [15, 20];                       // who still sits in the train
+  const ID = { BUTTON: 30, MIC: 31, COAT: 32, PUNCH: 33, LEVER: 34, BOOK: 35, KEYS: 36, PLAN: 37, DOOR: 38, HORN: 39 };
+  const HIDE = { CAP: 1, PUNCH: 2, SEAL: 3 };
+  const RUN_SPEED = 36, S_START = 2750, S_TARGET = 4750, WIN = 35, LATE = 60;   // boards: "23" abeam at 3050, "24" at 4050 (every 100 m), 24,7 at 4750
+  const P = { cap: false, announced: false, punch: false, seal: false, busy: false, run: null, intro: false, hint: 0, sw: new Array(24).fill(0) };
+  let tgt = 0, ending = false, endDone = false, dbgOn = false, tick = 0, talk = false, skipNow = null;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const V = (t) => ({ t, v: 1 }), M = (t) => ({ t, v: 2 });                 // voice over the loudspeaker (green) / Mira (warm)
+
+  async function say(lines) {
+    talk = true;
+    for (const l of [].concat(lines)) {
+      const o = typeof l === 'string' ? { t: l } : l;
+      capEl.textContent = o.t; capEl.className = 'on' + (o.v === 1 ? ' v' : o.v === 2 ? ' m' : '');
+      await new Promise((r) => { const id = setTimeout(r, 1400 + 52 * o.t.length); skipNow = () => { clearTimeout(id); r(); }; });
+      capEl.classList.remove('on'); await sleep(240);
+    }
+    skipNow = null; talk = false;
+  }
+  const waitTalk = async () => { while (talk) await sleep(120); };
+  const fade = async (on, ms) => { veil.className = on ? 'on' : ''; await sleep(ms); };
+  const stateS = () => ex.me_sget(0) + ex.me_pos(2);                       // journey metre abeam of the player
+
+  function promptFor(id) {
+    if (id >= 1 && id <= 23) return 'Wagen ' + id + ' · ' + NAMES[id] + (P.sw[id] ? ' · ausschalten' : ' · einschalten');
+    switch (id) {
+      case ID.BUTTON: return 'Durchsage sprechen';
+      case ID.MIC: return P.run ? 'Kelle heben · „Jetzt!“ rufen' : 'Mikrofon';
+      case ID.COAT: return P.cap ? 'Garderobe' : 'Mütze nehmen';
+      case ID.PUNCH: return P.punch || P.seal ? 'Schreibtisch' : 'Lochzange nehmen';
+      case ID.LEVER: return 'Roter Hebel · Weiche 7';
+      case ID.BOOK: return 'Dienstbuch'; case ID.KEYS: return 'Schlüsselbrett'; case ID.PLAN: return 'Gleisplan';
+      case ID.HORN: return 'Lautsprecheranlage'; case ID.DOOR: return 'Tür nach hinten';
+    }
+    return '';
+  }
+
+  async function interact(id) {
+    if (talk) { if (skipNow) skipNow(); if (!(P.run && id === ID.MIC)) return; }       // while the lines run, E skips them (the call at the microphone still counts)
+    if (!id || P.busy || ending) return;
+    if (id >= 1 && id <= 23 || id === ID.BUTTON) {
+      if (!P.cap) return say('Erst die Mütze. Wenn ich sie rufe, dann als Schaffner.');
+      if (P.announced) return say('Sie sind alle gegangen. Der Zug ist leer.');
+      if (id !== ID.BUTTON) { P.sw[id] ^= 1; ex.me_set(0, id, P.sw[id]); return; }
+      return pressButton();
+    }
+    switch (id) {
+      case ID.COAT:
+        if (P.cap) return say('Die Mütze sitzt.');
+        P.cap = true; ex.me_set(2, HIDE.CAP, 1);
+        return say(['Ich setze die Mütze des Schaffners auf.', 'Sie passt. Natürlich passt sie.']);
+      case ID.PUNCH:
+        if (P.seal) return say('Die habe ich schon benutzt.');
+        if (P.punch) return say('Die Lochzange steckt in meiner Tasche.');
+        P.punch = true; ex.me_set(2, HIDE.PUNCH, 1); invEl.textContent = 'Lochzange'; invEl.classList.add('on');
+        return say('Die Lochzange. Damit bekomme ich die Plombe auf.');
+      case ID.LEVER:
+        if (P.seal) return say('Der rote Hebel für Weiche 7. Die Plombe ist ab.');
+        if (!P.punch) return say(['Der rote Hebel für Weiche 7. Verplombt.', 'Die Plombe hält ihn fest. Ich brauche etwas, um den Draht durchzuknipsen.']);
+        if (!P.announced) return say('Erst müssen alle aus dem Zug. Vorher stelle ich keine Weiche.');
+        return cutSeal();
+      case ID.MIC:
+        if (!P.announced) return say('Erst müssen alle Fahrgäste aus dem Zug.');
+        if (!P.seal) return say('Der rote Hebel ist noch verplombt. Erst die Plombe ab.');
+        if (P.run) return callNow();
+        return say('Das Mikrofon. Die Verbindung nach vorne zur Lok.');
+      case ID.BOOK: return say('Das Dienstbuch. Am 24. Dezember: getauscht.');
+      case ID.KEYS: return say('Das Schlüsselbrett. Der Haken „Lok“ ist leer – der Schlüssel steckt vorne.');
+      case ID.PLAN: return say('Der Gleisplan. Weiche 7 – der Weg aus dem Ring.');
+      case ID.HORN: return say('Die Lautsprecheranlage. Von hier ruft man die Fahrgäste.');
+      case ID.DOOR: return say(P.announced ? 'Ich bleibe hier. Hier werde ich gebraucht.' : 'Die Tür nach hinten. Dort sitzen die anderen.');
     }
   }
-  async function pullLever() {
-    if (ending) return; ending = true; act.classList.remove('on'); ex.me_key(0, 0);
+
+  async function pressButton() {
+    const on = []; for (let i = 1; i <= 23; i++) if (P.sw[i]) on.push(i);
+    if (!on.length) return say('Erst die Wagen einschalten, in denen noch jemand sitzt.');
+    if (on.some((n) => !OCC.includes(n) && !MIRA.includes(n))) return say('Nein. In einem dieser Wagen sitzt niemand mehr.');
+    if (OCC.some((n) => !on.includes(n)) || !MIRA.some((n) => on.includes(n))) return say('Es fehlt noch jemand. Ich darf niemanden zurücklassen.');
+    P.busy = true;
+    for (const n of on) { ex.me_set(1, n, 1); await sleep(130); }          // the lamps light up one after another
+    await sleep(500);
+    await say(['Ich drücke den Knopf und spreche:', V('„Liebe Fahrgäste. Hier spricht der Schaffner.“'), V('„Bruno. Ilse. Herr Moll. Mira. Und alle anderen. Bitte zum Tunnel.“'), V('„Es ist Zeit, nach Hause zu gehen.“'),
+      'Schritte im ganzen Zug. Ruhige Schritte. Einer nach dem anderen gehen sie nach hinten, zum Tunnel.',
+      'Bruno mit seiner Schürze. Der Barkeeper. Herr Moll. Der Heizer, der mir zuzwinkert.',
+      'Oma Ilse mit ihrem Strickzeug. Im Vorbeigehen zupft sie mir den Schal zurecht: „Steht dir immer noch, Junge.“',
+      M('„Papa?“'), M('„Kommst du nach, Papa?“'), 'Papa. Zum ersten Mal klingt das Wort nicht falsch.', '… Ja, Mira. Ich komme nach. Versprochen.', M('„Dann geh ich schon mal vor. Mama wartet.“'),
+      'Dann ist es still im Zug. Nur noch der rote Hebel.']);
+    P.announced = true; P.hint = 0; P.busy = false;
+  }
+
+  async function cutSeal() {
+    P.busy = true; P.seal = true; ex.me_set(2, HIDE.SEAL, 1); invEl.classList.remove('on');
+    await say(['Knips. Der Draht ist durch, das Bleisiegel fällt zu Boden.',
+      V('„Ich bin bereit. Von hier vorne sehe ich keinen Stein – die Stirnlampe der Lok ist aus.“'),
+      V('„Heb die Kelle und ruf „Jetzt!“ ins Mikrofon, dann ziehe ich. Bei 24,7 – nicht früher, nicht später.“'),
+      'Am Fenster: Nur an den vollen Kilometern steht eine Zahl. Dazwischen stehen kleine Tafeln, alle hundert Meter.']);
+    P.hint = 0; await startRound();
+  }
+
+  // a round: the train runs at ~130 km/h past an enamel board every 100 m; "23" and "24" are numbered, 24,7 is the seventh small board after 24
+  async function startRound() {
+    P.busy = true; await fade(true, 700);
+    ex.me_set(4, 0, S_START - ex.me_pos(2)); ex.me_set(3, 0, RUN_SPEED); P.run = { t: performance.now() };
+    await sleep(250); await fade(false, 700); P.busy = false;
+  }
+  function callNow() {
+    const d = stateS() - S_TARGET;
+    if (Math.abs(d) < WIN) success(); else failRound('wrong', d);
+  }
+  async function failRound(kind, d) {
+    P.busy = true; P.run = null; await waitTalk();
+    await say(kind === 'missed' ? 'Zu spät! Der Stein ist vorbei.' : 'Falsch! Ich habe zu ' + (d < 0 ? 'früh' : 'spät') + ' „Jetzt!“ gerufen.');
+    await say(V('„Ruhig, Junge. Noch wird es hell. Noch eine Runde. Bei 24,7.“'));
+    await startRound();
+  }
+  async function success() {
+    P.busy = true; P.run = null; await waitTalk();
+    await say('Vierundzwanzig Komma sieben. Jetzt!');
+    ex.me_set(3, 0, 2); ex.me_set(5, 45, 1.0);                               // brakes, the car shakes for 4.5 s
+    const s2 = say('Vorne in der Lok hört er mich. Wir ziehen beide – Weiche 7 springt halb um. Der Zug bäumt sich auf, kreischt – und kippt.');
+    await sleep(3200); veil.className = 'on white'; await sleep(450);
+    endEl.style.transition = 'none'; endEl.classList.add('on'); endEl.classList.remove('fin', 'vid'); endmsg.textContent = ''; ending = true; endDone = false;
     try { if (document.exitPointerLock) document.exitPointerLock(); } catch (_) {}
-    endEl.classList.add('on');
+    void endEl.offsetWidth; endEl.style.transition = ''; veil.className = ''; if (skipNow) skipNow(); await s2; capEl.className = '';
+    ex.me_key(0, 0);
+    for (const l of ['Stille.', 'Schnee.', 'Irgendwo in der Stille greift eine Hand nach meiner. Eine ältere Hand. Sie fühlt sich an wie meine eigene.']) {
+      if (!ending) return; endmsg.textContent = l; await sleep(1800 + 40 * l.length);
+    }
+    if (!ending) return;
     let ok = false; try { const r = await fetch('ende.mp4', { method: 'HEAD' }); ok = r.ok; } catch (_) {}
     if (ok) { vid.src = 'ende.mp4'; endEl.classList.add('vid'); try { await vid.play(); } catch (_) {} vid.onended = leaveEnding; }
+    else { endmsg.textContent = 'Hier folgt das Video.'; endEl.classList.add('fin'); }
+    endDone = true;
   }
-  function leaveEnding() { ending = false; vid.pause(); vid.removeAttribute('src'); endEl.classList.remove('on', 'vid'); }
+  function resetPuzzle() {
+    for (let i = 1; i < 24; i++) { ex.me_set(0, i, 0); ex.me_set(1, i, 0); P.sw[i] = 0; }
+    for (let h = 1; h <= 3; h++) ex.me_set(2, h, 0);
+    ex.me_set(3, 0, 0); ex.me_set(5, 0, 0);
+    Object.assign(P, { cap: false, announced: false, punch: false, seal: false, busy: false, run: null, hint: 0 });
+    invEl.classList.remove('on'); capEl.className = ''; talk = false; veil.className = '';
+  }
+  function leaveEnding() { ending = false; vid.pause(); vid.removeAttribute('src'); endEl.classList.remove('on', 'vid', 'fin'); resetPuzzle(); }
+
+  const GOALS = () => !P.cap ? ['Die Mütze des Schaffners hängt an der Garderobe.', 'Die Mütze von der Garderobe nehmen und aufsetzen (E, aus etwa einem Meter).']
+    : !P.announced ? ['An der Anlage am Pult nur die Wagen einschalten, in denen noch jemand sitzt – dann den roten Knopf.', 'Wer ist noch im Zug? Koch Bruno, Oma Ilse, der Barkeeper, Herr Moll, Mira und der Heizer.', 'Wagen 4, 5, 7, 12, 15 (oder 20) und 21.']
+    : !P.seal ? ['Weiche 7 braucht zwei Hebel gleichzeitig. Den roten hier – erst muss die Plombe ab.', 'Die Lochzange liegt auf dem Schreibtisch. Nehmen, dann auf den roten Hebel anwenden.']
+    : ['Bei Kilometer 24,7 liegt Weiche 7. Vorne in der Lok sieht er die Steine nicht. Ich muss ihm Bescheid geben.', 'Am Fenster: Nur an den vollen Kilometern steht eine Zahl. Zwischen 23 und 24 sind es neun kleine Tafeln.', 'Nach dem Stein „24“ die kleinen Tafeln zählen: Bei der siebten am Mikrofon „Jetzt!“ rufen.'];
+  function hint() { if (talk || P.busy || ending) return; const g = GOALS(); say(g[P.hint++ % g.length]); }
+
+  async function intro() {
+    P.intro = true; await sleep(900);
+    await say(['Zurück im Schaffnerabteil. Heiligabend.', 'Vierundzwanzig Ticks im Tunnel. Viel Zeit bleibt nicht mehr.', 'Diesmal weiß ich, was zu tun ist.', V('„Bist du so weit, Junge? Ich stehe in der Lok. Der Schlüssel steckt.“'), 'Ja. Ich bin so weit.']);
+  }
+
+  function updateOverlay() {
+    tick++;
+    if (tick % 2 === 0) {
+      tgt = mode === 1 && !ending && !P.busy && (!talk || P.run) ? ex.me_target() : 0;
+      const txt = tgt ? promptFor(tgt) : '';
+      if (txt) act.textContent = 'E  ·  ' + txt; act.classList.toggle('on', !!tgt);
+      dot.classList.toggle('on', mode === 1 && !ending); dot.classList.toggle('hot', !!tgt);
+    }
+    if (tick % 6 === 0 && P.run && !P.busy && stateS() - S_TARGET > LATE) failRound('missed');
+    if (dbgOn && tick % 6 === 0) {
+      const p = (i) => ex.me_pos(i).toFixed(2);
+      dbg.textContent = 'Auflösung ' + W + '×' + H + (still ? '  (Ruhe, scharf ' + sscale.toFixed(2) + ')' : '  (Bewegung, Skala ' + scale.toFixed(2) + ')') + '\nBild ' + ema.toFixed(1) + ' ms  ≈ ' + (1000 / ema).toFixed(0) + ' fps\nPosition x ' + p(0) + '  y ' + p(1) + '  z ' + p(2) + '\nBlick ' + (ex.me_pos(3) * 57.2958).toFixed(0) + '°  ·  Modus ' + (mode ? 'frei' : 'Kamerafahrt (Einstellung ' + (ex.me_get(6) + 1) + ')') + '\nKerne ' + kNow + ' (Helfer bereit ' + helpers.filter((h) => h.ready).length + '/' + helpers.length + ')  ·  Dreiecke ' + ex.me_get(5)
+        + '\nZiel ' + (tgt || '-') + '  ·  Mütze ' + +P.cap + '  Durchsage ' + +P.announced + '  Zange ' + +P.punch + '  Plombe ab ' + +P.seal + '\nFahrt S ' + stateS().toFixed(0) + ' m  ·  ' + ex.me_sget(1).toFixed(1) + ' m/s' + (P.run ? '  ·  bis Stein ' + (S_TARGET - stateS()).toFixed(0) + ' m' : '');
+    }
+  }
+  act.addEventListener('click', () => interact(tgt));
   addEventListener('keydown', (e) => {
     if (!ready) return;
     if (e.code === 'F3') { dbgOn = !dbgOn; dbg.classList.toggle('on', dbgOn); e.preventDefault(); }
-    else if (e.code === 'KeyE' && mode === 1 && !ending && ex.me_get(7) === 1) pullLever();
-    else if (e.code === 'Escape' && ending) leaveEnding();
+    else if (e.code === 'F4') { if (!ending) resetPuzzle(); e.preventDefault(); }
+    else if (e.code === 'KeyE' && mode === 1 && !e.repeat) interact(tgt);
+    else if (e.code === 'KeyH' && mode === 1 && !e.repeat) hint();
+    else if (e.code === 'Escape' && ending && (endDone || e.shiftKey)) leaveEnding();
   });
 
+  window.__w24 = { get ex() { return ex; }, P, interact: (id) => interact(id), skip: () => skipNow && skipNow(), get tgt() { return tgt; }, get talking() { return talk; }, get ending() { return ending; }, stateS };   // handle for debugging in the console
   boot();
 })();
 </script>

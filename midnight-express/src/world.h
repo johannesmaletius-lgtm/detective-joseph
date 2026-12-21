@@ -337,20 +337,22 @@ static V3 worldColor(V3 org, V3 dir, f32 pixAng, f32 side, f32 flakeAmt) {
       f32 aa = max_(pole, cross);
       if (aa > 0) { V3 c = v3(0.02f, 0.016f, 0.012f) + v3(0.9f, 0.55f, 0.25f) * 0.1f * spillAt(org.z + dir.z * t); c = lerp(c, fogC, fogA); acc += c * (T * aa); T *= (1 - aa); }
     }
-    // kilometre tablets (slab 0, close to the track): a small enamel board every 100 m, numbered at the full kilometres
+    // kilometre tablets (slab 0, close to the track): an enamel board every 100 m; only the full kilometres 23 and 24 carry a number
     if (k == 0 && b.ravine < 0.3f) {
       static const u16 FONT[10] = {0x7B6F, 0x2C97, 0x73E7, 0x73CF, 0x5BC9, 0x79CF, 0x79EF, 0x7249, 0x7BEF, 0x7BCF};
       int ti = (int)floor_(s / 100.0f); f32 u = (s - (f32)ti * 100.0f - 50.0f) * side;
-      f32 post = (fabs_(u) < 0.045f && yl > -0.3f && yl < 0.80f) ? 1.f : 0.f;
-      f32 board = (fabs_(u) < 0.30f && yl >= 0.80f && yl < 1.22f) ? 1.f : 0.f;
+      f32 post = (fabs_(u) < 0.05f && yl > -0.3f && yl < 1.70f) ? 1.f : 0.f;
+      f32 board = (fabs_(u) < 0.42f && yl >= 1.70f && yl < 2.40f) ? 1.f : 0.f;      // high enough to show in the window
       if (post + board > 0) {
         V3 c = v3(0.014f, 0.012f, 0.012f);
         if (board > 0) {
-          c = v3(0.30f, 0.33f, 0.38f);
-          if (ti % 10 == 0) {
-            int km = 20 + (ti / 10) % 10; int digs[2] = {km / 10, km % 10};
-            f32 px = u + 0.17f; int d = px < 0.15f ? 0 : (px >= 0.19f ? 1 : -1);
-            if (d >= 0) { int col = (int)floor_((px - d * 0.19f) / 0.05f), row = (int)floor_((1.135f - yl) / 0.05f);
+          bool rim = fabs_(u) > 0.385f || yl < 1.735f || yl > 2.365f;
+          c = rim ? v3(0.10f, 0.10f, 0.12f) : v3(0.50f, 0.54f, 0.58f);
+          int tm = ((ti % 100) + 100) % 100;
+          if (tm == 30 || tm == 40) {
+            int km = tm == 30 ? 23 : 24; int digs[2] = {km / 10, km % 10};
+            f32 px = 0.33f - u; int d = px < 0.30f ? 0 : (px >= 0.36f ? 1 : -1);
+            if (d >= 0) { int col = (int)floor_((px - d * 0.36f) / 0.10f), row = (int)floor_((2.30f - yl) / 0.10f);
               if (col >= 0 && col < 3 && row >= 0 && row < 5 && ((FONT[digs[d]] >> (14 - (row * 3 + col))) & 1)) c = v3(0.012f, 0.012f, 0.016f); }
           }
         }

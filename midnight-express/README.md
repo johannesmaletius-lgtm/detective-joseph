@@ -75,10 +75,21 @@ python3 tools/pack_bake.py out/w24_final.bin web24/bake24.wasm
 (cd web24 && python3 -m http.server 8766)       # http://localhost:8766
 ```
 
-- **Steuerung:** wie oben; zusätzlich **E** am roten Hebel (Anzeige „E · Hebel ziehen“) und **F3** für das Debug-Feld
-  (Auflösung, fps, Position, Blickrichtung, Hebel in Reichweite).
-- **Übergabe ans Video:** E am Hebel blendet auf Schwarz und spielt `web24/ende.mp4`, wenn die Datei da ist; sonst steht
-  dort „Hier folgt das Video“. Esc geht zurück in den Wagen.
+- **Steuerung:** wie oben; zusätzlich **E** benutzen, **H** Tipp, **F3** Debug-Feld (Auflösung, fps, Position, Rätsel-Stand,
+  Fahrstrecke), **F4** Rätsel zurücksetzen. Ein Fadenkreuz in der Mitte zeigt, worauf man zielt.
+- **Rätsel:** wie im 2D-Spiel (`src/story/wagon24.js`), nur im Raum. Benutzen geht **nur im Umkreis von etwa 1 m** (waagerecht
+  vom Auge) und wenn man den Gegenstand anschaut – das prüft die Engine (`me_target()`, Ids in `scene_w24.h`, `IN_*`).
+  Reihenfolge: Mütze von der Garderobe → am Pult nur die Wagen 4, 5, 7, 12, 21 und 15 (oder 20) einschalten (Kippschalter,
+  grüne Lämpchen) → roter Knopf „Durchsage“ → Lochzange vom Schreibtisch → Plombe am roten Hebel durchknipsen → Fahrt:
+  am Fenster Kilometertafeln zählen („23“, „24“, dann sieben kleine) und bei 24,7 am Mikrofon „Jetzt!“ rufen
+  (±35 m ≈ 1 s Spielraum; zu früh/spät → neue Runde). Erfolg: Entgleisen, Stille, Schnee, Übergabe ans Video.
+  Es gibt keinen Ton und keine Figuren; Fahrgäste und Stimmen erscheinen als Untertitel (grün = Lautsprecher).
+- **Rätsel-Technik:** Zustand liegt in `index.html` (`P`), die Engine bekommt ihn über `me_set(art, nr, wert)` – 0 Kippschalter,
+  1 Lämpchen, 2 ausgeblendete Dinge (1 Mütze, 2 Lochzange, 3 Plombe), 3 Fahrgeschwindigkeit, 4 Fahrstrecke, 5 Schütteln.
+  Die Helfer-Instanzen bekommen denselben Zustand im Parameterblock (`g_hp`, 96 Werte). Kilometertafeln: alle 100 m eine
+  Tafel (`world.h`), „23“ bei `ti%100==30`, „24“ bei `40`, Ziel 24,7 bei `47`. In der Konsole gibt `__w24` Zugriff zum Testen.
+- **Übergabe ans Video:** Nach dem Entgleisen blendet die Seite auf Schwarz, zeigt die Schlusszeilen und spielt `web24/ende.mp4`,
+  wenn die Datei da ist; sonst steht dort „Hier folgt das Video“. Esc geht zurück in den Wagen (Rätsel beginnt von vorn).
 - **Kollision:** Rechtecke per `addCol(...)` in `scene_w24.h`; Gehgrenzen `g_walkMin/g_walkMax`.
 - **Wichtig:** Jede Geometrieänderung braucht einen neuen Bake, sonst meldet die Seite „bake mismatch“.
 - **Mehrkern:** Die Seite startet bis zu vier Helfer (`worker24.js`, je eine eigene Instanz derselben wasm). Jeder shadet

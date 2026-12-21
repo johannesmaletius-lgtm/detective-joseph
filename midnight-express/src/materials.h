@@ -73,6 +73,8 @@ static void matInit() {
 #endif
   g_mat[MAT_LAMPSHADE].emit = 1; g_mat[MAT_LAMPSHADE].emitCol = v3(1.0f, 0.55f, 0.20f);
   g_mat[MAT_BULB].emit = 1; g_mat[MAT_BULB].emitCol = v3(1.0f, 0.78f, 0.45f);
+  matSet(MAT_PULTLAMP, v3(0.03f, 0.10f, 0.045f), 0.12f, 0.05f, 0, 0, MF_EMISSIVE);
+  g_mat[MAT_PULTLAMP].emit = 0; g_mat[MAT_PULTLAMP].emitCol = v3(0.12f, 0.95f, 0.30f);
   g_mat[MAT_GREENSHADE].emit = 1; g_mat[MAT_GREENSHADE].emitCol = v3(0.10f, 0.70f, 0.24f);
   g_mat[MAT_FLAME].emit = 1; g_mat[MAT_FLAME].emitCol = v3(1.0f, 0.60f, 0.22f);
 }

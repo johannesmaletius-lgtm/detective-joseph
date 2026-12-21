@@ -16,9 +16,36 @@ EXPORT(me_shade) void me_shade(int k, int K) { if (A.ready) appShadeStrips(k, K)
 EXPORT(me_hframe) void me_hframe(int k, int K) { if (A.ready) appHelperFrame(k, K); }
 EXPORT(me_col) f32* me_col() { return (f32*)A.T.col; }
 EXPORT(me_post) void me_post(int merged) { if (!A.ready) return; if (merged) shadeGlassPass(A.T, A.cam); appPost(); }
+EXPORT(me_set) void me_set(int kind, int idx, f32 v) {
+  switch (kind) {
+    case 0: if (idx >= 0 && idx < 32) g_swT[idx] = v; break;       // switch lever up / down
+    case 1: if (idx >= 0 && idx < 32) g_lampT[idx] = v; break;     // pult lamp
+    case 2: if (idx >= 0 && idx < 8) g_hideV[idx] = v; break;      // hidden props
+    case 3: g_runSpeed = v; break;                                  // train speed override (m/s), 0 = default
+    case 4: g_ws.S = v; break;                                      // journey distance (jump)
+    case 5: g_shakeAmp = v; g_shakeT = (f32)idx * 0.1f; break;     // derailment shake: amplitude, duration in 0.1 s
+  }
+}
+EXPORT(me_sget) f32 me_sget(int k) { return k == 0 ? g_ws.S : (k == 1 ? g_speedNow : 0.f); }
+#ifdef SCENE_W24
+EXPORT(me_inter) f32 me_inter(int i, int k) { if (i < 0 || i >= g_ninter) return -1e9f; const Inter& n = g_inter[i]; return k == 0 ? n.p.x : k == 1 ? n.p.y : k == 2 ? n.p.z : k == 3 ? n.r : (f32)n.id; }
+EXPORT(me_ninter) int me_ninter() { return g_ninter; }
+// what the player is aiming at, if it is within about a metre (horizontal) of the eye: id from scene_w24.h, 0 = nothing
+EXPORT(me_target) int me_target() {
+  if (A.mode != 1) return 0;
+  V3 o = A.cam.pos, d = A.cam.fwd; int best = 0; f32 bt = 1e9f;
+  for (int i = 0; i < g_ninter; i++) {
+    const Inter& n = g_inter[i]; f32 dx = n.p.x - o.x, dz = n.p.z - o.z; if (dx * dx + dz * dz > 1.12f * 1.12f) continue;
+    V3 c = n.p - o; f32 t = dot(c, d); if (t < 0.05f) continue; V3 q = c - d * t; if (dot(q, q) > n.r * n.r) continue;
+    if (t < bt) { bt = t; best = n.id; }
+  }
+  return best;
+}
+#endif
 EXPORT(me_fb) u32* me_fb() { return A.out; }
 EXPORT(me_res) void me_res(int W, int H) { if (W > A.maxW) W = A.maxW; if (H > A.maxH) H = A.maxH; A.cam.aspect = (f32)W / H; appSetRes(W, H); }
 EXPORT(me_key) void me_key(int k, int down) { if (k >= 0 && k < 8) A.keys[k] = down != 0; }
+EXPORT(me_tp) void me_tp(f32 x, f32 z, f32 yaw, f32 pitch) { A.fx = x; A.fz = z; A.yaw = yaw; A.pitch = pitch; }   // debug: put the player somewhere
 EXPORT(me_look) void me_look(f32 dx, f32 dy) { A.yaw += dx; A.pitch = clamp_(A.pitch - dy, -1.2f, 1.2f); }
 EXPORT(me_mode) void me_mode(int m) {
   if (m == A.mode) return; A.mode = m;

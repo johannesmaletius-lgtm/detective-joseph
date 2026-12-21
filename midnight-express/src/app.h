@@ -177,7 +177,17 @@ static void depthOfField(Post& P, Targets& T, V3* hdr, V3* tmp, f32 focus, f32 c
 }
 
 // ---- one frame = prep (state + camera) -> raster + shade (optionally split over worker instances) -> post
-static f32 g_hp[32];      // frame parameters handed to shading helpers (see appHelperFrame)
+static f32 g_hp[96];      // frame parameters handed to shading helpers (see appHelperFrame)
+// ---- puzzle state driven by the page (Wagen 24)
+static f32 g_swT[32], g_lampT[32];          // targets: switch up (1) / down (0), lamp on / off
+static f32 g_shakeAmp = 0, g_shakeT = 0;      // derailment shake
+static f32 g_runSpeed = 0;                    // > 0: train speed in m/s (page controls it while the kilometre boards are counted)
+static f32 g_speedNow = 15.5f;
+static void stepPuzzleState(f32 dt) {
+  f32 k = 1.0f - fexp2(-dt * 11.0f);
+  for (int i = 0; i < 32; i++) { g_swV[i] += (g_swT[i] - g_swV[i]) * k; g_lampV[i] += (g_lampT[i] - g_lampV[i]) * (1.0f - fexp2(-dt * 6.0f)); }
+  if (g_shakeT > 0) { g_shakeT -= dt; if (g_shakeT < 0) g_shakeT = 0; }
+}
 static f32 g_jx = 0, g_jy = 0;
 static_assert(sizeof(V3) == 12, "V3 must be 3 floats");
 static void appPrep(f32 dt) {
@@ -186,15 +196,24 @@ static void appPrep(f32 dt) {
   g_ws.time = A.time; g_cloudT = A.time;
   // the train eases through a slow speed pattern; the world is driven by journey distance
   f32 speed = 15.5f + 2.5f * fsin(A.time * 0.07f) + 1.0f * fsin(A.time * 0.31f);
-  if (!A.paused) g_ws.S += speed * dt * A.speedScale;
+  f32 want = g_runSpeed > 0 ? g_runSpeed : speed * A.speedScale; g_speedNow += (want - g_speedNow) * (1.0f - fexp2(-dt * 1.5f));
+  if (!A.paused) g_ws.S += g_speedNow * dt;
+  stepPuzzleState(dt);
   animate(A.time);
   f32 fov = 62;
   if (A.mode == 0) cinematicCam(A.tourTime, A.cam, fov); else freeCam(dt, A.cam);
   railMotion(A.cam, A.time);
+  if (g_shakeT > 0) {                            // derailment: hard, fading jolts
+    f32 e = g_shakeAmp * smoothstep(0.0f, 0.35f, g_shakeT) * (0.4f + 0.6f * fsin(A.time * 19.0f) * fsin(A.time * 19.0f)); f32 tt = A.time;
+    A.cam.pos = A.cam.pos + A.cam.right * (e * 0.05f * fsin(tt * 43.0f)) + A.cam.up * (e * 0.04f * fsin(tt * 37.0f + 1.f));
+    f32 roll = e * 0.05f * fsin(tt * 23.0f), c = fcos(roll), s = fsin(roll); V3 r = A.cam.right * c + A.cam.up * s; A.cam.up = A.cam.up * c - A.cam.right * s; A.cam.right = r;
+  }
   g_jx = hal2t[A.frameNo & 15] - 0.5f; g_jy = hal3t[A.frameNo & 15] - 0.5f;
   const Camera& c = A.cam;
   f32* p = g_hp; p[0] = c.pos.x; p[1] = c.pos.y; p[2] = c.pos.z; p[3] = c.fwd.x; p[4] = c.fwd.y; p[5] = c.fwd.z; p[6] = c.right.x; p[7] = c.right.y; p[8] = c.right.z;
   p[9] = c.up.x; p[10] = c.up.y; p[11] = c.up.z; p[12] = c.tanY; p[13] = c.aspect; p[14] = c.znear; p[15] = g_jx; p[16] = g_jy; p[17] = A.time; p[18] = g_ws.S; p[19] = (f32)A.W; p[20] = (f32)A.H;
+  for (int i = 0; i < 32; i++) { p[32 + i] = g_swV[i]; p[64 + i] = g_lampV[i]; }
+  for (int i = 0; i < 6; i++) p[22 + i] = g_hideV[i + 1];      // hide flags 1..6 travel in slots 22..27
 }
 static void appPost() {
   drawParticles(A.T, A.cam, A.time);
@@ -223,6 +242,8 @@ static void appHelperFrame(int k, int K) {
   c.pos = v3(p[0], p[1], p[2]); c.fwd = v3(p[3], p[4], p[5]); c.right = v3(p[6], p[7], p[8]); c.up = v3(p[9], p[10], p[11]); c.tanY = p[12]; c.aspect = p[13]; c.znear = p[14];
   f32 jx = p[15], jy = p[16], t = p[17]; g_ws.S = p[18]; g_ws.time = t; g_cloudT = t;
   int W = (int)p[19], H = (int)p[20]; if (W != A.W || H != A.H) appSetRes(W, H);
+  for (int i = 0; i < 32; i++) { g_swV[i] = p[32 + i]; g_lampV[i] = p[64 + i]; }
+  for (int i = 0; i < 6; i++) g_hideV[i + 1] = p[22 + i];
   animate(t);
   rasterScene(A.T, A.cam, jx, jy, true); shadeFrame(A.T, A.cam, k, K);
 }

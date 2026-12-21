@@ -76,6 +76,8 @@ static V3 sceneProbe(V3 P, V3 R, f32 rough) {
 
 // ------------------------------------------------------------------------------------------------ animation
 static V3* g_wp = 0;          // animated world positions (copy of S.v positions)
+// puzzle state (Wagen 24): switch positions 0..1 (1 = up), pult lamps 0..1, hidden props (cap, punch, seal)
+static f32 g_swV[32], g_lampV[32], g_hideV[8];
 static u8* g_isGlassTri = 0;  // 0 opaque, 1 glass layer
 static u8* g_objGlass = 0;    // object has glass-layer triangles
 static u8 g_layerOfMat[MAT_COUNT];
@@ -120,6 +122,14 @@ static void animate(f32 t) {
           V3 r = S.v[i].p - ob.pivot; f32 hh = r.y * 1.0f;
           g_wp[i] = ob.pivot + v3(r.x * (0.9f + 0.1f * f) + lean * hh * 40.f * 0.25f, r.y * (0.82f + 0.4f * f), r.z * (0.9f + 0.1f * f) + 0.5f * lean * hh * 40.f * 0.25f);
         }
+      } break;
+      case AN_SWITCH: {      // toggle lever: rotate about the pivot around the world x axis; amp = angle between the two end positions
+        f32 a = ob.amp * (1.0f - g_swV[ob.tag & 31]);
+        for (u32 i = ob.v0; i < ob.v1; i++) g_wp[i] = ob.pivot + rotX(S.v[i].p - ob.pivot, a);
+      } break;
+      case AN_HIDE: {        // picked-up or removed props sink out of sight under the floor
+        V3 off = g_hideV[ob.tag & 7] > 0.5f ? v3(0, -60.f, 0) : v3(0, 0, 0);
+        for (u32 i = ob.v0; i < ob.v1; i++) g_wp[i] = S.v[i].p + off;
       } break;
       default: break;
     }
@@ -205,7 +215,7 @@ static inline f32 windowMoon(V3 P, V3 md) {
 static inline V3 decodeDirOct(u8 ox, u8 oy) { return octDecode(ox, oy); }
 
 struct Surf {
-  V3 P, N, Ng, T, Bt; V2 uv; f32 b0, b1, b2; u32 i0, i1, i2; f32 dist; bool hasTan; u8 mat; bool dbl;
+  V3 P, N, Ng, T, Bt; V2 uv; f32 b0, b1, b2; u32 i0, i1, i2; f32 dist; bool hasTan; u8 mat; bool dbl; u16 obj;
 };
 
 static bool surfAt(const Camera& cam, V3 d, u32 tid, Surf& s) {
@@ -222,7 +232,7 @@ static bool surfAt(const Camera& cam, V3 d, u32 tid, Surf& s) {
   s.N = norm(a.n * w + b.n * u + c.n * v);
   s.uv = v2(a.uv.x * w + b.uv.x * u + c.uv.x * v, a.uv.y * w + b.uv.y * u + c.uv.y * v);
   s.Ng = norm(cross(e1, e2));
-  s.mat = S.tmat[t]; s.dbl = (S.obj[S.tobj[t]].flags & OF_DOUBLE) != 0;
+  s.obj = S.tobj[t]; s.mat = S.tmat[t]; s.dbl = (S.obj[S.tobj[t]].flags & OF_DOUBLE) != 0;
   // tangent frame from uv
   V2 d1 = v2(b.uv.x - a.uv.x, b.uv.y - a.uv.y), d2 = v2(c.uv.x - a.uv.x, c.uv.y - a.uv.y);
   f32 dd = d1.x * d2.y - d2.x * d1.y;
@@ -324,6 +334,7 @@ static V3 shadeOpaque(const Camera& cam, V3 d, u32 tid) {
     switch (s.mat) {
       case MAT_GREENSHADE:
       case MAT_LAMPSHADE: { f32 view = clamp_(NdV, 0.f, 1.f); k = (2.6f + 1.6f * view) * (0.85f + 0.3f * vnoise(s.uv.x * 40.f, s.uv.y * 9.f)); out = out * 0.3f + ec * k * (0.7f + 0.3f * clamp_(0.5f + 0.5f * Np.y * -1.f, 0.f, 1.f)); } break;
+      case MAT_PULTLAMP: { f32 lv = g_lampV[S.obj[s.obj].tag & 31]; out = out * (1.0f - 0.5f * lv) + ec * (lv * 7.0f); } break;
       case MAT_BULB: out = ec * 18.0f; break;
       case MAT_FLAME: { f32 h = clamp_(s.uv.y * 0.0f + 0.5f, 0.f, 1.f); (void)h; V3 core = v3(1.0f, 0.82f, 0.50f); f32 rimf = 1.0f - NdV * NdV; out = lerp(core, ec, rimf) * (11.0f * g_flick[L.candle & 63]); } break;
       default: out += ec * mi.emit; break;

@@ -9,6 +9,14 @@
 static V3 g_walkMin, g_walkMax;
 static V3 g_leverPos;                    // world position of the red lever grip (interaction point for the page)
 
+// things the player can use (the page decides what happens): id, centre, aim radius. Ids are shared with web24/index.html.
+enum { IN_SW0 = 0 /* 1..23 = the toggle switches */, IN_BUTTON = 30, IN_MIC = 31, IN_COAT = 32, IN_PUNCH = 33, IN_LEVER = 34, IN_BOOK = 35, IN_KEYS = 36, IN_PLAN = 37, IN_DOOR = 38, IN_HORN = 39 };
+struct Inter { V3 p; f32 r; int id; };
+static Inter g_inter[64]; static int g_ninter = 0;
+static void addInter(int id, V3 p, f32 r) { if (g_ninter < 64) { g_inter[g_ninter].p = p; g_inter[g_ninter].r = r; g_inter[g_ninter].id = id; g_ninter++; } }
+static i32 beginT(Bld& B, u8 anim, u8 flags, u16 tag) { i32 o = B.begin(anim, flags); S.obj[o].tag = tag; return o; }
+enum { HIDE_CAP = 1, HIDE_PUNCH = 2, HIDE_SEAL = 3 };
+
 static M4 endFrameZ(f32 xo) {            // frame on the +z end wall at lateral offset xo: local x -> world -z (into the room)
   M4 m = m4id(); m.m[0] = 0; m.m[1] = 0; m.m[2] = 1; m.m[3] = xo; m.m[8] = -1; m.m[9] = 0; m.m[10] = 0; m.m[11] = ZEND; return m;
 }
@@ -57,11 +65,26 @@ static void w24Pult(Bld& B, Rng& r) {
   for (int i = 0; i < n; i++) {
     B.push(); B.T(tx[i], ty[i], 0.085f); B.RX(PI_F * 0.5f); B.cyl(0.034f, 0, 0.013f, 14, true); B.pop();
     B.push(); B.T(tx[i], ty[i], 0.098f); B.RX(PI_F * 0.5f); B.cyl(0.019f, 0, 0.026f, 10, true); B.pop();
-    V3 a = v3(tx[i], ty[i], 0.12f), b = v3(tx[i], ty[i] + dirs[i] * 0.055f, 0.165f);
-    B.rod(a, b, 0.0055f, 6, true);
-    B.push(); B.T(b.x, b.y, b.z); B.sphere(0.0125f, 8, 6); B.pop();
+    B.push(); B.T(tx[i], ty[i] + 0.105f, 0.090f); B.RX(PI_F * 0.5f); B.cyl(0.021f, 0, 0.008f, 12, true); B.pop();       // lamp bezel
   }
   B.end();
+  for (int i = 0; i < n; i++) {                                // the lever of each switch is its own object (page toggles it)
+    i32 o = beginT(B, AN_SWITCH, OF_SMALL, (u16)(i + 1));
+    V3 a = v3(tx[i], ty[i], 0.12f), b = v3(tx[i], ty[i] + 0.055f, 0.165f);
+    B.rod(a, b, 0.0055f, 6, true);
+    B.push(); B.T(b.x, b.y, b.z); B.sphere(0.0125f, 8, 6); B.pop();
+    B.end();
+    V3 pv = B.P(a), up = B.P(b), dn = B.P(v3(tx[i], ty[i] - 0.055f, 0.165f));
+    f32 am = fatan2(dn.z - pv.z, dn.y - pv.y) - fatan2(up.z - pv.z, up.y - pv.y); if (am > PI_F) am -= 2 * PI_F; if (am < -PI_F) am += 2 * PI_F;
+    S.obj[o].pivot = pv; S.obj[o].amp = am;
+    addInter(i + 1, B.P(v3(tx[i], ty[i] + 0.01f, 0.15f)), 0.095f);
+  }
+  B.mat = MAT_PULTLAMP;                                        // little green lamp above every switch (lights up after the right call)
+  for (int i = 0; i < n; i++) {
+    beginT(B, AN_NONE, OF_SMALL, (u16)(i + 1));
+    B.push(); B.T(tx[i], ty[i] + 0.105f, 0.092f); B.sphere(0.0155f, 10, 6); B.pop();
+    B.end();
+  }
   B.mat = MAT_WAX; B.begin(AN_NONE, OF_SMALL);
   for (int i = 0; i < n; i++) { B.push(); B.T(tx[i], ty[i] - 0.088f, 0.092f); B.rbox(v3(0.056f, 0.014f, 0.004f), 0.002f, 1, 0.3f); B.pop(); }
   B.end();
@@ -95,6 +118,9 @@ static void w24Pult(Bld& B, Rng& r) {
   B.mat = MAT_IRON; B.begin(AN_NONE, 0);
   B.push(); B.T(0, 2.43f, 0.07f); B.rbox(v3(0.02f, 0.14f, 0.02f), 0.006f, 1, 0.4f); B.pop();
   B.end();
+  addInter(IN_BUTTON, B.P(v3(-0.32f, 1.115f, 0.12f)), 0.11f);
+  addInter(IN_MIC, B.P(v3(0.30f, 1.20f, 0.40f)), 0.14f);
+  addInter(IN_HORN, B.P(v3(0.0f, 2.50f, 0.25f)), 0.26f);
   // Mira's signal paddle leaning against the console
   B.mat = MAT_WOOD_DARK; B.begin(AN_NONE, OF_SMALL);
   B.rod(v3(0.80f, 0.93f, 0.46f), v3(0.74f, 1.43f, 0.20f), 0.012f, 8, true);
@@ -114,16 +140,16 @@ static void w24Pult(Bld& B, Rng& r) {
 // ------------------------------------------------------------------------------------------------ props
 static void propPunch(Bld& B, f32 lx, f32 lz, f32 ang) {   // the conductor's ticket punch / seal pliers
   B.push(); B.T(lx, TABLE_Y + 0.012f, lz); B.RY(ang);
-  B.mat = MAT_IRON; B.begin(AN_NONE, OF_SMALL | OF_MOON_OCC);
+  B.mat = MAT_IRON; beginT(B, AN_HIDE, OF_SMALL | OF_MOON_OCC, HIDE_PUNCH);
   B.rod(v3(-0.085f, 0, -0.030f), v3(0.050f, 0, 0.004f), 0.0055f, 6, true);
   B.rod(v3(-0.085f, 0, 0.030f), v3(0.050f, 0, -0.004f), 0.0055f, 6, true);
   B.push(); B.T(0.075f, 0, 0); B.rbox(v3(0.024f, 0.006f, 0.011f), 0.003f, 1, 0.5f); B.pop();
   B.end();
-  B.mat = MAT_RED; B.begin(AN_NONE, OF_SMALL);
+  B.mat = MAT_RED; beginT(B, AN_HIDE, OF_SMALL, HIDE_PUNCH);
   B.rod(v3(-0.14f, 0, -0.045f), v3(-0.085f, 0, -0.030f), 0.0085f, 8, true);
   B.rod(v3(-0.14f, 0, 0.045f), v3(-0.085f, 0, 0.030f), 0.0085f, 8, true);
   B.end();
-  B.mat = MAT_BRASS; B.begin(AN_NONE, OF_SMALL);
+  B.mat = MAT_BRASS; beginT(B, AN_HIDE, OF_SMALL, HIDE_PUNCH);
   B.push(); B.T(0.0f, 0.007f, 0); B.sphere(0.0075f, 8, 5); B.pop();
   B.end();
   B.pop();
@@ -194,6 +220,8 @@ static void w24Desk(Bld& B, Rng& r) {
   propBook(B, 0.40f, -0.20f, 0.25f);
   propInkwell(B, 0.26f, 0.16f);
   propPunch(B, 0.52f, 0.06f, 0.7f);
+  addInter(IN_PUNCH, B.P(v3(0.52f, 0.80f, 0.06f)), 0.14f);
+  addInter(IN_BOOK, B.P(v3(0.40f, 0.80f, -0.20f)), 0.16f);
   propLetter(B, 0.56f, -0.44f, 0.4f, true);
   propLetter(B, 0.62f, -0.30f, -0.3f, false);
   propPlush(B, 0.34f, 0.60f, -0.5f);
@@ -218,6 +246,7 @@ static void w24KeyBoard(Bld& B, f32 zc, Rng& r) {
   B.mat = MAT_WOOD; B.begin(AN_NONE, 0);
   B.push(); B.T(0.022f, 1.50f, 0); B.rbox(v3(0.022f, 0.29f, 0.37f), 0.01f, 2, 0.25f); B.pop();
   B.end();
+  addInter(IN_KEYS, B.P(v3(0.06f, 1.50f, 0)), 0.36f);
   B.mat = MAT_BRASS; B.begin(AN_NONE, OF_SMALL);
   B.push(); B.T(0.046f, 1.74f, 0); B.rbox(v3(0.004f, 0.022f, 0.18f), 0.002f, 1, 0.5f); B.pop();
   for (int row = 0; row < 2; row++) for (int c = 0; c < 7; c++) {
@@ -275,16 +304,17 @@ static void w24Wardrobe(Bld& B, f32 zc) {
   for (int e = -1; e <= 1; e += 2) for (int k = 0; k < 2; k++) { B.push(); B.T(0.152f, 1.10f + 0.035f * k, e * 0.262f); B.rbox(v3(0.0385f, 0.007f, 0.0435f), 0.002f, 1, 0.5f); B.pop(); }
   for (int e = -1; e <= 1; e += 2) { B.push(); B.T(0.178f, 1.755f, e * 0.185f); B.rbox(v3(0.012f, 0.004f, 0.045f), 0.002f, 1, 0.5f); B.pop(); }
   B.end();
+  addInter(IN_COAT, B.P(v3(0.16f, 1.46f, -0.05f)), 0.58f);
   // the cap on the left hook, crown out
   B.push(); B.T(0.15f, 1.70f, -0.30f); B.RZ(-1.25f);
-  B.mat = MAT_UNIFORM; B.begin(AN_NONE, OF_SMALL);
+  B.mat = MAT_UNIFORM; beginT(B, AN_HIDE, OF_SMALL, HIDE_CAP);
   { f32 rr[] = {0.100f, 0.112f, 0.118f, 0.122f, 0.116f, 0.080f, 0.0f}; f32 yy[] = {0.0f, 0.020f, 0.050f, 0.085f, 0.112f, 0.122f, 0.124f}; B.lathe(rr, yy, 0, 7, 22); }
   B.end();
-  B.mat = MAT_BLACK; B.begin(AN_NONE, OF_SMALL);
+  B.mat = MAT_BLACK; beginT(B, AN_HIDE, OF_SMALL, HIDE_CAP);
   { f32 rr[] = {0.1005f, 0.1135f, 0.1135f, 0.1005f}; f32 yy[] = {0.002f, 0.002f, 0.030f, 0.030f}; B.lathe(rr, yy, 0, 4, 22); }
   B.push(); B.T(0.11f, 0.012f, 0); B.rbox(v3(0.060f, 0.004f, 0.095f), 0.003f, 1, 0.4f); B.pop();
   B.end();
-  B.mat = MAT_GOLD; B.begin(AN_NONE, OF_SMALL);
+  B.mat = MAT_GOLD; beginT(B, AN_HIDE, OF_SMALL, HIDE_CAP);
   B.push(); B.T(0.106f, 0.050f, 0); B.rbox(v3(0.0035f, 0.018f, 0.020f), 0.002f, 1, 0.5f); B.pop();
   B.end();
   B.pop();
@@ -295,6 +325,7 @@ static void w24TrackPlan(Bld& B, f32 zc) {
   B.mat = MAT_WOOD; B.begin(AN_NONE, OF_MOON_OCC);
   B.push(); B.T(0.020f, 1.56f, 0); B.rbox(v3(0.020f, 0.340f, 0.585f), 0.012f, 2, 0.3f); B.pop();
   B.end();
+  addInter(IN_PLAN, B.P(v3(0.05f, 1.56f, 0)), 0.52f);
   B.mat = MAT_PLAN; B.begin(AN_NONE, OF_NOSHADOW);
   B.plane(v3(0.043f, 1.56f - 0.29f, -0.55f), v3(0, 0, 1.10f), v3(0, 0.58f, 0), 8, 6, v3(1, 0, 0));
   B.end();
@@ -345,14 +376,15 @@ static void w24RedLever(Bld& B, f32 zc) {
   B.push(); B.T(0.468f, 1.285f, 0); B.sphere(0.040f, 14, 9); B.pop();
   B.end();
   // the seal: lead wire from the lever to the frame, a lead bead and a paper tag
-  B.mat = MAT_SILVER; B.begin(AN_NONE, OF_SMALL);
+  B.mat = MAT_SILVER; beginT(B, AN_HIDE, OF_SMALL, HIDE_SEAL);
   { V3 pp[4] = {v3(0.285f, 0.69f, 0.018f), v3(0.265f, 0.62f, 0.060f), v3(0.225f, 0.54f, 0.092f), v3(0.20f, 0.46f, 0.090f)}; f32 rd[4] = {0.0028f, 0.0028f, 0.0028f, 0.0028f}; B.tube(pp, rd, 4, 5, true); }
   B.push(); B.T(0.262f, 0.615f, 0.062f); B.sphere(0.012f, 8, 6); B.pop();
   B.end();
-  B.mat = MAT_PAPER; B.begin(AN_NONE, OF_SMALL | OF_DOUBLE);
+  B.mat = MAT_PAPER; beginT(B, AN_HIDE, OF_SMALL | OF_DOUBLE, HIDE_SEAL);
   B.push(); B.T(0.262f, 0.560f, 0.064f); B.RX(0.2f); B.rbox(v3(0.002f, 0.030f, 0.020f), 0.001f, 1, 0.4f); B.pop();
   B.end();
   g_leverPos = v3(HW - 0.468f, 1.265f, zc);
+  addInter(IN_LEVER, B.P(v3(0.30f, 0.85f, 0)), 0.36f);
   addCol(HW - 0.70f, zc - 0.30f, HW, zc + 0.30f);
 }
 
@@ -365,7 +397,8 @@ static void buildShellW24(Bld& B) {
 }
 
 static void buildScene() {
-  sceneInit(); g_steam.init(64); g_ncols = 0;
+  sceneInit(); g_steam.init(64); g_ncols = 0; g_ninter = 0;
+  addInter(IN_DOOR, v3(0, 1.25f, -ZEND), 0.85f);
   Bld B; Rng r(2424);
   buildShellW24(B);
   // curtains and luggage racks

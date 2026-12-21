@@ -16,7 +16,7 @@ onmessage = (e) => {
         postMessage({ type: 'ready' });
       }).catch(() => postMessage({ type: 'fail' }));
     } else if (m.type === 'frame') {
-      new Float32Array(mem.buffer, hpPtr, 32).set(m.hp);
+      new Float32Array(mem.buffer, hpPtr, 96).set(m.hp);
       ex.me_hframe(m.k, m.K);
       const W = m.hp[19] | 0, H = m.hp[20] | 0, K = m.K, k = m.k, row = W * 3;
       let rows = 0; for (let y = 0; y < H; y++) if (((y >> 3) % K) === k) rows++;
