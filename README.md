@@ -443,6 +443,7 @@ gut einer Minute kommt (`FIRST_TUNNEL_IN` in `wagon1.js`).
 - [x] **Wagenübersicht:** Ringbahn als Startbild, Türchen-Sperre nach Datum, Spielstand
 - [x] **Wagen 9–16:** Spiegelwagen, Lautsprecherwagen, Uhrenwagen, Musiksalon, Kapelle, Zeitungswagen, Spielzimmer, Funkraum
 - [x] **Wagen 17–24:** Fotolabor bis Finale
+- [x] **3D-Ausgang:** nach dem Entgleisen in Wagen 24 geht man durch den zerstörten 3D-Wagen zur Tür und hinaus ins Licht (`midnight-express/ausgang/`, Einbindung `src/story/ausgang3d.js`; klappt es nicht, läuft das bisherige Ende)
 - [x] Online stellen (GitHub Pages)
 - [ ] Später: Vordergrund-Ebenen (Joseph hinter Sitzen), echte Sounds
 - [x] Wagenwechsel, Spielstand (welcher Wagen), Titelbild mit „Weiterspielen“, `?wagen=N`

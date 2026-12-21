@@ -17,7 +17,7 @@ einen Platz im Spiel – ohne dass etwas halb fertig bleibt.
 Einhängepunkt: `finale()` in `src/story/wagon24.js`, direkt vor „Stille.“
 
 ## Ziele
-- Ruhiger Gang von etwa einer Minute, ohne Rätsel und ohne Anklicken.
+- Ruhiger Gang von etwa einer halben Minute (9,4 m bei 0,9 m/s, dazu Schauen), ohne Rätsel und ohne Anklicken.
 - Erinnerungsstücke links und rechts: Hoppel (Stoffhase), Miras Zeichnung und Kelle, Molls Spieldose, Ticks Zahnrad,
   Familienfoto (Glas gesprungen), Ilses weißer Schal, Kopfhörer. Schaut man eines länger an, erscheint eine kurze
   Zeile ohne Ton („Hoppel. Sie hat ihn nicht mitgenommen.“) – nichts Neues zum Vertonen.
