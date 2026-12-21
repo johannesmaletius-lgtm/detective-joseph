@@ -249,7 +249,7 @@ static void buildWalls(Bld& B) {
   }
 }
 
-static void buildEndWall(Bld& B, int e) {
+static void buildEndWall(Bld& B, int e, bool leaves = true) {
   // e = -1 (rear, z=-ZEND) or +1 (front)
   f32 z = e * ZEND; V3 n = v3(0, 0, -(f32)e);
   f32 dw = 0.62f, dh = 2.12f;
@@ -271,7 +271,7 @@ static void buildEndWall(Bld& B, int e) {
   B.push(); B.T(0, dh + 0.04f, z + n.z * 0.03f); B.rbox(v3(dw + 0.09f, 0.055f, 0.035f), 0.012f, 2, 0.3f); B.pop();
   B.end();
   // door leaves: mahogany lower panel + stained-glass upper
-  for (int l = -1; l <= 1; l += 2) {
+  for (int l = -1; l <= 1 && leaves; l += 2) {
     f32 cx = l * dw * 0.5f;
     B.mat = MAT_WOOD; B.begin(AN_NONE, 0);
     B.push(); B.T(cx, 0.45f, z + n.z * 0.02f); B.rbox(v3(dw * 0.5f - 0.005f, 0.45f, 0.022f), 0.01f, 2, 0.15f); B.pop();

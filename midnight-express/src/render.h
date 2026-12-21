@@ -78,6 +78,7 @@ static V3 sceneProbe(V3 P, V3 R, f32 rough) {
 static V3* g_wp = 0;          // animated world positions (copy of S.v positions)
 // puzzle state (Wagen 24): switch positions 0..1 (1 = up), pult lamps 0..1, hidden props (cap, punch, seal)
 static f32 g_swV[32], g_lampV[32], g_hideV[8];
+static f32 g_doorT = 0, g_doorV = 0;      // Ausgang: Tür (Ziel / aktuell), 0 = zu, 1 = offen
 static u8* g_isGlassTri = 0;  // 0 opaque, 1 glass layer
 static u8* g_objGlass = 0;    // object has glass-layer triangles
 static u8 g_layerOfMat[MAT_COUNT];
@@ -126,6 +127,10 @@ static void animate(f32 t) {
       case AN_SWITCH: {      // toggle lever: rotate about the pivot around the world x axis; amp = angle between the two end positions
         f32 a = ob.amp * (1.0f - g_swV[ob.tag & 31]);
         for (u32 i = ob.v0; i < ob.v1; i++) g_wp[i] = ob.pivot + rotX(S.v[i].p - ob.pivot, a);
+      } break;
+      case AN_DOOR: {        // Türflügel: um die senkrechte Angel (pivot) drehen; amp = Winkel bei ganz offener Tür
+        f32 a = ob.amp * g_doorV;
+        for (u32 i = ob.v0; i < ob.v1; i++) g_wp[i] = ob.pivot + rotY(S.v[i].p - ob.pivot, a);
       } break;
       case AN_HIDE: {        // picked-up or removed props sink out of sight under the floor
         V3 off = g_hideV[ob.tag & 7] > 0.5f ? v3(0, -60.f, 0) : v3(0, 0, 0);

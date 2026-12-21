@@ -8,10 +8,42 @@
 #define AUSG_WALK_X 0.75f       // halbe Breite der Gehbahn
 #define AUSG_DOOR_Z (-ZEND)
 
+enum { HIDE_LIGHT = 4 };                // Licht hinter der Tür: unsichtbar, solange die Tür zu ist
+
+// Tür am hinteren Ende (z = -ZEND): zwei Flügel, die in der Angel (außen) nach hinten aufschwingen (AN_DOOR), dahinter helles Licht
+static void ausgDoor(Bld& B) {
+  const f32 dw = 0.62f, dh = 2.12f, z = AUSG_DOOR_Z; const f32 nz = 1.0f; V3 n = v3(0, 0, 1);
+  for (int l = -1; l <= 1; l += 2) {
+    f32 cx = l * dw * 0.5f; V3 hinge = v3(l * dw, 0, z); f32 amp = -l * 1.45f;
+    auto part = [&](int mat, u8 flags) { B.mat = mat; i32 o = B.begin(AN_DOOR, flags); S.obj[o].pivot = hinge; S.obj[o].amp = amp; };
+    part(MAT_WOOD, 0);
+    B.push(); B.T(cx, 0.45f, z + nz * 0.02f); B.rbox(v3(dw * 0.5f - 0.005f, 0.45f, 0.022f), 0.01f, 2, 0.15f); B.pop();
+    B.push(); B.T(cx, 1.2f, z + nz * 0.02f); B.rbox(v3(dw * 0.5f - 0.005f, 0.02f, 0.022f), 0.008f, 1, 0.3f); B.pop();
+    B.push(); B.T(cx, dh - 0.03f, z + nz * 0.02f); B.rbox(v3(dw * 0.5f - 0.005f, 0.03f, 0.022f), 0.008f, 1, 0.3f); B.pop();
+    for (int sd = -1; sd <= 1; sd += 2) { B.push(); B.T(cx + sd * (dw * 0.5f - 0.035f), 1.65f, z + nz * 0.02f); B.rbox(v3(0.03f, 0.45f, 0.022f), 0.008f, 1, 0.3f); B.pop(); }
+    B.end();
+    part(MAT_STAINED, OF_NOSHADOW);
+    B.plane(v3(cx - (dw * 0.5f - 0.065f), 1.22f, z + nz * 0.024f), v3(dw - 0.13f, 0, 0), v3(0, dh - 1.22f - 0.06f, 0), 6, 8, n);
+    B.end();
+    part(MAT_BRASS, 0);
+    B.push(); B.T(cx - l * (dw * 0.5f - 0.06f), 1.0f, z + nz * 0.05f); B.rod(v3(0, -0.07f, 0), v3(0, 0.07f, 0), 0.008f, 8); B.pop();
+    B.push(); B.T(cx, 0.11f, z + nz * 0.046f); B.rbox(v3(dw * 0.5f - 0.01f, 0.1f, 0.003f), 0.002f, 1, 0.5f); B.pop();
+    B.end();
+  }
+  // das Licht draußen: eine helle Fläche hinter der Öffnung (erscheint, sobald die Tür aufgeht)
+  B.mat = MAT_DAYLIGHT; beginT(B, AN_HIDE, OF_NOSHADOW, HIDE_LIGHT);
+  B.plane(v3(-1.3f, 0.0f, z - 0.8f), v3(2.6f, 0, 0), v3(0, 2.8f, 0), 2, 2, n);
+  B.end();
+}
+
 static void buildScene() {
   sceneInit(); g_steam.init(64); g_ncols = 0; g_ninter = 0;
   Bld B; Rng r(2425);
-  buildShellW24(B);
+  buildFloor(B); buildBaseboards(B); buildCeiling(B); buildWainscot(B); buildWalls(B);
+  for (int s = -1; s <= 1; s += 2) for (int i = 0; i < NBAY; i++) buildWindow(B, s, bayZ(i));
+  buildEndWall(B, -1, false);             // Wand und Rahmen; die Flügel bauen wir selbst, damit sie sich bewegen
+  buildEndWallSolid(B, 1);
+  ausgDoor(B);
   for (int s = -1; s <= 1; s += 2) {
     B.xf = sideFrame(s, 0); buildRack(B, r);
     for (int bay = 0; bay < NBAY; bay++) { B.xf = sideFrame(s, bayZ(bay)); buildCurtains(B, 0.0f, r); }
@@ -25,5 +57,8 @@ static void buildScene() {
     l.dir = v3(-(f32)s, 0, 0); l.ax = v3(0, 0, WIN_HW); l.ay = v3(0, (WIN_Y1 - WIN_Y0) * 0.5f, 0); l.color = v3(0.45f, 0.62f, 1.0f); l.intensity = 0.35f; l.id = -1; l.owner = -1;
     S.lights.push(l);
   }
+  { Light l; mzero(&l, sizeof l); l.type = LT_DOOR; l.group = 0; l.pos = v3(0, 1.65f, AUSG_DOOR_Z + 0.03f);
+    l.dir = v3(0, 0, 1); l.ax = v3(0.26f, 0, 0); l.ay = v3(0, 0.40f, 0); l.color = v3(1.0f, 0.93f, 0.80f); l.intensity = 0.45f; l.id = -1; l.owner = -1;
+    S.lights.push(l); }
   g_walkMin = v3(-AUSG_WALK_X, 0, AUSG_DOOR_Z + 0.35f); g_walkMax = v3(AUSG_WALK_X, 0, AUSG_START_Z + 0.2f);
 }

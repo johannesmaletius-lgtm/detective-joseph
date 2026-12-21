@@ -93,6 +93,9 @@ static int appStep() {
 }
 
 static void appInitState(int W, int H, int maxW, int maxH) {
+#ifdef SCENE_AUSGANG
+  g_hideV[4] = 1; g_doorT = g_doorV = 0;                         // Licht hinter der Tür erst beim Öffnen
+#endif
   mzero(&A, sizeof A); A.W = W; A.H = H; A.maxW = maxW; A.maxH = maxH; A.mode = 0; A.time = 0; A.speedScale = 1.0f;
 #ifdef SCENE_W24
   A.fx = 0.1f; A.fz = -3.9f; A.fy = 1.62f; A.yaw = 0; A.pitch = -0.02f; g_ws.S = 0; g_ws.time = 0;
@@ -193,6 +196,7 @@ static f32 g_runSpeed = 0;                    // > 0: train speed in m/s (page c
 static f32 g_speedNow = 15.5f;
 static void stepPuzzleState(f32 dt) {
   f32 k = 1.0f - fexp2(-dt * 11.0f);
+  g_doorV += (g_doorT - g_doorV) * (1.0f - fexp2(-dt * 2.4f));
   for (int i = 0; i < 32; i++) { g_swV[i] += (g_swT[i] - g_swV[i]) * k; g_lampV[i] += (g_lampT[i] - g_lampV[i]) * (1.0f - fexp2(-dt * 6.0f)); }
   if (g_shakeT > 0) { g_shakeT -= dt; if (g_shakeT < 0) g_shakeT = 0; }
 }
@@ -222,6 +226,7 @@ static void appPrep(f32 dt) {
   p[9] = c.up.x; p[10] = c.up.y; p[11] = c.up.z; p[12] = c.tanY; p[13] = c.aspect; p[14] = c.znear; p[15] = g_jx; p[16] = g_jy; p[17] = A.time; p[18] = g_ws.S; p[19] = (f32)A.W; p[20] = (f32)A.H;
   for (int i = 0; i < 32; i++) { p[32 + i] = g_swV[i]; p[64 + i] = g_lampV[i]; }
   for (int i = 0; i < 6; i++) p[22 + i] = g_hideV[i + 1];      // hide flags 1..6 travel in slots 22..27
+  p[28] = g_doorV;                                              // Ausgang: Türöffnung
 }
 static void appPost() {
   drawParticles(A.T, A.cam, A.time);
@@ -252,6 +257,7 @@ static void appHelperFrame(int k, int K) {
   int W = (int)p[19], H = (int)p[20]; if (W != A.W || H != A.H) appSetRes(W, H);
   for (int i = 0; i < 32; i++) { g_swV[i] = p[32 + i]; g_lampV[i] = p[64 + i]; }
   for (int i = 0; i < 6; i++) g_hideV[i + 1] = p[22 + i];
+  g_doorV = p[28];
   animate(t);
   rasterScene(A.T, A.cam, jx, jy, true); shadeFrame(A.T, A.cam, k, K);
 }

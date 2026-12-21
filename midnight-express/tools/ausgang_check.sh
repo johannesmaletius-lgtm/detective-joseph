@@ -24,4 +24,11 @@ assert s > 6, "Bild fast einfarbig"
 PY
 }
 shot ausg_start 0 1.55 3.4 0 1.45 -3.0
+shot ausg_tuer_zu 0 1.5 -2.4 0 1.3 -4.7
+shot ausg_tuer_auf 0 1.5 -2.4 0 1.3 -4.7 DOOR=1
+python3 - <<'PY'
+zu = float(open("out/ausg_tuer_zu.stats").read().split()[2]); auf = float(open("out/ausg_tuer_auf.stats").read().split()[2])
+print(f"Tür: Mitte zu {zu:.1f} -> auf {auf:.1f}")
+assert auf >= 2 * zu, "offene Tür muss in der Bildmitte mindestens doppelt so hell sein"
+PY
 echo "OK: Ausgang-Szene rendert"

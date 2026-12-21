@@ -20,6 +20,9 @@ int main(int argc, char** argv) {
   const char* bk = getenv("BAKE") ? getenv("BAKE") : "out/bake_fast.bin";
   if (!bakeLoadFile(bk)) { fprintf(stderr, "bake load failed (%s)\n", bk); return 1; }
   fprintf(stderr, "init %.2fs\n", now() - t0); t0 = now();
+#ifdef SCENE_AUSGANG
+  g_hideV[4] = 1; if (getenv("DOOR")) { g_doorT = g_doorV = 1; g_hideV[4] = 0; }
+#endif
   g_ws.time = g_ws.time; animate(g_ws.time);
   probesBuild(getenv("PROBE") ? atoi(getenv("PROBE")) : 96);
   fprintf(stderr, "probes %.2fs\n", now() - t0); t0 = now();

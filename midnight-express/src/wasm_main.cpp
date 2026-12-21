@@ -23,6 +23,9 @@ EXPORT(me_set) void me_set(int kind, int idx, f32 v) {
     case 2: if (idx >= 0 && idx < 8) g_hideV[idx] = v; break;      // hidden props
     case 3: g_runSpeed = v; break;                                  // train speed override (m/s), 0 = default
     case 4: g_ws.S = v; break;                                      // journey distance (jump)
+#ifdef SCENE_AUSGANG
+    case 6: g_doorT = v; g_hideV[4] = v > 0.5f ? 0.f : 1.f; break;   // Tür auf/zu (Licht dahinter erscheint mit)
+#endif
     case 5: g_shakeAmp = v; g_shakeT = (f32)idx * 0.1f; break;     // derailment shake: amplitude, duration in 0.1 s
   }
 }
@@ -72,6 +75,7 @@ EXPORT(me_get) int me_get(int what) { switch (what) { case 0: return A.W; case 1
 #ifdef SCENE_W24
 #ifdef SCENE_AUSGANG
     case 8: return (int)((A.fz - AUSG_DOOR_Z) * 100.0f);   // Abstand zur Tür in cm
+    case 9: return (int)(g_doorV * 100.0f + 0.5f);          // Türöffnung 0..100
 #endif
     case 7: return (A.mode == 1 && (A.fx - g_leverPos.x) * (A.fx - g_leverPos.x) + (A.fz - g_leverPos.z) * (A.fz - g_leverPos.z) < 1.1f * 1.1f) ? 1 : 0;   // near the red lever
 #endif
