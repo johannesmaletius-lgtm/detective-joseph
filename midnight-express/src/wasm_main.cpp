@@ -86,6 +86,7 @@ EXPORT(me_get) int me_get(int what) { switch (what) { case 0: return A.W; case 1
 #ifdef SCENE_AUSGANG
     case 8: return (int)((A.fz - AUSG_DOOR_Z) * 100.0f);   // Abstand zur Tür in cm
     case 9: return (int)(g_doorV * 100.0f + 0.5f);          // Türöffnung 0..100
+    case 10: return (int)(A.fx * 100.0f);                   // Querlage in cm (Prüfung der Gehbahn)
 #endif
     case 7: return (A.mode == 1 && (A.fx - g_leverPos.x) * (A.fx - g_leverPos.x) + (A.fz - g_leverPos.z) * (A.fz - g_leverPos.z) < 1.1f * 1.1f) ? 1 : 0;   // near the red lever
 #endif

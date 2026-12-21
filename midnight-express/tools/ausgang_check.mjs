@@ -23,5 +23,18 @@ for (const t of items) {
 }
 ex.me_tp(0, 3.3, Math.PI, 0);                    // am Start, Blick geradeaus zur Tür: kein Stück in der Blickmitte
 if (ex.me_look_at() !== 0) fail('Am Start wird schon ein Stück erkannt');
+// Gehen: rückwärts, seitlich und kreuz und quer – der Spieler bleibt im Schlauch (|x| ≤ 0,75 m, nie hinter dem Pult, nie durch die Tür hinaus)
+while (ex.me_step()) { /* Rest der Einrichtung, damit sich der Spieler bewegen darf */ }
+ex.me_mode(1);
+const pos = () => ({ x: ex.me_get(10) / 100, d: ex.me_get(8) / 100 });             // x in m, Abstand zur Tür in m
+const hold = (key, sec) => { ex.me_key(key, 1); for (let t = 0; t < sec; t += 0.05) { ex.me_prep(0.05); const p = pos(); if (Math.abs(p.x) > 0.76 || p.d < 0.34 || p.d > 8.3) fail(`aus dem Schlauch: x=${p.x} Abstand=${p.d}`); } ex.me_key(key, 0); };
+hold(1, 8);                                                                      // S: rückwärts bis zum Anschlag
+if (pos().d > 8.3 || pos().d < 8.1) fail(`rückwärts endet bei Abstand ${pos().d} m (erwartet ~8,2: kurz hinter dem Start, vor dem Pult)`);
+hold(2, 6); if (pos().x < 0.7) fail(`A (links) endet bei x=${pos().x} (erwartet ~+0,75)`);
+hold(3, 12); if (pos().x > -0.7) fail(`D (rechts) endet bei x=${pos().x} (erwartet ~-0,75)`);
+let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+for (let i = 0; i < 400; i++) { const k = Math.floor(rnd() * 4); ex.me_look((rnd() - 0.5) * 0.8, 0); hold(k, 0.2 + rnd() * 1.5); }
+ex.me_tp(0, 3.3, Math.PI, 0); hold(0, 14);                                         // W: bis zur Tür – bleibt davor stehen
+if (pos().d < 0.34 || pos().d > 0.5) fail(`vorwärts endet bei Abstand ${pos().d} m (erwartet 0,35–0,5)`);
 if (fails) { console.error(`${fails} Fehler`); process.exit(1); }
-console.log(`OK: ${items.length} Erinnerungsstücke, Blicksuche stimmt`);
+console.log(`OK: ${items.length} Erinnerungsstücke, Blicksuche stimmt, Gehbahn begrenzt`);
