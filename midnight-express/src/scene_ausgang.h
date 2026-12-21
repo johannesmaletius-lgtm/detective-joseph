@@ -3,6 +3,7 @@
 // Spieler startet am Pult (z = +AUSG_START_Z) und blickt zur Tür. Siehe docs/superpowers/specs/2026-12-21-3d-ausgang-design.md
 #pragma once
 #include "scene_w24.h"
+#include "scene_ausgang_props.h"
 
 #define AUSG_START_Z 3.35f      // Startposition am Pult (Blick nach -z)
 #define AUSG_WALK_X 0.75f       // halbe Breite der Gehbahn
@@ -49,8 +50,26 @@ static void buildScene() {
     for (int bay = 0; bay < NBAY; bay++) { B.xf = sideFrame(s, bayZ(bay)); buildCurtains(B, 0.0f, r); }
   }
   B.xf = m4id();
-  for (int i = 0; i < NBAY; i++) buildPendant(B, bayZ(i), i, r);
+  for (int i = 0; i < NBAY; i++) {
+    if (i == 2) { B.xf = m4trans(v3(0, APEX, bayZ(i))) * m4rotZ(0.5f) * m4trans(v3(0, -APEX, -bayZ(i))); buildPendant(B, bayZ(i), i, r); B.xf = m4id(); }   // eine Lampe hängt schief
+    else buildPendant(B, bayZ(i), i, r);
+  }
   for (int i = 0; i < 8; i++) buildDownlight(B, -3.85f + 1.1f * i, i);
+  // Notbeleuchtung: die warmen Lampen schwach und rötlich, dazu rote Notlichter an der Decke
+  for (u32 i = 0; i < S.lights.n; i++) { S.lights[i].intensity *= 0.30f; S.lights[i].color = S.lights[i].color * v3(1.0f, 0.62f, 0.42f); }
+  addLight(LT_POINT, v3(0, APEX - 0.25f, 2.4f), v3(0, -1, 0), v3(1.0f, 0.10f, 0.05f), 0.28f, 0.05f, 0, 410);
+  addLight(LT_POINT, v3(0, APEX - 0.25f, -0.9f), v3(0, -1, 0), v3(1.0f, 0.10f, 0.05f), 0.24f, 0.05f, 0, 411);
+  addLight(LT_POINT, v3(0, APEX - 0.25f, -3.5f), v3(0, -1, 0), v3(1.0f, 0.14f, 0.06f), 0.30f, 0.05f, 0, 412);
+  // das Wrack
+  ausgChair(B, -1.15f, 3.0f, 0.4f);
+  ausgSuitcase(B, 1.2f, 2.2f, 0.5f, 0.28f);
+  ausgSuitcase(B, -1.2f, -2.2f, -0.3f, -0.22f);
+  ausgFallenLamp(B, 1.12f, 0.1f, 0);
+  ausgSnowDrift(B, -1, -0.9f, 1.0f);
+  ausgSnowDrift(B, 1, -3.3f, 1.15f);
+  ausgPapers(B, r, 16);
+  ausgShards(B, r, 46);
+  ausgCable(B, 0.35f, 1.3f, 0.07f); ausgCable(B, -0.25f, -2.6f, 0.06f);
   // kühles Fensterlicht (Schnee, Nacht); die Tür am Ende bekommt später ihr eigenes Licht (Aufgabe 2)
   for (int s = -1; s <= 1; s += 2) for (int i = 0; i < NBAY; i++) {
     Light l; mzero(&l, sizeof l); l.type = LT_WINDOW; l.group = 2; l.pos = v3(s * (HW + WIN_X), (WIN_Y0 + WIN_Y1) * 0.5f, bayZ(i));

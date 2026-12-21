@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 ./build.sh ausgang > out_build.log 2>&1 || { tail -5 out_build.log; echo "FEHLER: build.sh ausgang"; exit 1; }
 rm -f out_build.log
 [ -x out/still_ausgang ] && [ -x out/bake_ausgang ] || { echo "FEHLER: out/still_ausgang oder out/bake_ausgang fehlt"; exit 1; }
+./out/lane_ausgang 2>&1 | tail -3; ./out/lane_ausgang 2>/dev/null || { echo "FEHLER: Gehbahn/Wrack"; exit 1; }
 [ -s out/ausgang_fast.bin ] || ./out/bake_ausgang 32 1 4 4 out/ausgang_fast.bin 2>/dev/null
 shot() { # name px py pz tx ty tz [env...]
   local n=$1; shift
@@ -24,6 +25,8 @@ assert s > 6, "Bild fast einfarbig"
 PY
 }
 shot ausg_start 0 1.55 3.4 0 1.45 -3.0
+shot ausg_mitte 0 1.5 0.6 0 1.2 -3.0
+shot ausg_zurueck 0 1.5 -1.5 0.3 1.1 2.0
 shot ausg_tuer_zu 0 1.5 -2.4 0 1.3 -4.7
 shot ausg_tuer_auf 0 1.5 -2.4 0 1.3 -4.7 DOOR=1
 python3 - <<'PY'

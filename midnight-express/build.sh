@@ -24,6 +24,7 @@ if [ "$1" = "ausgang" ] || [ "$2" = "ausgang" ]; then
   ls -la ausgang/ausgang.wasm
   g++ -O3 -std=c++17 -ffp-contract=off -DNATIVE -DSCENE_W24 -DSCENE_AUSGANG -Wno-misleading-indentation -Wno-unused-function -o out/still_ausgang tools/still.cpp
   g++ -O3 -std=c++17 -ffp-contract=off -DNATIVE -DSCENE_W24 -DSCENE_AUSGANG -Wno-misleading-indentation -Wno-unused-function -pthread -o out/bake_ausgang tools/bake_tool.cpp
+  g++ -O2 -std=c++17 -DNATIVE -DSCENE_W24 -DSCENE_AUSGANG -Wno-misleading-indentation -Wno-unused-function -o out/lane_ausgang tools/lane_check.cpp
 fi
 if [ "$1" = "native" ]; then
   g++ -O3 -std=c++17 -ffp-contract=off -DNATIVE -Wno-misleading-indentation -Wno-unused-function -o out/still tools/still.cpp

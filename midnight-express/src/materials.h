@@ -75,6 +75,7 @@ static void matInit() {
   g_mat[MAT_BULB].emit = 1; g_mat[MAT_BULB].emitCol = v3(1.0f, 0.78f, 0.45f);
   matSet(MAT_PULTLAMP, v3(0.03f, 0.10f, 0.045f), 0.12f, 0.05f, 0, 0, MF_EMISSIVE);
   g_mat[MAT_PULTLAMP].emit = 0; g_mat[MAT_PULTLAMP].emitCol = v3(0.12f, 0.95f, 0.30f);
+  matSet(MAT_SNOW, v3(0.62f, 0.68f, 0.80f), 0.85f, 0.04f, 0, 0.25f);                  // Schnee, der durchs Fenster hereingeweht ist (Ausgang)
   matSet(MAT_DAYLIGHT, v3(0, 0, 0), 1.0f, 0, 0, 0, MF_EMISSIVE);                     // Licht hinter der Tür im Ausgang (Aufgabe 2)
   g_mat[MAT_DAYLIGHT].emit = 1; g_mat[MAT_DAYLIGHT].emitCol = v3(9.0f, 8.8f, 8.2f);
   g_mat[MAT_GREENSHADE].emit = 1; g_mat[MAT_GREENSHADE].emitCol = v3(0.10f, 0.70f, 0.24f);
