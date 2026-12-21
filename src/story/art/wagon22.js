@@ -191,7 +191,9 @@ function rollerButton(ctx, spot, label) {
 
 // ---------------------------------------------------------------- Im Kohlentender
 // minute = Minuten nach 23 Uhr (z. B. 26 = 23:26). other = 0 (nicht da), 1 (kommt herein), 2 (am Pult)
-export const OUT_SPOT = { id: 'out', x: 520, y: 590, w: 240, h: 60, label: 'Jetzt herauskommen!' };
+export const OUT_SPOTS = ['Tür', 'Feuerbüchse', 'Fahrpult'].map((label, i) => ({
+  id: ['door', 'fire', 'desk'][i], x: 230 + i * 280, y: 575, w: 260, h: 72, label,
+}));
 
 export function drawTender(ctx, { minute, seconds, background }) {
   ctx.drawImage(cached('w22-tender', 1280, 720, paintTender), 0, 0);
@@ -301,23 +303,20 @@ export function drawTender(ctx, { minute, seconds, background }) {
   ctx.arc(cx, cy, 4, 0, Math.PI * 2);
   ctx.fill();
   text(ctx, `23:${String(minute).padStart(2, '0')}`, cx, cy + 106, { font: `bold 22px ${PRINT}`, color: '#efe3c2', align: 'center' });
-  // Knopf: aus dem Tender klettern
   ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.6)';
-  ctx.shadowBlur = 10;
-  ctx.shadowOffsetY = 4;
-  roundedRect(ctx, OUT_SPOT.x, OUT_SPOT.y, OUT_SPOT.w, OUT_SPOT.h, 12);
-  const bg = ctx.createLinearGradient(0, OUT_SPOT.y, 0, OUT_SPOT.y + OUT_SPOT.h);
-  bg.addColorStop(0, '#8a3a22');
-  bg.addColorStop(1, '#4a1a0c');
-  ctx.fillStyle = bg;
-  ctx.fill();
+  const cue = minute < 30 ? 'Nur das Stampfen der Lok …' : minute === 30 ? 'Links knarrt die Tür.' :
+    minute === 31 ? 'Rechts im Schloss: Klick!' : 'Die Schritte entfernen sich.';
+  text(ctx, cue, 640, 454, { font: `bold 28px ${PRINT}`, color: '#ffdfa6', align: 'center' });
+  for (const spot of OUT_SPOTS) {
+    roundedRect(ctx, spot.x, spot.y, spot.w, spot.h, 12);
+    ctx.fillStyle = '#602818';
+    ctx.fill();
+    ctx.strokeStyle = '#d4a266';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    text(ctx, spot.label, spot.x + spot.w / 2, spot.y + 44, { font: `bold 24px ${PRINT}`, color: '#ffe7a0', align: 'center' });
+  }
   ctx.restore();
-  ctx.strokeStyle = '#e0a070';
-  ctx.lineWidth = 2;
-  roundedRect(ctx, OUT_SPOT.x + 2, OUT_SPOT.y + 2, OUT_SPOT.w - 4, OUT_SPOT.h - 4, 10);
-  ctx.stroke();
-  text(ctx, 'Jetzt raus!', OUT_SPOT.x + OUT_SPOT.w / 2, OUT_SPOT.y + 40, { font: `bold 24px ${PRINT}`, color: '#ffe7a0', align: 'center' });
 }
 
 function paintTender(ctx) {

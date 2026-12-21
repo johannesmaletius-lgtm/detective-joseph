@@ -1,4 +1,5 @@
-import { OUT_SPOT, STRIP_SPOTS, drawEvidence, drawStrip, drawTender } from './art/wagon22.js';
+import { tenderResult } from './finalePuzzles.js';
+import { OUT_SPOTS, STRIP_SPOTS, drawEvidence, drawStrip, drawTender } from './art/wagon22.js';
 import { FILM_CUES, FILM_LENGTH, drawCapFilm, prepareCapFilm } from './art/wagon22Film.js';
 import { glow } from './art/common.js';
 import { Beat } from '../effects/beat.js';
@@ -15,11 +16,8 @@ import { finishWagon, hintFor, inTunnel, skipIntro, tryCode, tunnels, waitForTun
 //   1. Fahrtenschreiber: Der Papierstreifen der Unglücksnacht. Darauf stehen nur volle Kilometer mit
 //      Uhrzeit (km 24 = 23:43, km 25 = 23:44), konstant 60 km/h, ein Kästchen = 100 m. Weiche 7 liegt bei
 //      Kilometer 24,7 (Tunnelfoto, Wagen 19 – hier sagt es niemand mehr) → 23:43 und 42 Sekunden → Luke 2343.
-//   2. Im Tender verstecken und durch den Spalt warten, bis es halb zwölf ist. Um 23:30 kommt er
-//      herein, um 23:31 steht er am Pult – beides gilt. Wer zu früh herauskommt, verscheucht ihn; wer zu spät
-//      kommt, verpasst ihn. Dann: nächste Runde, noch einmal.
-//   3. Ihn zur Rede stellen: die Beweise in der richtigen Reihenfolge vorlegen –
-//      Familienfoto (vorher), Pressefoto (jene Nacht), Miras Karte (ihr Wunsch). Falsch: Er geht wortlos.
+//   2. Tür und Schlüssel unterscheiden und den Mann am Pult abpassen.
+//   3. Drei Aussagen in beliebiger Reihenfolge mit je einem Beweis widerlegen.
 //
 // ERGEBNIS: Er nimmt die Mütze ab – der Schaffner, älter, mit Schnurrbart. „Ich bin du. Der Tunnel ist
 // kein Ende, er ist der Ausgang. Und du holst sie mir jede Runde zurück.“ – „Du lügst.“ Er geht.
@@ -43,7 +41,11 @@ const seed = () => Math.floor(Math.random() * 1e6);
 const sceneFx = (story, module, options) => story.scene?.ambience?.pixels?.spawn(module, { scale: 2, seed: seed(), ...options });
 const FIREBOX = { x: 640, y: 385 };
 const STEAM_PIPE = { x: 470, y: 118 };
-const ORDER = ['family', 'press', 'card'];
+const CLAIMS = {
+  press: ['„In jener Nacht war ich nie am Bahnsteig.“', 'Ich brauche eine Aufnahme aus genau dieser Nacht.', 'Und das bist du am Bahnsteig. In der Nacht, als der Zug nicht kam.'],
+  card: ['„Mira wollte, dass wir für immer im Zug bleiben.“', 'Was hat Mira selbst geschrieben?', '„Für Papa. Damit du uns nach Hause bringst.“ Von Mira.'],
+  family: ['„Mit Martha und Mira habe ich nie Weihnachten gefeiert.“', 'Wer steht mit ihm unter dem Baum?', 'Das bist du. Mit deiner Frau und deiner Tochter. Vor dem Weihnachtsbaum.'],
+};
 const EVIDENCE = { family: 'Das Familienfoto', press: 'Das Pressefoto', card: 'Miras Karte' };
 
 export const wagon22 = {
@@ -156,10 +158,12 @@ async function readStrip(story) {
     onClick: async (spot, view) => {
       const s = view.state;
       s.offset = Math.max(0, Math.min(4, s.offset + (spot.id === 'forward' ? 1 : -1)));
+      if (s.offset >= 3) s.weiche = true;
       story.sound('paper');
     },
   });
   if (story.flags.stripRead) return;
+  if (!state.weiche) return story.say('Weiterrollen. Ich muss die Marken für Kilometer 24 und 25 zusammen sehen.');
   story.flags.stripRead = true;
   await story.say('Der Streifen aus der Weihnachtsnacht. Die Geschwindigkeit bleibt die ganze Zeit oben – niemand hat gebremst.');
   story.note('Fahrtenschreiber vom 24.12.: konstant 60 km/h, niemand hat gebremst. Uhrzeiten stehen nur bei den vollen Kilometern.');
@@ -168,6 +172,7 @@ async function readStrip(story) {
 async function openHatch(story) {
   const f = story.flags;
   if (f.hatchOpen) return hide(story);
+  if (!f.stripRead) return story.say('„Zeit an Weiche 7“. Ich brauche den Streifen vom Fahrtenschreiber. Weiche 7 liegt bei Kilometer 24,7.');
   const opened = await tryCode(story, {
     id: 'hatch22', code: HATCH_CODE, style: 'steel',
     wrong: (s) => (s.flags.stripRead ? 'Falsch. Wann genau war der Zug an Weiche 7?' : 'Falsch. Vier Ziffern – eine Uhrzeit?'),
@@ -188,7 +193,8 @@ async function hide(story) {
   const f = story.flags;
   if (f.caught) return story.say('Ich muss mich nicht mehr verstecken.');
   await story.say('Ich klettere in den Tender und ziehe die Luke fast zu. Durch den Spalt sehe ich den Führerstand.');
-  const state = { minute: 24, seconds: 0 };
+  await story.say('An der Tür sieht er mich. Ich muss dort hoch, wo er den Schlüssel dreht. Erst wenn das Schloss klickt.');
+  const state = { minute: f.timingNoted ? 28 : 24, seconds: 0 };
   pixels.clear();
   const result = await story.view('picture', {
     state,
@@ -197,8 +203,8 @@ async function hide(story) {
       drawTender(ctx, { ...view.state, background: story.scene.background });
       pixels.draw(ctx);
     },
-    spots: [OUT_SPOT],
-    help: 'Warten … und im richtigen Moment herauskommen  ·  Rechtsklick: zurück',
+    spots: OUT_SPOTS,
+    help: 'Den Ausstieg wählen, sobald das Schloss klickt  ·  Rechtsklick: zurück',
     update: (dt, view) => {
       const s = view.state;
       s.seconds += dt * 30; // eine Minute alle zwei Sekunden
@@ -211,10 +217,13 @@ async function hide(story) {
           pixels.spawn(steamPuff, { x: 330, y: 330, scale: 4, aim: -0.35, power: 1.2, seed: seed() }); // Luftzug durch die offene Tür
         }
         if (s.minute === 31) story.sound('key');
+        if (s.minute === 32) story.sound('footsteps');
         if (s.minute >= 33) view.close('late');
       }
     },
-    onClick: async (spot, view) => view.close(view.state.minute < 30 ? 'early' : 'ok'),
+    onClick: (spot, view) => {
+      view.close(tenderResult(view.state.minute, spot.id));
+    },
   });
   pixels.clear();
   if (result === false) return story.say('Ich klettere wieder hinaus. Noch ist es nicht so weit.');
@@ -232,13 +241,15 @@ async function hide(story) {
     await story.speakAs('other', '…');
     await story.say('Ich weiß, wer du bist. Oder – ich weiß, was du tust. Du holst sie. Einen nach dem anderen.');
   });
-  story.note('In der Lok: Um halb zwölf kam er mit dem Lok-Schlüssel. Ich habe ihn erwischt. Jetzt muss ich ihm die Beweise vorlegen – in der richtigen Reihenfolge.');
+  story.note('In der Lok: Um halb zwölf kam er mit dem Lok-Schlüssel. Ich habe ihn erwischt. Welche seiner Aussagen widerlegen die Fotos und Miras Karte?');
   await confront(story);
 }
 
 async function missed(story, how) {
   await story.cutscene(async () => {
-    if (how === 'early') {
+    if (how === 'place') {
+      await story.say('Der richtige Moment, aber hier knarrt das Brett. Direkt unter dem Fahrpult wäre ich nah genug.');
+    } else if (how === 'early') {
       await story.say('Ich klettere hinaus – zu früh! Die Tür geht auf, er sieht mich …');
       await story.say('… und weg ist er. Zurück in den Zug.');
     } else {
@@ -248,7 +259,7 @@ async function missed(story, how) {
     story.motion.skipToTunnel(1);
     await story.wait(2.2);
     story.fadeIn(1);
-    await story.say('Neue Runde. Gleiche Zeit. Noch einmal – genau um halb zwölf, wenn er am Pult steht.');
+    await story.say('Neue Runde. Gleiche Zeit. Noch einmal – erst wenn rechts am Pult der Schlüssel klickt.');
   });
   if (!story.flags.timingNoted) {
     story.flags.timingNoted = true;
@@ -263,42 +274,25 @@ async function missed(story, how) {
 async function confront(story) {
   const f = story.flags;
   if (!f.caught || f.revealed) return;
-  const shown = [];
-  while (shown.length < ORDER.length) {
-    const left = ORDER.filter((id) => !shown.includes(id));
-    const options = left.map((id) => ({ id, text: `${EVIDENCE[id]} vorlegen.` }));
-    const choice = await story.choose(options);
-    if (choice < 0) {
-      await story.say('Ich muss ihm etwas zeigen. Sonst geht er.');
+  const refuted = f.refuted ??= [];
+  while (refuted.length < Object.keys(CLAIMS).length) {
+    const open = Object.keys(CLAIMS).filter((id) => !refuted.includes(id));
+    await story.say('Welche Aussage kann ich widerlegen?');
+    const claim = open[await story.choose(open.map((id) => CLAIMS[id][0]))];
+    if (!claim) return;
+    const [line, hint, reply] = CLAIMS[claim];
+    await story.speakAs('other', line);
+    const ids = Object.keys(EVIDENCE);
+    const proof = ids[await story.choose(ids.map((id) => EVIDENCE[id] + ' vorlegen.'))];
+    if (!proof) return;
+    await story.card({ draw: (ctx) => drawEvidence(ctx, proof) });
+    if (proof !== claim) {
+      await story.say('Das beweist es nicht. ' + hint);
       continue;
     }
-    const id = options[choice].id;
-    await story.card({ draw: (ctx) => drawEvidence(ctx, id) });
-    if (id !== ORDER[shown.length]) {
-      await story.cutscene(async () => {
-        await story.speakAs('other', '…');
-        await story.say('Er schüttelt nur den Kopf. Und geht wortlos an mir vorbei.');
-        await walkOut(story, story.character('other'), () => { f.otherHere = false; });
-        f.caught = false;
-        await story.fadeOut(1);
-        story.motion.skipToTunnel(1);
-        await story.wait(2.2);
-        story.fadeIn(1);
-        await story.say('Nächste Runde. Die Reihenfolge muss stimmen: Wie war es vorher, was geschah in jener Nacht – und was wünscht sich Mira?');
-      });
-      if (!f.orderNoted) {
-        f.orderNoted = true;
-        story.note('Die Beweise in der falschen Reihenfolge – er ging wortlos. Erst das Vorher, dann jene Nacht, dann Miras Wunsch.');
-      }
-      return;
-    }
-    shown.push(id);
-    const lines = {
-      family: 'Das bist du. Mit deiner Frau und deiner Tochter. Vor dem Weihnachtsbaum.',
-      press: 'Und das bist du am Bahnsteig. In der Nacht, als der Zug nicht kam.',
-      card: '„Für Papa. Damit du uns nach Hause bringst.“ Von Mira.',
-    };
-    await story.say(lines[id]);
+    await story.say(reply);
+    refuted.push(claim);
+    story.note(line + ' Widerlegt durch: ' + EVIDENCE[proof] + '.');
   }
   await reveal(story);
 }
@@ -315,6 +309,13 @@ async function reveal(story) {
     await playFilm(story);
     await story.wait(0.4);
     await story.say('Graue Schläfen. Ein Schnurrbart. Ein älteres Gesicht. Das Gesicht vom Familienfoto.');
+    await story.say('Als er die Mütze sinken lässt, rutscht sein Ärmel hoch.');
+    // Dasselbe Bild wie beim Erwachen in Wagen 1. Der Spieler bestimmt die Länge der Pause.
+    story.sceneVolume = 0;
+    await story.card({ kind: 'hand' });
+    await story.wait(0.65);
+    story.sceneVolume = 1;
+    await story.say('„Nicht einschlafen.“ Selbst der Strich darunter … Das ist meine Schrift.');
     await story.say('Der Schaffner.');
     await story.speakAs('conductor', 'Ich bin du, Junge.');
     await story.say('Das ist unmöglich. Ich bin siebzehn!');
@@ -373,7 +374,7 @@ function currentGoal(story) {
   const f = story.flags;
   if (!f.hatchOpen) {
     return { id: 'hatch', lines: [
-      'Die Luke zum Kohlentender will vier Ziffern. Der Fahrtenschreiber zeigt Kilometer und Uhrzeiten aus jener Nacht – wann war der Zug an Weiche 7?',
+      'Am Fahrtenschreiber bis km 24 und 25 weiterrollen. Die Luke will vier Ziffern. Der Fahrtenschreiber zeigt Kilometer und Uhrzeiten aus jener Nacht – wann war der Zug an Weiche 7?',
       'Weiche 7 lag bei Kilometer 24,7 (das Tunnelfoto im Fotolabor). Auf dem Streifen stehen nur volle Kilometer: km 24 um 23:43, km 25 um 23:44.',
       '60 km/h sind ein Kilometer pro Minute: 24,7 ist 42 Sekunden nach 23:43 – es ist noch 23:43 → 2343.',
     ] };
@@ -381,12 +382,12 @@ function currentGoal(story) {
   if (!f.caught) {
     return { id: 'wait', lines: [
       'Im Tender verstecken und warten: Er kommt um halb zwölf.',
-      'Um 23:30 geht die Tür auf, um 23:31 steckt er den Schlüssel ins Pult. Genau dann herauskommen – nicht vorher, nicht nach 23:32.',
+      'Um 23:30 geht die Tür auf, um 23:31 steckt er den Schlüssel ins Pult. Nur um 23:31 am Fahrpult herauskommen. Um 23:32 geht er schon.',
     ] };
   }
   return { id: 'evidence', lines: [
-    'Die Beweise in der richtigen Reihenfolge: wie es vorher war, was in jener Nacht geschah, und was Mira sich wünscht.',
-    'Familienfoto, dann Pressefoto, dann Miras Karte.',
+    'Wähle eine Behauptung und dann den Beweis, der sie widerlegt. Schon entkräftete Aussagen bleiben gestrichen.',
+    'Bahnsteig → Pressefoto. Miras Wunsch → Karte. Weihnachten → Familienfoto.',
   ] };
 }
 

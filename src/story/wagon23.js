@@ -1,3 +1,5 @@
+import { drawMap, mapSpots } from './art/wagon23Map.js';
+import { echoes, fitsRoute, fragments } from './finalePuzzles.js';
 import { DARK_JUNCTION, SMUDGED } from '../scene/serviceTunnel.js';
 import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCommon.js';
 import { createExit, prepareExit } from './art/wagon23Exit.js';
@@ -18,7 +20,7 @@ import * as hitSpark from '../effects/pixelfx/fx/impacts/hit-spark.js';
 //      Joseph deutet die Zeichen nicht – man sieht sie an der Wand. An zwei Abzweigungen (SMUDGED) hat
 //      Herr Tick sie mit der Schulter verwischt: Dann hilft nur, was man schon weiß – auf dem richtigen
 //      Weg hängen die Lampen in festen Abständen (wie auf den Filmbildern, Wagen 8), sonst unregelmäßig.
-//      Wer falsch abbiegt, verliert Herrn Tick und muss zurück zum Anfang.
+//      Bei einer Sackgasse geht es zur letzten Abzweigung zurück.
 //   3. Am Gittertor fehlt ein Zahnrad: Herrn Ticks Zahnrad aus Wagen 11 („Das wirst du vorne brauchen“).
 //
 // ERGEBNIS: Draußen Schnee und Bahnhofslichter. Herr Tick geht hinaus, wird mit jedem Schritt älter
@@ -38,6 +40,7 @@ import * as hitSpark from '../effects/pixelfx/fx/impacts/hit-spark.js';
 const PATH = ['archLeft', 'ahead', 'archRight', 'ahead', 'archLeft', 'archRight']; // die sechs Abzweigungen vor dem Tor
 const GATE = PATH.length; // nach der letzten Abzweigung steht man vor dem Tor
 const VOICE = '#a6f0b6';
+const CALL = '… Fahrgast Tick … bitte zum Tunnel …';
 const CALL_FROM = { x: 640, y: 120 };
 const GEAR = { x: 580, y: 300 };
 
@@ -94,6 +97,13 @@ export const wagon23 = {
 
   update(story, dt) {
     rings.age += dt;
+    // Die vorhandene Durchsage wiederholt sich nur in Gesprächspausen.
+    const { voices, speech } = story.game;
+    if (!story.flags.headphonesOn && rings.age >= story.nextCall && !speech.line && !voices.playing) {
+      voices.play(CALL);
+      callRings(story, () => josephHead(story), 3.2);
+      story.nextCall = rings.age + 9;
+    }
   },
 
   hotspots: {
@@ -106,7 +116,7 @@ export const wagon23 = {
     },
     chalk: {
       look: (story) => story.say(signLine(story)),
-      use: (story) => story.say(signLine(story)),
+      use: (story) => routeMap(story),
       items: { flashlight: (story) => lightChalk(story) },
     },
     archLeft: { look: 'Ein Seitengang nach links. Weiter hinten brennen Lampen.', use: (story) => go(story, 'archLeft') },
@@ -153,13 +163,14 @@ async function theCall(story) {
     story.sound('speaker');
     const walking = tick.moveTo(...spot, 4.2);
     callRings(story, () => tickChest(story), 6);
-    await story.speak('… Fahrgast Tick … bitte zum Tunnel …', { at: { x: 640, y: 120 }, color: VOICE });
+    await story.speak(CALL, { at: { x: 640, y: 120 }, color: VOICE });
     await story.say('Nein! Herr Tick hat den Ruf gehört. Er geht einfach los – hier in den Wartungsgang.');
     await walking;
     tick.pose = 'front';
     await story.speakAs('tick', '… ich komme …');
     await story.say('Und die Stimme … sie zieht auch an mir. Meine Füße werden schwer …');
   });
+  story.nextCall = rings.age + 0.6;
   story.note('Herr Tick hat den Ruf gehört und geht wie im Schlaf durch den Wartungsgang. Die Stimme zieht auch an mir.');
 }
 
@@ -167,7 +178,9 @@ async function putOnHeadphones(story) {
   const f = story.flags;
   if (f.headphonesOn) return story.say('Die Kopfhörer sitzen. Ich höre nur noch Rauschen.');
   f.headphonesOn = true;
+  story.game.voices.stop();
   story.sound('static');
+  story.sound('footsteps');
   rings.until = Math.min(rings.until, rings.age);
   const head = josephHead(story);
   sceneFx(story, radioStatic, { x: head.x - 34, y: head.y + 30, scale: 3 });
@@ -175,12 +188,44 @@ async function putOnHeadphones(story) {
   setTimeout(() => sceneFx(story, radioStatic, { x: head.x - 30, y: head.y + 34, scale: 3 }), 620);
   await story.say('Ich setze die Kopfhörer aus dem Funkraum auf. Rauschen – und die Stimme ist weg.');
   await story.say('Jetzt kann ich ihm folgen, ohne selbst einzuschlafen.');
-  story.note('Kopfhörer auf: Die Stimme erreicht mich nicht mehr.');
+  story.note('Kopfhörer auf: Die Stimme erreicht mich nicht mehr. An jedem zweiten Kreidezeichen die Karte ergänzen. Gleichmäßige Lampen zeigen den Weg.');
+  await story.say('Papierfetzen unter der Kreide! Ein Wartungsplan. Ich sollte mir die Zeichen an der Wand ansehen.');
 }
 
 // ============================================================================================
 //  Die Abzweigungen
 // ============================================================================================
+
+async function routeMap(story) {
+  const f = story.flags;
+  if (!f.headphonesOn || f.junction >= GATE) return story.say(signLine(story));
+  const route = f.route ??= [];
+  const section = Math.floor(f.junction / 2);
+  if (route.length > section) return story.say(fragments[route[section]].marks + '. ' + signLine(story));
+  const state = { pulses: 0, time: 0 };
+  const id = await story.view('picture', {
+    state, spots: mapSpots, draw: (ctx) => drawMap(ctx, route, state.pulses),
+    help: 'Das passende Kartenstück antippen  ·  Ein Loch je Schritt',
+    update: (dt) => {
+      state.time += dt;
+      if (state.pulses < echoes[section] && state.time > 0.3 + state.pulses * 0.55) {
+        state.pulses++;
+        story.sound('stomp');
+      }
+    },
+    onClick: async (spot, view) => {
+      if (spot.id === 'echo') { state.pulses = state.time = 0; return; }
+      if (state.pulses < echoes[section]) return;
+      if (fitsRoute(route, spot.id)) return view.close(spot.id);
+      await story.say('Der Anfang muss zum letzten Ziel passen. Und jedes Loch steht für einen Schritt.');
+    },
+  });
+  if (id === false) return;
+  route.push(id);
+  const piece = fragments[id];
+  story.note(piece.from + ' → ' + piece.to + ': ' + piece.marks + '. Bei „Lampen“ dem gleichmäßigen Abstand folgen.');
+  await story.say(piece.marks + '. Zwei Abzweigungen, dann brauche ich das nächste Stück.');
+}
 
 function signLine(story) {
   const n = story.flags.junction;
@@ -226,6 +271,10 @@ async function go(story, way) {
     if (way === 'ahead') return story.say('Hier ist das Tor. Weiter geht es nur hindurch.');
     return story.say('Nein. Das Turmzeichen – hier ist das Ziel. Das Tor.');
   }
+  if ((f.route?.length ?? 0) <= Math.floor(f.junction / 2)) {
+    return story.say('Mir fehlt das nächste Kartenstück. Ich sehe unter dem Kreidezeichen links nach.');
+  }
+  if (f.junction === DARK_JUNCTION && f.chalkLit !== f.junction) return story.say('Ich muss die Wand mit der Taschenlampe beleuchten.');
   if (way !== PATH[f.junction]) {
     await story.cutscene(async () => {
       await story.say('Hier entlang …');
@@ -233,14 +282,13 @@ async function go(story, way) {
       await story.wait(0.6);
       story.player.x = 640;
       story.player.y = 680;
-      f.junction = 0;
-      f.chalkLit = null;
+      // Zurück an dieselbe Abzweigung. Karte und Licht bleiben erhalten.
       story.fadeIn(0.8);
-      await story.say('Sackgasse. Und die Lampen hingen ganz unregelmäßig. Ich habe Herrn Tick verloren – zurück zum Anfang.');
+      await story.say('Sackgasse. Und die Lampen hingen ganz unregelmäßig. Zurück zur letzten Abzweigung.');
     });
     if (!f.lostNoted) {
       f.lostNoted = true;
-      story.note('Im Wartungsgang falsch abgebogen und Herrn Tick verloren – in der Sackgasse hingen die Lampen ganz unregelmäßig. Die Kreidezeichen des anderen Joseph zeigen den Weg – es sind die Zeichen vom Türschloss aus Wagen 1.');
+      story.note('Im Wartungsgang falsch abgebogen – in der Sackgasse hingen die Lampen ganz unregelmäßig. Die Kreidezeichen des anderen Joseph zeigen den Weg – es sind die Zeichen vom Türschloss aus Wagen 1.');
     }
     return;
   }
@@ -340,12 +388,14 @@ async function exitScene(story, lines) {
     help: '',
   });
   story.fadeIn(1);
-  story.sound('wind');
+  story.sceneVolume = 0.18;
   for (const [i, line] of lines.entries()) {
     exit.stage(i);
+    if (i === 2) await story.wait(2.4); // Tick geht erst ein paar Schritte in der Stille.
     await line();
   }
   await story.fadeOut(1);
+  story.sceneVolume = 1;
   close?.();
   await closed;
 }
@@ -384,6 +434,9 @@ function drawRings(ctx, story) {
 function currentGoal(story) {
   const f = story.flags;
   if (!f.headphonesOn) return { id: 'phones', lines: ['Die Stimme im Tunnel zieht an mir. Ich muss sie irgendwie ausblenden.', 'Die Stimme zieht auch an mir. Etwas, das die Ohren zuhält … die Kopfhörer aus dem Funkraum (Rechtsklick im Inventar).'] };
+  if (f.junction < GATE && (f.route?.length ?? 0) <= Math.floor(f.junction / 2)) {
+    return { id: 'map' + f.junction, lines: ['Kreide links antippen. Am letzten Ziel ansetzen und auf Ticks Schritte achten. Die Kreise zeigen sie auch ohne Ton.', 'Lok mit zwei Löchern, Brücke mit drei, Rad mit drei. Nach jeweils zwei Abzweigungen das nächste Stück wählen.'] };
+  }
   if (f.junction < GATE) {
     return { id: 'maze', lines: [
       'An jeder Abzweigung ist ein Kreidezeichen an der linken Wand – die Zeichen vom Türschloss aus Wagen 1. Wo es verwischt ist: Wie hingen die Lampen auf den Filmbildern im Kino?',

@@ -5,7 +5,7 @@ import { loadImage } from '../../core/assets.js';
 // ============================================================================================
 // Das gemalte Bild assets/photos/ausgang.webp, darüber:
 //   - das Gittertor hebt sich aus dem Bild,
-//   - Schnee weht in drei Schichten herein (die nahen Flocken fliegen auf den Betrachter zu),
+//   - Schnee weht in drei Schichten herein (die nahen Flocken sinken langsam herab),
 //   - Herr Tick geht als kleine Gestalt (Gegenlicht-Silhouette seiner Laufbilder) die Spur entlang, wird
 //     krummer, bekommt einen Stock und weiße Haare und verschwindet zwischen den Flocken,
 //   - die Bahnhofsuhr (23:47) glimmt auf, die Fenster im Dorf flackern leise.
@@ -218,7 +218,7 @@ export function createExit() {
   let t = 0, stage = 0, stageAt = 0;
   let u = START, walking = false, stride = 0, shown = 0, clock = 0;
   const flakes = [];
-  // Schichten: fern (klein, langsam fallend), mittel, nah (fliegen auf den Betrachter zu)
+  // Schichten: fern (klein, langsam fallend), mittel, nah (mit leichter Tiefenbewegung)
   for (let i = 0; i < 150; i++) {
     const layer = i < 70 ? 0 : i < 115 ? 1 : 2;
     flakes.push(layer < 2
@@ -243,7 +243,7 @@ export function createExit() {
         }
       }
       if (stage >= 4) clock = Math.min(1, clock + dt / 1.6);
-      const wind = 26 + 18 * Math.sin(t * 0.7);
+      const wind = 5 + 6 * Math.sin(t * 0.7);
       for (const f of flakes) {
         if (f.layer < 2) {
           f.y += f.v * dt;
@@ -251,8 +251,12 @@ export function createExit() {
           if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
           if (f.x > W + 6) f.x = -6;
         } else {
-          f.z -= dt * 0.55;
-          if (f.z < 0.14) Object.assign(f, nearFlake(3));
+          f.y += dt * 58 * f.z;
+          f.z -= dt * 0.12;
+          if (f.z < 0.14 || f.y > 380 * f.z) {
+            Object.assign(f, nearFlake(2));
+            f.y = -380 * f.z;
+          }
         }
       }
     },
@@ -311,7 +315,7 @@ function drawFar(ctx, flakes, layer) {
   ctx.globalAlpha = 1;
 }
 
-// Nahe Flocken: kommen aus der Mitte (dem Tunnelausgang) auf den Betrachter zu und werden größer
+// Nahe Flocken: sinken im Vordergrund und werden dabei etwas größer
 function drawNear(ctx, flakes) {
   const cx = 640, cy = 360;
   for (const f of flakes) {
@@ -365,7 +369,7 @@ function drawClock(ctx, k, t) {
 function drawTick(ctx, { u, walking, stride, shown, t, gone }) {
   if (shown <= 0 || gone >= 1) return;
   const { x, y } = trackAt(u);
-  const age = ease(clamp((u - START - 0.06) / 0.5));
+  const age = ease(clamp((u - START - 0.025) / 0.31));
   const frame = walking ? parts.walk[Math.floor(stride) % 8] : parts.stand;
   const height = SIZE_AT(y) * (1 - 0.1 * age);
   const k = height / frame.h;

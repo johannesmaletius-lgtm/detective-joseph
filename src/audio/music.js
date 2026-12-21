@@ -119,6 +119,11 @@ export class Music {
   update(dt, game) {
     const context = this.sound.context;
     if (!context || context.state !== 'running') return;
+    const volume = game.inCalendar ? 1 : game.story?.sceneVolume ?? 1;
+    if (volume !== this.sceneVolume) {
+      this.sceneVolume = volume;
+      this.sound.sceneBus.gain.setTargetAtTime(volume, context.currentTime, volume < 1 ? 0.035 : 0.25);
+    }
     if (this.track && !this.playing && performance.now() >= this.track.startAt) this.begin(this.track);
     const playing = this.playing;
     if (!playing) return;

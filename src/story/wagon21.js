@@ -1,3 +1,5 @@
+import { pipes, traceSteam, turnPipe } from './finalePuzzles.js';
+import { drawPipes, pipeSpots } from './art/wagon21Pipes.js';
 import { MAX_TURNS, START_PRESSURE, TARGET, VALVES, drawBoiler, drawLockerPhoto, drawWaterGlass, valveSpots } from './art/wagon21.js';
 import { FILM_CUES, FILM_LENGTH, drawFilm, prepareFilm, resetFilm } from './art/wagon21Film.js';
 import { glow } from './art/common.js';
@@ -112,7 +114,7 @@ export const wagon21 = {
       coalWait = 0.7;
       sceneFx(story, coalTumble, { x: COAL_LIP.x, y: COAL_LIP.y, scale: 3, width: COAL_LIP.width / 3, count: 6 });
       story.sound('slide');
-      if (!story.isBusy && f.waterAsked && !f.watered) story.respond('Die Kohlen im Bunker rutschen nach vorne! Es geht bergab – jetzt pumpen!');
+      if (!story.isBusy && f.connected && f.waterAsked && !f.watered) story.respond('Die Kohlen im Bunker rutschen nach vorne! Es geht bergab – jetzt pumpen!');
     }
     if (!downhill) f.downhill = false;
   },
@@ -128,6 +130,7 @@ export const wagon21 = {
     },
     valves: { look: 'Drei Ventile: rot, gelb, blau.', use: (story) => setPressure(story) },
     water: {
+      use: (story) => findPlan(story),
       look: (story) => story.say(story.flags.watered ? 'Der Wasserstand ist wieder oben.' : 'Das Wasserstandsglas. Ziemlich leer.'),
     },
     pump: {
@@ -196,6 +199,7 @@ async function talkToHeizer(story) {
     await story.speakAs('heizer', 'Die Pumpe zieht aber nur, wenn wir bergab fahren. Wenn die Kohlen im Bunker nach vorne rutschen, dann – zack – pumpen!');
     if (!f.waterNoted) {
       f.waterNoted = true;
+      await story.speakAs('heizer', 'Vorher die Leitung prüfen! Der Plan steckt hinter dem Wasserstandsglas.');
       story.note('Heizer: Die Speisepumpe zieht nur bergab. Wenn die Kohlen im Bunker nach vorne rutschen, sofort pumpen.');
     }
     return;
@@ -236,6 +240,7 @@ async function setPressure(story) {
   state.needleSpeed = 0;
   state.spin = { ...state.turns };
   state.time = 0;
+  let nextStroke = 0;
   pixels.clear();
   const puff = (valve, power = 1) => pixels.spawn(steamPuff, { x: valve.cx + 8, y: valve.cy - 128, scale: 4, aim: -1.75, power, seed: seed() });
   const done = await story.view('picture', {
@@ -248,6 +253,12 @@ async function setPressure(story) {
     update: (dt, view) => {
       const s = view.state;
       s.time += dt;
+      if (s.pressure !== TARGET && s.time >= nextStroke) {
+        const rate = Math.max(0.5, s.pressure / START_PRESSURE);
+        story.tone(65 + s.pressure, { type: 'sine', gain: 0.28, duration: 0.24 });
+        story.tone(52, { type: 'sine', gain: 0.16, duration: 0.18, delay: 0.14 });
+        nextStroke = s.time + 0.55 / rate;
+      }
       s.needleSpeed += ((s.pressure - s.needle) * 90 - s.needleSpeed * 9) * dt;
       s.needle += s.needleSpeed * dt;
       for (const v of VALVES) s.spin[v.id] = (s.spin[v.id] ?? 0) + ((s.turns[v.id] ?? 0) - (s.spin[v.id] ?? 0)) * Math.min(1, dt * 9);
@@ -295,23 +306,85 @@ async function setPressure(story) {
   f.turns = state.turns;
   if (!done) return;
   f.pressureOk = true;
-  story.sound('success');
   await story.say('Fünfundzwanzig. Genau im Grünen.');
-  await story.speakAs('heizer', 'Na also! Jetzt können wir reden.');
+  story.sceneVolume = 0;
+  await story.wait(1.6);
+  story.sceneVolume = 1;
+  await story.speakAs('heizer', 'Danke, Herr Schaffner.');
 }
 
 // ============================================================================================
 //  2. Wasser
 // ============================================================================================
 
+async function findPlan(story) {
+  const f = story.flags;
+  if (!f.waterAsked) return story.say('Hinter dem Glas klemmt ein Blatt. Ich frage erst den Heizer.');
+  if (!f.plan) {
+    f.plan = true;
+    story.sound('paper');
+    story.note('Rohrplan hinter dem Wasserstandsglas: Vom Kessel nach unten, oben über den Bogen zum Schacht C. Leck und Warnpfeife umgehen. Die Rohre an der Pumpe drehen.');
+  }
+  await story.card({ kind: 'paper', lines: [
+    'Speisepumpe · Umleitung',
+    'Vom Kessel zuerst eine Reihe hinunter. Über den oberen Bogen in Schacht C, dort senkrecht bis zur unteren Reihe.',
+    'Das Leck absperren! Die Warnpfeife darf keinen Dampf bekommen. Nur der Weg zur Pumpe zählt.',
+    'Rohrstücke an der Pumpe drehen. Erst prüfen, dann im Gefälle pumpen.',
+  ], signature: 'Der Heizer' });
+}
+
+async function connectPump(story) {
+  const f = story.flags;
+  f.pipes ??= [...pipes];
+  const state = { grid: f.pipes, path: [], step: 0, progress: 0 };
+  const ok = await story.view('picture', {
+    state, spots: pipeSpots,
+    update: (dt) => { state.progress = Math.min(1, state.progress + dt / 0.24); },
+    draw: (ctx) => drawPipes(ctx, state),
+    help: 'Rohr antippen zum Drehen  ·  Dampf zum Prüfen aufdrehen',
+    onClick: async ({ id }, view) => {
+      state.step = 0;
+      if (id !== 'test') {
+        story.sound('rotate');
+        state.grid[id] = turnPipe(state.grid[id], id);
+        return;
+      }
+      const { path, end } = traceSteam(state.grid);
+      state.path = path;
+      for (const tile of path) {
+        if (!view.isOpen || view.state !== state) return;
+        state.step++;
+        state.progress = 0;
+        story.tone(140 + tile * 8, { duration: 0.18, gain: 0.11 });
+        await story.wait(0.24);
+      }
+      if (!view.isOpen || view.state !== state) return;
+      if (end === 'Pumpe') return view.close(true);
+      if (end === 'Pfeife') story.tone(910, { duration: 0.7, gain: 0.11 });
+      else story.sound('hiss');
+      await story.say(end === 'offen' ? 'Hier endet der Dampf. Die Anschlüsse müssen sich berühren.' :
+        end === 'Leck' ? 'Dampf am Leck! Ich muss oben herum.' : 'Die Warnpfeife! Vor ihr muss der Dampf nach unten.');
+    },
+  });
+  if (!ok) return;
+  f.connected = true;
+  story.sceneVolume = 0;
+  await story.wait(1.2);
+  story.sceneVolume = 1;
+  story.note('Die Leitung zur Pumpe steht. Im Gefälle pumpen, wenn die Kohlen rutschen.');
+  await story.say('Jetzt kommt der Dampf an. Ich warte, bis die Kohlen rutschen.');
+}
+
 async function pump(story) {
   const f = story.flags;
   if (f.watered) return story.say('Der Kessel hat genug Wasser.');
   if (!f.pressureOk) return story.say('Erst muss der Druck stimmen, sonst platzt mir hier alles um die Ohren.');
+  if (!f.waterAsked) return story.say('Der Hebel klemmt. Erst den Heizer fragen.');
+  if (!f.plan) return story.say('Wo war der Rohrplan? Hinter dem Wasserstandsglas.');
+  if (!f.connected) return connectPump(story);
   story.sound('creak');
   if (!f.downhill) {
     await story.say('Ich pumpe … die Pumpe zieht nur Luft.');
-    if (!f.waterAsked) await story.say('Vielleicht weiß der Heizer, wie das geht.');
     return;
   }
   f.watered = true;
@@ -336,9 +409,10 @@ async function lookPhoto(story) {
 }
 
 async function tryDoor(story) {
+  if (!story.flags.photoSeen) return story.say('Drei Ziffern. Vielleicht hat der Heizer einen Hinweis im Spind.');
   const opened = await tryCode(story, {
     id: 'door21', code: '317',
-    wrong: (s) => (s.flags.photoSeen ? 'Falsch. Die Nummer am Ärmel …' : 'Falsch. Drei Ziffern.'),
+    wrong: 'Falsch. Die Nummer am Ärmel …',
   });
   if (!opened) return;
   await story.cutscene(async () => {
@@ -391,6 +465,8 @@ function currentGoal(story) {
     ] };
   }
   if (!f.waterAsked) return { id: 'talk', lines: ['Jetzt mit dem Heizer reden.', 'Den Heizer anklicken und mit ihm sprechen.'] };
+  if (!f.plan && !f.watered) return { id: 'plan', lines: ['Wo prüft der Heizer den Wasserstand?', 'Das Wasserstandsglas über der Pumpe benutzen.'] };
+  if (!f.connected && !f.watered) return { id: 'pipes', lines: ['Die Pumpe öffnen und die Rohre drehen. Erst unten herum, dann oben über das Leck.', 'Ab dem ersten Feld: runter, rechts, hoch, rechts, zweimal runter und nach rechts zur Pumpe. Dampf aufdrehen.'] };
   if (!f.watered) {
     return { id: 'water', lines: [
       'Die Pumpe zieht nur bergab. Wenn die Kohlen nach vorne rutschen, sofort die Speisepumpe benutzen.',
@@ -398,5 +474,6 @@ function currentGoal(story) {
     ] };
   }
   if (!f.lockerOpen) return { id: 'talk2', lines: ['Noch einmal mit dem Heizer reden.', 'Den Heizer anklicken und mit ihm sprechen.'] };
+  if (!f.photoSeen) return { id: 'photo', lines: ['Sieh dir das Spindfoto im Inventar an. Achte auf den Ärmel.'] };
   return { id: 'door', lines: ['Auf dem Foto aus dem Spind – am Ärmel des jungen Schaffners steht eine Nummer. Genau hinsehen.', 'Die Dienstnummer am Ärmel auf dem Foto: 317.'] };
 }

@@ -34,7 +34,9 @@ export class TrainSound {
 
     this.master = context.createGain();
     this.master.gain.value = VOLUME;
-    this.master.connect(context.destination);
+    // Szenenblenden bleiben unabhängig von Stummschaltung und Benutzereinstellungen.
+    this.sceneBus = context.createGain();
+    this.master.connect(this.sceneBus).connect(context.destination);
     // Fahrgeräusch und alle Effekte laufen über diesen Regler (Einstellungen → Effekte); die Musik geht direkt an master
     this.effectsBus = context.createGain();
     this.effectsBus.gain.value = levels.effects;

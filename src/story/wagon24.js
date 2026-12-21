@@ -1,6 +1,9 @@
+import { inSight } from './finalePuzzles.js';
+import { button, label } from './art/finalePanel.js';
+import { drawCab, prepareCab } from './art/wagon24Cab.js';
 import { ENDING } from '../audio/music.js';
 import {
-  CANDLE_SPOT, KICKS, LAST_CHANCE, MIRA_WAGONS, OCCUPIED, PADDLE_SPOT, TREE_STAR, TREE_TOP, drawDoorPasses, drawFinal, drawPanel, drawSnow, drawStubeLife, drawWindowRun,
+  CANDLE_SPOT, STONE_EVERY, KICKS, LAST_CHANCE, MIRA_WAGONS, OCCUPIED, PADDLE_SPOT, TREE_STAR, TREE_TOP, drawDoorPasses, drawFinal, drawPanel, drawSnow, drawStubeLife, drawWindowRun,
   panelSpots, panelSwitch, stoneAt,
 } from './art/wagon24.js';
 import { createProcessionFilm, prepareProcessionFilm } from './art/wagon24Film.js';
@@ -30,7 +33,7 @@ import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCom
 //      Mikrofon der Lautsprecheranlage „Jetzt!“ rufen – der andere Joseph sieht vorne keinen Stein (die
 //      Stirnlampe der Lok ist im Tunnel aus), er hört den Ruf in der Lok. Vorne zieht er, hinten Joseph –
 //      Weiche 7 springt halb um, der Zug entgleist.
-//   5. Schluss: warme Stube, Joseph ist der Schaffner, Mira: „Papa, du bist ja wach! Frohe Weihnachten!“
+//   5. Schluss: warme Stube, Joseph ist der Schaffner, Mira: „Papa, du bist ja wach!“
 //      Er zündet die letzte Kerze am Baum an. Die Wanduhr zeigt 23:47.
 //
 // ANIMATIONEN (animations-toolkit, Paket „Abschied“ + „Ankunft“; Rätsel und Lösungen unverändert)
@@ -136,6 +139,7 @@ export const wagon24 = {
     passes = [];
     story.scene.paintSpot('redLever', paintLever(story));
     story.scene.paintSpot('doorPasses', (ctx) => drawDoorPasses(ctx, passes, story.motion.time));
+    prepareCab();
     prepareProcessionFilm();
     prepareCreditsFilm();
     loadBeats();
@@ -301,6 +305,15 @@ async function theCall(story) {
     await overSpeaker(story, '„Liebe Fahrgäste. Hier spricht der Schaffner.“');
     await overSpeaker(story, '„Bruno. Ilse. Herr Moll. Mira. Und alle anderen. Bitte zum Tunnel.“');
     await overSpeaker(story, '„Es ist Zeit, nach Hause zu gehen.“');
+    for (const reply of [
+      'Bruno: „Der Herd ist aus. Wir gehen los.“',
+      'Oma Ilse: „Ich nehme mein Strickzeug mit.“',
+      'Herr Moll: „Wir hören Sie, Herr Schaffner.“',
+      'Heizer: „Hinten ist alles frei.“',
+    ]) {
+      story.sound('speaker');
+      await overSpeaker(story, reply);
+    }
     story.sound('footsteps');
     passBy(story, 'plain', 0.3);
     passBy(story, 'hat', 1.5);
@@ -386,10 +399,59 @@ async function cutSeal(story) {
   story.note('Plombe ab. Vorne in der Lok sieht er keinen Stein – die Stirnlampe ist aus. Genau bei Kilometer 24,7 hebe ich die Kelle und rufe ins Mikrofon der Lautsprecheranlage „Jetzt!“. Dann zieht er.');
 }
 
+// Dieselbe Fensterfahrt und derselbe Takt wie später. Die Probe betätigt keinen Hebel.
+async function rehearsal(story) {
+  const f = story.flags;
+  const start = { ...PADDLE_SPOT, label: 'Probe starten' };
+  const signal = { ...PADDLE_SPOT, label: 'Zeichen geben' };
+  const state = { t: 0, running: false, feedback: 'Nach dem Stein 23 die dritte kleine Tafel treffen.' };
+  const retry = (message) => {
+    state.running = false;
+    state.feedback = message;
+    state.t = 0;
+  };
+  const ok = await story.view('picture', {
+    state, backdrop: 1, staysInDark: true,
+    spots: () => [state.running ? signal : start],
+    help: 'Nur zur Probe  ·  Der Hebel bleibt gesperrt',
+    draw: (ctx) => {
+      drawWindowRun(ctx, state);
+      const { phase, full } = stoneAt(state.t);
+      const visible = state.running && !full && inSight(phase);
+      ctx.fillStyle = '#171c21';
+      ctx.fillRect(0, 554, 1280, 166);
+      label(ctx, 'PROBELAUF   ·   23,3', 640, 119, 30);
+      const count = Math.floor(state.t / STONE_EVERY);
+      label(ctx, state.running ? (full ? 'Stein 23' : 'Tafel ' + count + (visible ? '  ·  im Sichtfenster' : '  ·  am Rand')) : state.feedback, 505, 620, 25);
+      button(ctx, state.running ? signal : start, visible);
+    },
+    update: (dt) => {
+      if (!state.running) return;
+      const before = Math.floor(state.t / STONE_EVERY);
+      state.t += dt;
+      const count = Math.floor(state.t / STONE_EVERY);
+      if (count > 3) retry('Die dritte Tafel ist vorbei. Noch einmal.');
+      else if (count > before) story.sound('click');
+    },
+    onClick: (spot, view) => {
+      if (!state.running) { state.running = true; return; }
+      const { km, phase } = stoneAt(state.t);
+      if (km !== '23,3') return retry('Zu früh. Erst beim dritten Klick nach Stein 23.');
+      if (!inSight(phase)) return retry('Richtige Tafel, aber zu nah am Rand. Die Mitte abwarten.');
+      view.close(true);
+    },
+  });
+  if (!ok) return;
+  f.rehearsed = true;
+  story.note('Probe geschafft. Im Ernstfall nach Stein 24 sieben Tafeln zählen. Erst wenn die siebte im Fenster steht, die Kelle heben.');
+  await story.say('Das war die Probe. Beim nächsten Blick aus dem Fenster gilt es. Sieben Tafeln nach der 24.');
+}
+
 async function watchStones(story) {
   const f = story.flags;
   if (!f.announced) return story.say('Erst müssen alle Fahrgäste aus dem Zug.');
   if (!f.sealCut) return story.say('Der rote Hebel ist noch verplombt. Erst die Plombe ab.');
+  if (!f.rehearsed) return rehearsal(story);
   const state = { t: 0, raised: false, derail: null };
   const sounds = new Set();
   const once = (name, at) => {
@@ -403,6 +465,7 @@ async function watchStones(story) {
     state,
     backdrop: 1,
     draw: (ctx, view) => {
+      if (state.derail !== null && state.derail < 1.15) return drawCab(ctx, state.derail);
       drawWindowRun(ctx, view.state);
       pixels.draw(ctx);
     },
@@ -424,7 +487,7 @@ async function watchStones(story) {
           if (before < at && s.derail >= at) for (const x of [260, 640, 1020]) pixels.spawn(fallingDust, { x, y: 30, scale: 2, width: 90, count: 26, seed: Math.floor(Math.random() * 1e6) });
         }
         if (before < 1.62 && s.derail >= 1.62) story.sound('shatter');
-        once('lever', 0);
+        once('lever', 0.62);
         if (state.derail < 0.1) story.game.music.stop(1.2);
         if (story.game.effects.hasSample('derail')) once('derail', 0.3); // Bremsen, Kreischen, Krachen (Datei)
         else {
@@ -441,14 +504,16 @@ async function watchStones(story) {
       const s = view.state;
       s.raised = true;
       const { km, phase } = stoneAt(s.t);
-      if (km !== '24,7' || phase <= 0.15 || phase >= 0.85) {
+      if (km !== '24,7' || !inSight(phase)) {
         view.close(`wrong:${km}`);
         return;
       }
       s.derail = 0;
       story.sound('speaker'); // „Jetzt!“ geht über das Mikrofon nach vorne in die Lok
-      await story.say('Vierundzwanzig Komma sieben. Jetzt!');
-      if (view.isOpen) await story.say('Vorne in der Lok hört er mich. Wir ziehen beide – Weiche 7 springt halb um. Der Zug bäumt sich auf, kreischt – und kippt.');
+      view.help = '';
+      await story.speak('Jetzt!');
+      while (view.isOpen && s.derail < 1.15) await story.wait(0.05);
+      if (view.isOpen) await story.say('Weiche 7 springt nur halb um!');
     },
   });
   // Ein Rechtsklick mitten im Entgleisen hält es nicht mehr auf
@@ -468,7 +533,8 @@ async function finale(story) {
   const f = story.flags;
   // Stille, Schnee – und langsam die Lichter draußen
   story.game.speech.finish();
-  story.game.music.stop(1.5); // Stille
+  story.game.music.stop(1.5);
+  story.sceneVolume = 0;
   const snow = { time: 0 };
   const falling = story.view('picture', {
     state: snow,
@@ -502,7 +568,7 @@ async function finale(story) {
   // (Früher kamen diese Sätze nur bei einem Klick neben die Kerze und gingen leicht verloren.)
   const state = { lit: false, time: 0, ready: false, litAt: null, beat: null };
   const pixels = new PixelLayer();
-  const shown = story.view('picture', {
+  const room = {
     state,
     backdrop: 1,
     draw: (ctx, view) => {
@@ -530,14 +596,23 @@ async function finale(story) {
       story.sound('match');
       story.sound('shimmer');
       await story.wait(1.2);
-      await story.say('Frohe Weihnachten.');
+      await story.speak('Frohe Weihnachten, Papa.', { color: '#ffdfa6' });
       await story.wait(1.5);
       view.close(true);
     },
     onMiss: () => {
       story.game.speech.skip();
     },
-  });
+  };
+  // Auch Esc, Rechtsklick und das X auf dem iPad dürfen die Kerze nicht überspringen.
+  const shown = (async () => {
+    let result = story.view('picture', room);
+    while (!(await result)) {
+      result = story.view('picture', room);
+      story.game.views.picture.age = 1;
+    }
+  })();
+  story.sceneVolume = 1;
   story.fadeIn(1.2);
   story.game.music.play(ENDING, 1.5); // warme Musik, Kaminfeuer
   await story.wait(1.6);
@@ -546,7 +621,7 @@ async function finale(story) {
     for (const line of [
       'Eine warme Stube. Ein Weihnachtsbaum. Und ich – in meinem Sessel, mit Schnurrbart.',
       'Ich erinnere mich. An alles. An Martha, an Mira, an die Nacht am Bahnsteig. Ich bin nicht mehr zwei.',
-      'Mira: „Papa, du bist ja wach! Frohe Weihnachten!“ Und in der Tür steht Martha und lacht.',
+      'Mira: „Papa, du bist ja wach!“ Und in der Tür steht Martha und lacht.',
       'Aus der Küche ruft Oma Ilse, die Plätzchen sind fertig. Am Haken hängt meine Uniform – und darüber ein weißer Schal.',
       'Die Wanduhr zeigt 23:47. Die Zeit, zu der der Zug ankommen sollte. Jetzt ist er angekommen.',
       'Oben auf dem Baum brennt eine Kerze noch nicht.',
@@ -615,6 +690,7 @@ function currentGoal(story) {
     ] };
   }
   if (!f.sealCut) return { id: 'seal', lines: ['Weiche 7 braucht zwei Hebel gleichzeitig – den in der Lok stellt der andere Joseph, den roten hier ich. Erst muss die Plombe ab.', 'Die Plombe am roten Hebel: Die Lochzange liegt auf dem Schreibtisch. Lochzange nehmen, dann auf den Hebel anwenden.'] };
+  if (!f.rehearsed) return { id: 'practice', lines: ['Am Fenster erst den Probelauf starten. Der Hebel bleibt dabei gesperrt.', 'In der Probe bei der dritten kleinen Tafel nach 23 auf „Zeichen geben“ tippen, wenn „im Sichtfenster“ erscheint.'] };
   return { id: 'paddle', lines: [
     'Bei Kilometer 24,7 liegt Weiche 7. Vorne in der Lok sieht er die Steine nicht – die Stirnlampe ist aus. Ich muss ihm Bescheid geben.',
     'Am Fenster: Nur an den vollen Kilometern steht eine Zahl. Die kleinen Tafeln dazwischen stehen alle 100 Meter – von 23 bis 24 sind es neun.',
