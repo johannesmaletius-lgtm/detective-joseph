@@ -59,7 +59,8 @@ static void ausgShards(Bld& B, Rng& r, int n) {                                 
   for (int i = 0; i < n; i++) {
     f32 side = (i & 1) ? 1.f : -1.f, x = side * (0.95f + r.f() * 0.45f), z = lerp(-4.2f, 3.9f, r.f());
     B.push(); B.T(x, 0.006f, z); B.RY(r.f() * 6.28f); B.RZ((r.f() - 0.5f) * 0.5f);
-    B.rbox(v3(0.012f + 0.02f * r.f(), 0.0015f, 0.008f + 0.015f * r.f()), 0.0008f, 1, 0.5f);
+    f32 sx = 0.012f + 0.02f * r.f(), sz = 0.008f + 0.015f * r.f();                   // getrennt ausgewertet: die Argumentreihenfolge ist je Compiler verschieden (Bake-Hash!)
+    B.rbox(v3(sx, 0.0015f, sz), 0.0008f, 1, 0.5f);
     B.pop();
   }
   B.end();
