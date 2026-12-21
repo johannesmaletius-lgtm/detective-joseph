@@ -4,6 +4,7 @@
 #pragma once
 #include "scene_w24.h"
 #include "scene_ausgang_props.h"
+#include "tunnel_fire.h"         // Lage der Feuer (für das Fensterlicht)
 
 #define AUSG_START_Z 3.35f      // Startposition am Pult (Blick nach -z)
 #define AUSG_WALK_X 0.75f       // halbe Breite der Gehbahn
@@ -65,20 +66,23 @@ static void buildScene() {
   ausgSuitcase(B, 1.2f, 2.2f, 0.5f, 0.28f);
   ausgSuitcase(B, -1.2f, -2.2f, -0.3f, -0.22f);
   ausgFallenLamp(B, 1.12f, 0.1f, 0);
-  ausgSnowDrift(B, -1, -0.9f, 1.0f);
-  ausgSnowDrift(B, 1, -3.3f, 1.15f);
+  ausgRubble(B, r, -1, -0.9f, 1.0f);
+  ausgRubble(B, r, 1, -3.3f, 1.15f);
   ausgKeepsakes(B);
   ausgPapers(B, r, 16);
   ausgShards(B, r, 46);
   ausgCable(B, 0.35f, 1.3f, 0.07f); ausgCable(B, -0.25f, -2.6f, 0.06f);
-  // kühles Fensterlicht (Schnee, Nacht); die Tür am Ende bekommt später ihr eigenes Licht (Aufgabe 2)
+  // Fensterlicht: Feuerschein vom Tunnel draußen (warm, flackert zur Laufzeit über die Gruppe C); je Fenster nach Abstand zu den Flammen
   for (int s = -1; s <= 1; s += 2) for (int i = 0; i < NBAY; i++) {
-    Light l; mzero(&l, sizeof l); l.type = LT_WINDOW; l.group = 2; l.pos = v3(s * (HW + WIN_X), (WIN_Y0 + WIN_Y1) * 0.5f, bayZ(i));
-    l.dir = v3(-(f32)s, 0, 0); l.ax = v3(0, 0, WIN_HW); l.ay = v3(0, (WIN_Y1 - WIN_Y0) * 0.5f, 0); l.color = v3(0.45f, 0.62f, 1.0f); l.intensity = 0.35f; l.id = -1; l.owner = -1;
+    f32 z = bayZ(i), glow = 0.05f;
+    for (int k = 0; k < TN_NFIRE; k++) { const TunnelFire& F = g_tfire[k]; f32 dz = (z - F.z) / 2.1f; glow += F.pw * (F.x * s > 0 ? 1.0f : 0.20f) / (1.0f + dz * dz); }
+    Light l; mzero(&l, sizeof l); l.type = LT_WINDOW; l.group = 2; l.pos = v3(s * (HW + WIN_X), (WIN_Y0 + WIN_Y1) * 0.5f, z);
+    l.dir = v3(-(f32)s, 0, 0); l.ax = v3(0, 0, WIN_HW); l.ay = v3(0, (WIN_Y1 - WIN_Y0) * 0.5f, 0); l.color = v3(1.0f, 0.43f, 0.14f); l.intensity = 0.52f * glow; l.id = -1; l.owner = -1;
     S.lights.push(l);
   }
   { Light l; mzero(&l, sizeof l); l.type = LT_DOOR; l.group = 0; l.pos = v3(0, 1.65f, AUSG_DOOR_Z + 0.03f);
     l.dir = v3(0, 0, 1); l.ax = v3(0.26f, 0, 0); l.ay = v3(0, 0.40f, 0); l.color = v3(1.0f, 0.93f, 0.80f); l.intensity = 0.45f; l.id = -1; l.owner = -1;
     S.lights.push(l); }
+  for (u32 i = 0; i < S.obj.n; i++) if (S.obj[i].anim == AN_SWAY) S.obj[i].amp *= 0.3f;     // der Zug steht: nur noch ein Nachschwingen
   g_walkMin = v3(-AUSG_WALK_X, 0, AUSG_DOOR_Z + 0.35f); g_walkMax = v3(AUSG_WALK_X, 0, AUSG_START_Z + 0.2f);
 }

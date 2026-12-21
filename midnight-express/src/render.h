@@ -101,6 +101,9 @@ static void updateFlicker(f32 t) {
 }
 static void animate(f32 t) {
   updateFlicker(t);
+#ifdef SCENE_AUSGANG
+  g_look.kC = fireGlow(t);                                       // der Feuerschein vor den Fenstern flackert (Fensterlicht = Gruppe C)
+#endif
   for (u32 o = 0; o < S.obj.n; o++) {
     const Obj& ob = S.obj[o]; if (!ob.anim) continue;
     switch (ob.anim) {
@@ -380,6 +383,9 @@ static V3 windowShade(const Camera& cam, V3 d, u32 tid, V3 ext, bool probe) {
   f32 fern[4]; texSample<true>(g_texA[TX_FROST], u * 2.2f, v * 2.2f, max_(0.f, flog2(max_(1.f, s.dist * g_pixAng / (1.0f / 2.2f) * 512.f / 4.f))) * 0.0f, fern);
   f32 cry = clamp_(fern[0] * 1.1f, 0.f, 1.f);
   f32 fm = clamp_(fa * (0.35f + 0.9f * cry), 0.f, 1.f);
+#ifdef SCENE_AUSGANG
+  fm *= 0.10f;                                                      // draußen brennt es: kaum Eisblumen an den Scheiben
+#endif
   V3 frost = (v3(0.55f, 0.65f, 0.80f) * 0.07f + Ein * v3(0.8f, 0.8f, 0.85f) * 0.9f) * (0.6f + 0.6f * cry);
   out = lerp(out, frost, fm);
   // faint condensation droplets

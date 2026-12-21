@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Detective Joseph – Ausgang</title>
-<meta name="claude:search" content="Kurzer 3D-Spaziergang durch einen zerstörten, schief liegenden Eisenbahnwagen bis zur Tür, hinter der Licht wartet. Man geht mit W oder gedrückter Maustaste (am Handy: Finger halten) und schaut sich um; im Wagen liegen kleine Erinnerungsstücke, zu denen Untertitel erscheinen. Dunkle, warme Stimmung mit Notlicht und Schnee. Ausschnitt eines Point-and-Click-Rätselspiels.">
+<meta name="claude:search" content="Kurzer 3D-Spaziergang durch einen zerstörten, schief liegenden Eisenbahnwagen bis zur Tür, hinter der Licht wartet. Man geht mit W oder gedrückter Maustaste (am Handy: Finger halten) und schaut sich um; im Wagen liegen kleine Erinnerungsstücke, zu denen Untertitel erscheinen. Dunkle, warme Stimmung: der Wagen steht still in einem Tunnel, draußen brennt es. Ausschnitt eines Point-and-Click-Rätselspiels.">
 <style>
   :root { --amber: #e8b25c; --ink: #07090d; }
   html, body { margin: 0; height: 100%; background: var(--ink); overflow: hidden; color: #b9b2a3; font-family: ui-serif, "Iowan Old Style", Georgia, serif; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -261,7 +261,7 @@
     last = performance.now(); requestAnimationFrame(loop);
     setTimeout(() => { veil.className = 'white slow'; }, 60);
     setTimeout(() => skipEl.classList.add('on'), 6000);
-    setTimeout(() => say('Alles ist still. Der Wagen liegt schief.', 3200), 2600);
+    setTimeout(() => say('Der Zug steht. Draußen brennt es.', 3200), 2600);
     setTimeout(() => say('Am Ende des Wagens ist die Tür.', 3000), 6600);
     setTimeout(() => hint(touch ? 'Finger halten: gehen  ·  Finger ziehen: umsehen' : 'W oder Maustaste halten: gehen  ·  Maus: umsehen', 9000), 3000);
   }

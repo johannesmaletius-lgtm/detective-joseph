@@ -268,7 +268,13 @@ static inline f32 spillAt(f32 zt) {                    // warm light from the li
 // ------------------------------------------------------------------------------------------------ the exterior along one ray
 static const f32 SLAB_D[11] = {2.6f, 4.2f, 6.5f, 9.5f, 13.5f, 19.0f, 27.0f, 40.0f, 60.0f, 95.0f, 150.0f};
 
+#ifdef SCENE_AUSGANG
+#include "world_tunnel.h"
+#endif
 static V3 worldColor(V3 org, V3 dir, f32 pixAng, f32 side, f32 flakeAmt) {
+#ifdef SCENE_AUSGANG
+  return tunnelColor(org, dir, pixAng, side, flakeAmt);        // Ausgang: Tunnel statt Winterlandschaft
+#endif
   f32 ax = fabs_(dir.x); if (ax < 1e-4f) ax = 1e-4f;
   f32 inv = 1.0f / ax; f32 ox = fabs_(org.x); f32 S = g_ws.S;
   V3 acc = v3(0, 0, 0); f32 T = 1.0f;

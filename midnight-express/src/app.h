@@ -208,13 +208,18 @@ static void appPrep(f32 dt) {
   g_ws.time = A.time; g_cloudT = A.time;
   // the train eases through a slow speed pattern; the world is driven by journey distance
   f32 speed = 15.5f + 2.5f * fsin(A.time * 0.07f) + 1.0f * fsin(A.time * 0.31f);
+#ifdef SCENE_AUSGANG
+  speed = 0;                                                       // der Zug steht still im Tunnel
+#endif
   f32 want = g_runSpeed > 0 ? g_runSpeed : speed * A.speedScale; g_speedNow += (want - g_speedNow) * (1.0f - fexp2(-dt * 1.5f));
   if (!A.paused) g_ws.S += g_speedNow * dt;
   stepPuzzleState(dt);
   animate(A.time);
   f32 fov = 62;
   if (A.mode == 0) cinematicCam(A.tourTime, A.cam, fov); else freeCam(dt, A.cam);
-  railMotion(A.cam, A.time);
+#ifndef SCENE_AUSGANG
+  railMotion(A.cam, A.time);                                       // (im Ausgang steht der Zug: kein Schaukeln)
+#endif
   if (g_shakeT > 0) {                            // derailment: hard, fading jolts
     f32 e = g_shakeAmp * smoothstep(0.0f, 0.35f, g_shakeT) * (0.4f + 0.6f * fsin(A.time * 19.0f) * fsin(A.time * 19.0f)); f32 tt = A.time;
     A.cam.pos = A.cam.pos + A.cam.right * (e * 0.05f * fsin(tt * 43.0f)) + A.cam.up * (e * 0.04f * fsin(tt * 37.0f + 1.f));

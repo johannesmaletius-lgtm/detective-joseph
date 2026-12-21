@@ -75,6 +75,19 @@ static void ausgSnowDrift(Bld& B, int side, f32 z, f32 sz) {                    
   addCol(side * 1.45f, z - 0.55f * sz, side * 0.97f, z + 0.55f * sz);
 }
 
+static void ausgRubble(Bld& B, Rng& r, int side, f32 z, f32 sz) {                // Trümmer und verkohlte Brocken, durchs zerbrochene Fenster hereingefallen
+  B.mat = MAT_WOOD_DARK; B.begin(AN_NONE, OF_SMALL);
+  for (int i = 0; i < 11; i++) {
+    f32 a = r.f() * 6.28f, rad = 0.40f * sz * r.f(), lift = 0.05f * r.f();
+    f32 hx = 0.05f + 0.07f * r.f(); f32 hy = 0.03f + 0.05f * r.f(); f32 hz = 0.04f + 0.08f * r.f();
+    f32 ry = r.f() * 6.28f, rz = (r.f() - 0.5f) * 0.9f;
+    B.push(); B.T(side * 1.20f + fcos(a) * rad * 0.7f, hy * 0.8f + lift * (1.0f - rad / (0.4f * sz + 0.01f)), z + fsin(a) * rad); B.RY(ry); B.RZ(rz);
+    B.rbox(v3(hx, hy, hz), 0.012f, 1, 0.5f); B.pop();
+  }
+  B.end();
+  addCol(side * 1.45f, z - 0.5f * sz, side * 0.97f, z + 0.5f * sz);
+}
+
 static void ausgCable(Bld& B, f32 x, f32 z, f32 sway) {                           // gerissenes Kabel von der Decke
   f32 top = APEX - 0.02f;
   B.mat = MAT_IRON; B.begin(AN_SWAY, OF_SMALL);

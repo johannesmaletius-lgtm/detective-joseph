@@ -4,7 +4,11 @@
 
 // the moon (carriage-local direction toward the moon; shared by the bake and the renderer)
 static V3 g_moonDir = {0.80f, 0.40f, 0.44f};
+#ifdef SCENE_AUSGANG
+static V3 g_moonCol = {0.0f, 0.0f, 0.0f};            // im Tunnel gibt es keinen Mond (keine Lichtbahnen, kein Fenstermond)
+#else
 static V3 g_moonCol = {0.62f, 0.76f, 1.0f};
+#endif
 static f32 g_moonIntensity = 0.55f;
 
 struct MatInfo {

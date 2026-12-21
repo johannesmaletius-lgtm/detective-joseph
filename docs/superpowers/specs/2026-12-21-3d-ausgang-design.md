@@ -11,7 +11,7 @@ einen Platz im Spiel – ohne dass etwas halb fertig bleibt.
 ## Ablauf im Spiel
 ```
 2D-Rätsel Wagen 24 (unverändert) → Hebel/Entgleisen (weißer Blitz)
-  → [NEU] 3D-Ausgang: Notlicht, Scherben, Schnee; Gang bis zur Tür; Tür geht auf, Licht → weiß
+  → [NEU] 3D-Ausgang: Zug steht im Tunnel, draußen brennt es; Notlicht, Scherben, Trümmer; Gang bis zur Tür; Tür geht auf, Licht → weiß
   → „Stille. Schnee.“ → Stube → Abspann (unverändert)
 ```
 Einhängepunkt: `finale()` in `src/story/wagon24.js`, direkt vor „Stille.“
