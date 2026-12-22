@@ -3,11 +3,13 @@
 **Status: Designvorschlag zur gemeinsamen Prüfung mit Claude, keine Implementierung.** 
 Stand: 22.12.2026. Grundlage: `main` bei `b421b3be6f84ddb1d285dc80854fe464c2e940af`, zusätzlich die bereits getestete [ChatGPT-Feinschliff-Variante](https://github.com/johannesmaletius-lgtm/detective-joseph/tree/codex/finale-23-24-claude-review) und `docs/planung.md`, `docs/geschichte.md`.
 
+**Aktualisierte Nutzervorgabe (22.12.):** Wagen 23 ca. 45 Minuten, Wagen 24 ca. 60 Minuten, 30–90 Minuten je nach Rätselerfahrung. Maßgeblich für den Umfang ist jetzt der [ausführliche 18-Stationen-Plan](finale-raetselumfang-45-60.md). Die sechs Ideen unten bleiben als Vergleich und grundlegende Mechaniken erhalten; die ursprüngliche kurze Variante ist nicht mehr das Laufzeitziel.
+
 ## Ziel und Empfehlung
 
 Die letzten beiden Türen sollen sich wie ein richtiges Point-and-Click-Adventure anfühlen: planen, beobachten, Schlussfolgerungen ziehen, etwas manipulieren, gemeinsam handeln. Nicht sechs weitere isolierte Minigames einbauen. Bestehende Rätsel gezielt vertiefen und besonders den letzten Kriminalfall der Spielerin überlassen.
 
-**Empfehlung: vier wesentliche Aufwertungen (P1–P4), zwei kleinere Vertiefungen (P5–P6).** Bei Zeitdruck P1, P3 und P4 priorisieren. Die folgenden Lösungen sind Entwürfe, deren Eindeutigkeit vor dem Einbau spielgetestet werden muss.
+**Grundlage: vier wesentliche Aufwertungen (P1–P4), zwei kleinere Vertiefungen (P5–P6).** Mit der späteren Laufzeitvorgabe werden diese zu acht bzw. zehn verzahnten, substanziellen Rätselstationen ausgebaut (siehe verlinkten Umfangsplan). Die folgenden Lösungen sind Entwürfe, deren Eindeutigkeit vor dem Einbau spielgetestet werden muss.
 
 | Priorität | Wagen | Entwurf | Wirkung | Aufwand (relativ) |
 | --- | --- | --- | --- | --- |
@@ -48,7 +50,7 @@ Die letzten beiden Türen sollen sich wie ein richtiges Point-and-Click-Adventur
 
 Am Gittertor sieht man vor der Öffnung durch eine Glasscheibe drei Spuren im Schnee mit unterschiedlichem Schuhprofil. Eine Nahaufnahme erlaubt, den Verlauf der Spuren mit bekannten Gegenständen zu vergleichen; nach Ticks Abschied kommt seine Spur hinzu. Zeigt lediglich, dass die Spuren *vom Zug zum Bahnhof* statt zurück führen. Die definitive Bestätigung bleibt das beobachtete Altern Ticks und die Uhr 23:47, nicht eine unplausible Behauptung über Fußabdrücke. Optional ins Notizbuch übernehmen; **keine Aufgabe, die den Abschied unterbricht, keine neue namensbezogene Spur nötig**.
 
-**Ablauf 23:** Ruf/Kopfhörer → Planüberlagerung + Echo/Navigation → Zahnradmechanik → Tick/Schnee/Brief. P6 atmosphärisch integriert. Grobes Ziel: 10–15 Minuten erstmals spielend, kein erzwungenes Warten; mit unbekanntem Tester messen.
+**Ablauf 23:** Ruf/Kopfhörer → Planüberlagerung + Echo/Navigation → Zahnradmechanik → Tick/Schnee/Brief. P6 atmosphärisch integriert. Neues Ziel: rund 45 Minuten mit den acht Stationen im Umfangsplan, kein erzwungenes Warten; mit unbekanntem Tester messen.
 
 ## Wagen 24 – „Der letzte Fall“
 
@@ -84,18 +86,18 @@ Vor dem Ruf liegt die bekannte Detektivakte auf dem Tisch. Spielerin betrachtet 
 - Sichtbarer neutraler Marker und Retry-Feedback aus dem Review-Branch. Fehlversuche wiederholen nur diese kurze Sequenz; keine erneute Evakuierung, keine Vergabe des kompletten Fortschritts vor Erfolg.
 - Abnahme: richtige Probe und Live-Lösung; zu früh/zu spät; Abbruch und Wiederanlauf; Ton aus; PC und iPad. Bestehender 3D-Ausgang inkl. Rückfallpfad, Abspann, Kerze und Endkarte müssen funktionieren.
 
-**Ablauf 24:** Mütze → Akte (P3 und P5 in beliebiger Reihenfolge möglich) → Lautsprecher/Ruf/Abschied → Plombe → Perspektiven/Probe → gemeinsames Signal → unveränderter 3D-Ausgang → Schlusskerze. Zielkorridor grob 15–25 Minuten für erstmaliges Spielen statt künstlicher Länge. Schlusskerze bleibt der letzte ruhige interaktive Moment; keine Zusatzaufgabe nach der Kerze.
+**Ablauf 24:** Mütze → Akte (P3 und P5 in beliebiger Reihenfolge möglich) → Lautsprecher/Ruf/Abschied → Plombe → Perspektiven/Probe → gemeinsames Signal → unveränderter 3D-Ausgang → Schlusskerze. Neues Ziel: rund 60 Minuten mit den zehn Stationen im Umfangsplan statt künstlicher Länge. Schlusskerze bleibt der letzte ruhige interaktive Moment; keine Zusatzaufgabe nach der Kerze.
 
 ## Nicht übernehmen / Alternativen
 
-- Ein ganz neues Laternen-Minigame nach Light Up wäre als späteres Bonusrätsel sinnvoll, aber hier wiederholt es die Weglogik aus 23.
+- Die neue Lichtkammer nach Light Up ist im erweiterten Plan als eigenständige Lichtlogik vorgesehen, nicht als zweite Pfeilroute.
 - Schatten, Spiegel, rückwärts abgespielte Töne und rein numerische Codes sind für diesen Zug bereits mehrfach verwendet worden; Mehrwert hier nur mit klarer neuer Erkenntnis.
 - Keine vollständige Neuentwicklung der 3D-Ebene. Optionales Zuordnen der Erinnerungen dort erst dann, wenn der bestehende Ausgang und die wichtigsten Rätsel sicher sind.
 - Keine neuen gesprochenen Dialoge als Voraussetzung. Keine zusätzlichen Kalendertüren, Datumsänderungen, versteckten Freischaltungen, Veränderung alter Saves oder externen Bibliotheken.
 
 ## Vergleichsauftrag an Claude
 
-1. `CLAUDE.md`, Planung, Geschichte und aktuelle Implementierung lesen. Diesen Entwurf mit dem eigenen aktuellen Arbeitsstand und dem separaten Review-Branch vergleichen. Nicht automatisch alle sechs umsetzen.
+1. `CLAUDE.md`, Planung, Geschichte und aktuelle Implementierung lesen. Diesen Entwurf mit dem eigenen aktuellen Arbeitsstand und dem separaten Review-Branch vergleichen. Alle 18 Stationen des neuen Umfangsplans vergleichen; nicht blind übernehmen, sondern gleichwertige Alternativen vorschlagen und das Laufzeitziel beibehalten.
 2. Je P1–P6 bewerten (Story-Fit, kreative Neuheit, Klarheit der Hinweise, realistische Integration, Auswirkung auf Spielfluss und Risiko bis zum Adventstermin). Gegen bestehenden Stand begründen: behalten / ausbauen / ersetzen / streichen. Wenn neue Varianten besser sind, vorschlagen.
 3. Ideale Reihenfolge und konkreten kleinen Integrationsumfang empfehlen. P3 ist der stärkste dramaturgische Zusatz; P1 ist der stärkste mechanische Ausbau. P4 nur soweit es die bewährte Probe/den Höhepunkt wirklich verbessert.
 4. Vor Implementierung/Veröffentlichung die Auswahl mit dem Projektverantwortlichen abstimmen; keine ungefragte Live-Veränderung. Bei Implementierung bestehende Browser-/Node-Tests ergänzen und vollständige Spielpfade prüfen. Kein ungetesteter Merge. Auf dem PC und echten iPad testen, soweit verfügbar.
