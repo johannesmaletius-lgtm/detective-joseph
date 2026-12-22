@@ -77,7 +77,7 @@ Joseph: „Damals hast du mir gesagt, dass der Tunnel jede Runde länger wird.�
 
 Tick (in einem kurzen Moment der Klarheit): „Ich habe am Anfang die Umdrehungen der Zuguhren mit unserem Weg verwechselt. Hier springt dieselbe Minute immer wieder zurück.“
 
-Joseph: „Die Ticks zählen die Dunkelheit bis zum Ausgang. Dreiundzwanzig. Wenn diese Nacht ein letztes Mal in sich zusammenfällt, kommen wir nicht mehr heraus.“
+Joseph: „Die Ticks zählen die Dunkelheit bis zum Ausgang. Dreiundzwanzig. Bei vierundzwanzig haben wir noch eine Chance. Bei fünfundzwanzig bleibt es dunkel.“
 
 Optional kurzer visueller Aktenvermerk: „23 Ticks, nicht 23 Minuten. Ein Irrweg verändert den gespeicherten Abschnitt nicht.“ Die tatsächliche 25-Ticks-Regel bleibt. Falls Tick in diesem Moment laut Story noch nicht klar sprechen kann, dieselbe Information als alter handschriftlicher Vermerk am Plan präsentieren; Joseph liest nur die eigene Schlussfolgerung.
 
