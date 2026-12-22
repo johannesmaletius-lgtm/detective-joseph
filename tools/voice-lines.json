@@ -766,6 +766,11 @@
  },
  {
   "speaker": "conductor",
+  "text": "Später. Zu Hause.",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "conductor",
   "text": "Eine warme Stube. Ein Weihnachtsbaum. Und ich – in meinem Sessel, mit Schnurrbart.",
   "file": "wagon24.js"
  },
@@ -776,12 +781,22 @@
  },
  {
   "speaker": "conductor",
+  "text": "Wir waren beide am richtigen Ort, im richtigen Moment. Endlich ging die Zeit wieder weiter.",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "conductor",
   "text": "Mira: „Papa, du bist ja wach!“ Und in der Tür steht Martha und lacht.",
   "file": "wagon24.js"
  },
  {
   "speaker": "conductor",
-  "text": "Aus der Küche ruft Oma Ilse, die Plätzchen sind fertig. Am Haken hängt meine Uniform – und darüber ein weißer Schal.",
+  "text": "Mira nimmt meine Hand. „Weißt du noch, Papa? Das Haus vom Nikolaus!“ Natürlich weiß ich es noch.",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "Aus der Küche ruft Oma Ilse, die Plätzchen sind fertig. Am Haken hängt meine Uniform.",
   "file": "wagon24.js"
  },
  {
@@ -868,6 +883,16 @@
  {
   "speaker": "conductor",
   "text": "Hier vorne hängt derselbe Kasten, Junge. Weiche 7 gibt erst nach, wenn wir viermal dieselbe Leitung treffen. In der Kurve siehst du mich am Fenster. Ich halte dir Tafeln hoch.",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "Damals, bei Kilometer vierundzwanzig Komma sieben, bog der Zug falsch ab. Seitdem wiederholt er die letzte Fahrt. Ich habe versucht, dich festzuhalten, anstatt dir zu vertrauen.",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "Jetzt sind alle in Sicherheit. Nur noch der Ring hält uns beide fest. Wenn wir beide loslassen, könnte er endlich enden.",
   "file": "wagon24.js"
  },
  {
@@ -1669,5 +1694,10 @@
   "speaker": "bruno",
   "text": "Halt! Der Barkeeper sitzt noch im Zug. Der Glühwein wird gekocht!",
   "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "Die Wanduhr tickt. Schon nach Mitternacht. Zum ersten Mal seit einer Ewigkeit vergeht die Zeit.",
+  "file": "wagon24.js"
  }
 ]

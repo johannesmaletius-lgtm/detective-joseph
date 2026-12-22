@@ -585,6 +585,7 @@ async function exitScene(story, lines) {
   const closed = story.view('picture', {
     opaque: true,
     staysInDark: true,
+    stays: true, // Esc überspringt nur den Satz, sonst redet Herr Tick ohne Bild weiter
     backdrop: 1,
     spots: [],
     draw: (ctx) => exit.draw(ctx),

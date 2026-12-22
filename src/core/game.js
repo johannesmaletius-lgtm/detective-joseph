@@ -563,7 +563,7 @@ export class Game {
     if (this.overlay.blocksInput) return this.overlay.handleClick(click);
     if (this.memory.isOpen) return this.memory.handleClick(click);
     if (this.inCalendar) return this.calendar.isOpen && !click.right ? this.calendar.handleClick(click) : undefined;
-    if (this.view && touch.active && insideCloseButton(click)) return this.view.close();
+    if (this.view && touch.active && insideCloseButton(click)) return this.view.dismiss();
     if (this.view) return this.view.handleClick(click, click.right);
     if (this.notebook.isOpen) {
       if (this.notebook.handleClick(click) === 'hint') {
@@ -644,7 +644,7 @@ export class Game {
     if (key === KEYS.skipToTunnel && this.debug.enabled) this.scene.motion?.skipToTunnel();
     if (key === KEYS.skip) this.speech.skip();
     if (key === KEYS.close) {
-      this.view?.close();
+      this.view?.dismiss();
       this.notebook.close();
       this.inventory.selected = null;
     }

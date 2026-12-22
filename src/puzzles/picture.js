@@ -18,6 +18,8 @@ import { View } from './view.js';
 //     onKey: (key, view) => true,                    // (optional) Taste gedrückt; true = verbraucht (nicht weiterreichen)
 //     staysInDark: false,
 //     opaque: false,                                 // (optional) true: das Bild deckt alles ab
+//     finishFirst: false,                            // (optional) true: solange eine Reaktion läuft, bleibt die Ansicht offen
+//     stays: false,                                  // (optional) true: Zwischensequenz – „zurück“ überspringt immer nur den Satz
 //   });
 //
 // Solange die Reaktion auf einen Klick läuft (z. B. Joseph spricht), überspringt ein weiterer Klick
@@ -79,6 +81,13 @@ export class PictureView extends View {
     } finally {
       this.running = false;
     }
+  }
+
+  // Läuft noch etwas (ein Wagen rollt, ein Schloss springt auf), überspringt „zurück“ nur Josephs Satz. Sonst ließe
+  // sich die Ansicht schließen, gleich wieder öffnen und dasselbe noch einmal auslösen: Das übersprang ganze Rätsel.
+  dismiss() {
+    if (this.options.stays || (this.running && this.options.finishFirst)) return this.onSkip?.();
+    this.close();
   }
 
   handleClick(point, right) {

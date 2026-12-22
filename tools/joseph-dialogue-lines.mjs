@@ -5,6 +5,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import * as acorn from 'acorn';
 import * as walk from 'acorn-walk';
+import { fragments } from '../src/story/finalePuzzles.js';
 
 const DIR = new URL('../src/story/', import.meta.url);
 const FN = new Set(['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression']);
@@ -180,6 +181,11 @@ for (const name of ['items.js', 'wagonItems.js', 'wagonItems2.js', 'adventItems.
 // Der Einstieg (src/advent/einstieg.js) wird in einem Stück vertont: tools/einstieg-generate.mjs
 
 const list = [...out.values()].filter(({ text }) => !text.includes('  ')); // doppelte Leerzeichen: Lücke aus einem Platzhalter
+// Tür 23: Der Satz zum Kartenstück ist zusammengesetzt. Gesprochen wird er ohne den Trennpunkt.
+for (const { marks } of [1, 5, 2].map((id) => fragments[id])) {
+  const rest = '. Zwei Abzweigungen, dann brauche ich das nächste Stück.';
+  list.push({ key: marks + rest, text: marks.replace(/\s+·\s+/, ', dann ') + rest, file: 'wagon23.js', kind: 'moment' });
+}
 writeFileSync(new URL('joseph-dialogue-lines.json', import.meta.url), JSON.stringify(list, null, 1));
 for (const kind of ['say', 'choice', 'intro', 'moment', 'door', 'rest']) {
   const l = list.filter((x) => x.kind === kind);

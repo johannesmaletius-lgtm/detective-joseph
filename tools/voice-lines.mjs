@@ -94,6 +94,10 @@ for (const { stays, by, gone } of Object.values(DISHES)) {
   const text = `Halt! ${who} sitzt noch im Zug. ${stays} gekocht!`;
   lines.set('bruno|' + text, { speaker: 'bruno', text, file: 'wagon24Views.js' });
 }
+// In der Stube erzählt der alte Joseph. Dieser Satz steht dort allein, der Sammler hielte ihn sonst für den jungen.
+for (const text of ['Die Wanduhr tickt. Schon nach Mitternacht. Zum ersten Mal seit einer Ewigkeit vergeht die Zeit.']) {
+  lines.set('conductor|' + text, { speaker: 'conductor', text, file: 'wagon24.js' });
+}
 const list = [...lines.values()];
 writeFileSync(new URL('voice-lines.json', import.meta.url), JSON.stringify(list, null, 1));
 const by = {};

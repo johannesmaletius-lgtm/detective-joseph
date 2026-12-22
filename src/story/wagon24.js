@@ -224,8 +224,8 @@ export const wagon24 = {
     },
     redLever: {
       look: (story) => story.say(story.flags.sealCut ? 'Der rote Hebel für Weiche 7. Die Plombe ist ab.' : 'Der rote Hebel für Weiche 7. Verplombt.'),
-      use: (story) => (story.flags.sealCut ? switchBox(story) : story.say('Die Plombe hält ihn fest. Ich brauche etwas, um den Draht durchzuknipsen.')),
-      items: { punch: (story) => cutSeal(story), paddle: (story) => switchBox(story) },
+      use: (story) => pullRed(story),
+      items: { punch: (story) => cutSeal(story), paddle: (story) => pullRed(story) },
     },
     window: {
       look: 'Draußen der Tunnel. Und Kilometersteine, einer nach dem anderen.',
@@ -544,6 +544,8 @@ async function cutSeal(story) {
   save24(story);
   await switchBox(story);
 }
+
+const pullRed = (story) => (story.flags.sealCut ? switchBox(story) : story.say('Die Plombe hält ihn fest. Ich brauche etwas, um den Draht durchzuknipsen.'));
 
 // Der rote Hebel: erst der Kasten zu zweit, dann der Blick auf die Kilometersteine
 async function switchBox(story) {

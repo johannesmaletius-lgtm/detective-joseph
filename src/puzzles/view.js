@@ -43,6 +43,11 @@ export class View {
     resolve?.(result);
   }
 
+  // Der Spieler will zurück (Esc, Rechtsklick, ✕, Klick auf den Rand). close() dagegen ruft das Spiel selbst auf.
+  dismiss() {
+    this.close();
+  }
+
   // Ergebnis, wenn der Spieler die Ansicht einfach schließt
   result() {
     return false;
@@ -59,7 +64,7 @@ export class View {
   }
 
   handleClick(point, right) {
-    if (right || !this.contains(point)) return this.close();
+    if (right || !this.contains(point)) return this.dismiss();
     this.pointerDown(point);
   }
 

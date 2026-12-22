@@ -200,6 +200,8 @@ export const AUSSPRACHE = {
     "Erst der Kasten unter dem roten Hebel. Weiche sieben ist noch verriegelt.",
   "Sechs Fenster sind hell. Die Bahnhofsuhr zeigt 23:46. Jetzt fehlt nur noch der Zug.":
     "Sechs Fenster sind hell. Die Bahnhofsuhr zeigt dreiundzwanzig Uhr sechsundvierzig. Jetzt fehlt nur noch der Zug.",
+  "Sechs Fenster sind hell. Die Bahnhofsuhr zeigt 23:47. Genau wie bei Herrn Tick. Jetzt fehlen nur noch wir zwei.":
+    "Sechs Fenster sind hell. Die Bahnhofsuhr zeigt dreiundzwanzig Uhr siebenundvierzig. Genau wie bei Herrn Tick. Jetzt fehlen nur noch wir zwei.",
   "Zu früh. Erst die dritte kleine Tafel nach Stein 23.":
     "Zu früh. Erst die dritte kleine Tafel nach Stein dreiundzwanzig.",
   "Das Fahrgastbuch. Abteil 3: „Bitte nicht wecken.“":

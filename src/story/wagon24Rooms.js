@@ -212,6 +212,8 @@ function hotspotsOf(who, look, leave) {
 async function help(story, who, leave) {
   const { problem, view, solved, candle, after, note, exit } = ROOMS[who];
   const f = story.flags;
+  // Schon gegangen: Die Kerze gibt es nur einmal, auch wenn man seine Sachen noch einmal anklickt
+  if (f.helped?.includes(who)) return leave(story);
   const asked = (f.asked ??= []);
   if (!asked.includes(who)) {
     asked.push(who);

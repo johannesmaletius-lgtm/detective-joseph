@@ -17,7 +17,7 @@ export function runTweens(state, dt) {
   for (const t of over) t.resolve();
 }
 
-export const FULL = { opaque: true, backdrop: 1, staysInDark: true };
+export const FULL = { opaque: true, backdrop: 1, staysInDark: true, finishFirst: true };
 
 // Ziehen über mehrere Stellen: solange gedrückt ist, zählt jede neue Stelle unter der Maus wie ein Klick
 export function dragOver(state, view, touch) {

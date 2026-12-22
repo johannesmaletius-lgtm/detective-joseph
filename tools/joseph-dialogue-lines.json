@@ -695,12 +695,22 @@
   "kind": "intro"
  },
  {
-  "text": "Alle sechs stehen vor dem Tor. Beim vierundzwanzigsten Tick. Kein einziger zu viel.",
+  "text": "Die Ticks zählen die Dunkelheit auf dem Weg zum Tor. Nicht die Minuten, die hier vergehen.",
+  "file": "wagon23.js",
+  "kind": "intro"
+ },
+ {
+  "text": "Schritte im ganzen Zug. Ruhige Schritte. Einer nach dem anderen gehen sie nach hinten, zum Tunnel.",
   "file": "wagon24.js",
   "kind": "say"
  },
  {
-  "text": "Mira ist noch einmal zurückgelaufen. Ganz allein durch den dunklen Gang.",
+  "text": "Oma Ilse mit ihrem Strickzeug. Im Vorbeigehen zupft sie mir den Schal zurecht: „Steht dir immer noch, Junge.“",
+  "file": "wagon24.js",
+  "kind": "say"
+ },
+ {
+  "text": "Mira bleibt an der Tür stehen. Die anderen warten mit der Laterne.",
   "file": "wagon24.js",
   "kind": "say"
  },
@@ -715,12 +725,17 @@
   "kind": "say"
  },
  {
-  "text": "Durchs Fenster sehe ich den Bahnhof. Zum ersten Mal hält der Nebel nicht dagegen.",
+  "text": "Sechs Leute, eine Laterne. Der Wartungsgang ist so eng, dass nur zwei zusammen gehen können. Und das Licht reicht für vierundzwanzig Ticks.",
   "file": "wagon24.js",
   "kind": "say"
  },
  {
-  "text": "Weiche 7 springt nur halb um!",
+  "text": "Bis vor das Gittertor. Erst danach gehen sie hinaus. Wer draußen ist, kommt nicht zurück.",
+  "file": "wagon24.js",
+  "kind": "say"
+ },
+ {
+  "text": "Der Ring bricht auseinander!",
   "file": "wagon24.js",
   "kind": "say"
  },
@@ -740,6 +755,11 @@
   "kind": "say"
  },
  {
+  "text": "Später. Zu Hause.",
+  "file": "wagon24.js",
+  "kind": "say"
+ },
+ {
   "text": "Eine warme Stube. Ein Weihnachtsbaum. Und ich – in meinem Sessel, mit Schnurrbart.",
   "file": "wagon24.js",
   "kind": "say"
@@ -750,12 +770,22 @@
   "kind": "say"
  },
  {
+  "text": "Wir waren beide am richtigen Ort, im richtigen Moment. Endlich ging die Zeit wieder weiter.",
+  "file": "wagon24.js",
+  "kind": "say"
+ },
+ {
   "text": "Mira: „Papa, du bist ja wach!“ Und in der Tür steht Martha und lacht.",
   "file": "wagon24.js",
   "kind": "say"
  },
  {
-  "text": "Aus der Küche ruft Oma Ilse, die Plätzchen sind fertig. Am Haken hängt meine Uniform – und darüber ein weißer Schal.",
+  "text": "Mira nimmt meine Hand. „Weißt du noch, Papa? Das Haus vom Nikolaus!“ Natürlich weiß ich es noch.",
+  "file": "wagon24.js",
+  "kind": "say"
+ },
+ {
+  "text": "Aus der Küche ruft Oma Ilse, die Plätzchen sind fertig. Am Haken hängt meine Uniform.",
   "file": "wagon24.js",
   "kind": "say"
  },
@@ -770,7 +800,7 @@
   "kind": "say"
  },
  {
-  "text": "Die Wanduhr zeigt 23:47. Die Zeit, zu der der Zug ankommen sollte. Jetzt ist er angekommen.",
+  "text": "Die Wanduhr tickt. Schon nach Mitternacht. Zum ersten Mal seit einer Ewigkeit vergeht die Zeit.",
   "file": "wagon24.js",
   "kind": "say"
  },
@@ -2435,17 +2465,12 @@
   "kind": "moment"
  },
  {
-  "text": "Schritte im ganzen Zug. Ruhige Schritte. Einer nach dem anderen gehen sie nach hinten, zum Tunnel.",
+  "text": "Alle sechs stehen vor dem Tor. Beim vierundzwanzigsten Tick. Kein einziger zu viel.",
   "file": "wagon24.js",
   "kind": "moment"
  },
  {
-  "text": "Oma Ilse mit ihrem Strickzeug. Im Vorbeigehen zupft sie mir den Schal zurecht: „Steht dir immer noch, Junge.“",
-  "file": "wagon24.js",
-  "kind": "moment"
- },
- {
-  "text": "Sechs Leute, eine Laterne. Der Wartungsgang ist so eng, dass nur zwei zusammen gehen können. Und das Licht reicht für vierundzwanzig Ticks.",
+  "text": "Durchs Fenster sehe ich den Bahnhof. Zum ersten Mal hält der Nebel nicht dagegen.",
   "file": "wagon24.js",
   "kind": "moment"
  },
@@ -2495,7 +2520,7 @@
   "kind": "moment"
  },
  {
-  "text": "Dunkel. Bei fünfundzwanzig wird es nicht mehr hell. Noch einmal, alle zurück zum Zug.",
+  "text": "Dunkel. Bei fünfundzwanzig wird es nicht mehr hell. Den letzten Weg kann ich noch zurücknehmen.",
   "file": "wagon24Views.js",
   "kind": "moment"
  },
@@ -7595,21 +7620,6 @@
   "kind": "rest"
  },
  {
-  "text": "Festgefahren. Eine Rille fehlt noch. Vielleicht muss ich woanders anfangen.",
-  "file": "wagon23Views.js",
-  "kind": "rest"
- },
- {
-  "text": "Hier bleibe ich stecken. Vielleicht gehört das lose Stück woanders hin.",
-  "file": "wagon23Views.js",
-  "kind": "rest"
- },
- {
-  "text": "Sackgasse. So geht es nicht. Erst das lose Stück.",
-  "file": "wagon23Views.js",
-  "kind": "rest"
- },
- {
   "text": "Eine Kammer ist hell. Zwei noch.",
   "file": "wagon23Views.js",
   "kind": "rest"
@@ -7645,6 +7655,21 @@
   "kind": "rest"
  },
  {
+  "text": "Festgefahren. Eine Rille fehlt noch. Vielleicht muss ich woanders anfangen.",
+  "file": "wagon23Views.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Hier bleibe ich stecken. Vielleicht gehört das lose Stück woanders hin.",
+  "file": "wagon23Views.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Sackgasse. So geht es nicht. Erst das lose Stück.",
+  "file": "wagon23Views.js",
+  "kind": "rest"
+ },
+ {
   "text": "Auf dem Gleis ist kein Platz mehr.",
   "file": "wagon23Views.js",
   "kind": "rest"
@@ -7675,11 +7700,6 @@
   "kind": "rest"
  },
  {
-  "text": "Die Plombe hält ihn fest. Ich brauche etwas, um den Draht durchzuknipsen.",
-  "file": "wagon24.js",
-  "kind": "rest"
- },
- {
   "text": "Ich bleibe hier. Hier werde ich gebraucht.",
   "file": "wagon24.js",
   "kind": "rest"
@@ -7705,6 +7725,11 @@
   "kind": "rest"
  },
  {
+  "text": "Mira kann nicht gleichzeitig in zwei Wagen sitzen.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
   "text": "Erst die Wagen einschalten, in denen noch jemand sitzt.",
   "file": "wagon24.js",
   "kind": "rest"
@@ -7716,6 +7741,11 @@
  },
  {
   "text": "Es fehlt noch jemand. Ich darf niemanden zurücklassen.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Wo war ich? Ach ja. Die letzte Durchsage.",
   "file": "wagon24.js",
   "kind": "rest"
  },
@@ -7775,7 +7805,27 @@
   "kind": "rest"
  },
  {
+  "text": "Die Plombe hält ihn fest. Ich brauche etwas, um den Draht durchzuknipsen.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
   "text": "Viermal dieselbe Leitung. Tief unter dem Boden löst sich etwas Schweres.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Wer ruft, muss bleiben. Wir wollten die Fahrt festhalten, um die anderen zu retten. Stattdessen haben wir sie gefangen gehalten. Darum können wir nicht einfach durch die Tür gehen wie sie.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Die Zeitung vom nächsten Tag. Das war die Zukunft, in der wir verschwunden blieben. Aber jetzt können wir es anders machen.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Diesmal zusammen.",
   "file": "wagon24.js",
   "kind": "rest"
  },
@@ -7875,7 +7925,7 @@
   "kind": "rest"
  },
  {
-  "text": "Sechs Fenster sind hell. Die Bahnhofsuhr zeigt 23:46. Jetzt fehlt nur noch der Zug.",
+  "text": "Sechs Fenster sind hell. Die Bahnhofsuhr zeigt 23:47. Genau wie bei Herrn Tick. Jetzt fehlen nur noch wir zwei.",
   "file": "wagon24.js",
   "kind": "rest"
  },
@@ -8538,5 +8588,23 @@
   "text": "Das passt nicht zusammen.",
   "file": "story.js",
   "kind": "rest"
+ },
+ {
+  "key": "Laterne links  ·  Lampen. Zwei Abzweigungen, dann brauche ich das nächste Stück.",
+  "text": "Laterne links, dann Lampen. Zwei Abzweigungen, dann brauche ich das nächste Stück.",
+  "file": "wagon23.js",
+  "kind": "moment"
+ },
+ {
+  "key": "Laterne rechts  ·  Kreide im Dunkeln. Zwei Abzweigungen, dann brauche ich das nächste Stück.",
+  "text": "Laterne rechts, dann Kreide im Dunkeln. Zwei Abzweigungen, dann brauche ich das nächste Stück.",
+  "file": "wagon23.js",
+  "kind": "moment"
+ },
+ {
+  "key": "Lampen  ·  Laterne rechts. Zwei Abzweigungen, dann brauche ich das nächste Stück.",
+  "text": "Lampen, dann Laterne rechts. Zwei Abzweigungen, dann brauche ich das nächste Stück.",
+  "file": "wagon23.js",
+  "kind": "moment"
  }
 ]
