@@ -240,6 +240,7 @@ async function putOnHeadphones(story) {
   await story.say('Ich setze die Kopfhörer aus dem Funkraum auf. Rauschen – und die Stimme ist weg.');
   await story.say('Jetzt kann ich ihm folgen, ohne selbst einzuschlafen.');
   story.note('Kopfhörer auf: Die Stimme erreicht mich nicht mehr. An jedem zweiten Kreidezeichen die Karte ergänzen. Gleichmäßige Lampen zeigen den Weg.');
+  saveCheckpoint(story);
   await story.say('Papierfetzen unter der Kreide! Ein Wartungsplan. Ich sollte mir die Zeichen an der Wand ansehen.');
 }
 
@@ -266,6 +267,7 @@ async function routeMap(story) {
   route.push(id);
   const piece = fragments[id];
   story.note(piece.from + ' → ' + piece.to + ': ' + piece.marks + '. Bei „Lampen“ dem gleichmäßigen Abstand folgen.');
+  saveCheckpoint(story);
   await story.say(piece.marks + '. Zwei Abzweigungen, dann brauche ich das nächste Stück.');
 }
 
@@ -446,6 +448,7 @@ async function crossWater(story) {
   if (!f.shore) {
     if (!(await trailView(story, 'other'))) return false;
     f.shore = true;
+    saveCheckpoint(story);
   }
   if (!(await shoeView(story))) return false;
   await story.say('Gleiche Größe. Gleiche Kerbe.');
