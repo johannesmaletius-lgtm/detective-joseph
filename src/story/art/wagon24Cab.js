@@ -1,15 +1,47 @@
 import { drawPicture, glow, line, picture } from './common.js';
 
+const SHOT = 'assets/scenes/wagon-24/cab-shot.webp';
+const PULL = 'assets/scenes/wagon-24/cab-pull.webp';
+// Rückfall, falls auf einem alten oder langsamen Gerät die neuen Bilder noch nicht da sind.
 const CAB = 'assets/scenes/wagon-22/background.webp';
 const JOSEPH = 'assets/characters/schaffner/left.webp';
 const ARM = 'assets/ui/arm.png';
 
 export function prepareCab() {
-  [CAB, JOSEPH, ARM].forEach(picture);
+  [SHOT, PULL, CAB, JOSEPH, ARM].forEach(picture);
 }
 
-// Gegenschuss zum Fenster. Der Griff dreht sich um den festen Fuß des Hebels.
+// Gegenschuss zum Fenster: zwei zusammengehörende, eigens gezeichnete Einstellungen.
 export function drawCab(ctx, time) {
+  const shot = picture(SHOT), pull = picture(PULL);
+  if (!shot.complete || !shot.naturalWidth || !pull.complete || !pull.naturalWidth) {
+    return drawCabFallback(ctx, time);
+  }
+  // Ein kurzer Kameravorstoß, der echte Ruck am Griff (auf den Hebelton bei 0,62 s),
+  // dann noch einen Moment sein Gesicht lesen, bevor es wieder zum Fenster geht.
+  const blend = Math.max(0, Math.min(1, (time - 0.56) / 0.12));
+  const move = blend * blend * (3 - 2 * blend);
+  const age = Math.max(0, time - 0.62);
+  const jolt = time >= 0.62 ? Math.exp(-age * 13) : 0;
+  const zoom = 1.025 + 0.024 * Math.min(1, time / 1.15);
+  ctx.save();
+  ctx.translate(640 + jolt * 6, 360 - jolt * 4);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-640, -360);
+  if (move < 1) ctx.drawImage(shot, 0, 0, 1280, 720);
+  if (move > 0) {
+    ctx.save();
+    ctx.globalAlpha *= move;
+    ctx.drawImage(pull, 0, 0, 1280, 720);
+    ctx.restore();
+  }
+  // Warmes Streiflicht, keine großen Blitze: der Blick bleibt auf Hand und Gesicht.
+  if (jolt > 0.01) glow(ctx, 420, 470, 330, '255, 171, 75', 0.12 * jolt);
+  ctx.restore();
+}
+
+// Alter gezeichneter Rückfall. Der Griff dreht sich um den festen Fuß des Hebels.
+function drawCabFallback(ctx, time) {
   const phase = Math.max(0, Math.min(1, (time - 0.48) / 0.42));
   const pull = phase * phase * (3 - 2 * phase);
   ctx.save();

@@ -1,4 +1,5 @@
 import { INK, PRINT, SERIF, cachedLayer, drawPicture, glow, line, picture, text, filteredPicture } from './common.js';
+import { inSight } from '../finalePuzzles.js';
 
 // Gezeichnetes für Tür 24 (Heiligabend): Lautsprecheranlage mit 24 Wagen, der Blick aus dem Fenster
 // auf die Kilometersteine, das Entgleisen und das Schlussbild (ChatGPT-Bild) mit Wanduhr und Kerze.
@@ -96,11 +97,29 @@ function paintPanel(ctx, image, on) {
 // stehen als große Steine mit Zahl da, dazwischen kleine Tafeln ohne Zahl – man muss mitzählen.
 // 23,0 · (neun Tafeln) · 24,0 · 24,1 … 24,7 = die siebte Tafel nach dem Stein „24“.
 export const STONE_EVERY = 1.1;
-export const LAST_CHANCE = 18 * STONE_EVERY + 0.4; // danach ist 24,7 vorbei
+export const PRACTICE_TARGET = 3;
+export const FINAL_TARGET = 17;
+export const LAST_CHANCE = (FINAL_TARGET + 1) * STONE_EVERY; // die siebte Tafel ist vollständig vorbeigezogen
 export function stoneAt(t) {
   const index = Math.floor(t / STONE_EVERY);
   const phase = (t % STONE_EVERY) / STONE_EVERY;
-  return { km: (23 + index * 0.1).toFixed(1).replace('.', ','), phase, full: index % 10 === 0 };
+  return { index, km: (23 + index * 0.1).toFixed(1).replace('.', ','), phase, full: index % 10 === 0 };
+}
+
+// Probe und Ernstfall teilen dieselbe Auswertung, auch für Randtreffer.
+// Die Richtung bezieht sich auf den Zeitpunkt, nicht nur auf die Nummer der Tafel.
+export function signalResult(t, target) {
+  const { index, phase } = stoneAt(t);
+  if (index < target) return 'early';
+  if (index > target) return 'late';
+  if (inSight(phase)) return 'ok';
+  return phase <= 0.15 ? 'edgeEarly' : 'edgeLate';
+}
+
+// Ein neutraler Taktgeber: JEDE sichtbare Tafel (auch die vollen Steine), niemals die Lösung.
+export function visibleMarker(t) {
+  const { index, phase } = stoneAt(t);
+  return inSight(phase) ? index : null;
 }
 
 export const PADDLE_SPOT = { id: 'paddle', x: 960, y: 560, w: 250, h: 120, label: 'Miras Kelle heben!' };
@@ -207,7 +226,16 @@ export function drawWindowRun(ctx, { t, raised, derail = null }) {
   if (d > 1.62) drawShards(ctx, d - 1.62);
 
   if (d < 0) {
-    text(ctx, '„Bei 24,7 – nicht früher, nicht später.“', 520, 612, { font: `italic 22px ${SERIF}`, color: '#f1e0b8', align: 'center' });
+    text(ctx, '„Bei 24,7 – nicht früher, nicht später.“', 520, 603, { font: `italic 22px ${SERIF}`, color: '#f1e0b8', align: 'center' });
+    // Nicht die Nummer verraten: nur anzeigen, ob die jeweilige Tafel vollständig im Fenster steht.
+    const marker = visibleMarker(t);
+    const visible = marker !== null;
+    ctx.fillStyle = visible ? '#ffdfa0' : '#765b43';
+    ctx.beginPath();
+    ctx.arc(325, 642, 6, 0, Math.PI * 2);
+    ctx.fill();
+    text(ctx, visible ? 'Im Sichtfenster' : 'Am Fensterrand', 342, 648, { font: `bold 20px ${PRINT}`, color: visible ? '#ffdfa0' : '#bdac8f' });
+    text(ctx, 'Jede Tafel zählt.', 700, 648, { font: `20px ${PRINT}`, color: '#e1cda8', align: 'center' });
   }
 
   // ---- Weißer Blitz am Ende ----
@@ -568,9 +596,10 @@ export function drawSnow(ctx, { time }) {
 // ---------------------------------------------------------------- Schlussbild
 // Wanduhr (der ovale Rahmen) zeigt 23:47; oben auf dem Baum die letzte, noch nicht brennende Kerze.
 export const FINAL_Y = -10;
-export const CANDLE_SPOT = { id: 'candle', x: 528, y: 10, w: 46, h: 80, label: 'Die letzte Kerze anzünden' };
+// Die unbeleuchtete Spitze bleibt eindeutig, der Trefferbereich ist auch auf dem iPad komfortabel.
+export const CANDLE_SPOT = { id: 'candle', x: 503, y: 6, w: 96, h: 104, label: 'Die letzte Kerze anzünden' };
 
-export function drawFinal(ctx, { lit, time }) {
+export function drawFinal(ctx, { lit, time, readyAt = null }) {
   drawPicture(ctx, 'assets/photos/schluss.webp', 0, FINAL_Y, 1280, 853);
   drawWallClock(ctx, 706, 128 + FINAL_Y, 56, 61, time);
   // Kerze
@@ -581,6 +610,17 @@ export function drawFinal(ctx, { lit, time }) {
     ctx.beginPath();
     ctx.ellipse(551, 38 + FINAL_Y, 6, 14 * flicker, 0, 0, Math.PI * 2);
     ctx.fill();
+  } else if (readyAt !== null && time - readyAt > 6) {
+    // Dezenter Lichtreflex am Kerzenhalter, erst wenn Joseph ausgeredet hat und der Spieler Zeit hatte.
+    // Er bleibt ein Lichtreflex und darf nicht wie eine bereits brennende Flamme aussehen.
+    const a = 0.15 + 0.12 * (1 + Math.cos(time * 2));
+    ctx.save();
+    ctx.strokeStyle = `rgba(255, 232, 175, ${a})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(551, 79 + FINAL_Y, 15, 5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
   }
 }
 

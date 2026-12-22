@@ -3,8 +3,8 @@ import { button, label } from './art/finalePanel.js';
 import { drawCab, prepareCab } from './art/wagon24Cab.js';
 import { ENDING } from '../audio/music.js';
 import {
-  CANDLE_SPOT, STONE_EVERY, KICKS, LAST_CHANCE, MIRA_WAGONS, OCCUPIED, PADDLE_SPOT, TREE_STAR, TREE_TOP, drawDoorPasses, drawFinal, drawPanel, drawSnow, drawStubeLife, drawWindowRun,
-  panelSpots, panelSwitch, stoneAt,
+  CANDLE_SPOT, STONE_EVERY, KICKS, LAST_CHANCE, PRACTICE_TARGET, FINAL_TARGET, MIRA_WAGONS, OCCUPIED, PADDLE_SPOT, TREE_STAR, TREE_TOP, drawDoorPasses, drawFinal, drawPanel, drawSnow, drawStubeLife, drawWindowRun,
+  panelSpots, panelSwitch, stoneAt, signalResult, visibleMarker,
 } from './art/wagon24.js';
 import { createProcessionFilm, prepareProcessionFilm } from './art/wagon24Film.js';
 import { createCreditsFilm, prepareCreditsFilm } from './art/wagon24Credits.js';
@@ -408,14 +408,15 @@ async function rehearsal(story) {
   const f = story.flags;
   const start = { ...PADDLE_SPOT, label: 'Probe starten' };
   const signal = { ...PADDLE_SPOT, label: 'Zeichen geben' };
-  const state = { t: 0, running: false, feedback: 'Nach dem Stein 23 die dritte kleine Tafel treffen.' };
+  const state = { t: 0, running: false, lastCue: null, feedback: 'Nach dem Stein 23 die dritte kleine Tafel treffen.' };
   const retry = (message) => {
     state.running = false;
     state.feedback = message;
     state.t = 0;
+    state.lastCue = null;
   };
   const ok = await story.view('picture', {
-    state, backdrop: 1, staysInDark: true,
+    state, backdrop: 1, staysInDark: true, opaque: true,
     spots: () => [state.running ? signal : start],
     help: 'Nur zur Probe  ·  Der Hebel bleibt gesperrt',
     draw: (ctx) => {
@@ -431,17 +432,17 @@ async function rehearsal(story) {
     },
     update: (dt) => {
       if (!state.running) return;
-      const before = Math.floor(state.t / STONE_EVERY);
       state.t += dt;
-      const count = Math.floor(state.t / STONE_EVERY);
-      if (count > 3) retry('Die dritte Tafel ist vorbei. Noch einmal.');
-      else if (count > before) story.sound('click');
+      const count = stoneAt(state.t).index;
+      if (count > PRACTICE_TARGET) retry('Die dritte Tafel ist vorbei. Noch einmal.');
+      else tickMarker(story, state);
     },
     onClick: (spot, view) => {
       if (!state.running) { state.running = true; return; }
-      const { km, phase } = stoneAt(state.t);
-      if (km !== '23,3') return retry('Zu früh. Erst beim dritten Klick nach Stein 23.');
-      if (!inSight(phase)) return retry('Richtige Tafel, aber zu nah am Rand. Die Mitte abwarten.');
+      const result = signalResult(state.t, PRACTICE_TARGET);
+      if (result === 'early') return retry('Zu früh. Erst die dritte kleine Tafel nach Stein 23.');
+      if (result === 'late') return retry('Die dritte Tafel ist vorbei. Noch einmal.');
+      if (result !== 'ok') return retry('Richtige Tafel, aber zu nah am Rand. In der Mitte antippen.');
       view.close(true);
     },
   });
@@ -451,12 +452,20 @@ async function rehearsal(story) {
   await story.say('Das war die Probe. Beim nächsten Blick aus dem Fenster gilt es. Sieben Tafeln nach der 24.');
 }
 
+// Ein Klick pro Tafel im Sichtfenster, in Probe und Ernstfall identisch, ohne Lösungs-Ton.
+function tickMarker(story, state) {
+  const marker = visibleMarker(state.t);
+  if (marker === null || marker === state.lastCue) return;
+  state.lastCue = marker;
+  story.sound('click');
+}
+
 async function watchStones(story) {
   const f = story.flags;
   if (!f.announced) return story.say('Erst müssen alle Fahrgäste aus dem Zug.');
   if (!f.sealCut) return story.say('Der rote Hebel ist noch verplombt. Erst die Plombe ab.');
   if (!f.rehearsed) return rehearsal(story);
-  const state = { t: 0, raised: false, derail: null };
+  const state = { t: 0, raised: false, derail: null, lastCue: null };
   const sounds = new Set();
   const once = (name, at) => {
     if (state.derail >= at && !sounds.has(name + at)) {
@@ -468,6 +477,8 @@ async function watchStones(story) {
   const result = await story.view('picture', {
     state,
     backdrop: 1,
+    opaque: true,
+    staysInDark: true,
     draw: (ctx, view) => {
       if (state.derail !== null && state.derail < 1.15) return drawCab(ctx, state.derail);
       drawWindowRun(ctx, view.state);
@@ -477,7 +488,8 @@ async function watchStones(story) {
     help: 'Kilometersteine zählen – bei 24,7 die Kelle heben und „Jetzt!“ rufen  ·  Rechtsklick: zurück',
     update: (dt, view) => {
       const s = view.state;
-      s.t += dt;
+      // Die erste Tafel darf nicht während der Einblendung vorbeiziehen.
+      if (view.fadeIn >= 1 || s.derail !== null) s.t += dt;
       pixels.update(dt);
       if (s.derail !== null) {
         // Das Entgleisen: Hebel, Bremsen, Krachen – dann weißer Blitz und Stille
@@ -503,13 +515,15 @@ async function watchStones(story) {
         return;
       }
       if (s.t > LAST_CHANCE && !s.raised) view.close('missed');
+      else tickMarker(story, s);
     },
     onClick: async (spot, view) => {
       const s = view.state;
+      if (s.raised) return;
       s.raised = true;
-      const { km, phase } = stoneAt(s.t);
-      if (km !== '24,7' || !inSight(phase)) {
-        view.close(`wrong:${km}`);
+      const signal = signalResult(s.t, FINAL_TARGET);
+      if (signal !== 'ok') {
+        view.close(signal === 'early' || signal === 'edgeEarly' ? 'wrong:early' : 'wrong:late');
         return;
       }
       s.derail = 0;
@@ -524,7 +538,7 @@ async function watchStones(story) {
   if (state.derail !== null) return finale(story);
   if (result === false) return;
   story.sound('wrong');
-  await story.say(result === 'missed' ? 'Zu spät! Der Stein ist vorbei.' : `Falsch! Ich habe zu ${Number(result.slice(6).replace(',', '.')) < 24.7 ? 'früh' : 'spät'} „Jetzt!“ gerufen.`);
+  await story.say(result === 'missed' ? 'Zu spät! Der Stein ist vorbei.' : `Falsch! Ich habe zu ${result === 'wrong:early' ? 'früh' : 'spät'} „Jetzt!“ gerufen.`);
   story.sound('speaker');
   await overSpeaker(story, 'Ruhig, Junge. Noch wird es hell. Noch eine Runde. Bei 24,7.');
 }
@@ -545,6 +559,8 @@ async function finale(story) {
   const falling = story.view('picture', {
     state: snow,
     backdrop: 1,
+    opaque: true,
+    staysInDark: true,
     draw: (ctx, view) => drawSnow(ctx, view.state),
     spots: [],
     help: '',
@@ -574,11 +590,15 @@ async function finale(story) {
   await falling;
   // Erst erzählt Joseph, wo er aufgewacht ist – danach lässt sich die letzte Kerze anzünden.
   // (Früher kamen diese Sätze nur bei einem Klick neben die Kerze und gingen leicht verloren.)
-  const state = { lit: false, time: 0, ready: false, litAt: null, beat: null };
+  const state = { lit: false, time: 0, ready: false, readyAt: null, litAt: null, beat: null };
+  let chooseCandle;
+  const candleChosen = new Promise((resolve) => { chooseCandle = resolve; });
   const pixels = new PixelLayer();
   const room = {
     state,
     backdrop: 1,
+    opaque: true,
+    staysInDark: true,
     draw: (ctx, view) => {
       drawFinal(ctx, view.state);
       drawStubeLife(ctx, view.state);
@@ -596,28 +616,34 @@ async function finale(story) {
         pixels.spawn(collectBurst, { x: TREE_STAR[0], y: TREE_STAR[1] + 60, scale: 2, palette: GOLD_GLINT, seed: 24 });
       }
     },
-    help: 'Klicken: die letzte Kerze anzünden',
-    onClick: async (spot, view) => {
-      view.state.lit = true;
-      view.state.litAt = view.state.time;
+    help: '',
+    onClick: (spot, view) => {
+      if (!state.ready || state.lit) return;
+      state.lit = true;
+      state.litAt = state.time;
+      room.help = '';
+      view.help = '';
       pixels.spawn(hitSpark, { x: TREE_TOP[0] - 4, y: TREE_TOP[1] + 12, scale: 1, aim: -Math.PI / 2, height: 6, palette: GOLD_GLINT.slice(1), seed: 7 });
       story.sound('match');
       story.sound('shimmer');
-      await story.wait(1.2);
-      await story.speak('Frohe Weihnachten, Papa.', { color: '#ffdfa6' });
-      await story.wait(1.5);
-      view.close(true);
+      // Die Wahl einmalig festhalten. Der folgende Abschied hängt NICHT an dieser View-Instanz.
+      chooseCandle();
     },
     onMiss: () => {
       story.game.speech.skip();
     },
   };
-  // Auch Esc, Rechtsklick und das X auf dem iPad dürfen die Kerze nicht überspringen.
+  // Esc, Rechtsklick und das X dürfen weder die Kerze noch Miras Abschied überspringen.
+  // Wird die Nahansicht geschlossen, öffnet sie sich mit DEMSELBEN Zustand wieder.
+  // Nur der eigentliche Ablauf (unten) beendet sie: kein alter Klick-Callback schließt eine neue View.
+  let roomFinished = false;
   const shown = (async () => {
-    let result = story.view('picture', room);
-    while (!(await result)) {
-      result = story.view('picture', room);
-      story.game.views.picture.age = 1;
+    let reopened = false;
+    while (!roomFinished) {
+      const shownAgain = story.view('picture', room);
+      if (reopened) story.game.views.picture.age = 1;
+      await shownAgain;
+      reopened = true;
     }
   })();
   story.sceneVolume = 1;
@@ -634,11 +660,19 @@ async function finale(story) {
       'Die Wanduhr zeigt 23:47. Die Zeit, zu der der Zug ankommen sollte. Jetzt ist er angekommen.',
       'Oben auf dem Baum brennt eine Kerze noch nicht.',
     ]) {
-      if (!story.game.views.picture.isOpen) break;
       await story.say(line);
     }
   }
   state.ready = true;
+  state.readyAt = state.time;
+  room.help = 'Klicken: die letzte Kerze anzünden';
+  story.game.views.picture.help = room.help;
+  await candleChosen;
+  await story.wait(1.2);
+  await story.speak('Frohe Weihnachten, Papa.', { color: '#ffdfa6' });
+  await story.wait(1.5);
+  roomFinished = true;
+  story.game.views.picture.close(true);
   await shown;
   pixels.clear();
   await credits(story);
