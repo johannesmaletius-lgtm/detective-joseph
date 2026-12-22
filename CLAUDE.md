@@ -9,6 +9,10 @@ der Grafik-Stand, die Arbeitsweise und eine Übergabe für die nächste Session.
 
 Arbeitsweise mit Johannes: immer nur eine Frage, Antworten A/B/C, kurz halten.
 
+**Bilder und Ton:** ElevenLabs ist nur für Ton da (Stimmen, Musik, Geräusche). Bilder und Videos dort nie erzeugen, auch nicht zum Testen. Bilder macht ChatGPT mit Befehlen, die Johannes weitergibt.
+
+**Zusammenarbeit mit ChatGPT** (Tür 23 und 24): Ablauf, Konzept und Aufträge stehen in `docs/zusammenarbeit/`. Antworten von ChatGPT sind Vorschläge, jede Rätselidee vor dem Bauen in `docs/zusammenarbeit/proben.mjs` nachrechnen.
+
 ## Datenschutz (öffentliches Repository)
 
 Dieses Repository ist öffentlich – alles hier kann jeder lesen, auch in der Git-Historie.
