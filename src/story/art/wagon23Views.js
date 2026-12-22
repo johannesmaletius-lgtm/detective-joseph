@@ -11,14 +11,27 @@ import {
 // Alles Unbewegte wird einmal gemalt (cachedLayer) – pro Bild kommen nur Licht, Wasser und Bewegtes dazu.
 
 const TUNNEL = 'assets/scenes/wagon-23/background.webp';
+const GEAR_PATINA = 'assets/scenes/wagon-23/gear-patina.webp';
 const SNOW = 'assets/photos/ausgang.webp';
+const CINEMATIC_HAND = 'assets/scenes/wagon-23/hand-tunnel.webp';
+const SHOE_FLOOR = 'assets/scenes/wagon-23/shoe-floor.webp';
+const SHOE_BOOT = 'assets/scenes/wagon-23/shoe-boot.webp';
+
+const loadedPicture = (src) => {
+  const img = picture(src);
+  return img.complete && img.naturalWidth ? img : null;
+};
 const OUTLINE = '#170d08', WARM = '255, 200, 110', PALE = '#ffe6b0';
 const TAU = Math.PI * 2;
 
 // Beim Betreten des Wagens laden, damit die Hintergründe da sind, bevor die erste Nahansicht gemalt wird
 export function prepareViews() {
   picture(TUNNEL);
+  picture(GEAR_PATINA);
   picture(SNOW);
+  picture(CINEMATIC_HAND);
+  picture(SHOE_FLOOR);
+  picture(SHOE_BOOT);
 }
 
 function heading(ctx, value, y = 52, color = PALE) {
@@ -364,25 +377,83 @@ export function drawTrail(ctx, state) {
 // ============================================================================================
 export const SHOE_SPOT = { id: 'shoe', x: 640, y: 150, w: 250, h: 420, label: 'Den Fuß daneben setzen' };
 
+// Tiefer Schlammabdruck mit derselben Sohlenform und Kerbe wie im Spurenrätsel.
+function closePrint(ctx, x, y, side, angle) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(6.4 * side, 6.4);
+  const shapes = [solePath, (c) => heelPath(c, true)];
+  for (const shape of shapes) {
+    ctx.save();
+    shape(ctx);
+    ctx.shadowColor = 'rgba(32, 13, 5, 0.60)';
+    ctx.shadowBlur = 7;
+    ctx.shadowOffsetY = 3;
+    ctx.fillStyle = 'rgba(53, 30, 17, 0.72)';
+    ctx.fill();
+    ctx.restore();
+    // Nasser, aufgeworfener Rand, keine Änderung der Umriss- oder Profilform.
+    shape(ctx);
+    ctx.lineWidth = 0.35;
+    ctx.strokeStyle = 'rgba(211, 142, 70, 0.35)';
+    ctx.stroke();
+    ctx.save();
+    ctx.clip();
+    const random = seeded(23);
+    for (let i = 0; i < 260; i++) {
+      const px = -14 + random() * 28, py = -29 + random() * 59;
+      ctx.fillStyle = i % 2 ? 'rgba(245, 180, 118, 0.24)' : 'rgba(12, 9, 8, 0.25)';
+      ctx.fillRect(px, py, 0.15 + random() * 0.55, 0.1 + random() * 0.8);
+    }
+    ctx.restore();
+  }
+  ctx.save();
+  solePath(ctx);
+  ctx.clip();
+  // Die schrägen Profilrillen bleiben ebenso deutlich wie im kleinen Rätsel.
+  for (let i = -26; i < 6; i += 7) {
+    ctx.lineWidth = 1.65;
+    ctx.strokeStyle = 'rgba(174, 116, 65, 0.72)';
+    line(ctx, -16, i + 5, 16, i - 3);
+    ctx.lineWidth = 0.35;
+    ctx.strokeStyle = 'rgba(247, 185, 110, 0.62)';
+    line(ctx, -16, i + 5.85, 16, i - 2.15);
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
 // state.foot: 0 = Schuh ist weg, 1 = steht auf dem Boden, 2 = wieder weg, Abdruck bleibt
 export function drawShoe(ctx, state) {
-  ctx.drawImage(cachedLayer('w23-shoe', (c) => {
+  const floor = loadedPicture(SHOE_FLOOR);
+  const plate = cachedLayer(floor ? 'w23-shoe-film' : 'w23-shoe', (c) => {
+    if (floor) {
+      c.drawImage(floor, 0, 0, 1280, 720);
+      closePrint(c, 500, 360, -1, -0.05);
+      vignette(c, 0, 0, 1280, 720, 0.38);
+      return;
+    }
     c.fillStyle = '#5a4130';
     c.fillRect(0, 0, 1280, 720);
     for (const [x, y, w, h, s] of [[330, 190, 620, 330, 3], [960, 170, 600, 330, 4], [310, 545, 640, 330, 6], [965, 540, 640, 340, 8]]) stonePlate(c, x, y, w, h, s);
     glow(c, 640, 330, 520, '255, 190, 110', 0.2);
     drawPrint(c, 500, 360, { side: -1, scale: 6.4, style: 'notch', angle: -0.05 });
     vignette(c, 0, 0, 1280, 720, 0.75);
-  }), 0, 0, 1280, 720);
+  });
+  ctx.drawImage(plate, 0, 0, 1280, 720);
   const down = state.foot <= 1 ? state.foot : 2 - state.foot;
-  if (state.foot > 1) drawPrint(ctx, 772, 360, { scale: 6.4, style: 'notch', angle: 0.05 });
+  if (state.foot > 1) {
+    if (floor) closePrint(ctx, 772, 360, 1, 0.05);
+    else drawPrint(ctx, 772, 360, { scale: 6.4, style: 'notch', angle: 0.05 });
+  }
   if (down > 0) {
     const e = down * down * (3 - 2 * down);
     ctx.save();
     ctx.globalAlpha *= Math.min(1, down * 3);
     ctx.beginPath();
-    ctx.ellipse(772, 372, 120 + (1 - e) * 60, 200 + (1 - e) * 60, 0, 0, TAU);
-    ctx.fillStyle = `rgba(0, 0, 0, ${0.2 + 0.3 * e})`;
+    ctx.ellipse(772 + (1 - e) * 10, 372, 77 + (1 - e) * 42, 195 + (1 - e) * 48, 0, 0, TAU);
+    ctx.fillStyle = `rgba(0, 0, 0, ${0.10 + 0.18 * e})`;
     ctx.fill();
     singleBoot(ctx, 772, 352 - (1 - e) * 190, 6.6 + (1 - e) * 1.6);
     ctx.restore();
@@ -392,6 +463,13 @@ export function drawShoe(ctx, state) {
 // Josephs rechter Stiefel ganz nah, von oben: Kappe, Riemen mit Schnalle, gelber Hosenaufschlag
 function singleBoot(ctx, x, y, scale) {
   const size = (300 * scale) / 6.6, high = (460 * scale) / 6.6;
+  const bootArt = loadedPicture(SHOE_BOOT);
+  if (bootArt) {
+    const fit = Math.min(size / bootArt.naturalWidth, high / bootArt.naturalHeight);
+    const w = bootArt.naturalWidth * fit, h = bootArt.naturalHeight * fit;
+    ctx.drawImage(bootArt, x - w / 2, y - h / 2, w, h);
+    return;
+  }
   ctx.drawImage(cachedLayer('w23-boot', (c) => {
     c.translate(150, 230);
     const boot = (grow) => {
@@ -1174,7 +1252,6 @@ export function drawTurntable(ctx, state, hover) {
     });
   }
   if (state.load) drawCar(ctx, state.load.car, state.load.x, state.load.y, state.load.angle);
-  drawButton(ctx, turntableAgain);
 }
 
 // ============================================================================================
@@ -1209,6 +1286,26 @@ function gearTile(ctx, teeth, front, special) {
   gearShape(ctx, teeth, UNIT);
   ctx.fillStyle = shade;
   ctx.fill();
+  // Die gleiche patinierte Metalltextur bleibt sauber an den exakt berechneten Zähnen beschnitten.
+  const patina = picture(GEAR_PATINA);
+  if (patina.complete && patina.naturalWidth) {
+    ctx.save();
+    ctx.clip();
+    ctx.globalCompositeOperation = 'soft-light';
+    ctx.globalAlpha = 0.62;
+    ctx.drawImage(patina, -r - UNIT, -r - UNIT, (r + UNIT) * 2, (r + UNIT) * 2);
+    ctx.restore();
+  }
+  // Eine innenliegende, schmale Phase betont die Zahnflanken, ohne die Geometrie zu verändern.
+  ctx.save();
+  ctx.clip();
+  ctx.scale(0.95, 0.95);
+  gearShape(ctx, teeth, UNIT);
+  ctx.strokeStyle = special ? 'rgba(255,235,174,0.5)' : front ? 'rgba(242,236,217,0.35)' : 'rgba(219,166,112,0.35)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+  gearShape(ctx, teeth, UNIT);
   ctx.lineWidth = 3;
   ctx.strokeStyle = OUTLINE;
   ctx.stroke();
@@ -1245,7 +1342,9 @@ function drawWheel(ctx, teeth, x, y, turn, { front = false, special = false, sca
   ctx.translate(x, y);
   ctx.scale(scale, scale);
   ctx.rotate(turn);
-  ctx.drawImage(cachedLayer(`w23-gear-${teeth}-${front}-${special}`, (c) => gearTile(c, teeth, front, special), size, size), -size / 2, -size / 2, size, size);
+  const patina = picture(GEAR_PATINA);
+  const finish = patina.complete && patina.naturalWidth ? 'painted' : 'fallback';
+  ctx.drawImage(cachedLayer(`w23-gear-${teeth}-${front}-${special}-${finish}`, (c) => gearTile(c, teeth, front, special), size, size), -size / 2, -size / 2, size, size);
   ctx.restore();
 }
 
@@ -1258,6 +1357,21 @@ export function drawGear(ctx, id, x, y, turn = 0, scale = 1) {
 function gearLayer(ctx) {
   tunnelBehind(ctx);
   ironPlate(ctx, 64, 76, 800, 580, { tone: [50, 47, 45], seed: 41, rivets: 8 });
+  // Die gezeichnete Einfassung, Nieten und mechanischen Achsen bleiben exakt an ihrem Ort.
+  const patina = picture(GEAR_PATINA);
+  if (patina.complete && patina.naturalWidth) {
+    ctx.save();
+    roundedRect(ctx, 76, 88, 776, 556, 12);
+    ctx.clip();
+    ctx.globalAlpha = 0.9;
+    ctx.drawImage(patina, 76, 88, 776, 556);
+    ctx.restore();
+    for (let i = 0; i < 8; i++) {
+      const x = 86 + i * (756 / 7);
+      rivet(ctx, x, 98, 6, [120, 110, 95]);
+      rivet(ctx, x, 634, 6, [120, 110, 95]);
+    }
+  }
   roundedRect(ctx, 884, 92, 356, 460, 14);
   ctx.fillStyle = 'rgba(24, 14, 8, 0.92)';
   ctx.fill();
@@ -1298,7 +1412,9 @@ function meshAngles(placed) {
 
 // state = { placed, hand: null | id, turn: Umdrehungen der Kurbel, slide: 0…1 Riegel offen, hasTick }
 export function drawGears(ctx, state, mouse) {
-  ctx.drawImage(cachedLayer('w23-gears', gearLayer), 0, 0, 1280, 720);
+  const patina = picture(GEAR_PATINA);
+  const finish = patina.complete && patina.naturalWidth ? 'painted' : 'fallback';
+  ctx.drawImage(cachedLayer('w23-gears-' + finish, gearLayer), 0, 0, 1280, 720);
   heading(ctx, 'Das Getriebe im Tor');
   const speeds = gearSpeeds(state.placed), angles = meshAngles(state.placed);
   const turnOf = (id) => (angles[id] ?? 0) + state.turn * TAU * (speeds[id] ?? 0);
@@ -1374,31 +1490,32 @@ export function prepareHand() {
   return figures;
 }
 
-// Schattenriss: innen fast schwarz mit einem Rest der Zeichnung, zum Tor hin eine helle Lichtkante
+// Original-Walksprites mit zwei gecachten Beleuchtungen. Warm am Lampenschein, kalt am Schnee.
+// Die Bilder bleiben dieselben Animationsphasen, keine statischen neuen Figuren.
 function shadowFigure(image) {
   const h = 340, w = (image.naturalWidth / image.naturalHeight) * h;
-  const canvas = document.createElement('canvas');
-  canvas.width = w * 2;
-  canvas.height = h * 2;
-  const c = canvas.getContext('2d');
-  const tint = (color, dx) => { // die Figur einfarbig, etwas versetzt
-    const layer = document.createElement('canvas');
-    layer.width = canvas.width;
-    layer.height = canvas.height;
-    const l = layer.getContext('2d');
-    l.drawImage(image, 0, 0, w * 2, h * 2);
-    l.globalCompositeOperation = 'source-in';
-    l.fillStyle = color;
-    l.fillRect(0, 0, layer.width, layer.height);
-    c.drawImage(layer, dx, 0);
+  const lit = (cold) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(w * 2);
+    canvas.height = h * 2;
+    const c = canvas.getContext('2d');
+    c.drawImage(image, 0, 0, canvas.width, canvas.height);
+    c.globalCompositeOperation = 'source-atop';
+    const shade = c.createLinearGradient(0, 0, canvas.width, canvas.height * 0.55);
+    if (cold) {
+      shade.addColorStop(0, 'rgba(22, 24, 43, 0.56)');
+      shade.addColorStop(0.65, 'rgba(25, 45, 80, 0.32)');
+      shade.addColorStop(1, 'rgba(140, 182, 232, 0.16)');
+    } else {
+      shade.addColorStop(0, 'rgba(255, 170, 75, 0.12)');
+      shade.addColorStop(0.55, 'rgba(56, 27, 21, 0.24)');
+      shade.addColorStop(1, 'rgba(28, 17, 16, 0.54)');
+    }
+    c.fillStyle = shade;
+    c.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas;
   };
-  c.drawImage(image, 0, 0, w * 2, h * 2);
-  c.globalCompositeOperation = 'source-atop';
-  tint('#a9c8ec', 0);
-  tint('#17141f', -7);
-  c.globalAlpha = 0.16;
-  c.drawImage(image, -7, 0, w * 2, h * 2);
-  return { canvas, w, h };
+  return { warm: lit(false), cold: lit(true), w, h };
 }
 
 const FLOOR = 610;
@@ -1463,7 +1580,9 @@ function handLayer(ctx) {
 
 // state = { x: Josephs Stelle, tickX, step, tickStep, walking, apart, time }
 export function drawHand(ctx, state) {
-  ctx.drawImage(cachedLayer('w23-hand', handLayer), 0, 0, 1280, 720);
+  const tunnel = loadedPicture(CINEMATIC_HAND);
+  if (tunnel) ctx.drawImage(tunnel, 0, 0, 1280, 720);
+  else ctx.drawImage(cachedLayer('w23-hand', handLayer), 0, 0, 1280, 720);
   // Zwei Spuren im Staub
   for (let x = 90; x < state.x + 20; x += 54) {
     if (x < state.tickX + 20) drawPrint(ctx, x, FLOOR + 30, { side: (x / 54) % 2 < 1 ? 1 : -1, angle: Math.PI / 2, scale: 0.55, color: 'rgba(10, 7, 12, 0.55)' });
@@ -1472,15 +1591,24 @@ export function drawHand(ctx, state) {
   const ready = figures?.ready;
   if (ready) {
     const put = (frames, x, step, walking, alpha = 1) => {
-      const { canvas, w, h } = frames[walking ? Math.floor(step) % 8 : 0];
+      const { warm, cold, w, h } = frames[walking ? Math.floor(step) % 8 : 0];
+      const blue = Math.max(0, Math.min(1, (x - 340) / 650));
       ctx.save();
-      ctx.globalAlpha *= 0.35 * alpha;
+      const opacity = ctx.globalAlpha * alpha;
+      ctx.globalAlpha = 0.35 * opacity;
       ctx.beginPath();
       ctx.ellipse(x - 16, FLOOR + 14, 74, 11, 0, 0, TAU);
       ctx.fillStyle = '#000000';
       ctx.fill();
-      ctx.globalAlpha *= 1 / 0.35;
-      ctx.drawImage(canvas, x - w / 2, FLOOR + 16 - h, w, h);
+      ctx.globalAlpha = opacity;
+      // Beim Verblassen keine doppelte Alpha-Schichtung, sonst würde Tick am Ausgang wieder heller.
+      if (opacity < 0.99 || blue >= 0.99) {
+        ctx.drawImage(blue > 0.5 ? cold : warm, x - w / 2, FLOOR + 16 - h, w, h);
+      } else {
+        ctx.drawImage(warm, x - w / 2, FLOOR + 16 - h, w, h);
+        ctx.globalAlpha = opacity * blue;
+        if (blue > 0) ctx.drawImage(cold, x - w / 2, FLOOR + 16 - h, w, h);
+      }
       ctx.restore();
     };
     put(ready.tick, state.tickX, state.tickStep, state.walking || state.apart, 1 - Math.max(0, Math.min(1, (state.tickX - 1010) / 110)));
@@ -1490,19 +1618,35 @@ export function drawHand(ctx, state) {
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      for (const [width, color] of [[21, '#a9c8ec'], [17, '#17141f']]) {
-        ctx.lineWidth = width;
-        ctx.strokeStyle = color;
-        ctx.beginPath();
-        ctx.moveTo(state.x - 10, FLOOR - 198);
-        ctx.quadraticCurveTo(state.x - 42, FLOOR - 150, hand.x, hand.y);
-        ctx.quadraticCurveTo(state.tickX + 34, FLOOR - 142, state.tickX + 12, FLOOR - 190);
-        ctx.stroke();
-      }
+      const blue = Math.max(0, Math.min(1, (hand.x - 350) / 620));
+      const mix = (a, b) => `rgb(${a.map((v, i) => Math.round(v * (1 - blue) + b[i] * blue)).join(',')})`;
+      const arm = (start, bend, color, inner) => {
+        for (const [width, stroke] of [[20, '#20140e'], [15, color], [1.6, inner]]) {
+          ctx.lineWidth = width;
+          ctx.strokeStyle = stroke;
+          ctx.beginPath();
+          ctx.moveTo(start.x, start.y);
+          ctx.quadraticCurveTo(bend.x, bend.y, hand.x, hand.y);
+          ctx.stroke();
+        }
+      };
+      arm({ x: state.x - 10, y: FLOOR - 198 }, { x: state.x - 42, y: FLOOR - 150 },
+        mix([104, 51, 24], [44, 44, 66]), mix([182, 105, 50], [95, 116, 152]));
+      arm({ x: state.tickX + 12, y: FLOOR - 190 }, { x: state.tickX + 34, y: FLOOR - 142 },
+        mix([115, 91, 61], [63, 65, 77]), mix([144, 114, 81], [89, 99, 121]));
       ctx.beginPath();
-      ctx.arc(hand.x, hand.y, 12, 0, TAU);
-      ctx.fillStyle = '#3a2f3a';
+      ctx.ellipse(hand.x, hand.y, 13, 11, -0.24, 0, TAU);
+      ctx.fillStyle = mix([178, 113, 69], [106, 113, 144]);
       ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#281c19';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(hand.x - 6, hand.y - 2);
+      ctx.quadraticCurveTo(hand.x + 1, hand.y + 2, hand.x + 7, hand.y - 4);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = mix([93, 53, 32], [58, 65, 90]);
+      ctx.stroke();
       ctx.restore();
     }
     put(ready.joseph, state.x, state.step, state.walking);

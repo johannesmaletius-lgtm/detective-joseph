@@ -1,9 +1,11 @@
 import { TEST_MODE } from '../config.js';
+import { captureWagon23Progress, restoreWagon23Progress } from '../story/wagon23Progress.js';
 
 // Zwischenstand für die langen Wagen (Tür 23 und 24). Sonst beginnt ein verlassener Wagen von vorn.
 //
 // Gemerkt wird nur auf diesem Gerät und nur der letzte Stand: Merker des Drehbuchs (story.flags),
-// Gegenstände und die Notizen aus diesem Wagen. Im Test-Modus nur, solange der Tab offen ist.
+// Gegenstände und die Notizen aus diesem Wagen. In Tür 23 zusätzlich stabile Rätselzustände.
+// Im Test-Modus nur, solange der Tab offen ist.
 //   saveCheckpoint(story)                     merken (nach jedem Abschnitt)
 //   if (await offerCheckpoint(story)) …       am Anfang: „Weiter, wo ich war“ – true, wenn wiederhergestellt
 //   clearCheckpoint(story)                    Wagen geschafft
@@ -20,6 +22,7 @@ export function saveCheckpoint(story) {
       player: player(story),
       played: performance.now() - (startedAt ?? performance.now()),
       flags,
+      ...(story.door === 23 ? { puzzles23: captureWagon23Progress(story.pieces) } : {}),
       items: story.game.inventory.items,
       notes: story.game.notebook.entries.filter((entry) => !entry.carried).map(({ lap, text }) => ({ lap, text })),
     }));
@@ -52,6 +55,7 @@ export async function offerCheckpoint(story) {
     return false;
   }
   Object.assign(story.flags, saved.flags, { startedAt: performance.now() - saved.played });
+  if (story.door === 23) Object.assign(story.pieces ??= {}, restoreWagon23Progress(saved.puzzles23, story.flags));
   story.game.inventory.clear(saved.items);
   for (const { lap, text } of saved.notes) story.game.notebook.add(text, lap);
   story.game.notebook.unread = 0;

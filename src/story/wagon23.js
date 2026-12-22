@@ -240,6 +240,7 @@ async function putOnHeadphones(story) {
   await story.say('Ich setze die Kopfhörer aus dem Funkraum auf. Rauschen – und die Stimme ist weg.');
   await story.say('Jetzt kann ich ihm folgen, ohne selbst einzuschlafen.');
   story.note('Kopfhörer auf: Die Stimme erreicht mich nicht mehr. An jedem zweiten Kreidezeichen die Karte ergänzen. Gleichmäßige Lampen zeigen den Weg.');
+  saveCheckpoint(story);
   await story.say('Papierfetzen unter der Kreide! Ein Wartungsplan. Ich sollte mir die Zeichen an der Wand ansehen.');
 }
 
@@ -266,6 +267,7 @@ async function routeMap(story) {
   route.push(id);
   const piece = fragments[id];
   story.note(piece.from + ' → ' + piece.to + ': ' + piece.marks + '. Bei „Lampen“ dem gleichmäßigen Abstand folgen.');
+  saveCheckpoint(story);
   await story.say(piece.marks + '. Zwei Abzweigungen, dann brauche ich das nächste Stück.');
 }
 
@@ -377,6 +379,8 @@ function setBlock(story) {
   const f = story.flags;
   const name = f.cleared === f.junction ? null : BLOCKS[f.junction] ?? null;
   f.block = name;
+  // Die drei neuen Kammern zeigen kein Zahnradtor; im vertrauten Gang bleibt es anklickbar.
+  f.gateVisible = !['water', 'bridge', 'turntable'].includes(name);
   for (const [key, flag] of Object.entries(AT)) f[flag] = key === name;
   f.tickHere = Boolean(f.headphonesOn || f.tickHere) && name !== 'turntable' && name !== 'box';
   if (name === 'box') darkness = 1;
@@ -390,8 +394,9 @@ async function clear(story, solve) {
   if (!f.headphonesOn) return go(story, 'ahead');
   if (!(await solve(story))) return;
   const crossed = f.block === 'water' || f.block === 'bridge';
+  const transition = crossed || f.block === 'turntable';
   await story.cutscene(async () => {
-    if (crossed) await story.fadeOut(0.6);
+    if (transition) await story.fadeOut(0.6);
     f.cleared = f.junction;
     setBlock(story);
     saveCheckpoint(story);
@@ -399,8 +404,8 @@ async function clear(story, solve) {
       story.player.x = 640;
       story.player.y = 680;
       story.player.facing = 'back';
-      story.fadeIn(0.8);
     }
+    if (transition) story.fadeIn(0.8);
     await AFTER[BLOCKS[f.junction]](story);
   });
 }
@@ -446,6 +451,7 @@ async function crossWater(story) {
   if (!f.shore) {
     if (!(await trailView(story, 'other'))) return false;
     f.shore = true;
+    saveCheckpoint(story);
   }
   if (!(await shoeView(story))) return false;
   await story.say('Gleiche Größe. Gleiche Kerbe.');
