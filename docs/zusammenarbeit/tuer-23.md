@@ -1,26 +1,51 @@
 # Tür 23: Der Wartungsgang (30 Minuten)
 
-**Der eine Satz:** Joseph bringt eine Stimme zum Schweigen und merkt, dass es seine eigene ist.
+**Der eine Satz:** Joseph folgt einer Spur durch den Tunnel und merkt, dass es seine eigene ist.
 
-**Was besonders ist:** Der ganze Wagen handelt vom Hören. Am Anfang schützt sich Joseph mit Kopfhörern vor dem Ruf. Am Ende nimmt er sie ab und ruft selbst. Damit ist Tür 24 vorbereitet, in der er alle ruft.
+**Was besonders ist:** Der ganze Wagen handelt von Spuren, alles ist zu sehen, nichts muss man hören. Am Anfang folgt Joseph Herrn Ticks Schuhabdrücken. Dann hören sie auf, und daneben läuft eine zweite Spur weiter, hin und zurück, Runde für Runde. Der Schuh passt ihm genau. Am Ende führt er Herrn Tick an der Hand und muss sie loslassen. Damit ist Tür 24 vorbereitet, in der er alle loslässt.
 
 | | Rätsel | Minuten | Aha |
 | --- | --- | --- | --- |
-| 1 | Der Gegenton | 5 | Gleich laut macht es doppelt laut. Genau verkehrt herum macht es still. |
+| 1 | Die Spuren | 6 | Herr Tick bleibt bei jedem dritten Schritt stehen. Und die zweite Spur ist Josephs eigene. |
 | 2 | Karte, sechs Abzweigungen, dazwischen 3 und 4 | 8 | (gibt es schon, bleibt) |
 | 3 | Die Lampentafel | 5 | Alle Lampen an ist falsch. |
 | 4 | Die Drehscheibe | 6 | Erst eine schwere Lore von ihrem Platz nehmen, damit eine andere dorthin kann. |
 | 5 | Das Torgetriebe | 5 | Ticks Zahnrad ändert nicht die Geschwindigkeit, nur die Richtung. |
-| 6 | Der Ruf | 1 | Die Kopfhörer müssen ab. |
+| 6 | Die Hand | 1 | Helfen heißt hier loslassen. |
 
-## 1. Der Gegenton
+## 1. Die Spuren
 
-Die Kopfhörer allein genügen nicht mehr, der Ruf dringt durch. An einem alten Messgerät zeigt ein Schirm die Stimme als grüne Welle. Joseph kann eine zweite Welle dazugeben. Darunter erscheint die Summe, also das, was er hört.
+Die Kopfhörer setzt Joseph auf wie bisher, ein Klick, kein Rätsel. Dann steht er vor einer Senke voller Wasser. Nur Steinplatten ragen heraus, auf jeder ein Abdruck im Schlamm. Von oben gesehen, ein Schritt geht immer auf die Platte daneben, davor oder dahinter. Tritt er falsch, kippt die Platte, und er steht wieder am Rand.
 
-- **Schritt 1, die Quelle:** Er nimmt drei Geräusche auf: die Wassertropfen, Ticks Taschenuhr und seine eigene Stimme. Tropfen sind Spitzen, die Uhr ist eckig. Nur seine Stimme hat dieselbe Form wie der Ruf. Er sagt nichts dazu.
-- **Schritt 2, der Versatz:** Höhe und Stärke passen schon, ohne dass man etwas einstellt. Genau übereinander wird der Ruf doppelt so laut. Um vier von acht Schritten verschoben bleibt eine gerade Linie. Stille.
-- **Schritt 3, was übrig bleibt:** In der Stille liegt eine zweite, leise Welle. Sie hat eine andere Höhe und Stärke, diesmal stellt man alle drei Knöpfe. Ruf: Höhe 3, Stärke 4, Versatz 2, also Gegenton 3 / 4 / 6. Leise Welle: Höhe 5, Stärke 2, Versatz 5, also Gegenton 5 / 2 / 1.
-- **Danach** steht auf dem Schirm für einen Moment nur Josephs Welle. „Warum passt meine Stimme genau?“
+**Erster Teil, Herrn Ticks Schuhe.** L = linker Schuh, R = rechter Schuh, B = beide Schuhe nebeneinander. Unten geht es los, oben ist das Ufer.
+
+```
+R L B R R L R B
+R L B L R R R L
+B R R R L B L B
+B B L B B B R R
+R L L L R L L L
+L L L R R L R B
+```
+
+- Naheliegend ist links, rechts, links, rechts. So kommt man nie hinüber.
+- Herr Tick bleibt nach jedem zweiten Schritt stehen und schaut auf seine Uhr. Deshalb die Platten mit beiden Schuhen: links, rechts, beide, links, rechts, beide.
+- Zu sehen ist das am Rand, wo seine Spur im trockenen Staub ankommt: L R B L R B.
+- Es gibt genau einen Weg, 20 Platten.
+
+**Zweiter Teil, die andere Spur.** Auf der Insel in der Mitte endet Herrn Ticks Spur. Daneben beginnt eine andere, mit einer Kerbe in der Sohle. Jemand hat ihn hinübergeführt. D = Abdrücke in beide Richtungen, H = nur hin, Z = nur zurück, F = fremder Schuh.
+
+```
+D D F Z F H D D
+D Z D D D D H F
+D D D H Z D D D
+H H Z D D D H D
+F D D Z D H D F
+```
+
+- Naheliegend ist, nur den Abdrücken nach vorne zu folgen. Das endet mitten im Wasser.
+- Wer jede Runde hin **und zurück** gegangen ist, hat auf sicheren Platten Spuren in beide Richtungen hinterlassen. Genau ein Weg, 13 Platten.
+- **Danach** setzt Joseph den Fuß neben den letzten Abdruck. Gleiche Größe, gleiche Kerbe. Er sagt nur: „Der passt.“
 
 ## 2. Karte und Abzweigungen
 
@@ -74,14 +99,14 @@ Links die Kurbel (10 Zähne), rechts der Riegel (20 Zähne), dazwischen vier lee
 - Lösung: Ticks Rad auf die erste obere Achse, das doppelte 20/10 auf die zweite. Zwei Achsen bleiben leer.
 - Es ist das einzige Rad mit 16 Zähnen. „Das wirst du vorne brauchen.“
 
-## 6. Der Ruf
+## 6. Die Hand
 
-Das Tor ist offen, Schnee weht herein. Herr Tick bleibt auf der Schwelle stehen und schläft. Anklicken hilft nicht, Ansprechen hilft nicht: Joseph hört sich selbst nicht, er trägt noch die Kopfhörer.
+Das Tor ist offen, Schnee weht herein. Herr Tick steht im Halbschlaf da. Joseph nimmt seine Hand: Man hält die Maus gedrückt und führt ihn Schritt für Schritt zur Schwelle. Im Staub laufen zwei Spuren nebeneinander, genau wie auf der Insel.
 
-Er nimmt sie ab. Der Ruf ist wieder da, aber jetzt erkennt er ihn. Joseph sagt: „Herr Tick. Sie dürfen gehen.“ In derselben Welle, auf demselben Schirm. Herr Tick wacht auf und geht hinaus. Ab hier läuft das Ende, wie es ist.
+An der Schwelle geht es nicht weiter, solange man ihn festhält. Er kann nur allein hinaus. Lässt man die Maus los, lässt Joseph die Hand los. Herr Tick wacht auf und geht. Ab hier läuft das Ende, wie es ist.
 
 ## Wo wir Hilfe brauchen
 
-- Der Gegenton trägt den ganzen Wagen. Versteht man ihn ohne Physik?
+- Die Spuren tragen den ganzen Wagen. Merkt man von selbst, dass Herr Tick alle drei Schritte stehen bleibt?
 - Drehscheibe und Lampentafel sind bekannte Rätselarten. Geht es überraschender, mit demselben Ort und derselben Länge?
 - Ticks drei Erinnerungen: je ein Satz, zusammen ein Bild von seiner Tochter.

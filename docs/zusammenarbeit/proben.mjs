@@ -33,6 +33,30 @@ function shortest(start, next, isGoal, key = String) {
 
 // ------------------------------------------------------------------ Tür 23
 
+// Die Spuren: Steinplatten von oben, unten geht es los, oben ist das Ufer. Schritte nur auf Nachbarplatten.
+{
+  const walk = (rows, order) => {
+    const grid = rows.map((row) => row.replaceAll(' ', '')), found = [];
+    const step = (path) => {
+      const [r, c] = path.at(-1);
+      if (r === 0) { found.push(path); return; }
+      for (const [y, x] of [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]]) {
+        if (grid[y]?.[x] === order[path.length % order.length] && !path.some(([a, b]) => a === y && b === x)) step([...path, [y, x]]);
+      }
+    };
+    const last = grid.length - 1;
+    for (let c = 0; c < grid[last].length; c++) if (grid[last][c] === order[0]) step([[last, c]]);
+    return found;
+  };
+  const tick = ['R L B R R L R B', 'R L B L R R R L', 'B R R R L B L B', 'B B L B B B R R', 'R L L L R L L L', 'L L L R R L R B'];
+  const other = ['D D F Z F H D D', 'D Z D D D D H F', 'D D D H Z D D D', 'H H Z D D D H D', 'F D D Z D H D F'];
+  assert.equal(walk(tick, 'LRB').length, 1);
+  assert.equal(walk(tick, 'LR').length, 0); // naheliegend, führt nie hinüber
+  assert.equal(walk(other, 'D').length, 1);
+  assert.equal(walk(other, 'H').length, 0);
+  report('23 Spuren', `eindeutig: Herr Tick ${walk(tick, 'LRB')[0].length} Platten, die andere Spur ${walk(other, 'D')[0].length} Platten`);
+}
+
 // Lampentafel: 3 × 5 Lampen, ein Druck kippt die Lampe und ihre Nachbarn. Ziel: Schachbrett = genau 8 Lampen.
 {
   const bit = (r, c) => (r >= 0 && r < 3 && c >= 0 && c < 5 ? 1 << (r * 5 + c) : 0);
@@ -171,20 +195,31 @@ function shortest(start, next, isGoal, key = String) {
   report('24 Barkeeper', `lösbar in ${way.length} Umfüllungen: ${way.join(' ')}`);
 }
 
-// Moll: 12 Töne aus G A H D. Vorwärts = rückwärts, endet D H A G, nur Nachbartöne, eine Wiederholung, vier D.
+// Moll: vier gelochte Blätter übereinander, drei davon drehen und wenden. Nur eine Lage zeigt die Kerze.
 {
-  const scale = 'GAHD', songs = [];
-  (function write(half) {
-    if (half.length === 6) {
-      const song = half + [...half].reverse().join('');
-      const steps = [...song].slice(1).map((tone, i) => Math.abs(scale.indexOf(tone) - scale.indexOf(song[i])));
-      if (song.endsWith('DHAG') && steps.every((s) => s <= 1) && steps.filter((s) => s === 0).length === 1 && song.split('D').length === 5) songs.push(song);
-      return;
-    }
-    for (const tone of scale) write(half + tone);
-  })('');
-  assert.equal(songs.length, 1);
-  report('24 Moll', `eindeutig: ${[...songs[0]].join(' ')}`);
+  const n = 7;
+  const candle = '...#... ...#... ....... ..##... ..##.## ..##..# .######'.split(' ');
+  const sheets = [
+    '...###. ..###.# #.##..# ####.#. ####.## ..##### #######',
+    '..####. #.##... .#..### #####.# ####### .###..# .######',
+    '####.## ..##... #####.. #.##.## ..##### .####.# .######',
+    '##.##.# ##.#.## ..#.#.. .#####. ..##### ####.## .######',
+  ].map((sheet) => [...sheet.replaceAll(' ', '')].map((ch) => ch === '#'));
+  const turn = (sheet) => sheet.map((_, i) => sheet[(n - 1 - (i % n)) * n + Math.floor(i / n)]);
+  const flip = (sheet) => sheet.map((_, i) => sheet[Math.floor(i / n) * n + n - 1 - (i % n)]);
+  const ways = sheets.map((sheet) => {
+    const all = [];
+    for (let k = 0, s = sheet; k < 4; k++, s = turn(s)) all.push(s, flip(s));
+    return all;
+  });
+  let right = 0, tried = 0, almost = 49;
+  for (const b of ways[1]) for (const c of ways[2]) for (const d of ways[3]) {
+    tried++;
+    const wrong = candle.join('').split('').filter((ch, i) => (ch === '#') !== (sheets[0][i] && b[i] && c[i] && d[i])).length;
+    if (wrong === 0) right++; else almost = Math.min(almost, wrong);
+  }
+  assert.equal(right, 1);
+  report('24 Moll', `eindeutig: 1 von ${tried} Lagen zeigt die Kerze, jede andere hat mindestens ${almost} falsche Punkte`);
 }
 
 // Heizer: drei Räder (Kohle, Wasser, Dampf 0–8). Gesucht ist die eine Stellung, in der alle drei Zeiger stehen bleiben.

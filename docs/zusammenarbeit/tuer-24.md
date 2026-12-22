@@ -5,7 +5,7 @@
 **Was besonders ist**
 - **Der Zug leert sich.** Man geht zurück in sechs Wagen, die man kennt. Wer mitkommt, macht hinter sich das Licht aus.
 - **Sechs Kerzen.** Jeder gibt Joseph eine Kerze für die Laterne. Am Ende brennt oben am Baum in der Stube eine Kerze noch nicht. Das ist die siebte, seine eigene. Dieses Bild gibt es schon, jetzt bekommt es seinen Sinn.
-- **Das Lied.** Alle summen am Anfang zusammen Molls Lied. Mit jedem, der geht, fehlt eine Stimme. Am Bahnsteig kommen sie eine nach der anderen zurück.
+- **Das Licht wandert.** Mit jedem, der geht, wird ein Wagen dunkel. Am Bahnsteig geht dafür jedes Mal ein Fenster an. Nichts davon muss man hören.
 - **Zwischenstand.** Nach jedem Fahrgast wird gespeichert.
 
 | | Teil | Minuten |
@@ -63,17 +63,15 @@ Start, von unten nach oben: B K W G / R K B G / G W G K / R W B K / R B W R / le
 
 **Aha:** Am Ende sind fünf Gläser voll und zwei leer. Auf den Deckeln unter den leeren steht „Joseph“ und „ich“. Er trinkt nichts, er stellt sie um.
 
-### Herr Moll, Musiksalon: Das Ende vom Lied
+### Herr Moll, Musiksalon: Das letzte Blatt
 
-Moll hat das Lied nie zu Ende gespielt. „Wenn es aus ist, ist die Nacht aus.“ In der Spieldose liegt eine leere Walze: vier Töne (G A H D), zwölf Schläge. Man setzt die Stifte und hört jederzeit, was man hat.
+Moll hört nicht auf zu spielen, weil auf dem letzten Notenblatt kein Schluss steht. Es sind vier dünne Blätter aus dem selbstspielenden Klavier, voller Löcher. Jedes allein sieht aus wie Zufall. Man legt sie auf dem Notenpult übereinander und stellt die Lampe dahinter. Licht kommt nur durch, wo alle vier ein Loch haben.
 
-- Es klingt vorwärts wie rückwärts (Tür 12).
-- Es endet D H A G (Tür 12).
-- Es springt nie: Auf jeden Ton folgt derselbe oder ein Nachbar.
-- Nur ein einziges Mal klingt ein Ton zweimal hintereinander.
-- Das hohe D klingt viermal.
+- Das unterste Blatt ist festgesteckt. Die anderen drei lassen sich drehen und wenden, das sind 512 Möglichkeiten.
+- Nur eine Lage zeigt ein Bild ohne überzählige Punkte. Die Löcher stehen in `proben.mjs`.
+- Jedes Blatt, das richtig liegt, löscht sichtbar Lichtpunkte, die stören. Man kommt Blatt für Blatt voran.
 
-Lösung: G A H D H D D H D H A G. **Aha:** Die Walze hat dreizehn Schläge. Der letzte bleibt leer. „Die Stille gehört dazu.“
+**Aha:** Es sind keine Noten. Es ist ein Bild: eine Kerze, und sie brennt. „Da steht kein Schluss. Da steht: Mach das Licht aus und geh nach Hause.“ Er klappt den Deckel zu.
 
 ### Der Heizer, Kesselwagen: Ohne ihn
 
@@ -92,7 +90,7 @@ Das Puppenhaus aus Tür 15, dieselben Figuren. Mira sagt, wer wo steht, vom Zug 
 - „Mama steht ganz vorne. Und Herr K. hält ihr den Schirm.“
 - „Oma steht zwischen mir und Bruno, sonst nascht er.“
 - „Ich bin weiter vorne als Bruno.“
-- „Herr K. nicht neben Herrn Moll. Der singt so laut.“
+- „Herr K. nicht neben Herrn Moll. Die haben sich gestritten.“
 
 Lösung: Mama, Herr K., Mira, Oma, Bruno, Herr Moll. Eine Figur bleibt übrig: Papa. In Tür 15 war richtig, ihn auf den Bahnsteig zu stellen. **Aha:** Diesmal wartet er nicht. Er gehört in den Zug, der ankommt. Mira: „Diesmal kommst du mit.“
 
@@ -108,24 +106,24 @@ Naheliegend: Mira ist die Schnellste und begleitet jeden. Das dauert **26**, und
 
 Bei jedem Versuch geht die Zahl der Ticks sichtbar hoch und das Licht wird schwächer. Reicht es nicht, stehen alle wieder am Zug, ohne Strafe.
 
-**Danach** der Bahnsteig: Martha, Herr K., Herr Tick und seine Tochter warten. Die Stimmen des Liedes kommen zurück, und die Bahnhofsuhr zeigt 23:46. Sie springt erst ganz am Ende um.
+**Danach** der Bahnsteig: Martha, Herr K., Herr Tick und seine Tochter warten. Für jeden, der ankommt, geht im Bahnhof ein Fenster an, und die Bahnhofsuhr zeigt 23:46. Sie springt erst ganz am Ende um.
 
 ## 4. Zu zweit an der Weiche
 
-Plombe auf wie bisher. Dahinter liegt ein Kasten mit vier Schaugläsern und vier Hebeln. In der Lok hängt derselbe Kasten. Joseph hört den anderen Joseph nur über den Lautsprecher. Er hat das Dienstbuch, der andere hat die zweite Hälfte der Zeichen. Vier Zeichen gibt es: Tunnel, Laterne, Glocke, Turm.
+Plombe auf wie bisher. Dahinter liegt ein Kasten mit vier Schaugläsern und vier Hebeln. In der Lok hängt derselbe Kasten. Der Zug fährt im Kreis, und in der engen Kurve sieht man durchs Fenster quer hinüber zur Lok. Dort steht der andere Joseph im Licht und hält Tafeln hoch, auf denen steht, was seine Gläser zeigen. Er schreibt sie so auf, wie er sie sieht: von links nach rechts und mit einem Pfeil „von links“. Vier Zeichen gibt es: Tunnel, Laterne, Glocke, Turm.
 
 Dienstbuch, Seite 7. Es gilt die erste Regel, die passt:
 1. Zeigen beide Kästen auf derselben Leitung dasselbe Zeichen: diesen Hebel.
 2. Zeigt die Lok ein Zeichen zweimal: den Hebel unter diesem Zeichen bei dir.
 3. Sonst: den Hebel, auf dessen Leitung die Lok den Turm zeigt.
 
-| Runde | Josephs Gläser | Der andere sagt „von links“ | Richtig | Falle |
+| Runde | Josephs Gläser | Auf der Tafel, „von links“ | Richtig | Falle |
 | --- | --- | --- | --- | --- |
 | 1 | Laterne, Glocke, Tunnel, Turm | Tunnel, Tunnel, Laterne, Turm | 3 | 4 |
 | 2 | Tunnel, Turm, Laterne, Glocke | Tunnel, Glocke, Glocke, Laterne | 4 | 1 |
 | 3 | Glocke, Tunnel, Laterne, Turm | Tunnel, Glocke, Turm, Laterne | 2 | 3 |
 
-**Aha:** Die beiden schauen sich an. Sein Links ist Josephs Rechts, wie im Spiegelwagen (Tür 9). Alle drei Runden haben eine Falle für den, der nicht spiegelt. In einer vierten Runde fragt der andere, und Joseph muss ihm die Gläser so ansagen, dass er sie versteht.
+**Aha:** Die beiden schauen sich an. Sein Links ist Josephs Rechts, wie im Spiegelwagen (Tür 9). Alle drei Runden haben eine Falle für den, der nicht spiegelt. In einer vierten Runde ist es umgekehrt: Joseph legt die Tafel, und zwar so, dass der andere sie versteht.
 
 ## 5. Kilometer 24,7 und das Ende
 

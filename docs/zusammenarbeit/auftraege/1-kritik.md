@@ -12,9 +12,11 @@ Lies zuerst diese vier Dateien vollständig:
 3. https://github.com/johannesmaletius-lgtm/detective-joseph/blob/claude/loving-franklin-w3si1d/docs/zusammenarbeit/tuer-24.md
 4. https://github.com/johannesmaletius-lgtm/detective-joseph/blob/claude/loving-franklin-w3si1d/docs/zusammenarbeit/proben.mjs
 
-Wenn du eine Datei nicht öffnen kannst, sag mir sofort welche und hör dort auf. Rate nicht, was darin steht. Als Beweis beginne deine Antwort mit der Lösung von Herrn Molls Lied aus Datei 3.
+Wenn du eine Datei nicht öffnen kannst, sag mir sofort welche und hör dort auf. Rate nicht, was darin steht. Als Beweis beginne deine Antwort mit der einzigen richtigen Stellung der drei Räder beim Heizer aus Datei 3.
 
 Antworte nur mit Text. Erstelle keine Bilder und keinen Code, und ändere nichts im Repository.
+
+Feste Regel: Kein Rätsel hat mit Hören, Tönen, Musik oder Stimmen zu tun. Alles wird mit den Augen gelöst.
 
 Teil A, Noten: Bewerte jedes der zwölf neuen Rätsel (vier in Kapitel 23, acht in Kapitel 24) von 1 bis 10 in drei Spalten: Aha-Moment, passt zur Person oder zum Ort, Spielspaß. Dazu ein Satz, was dich als Spieler am meisten stören würde.
 

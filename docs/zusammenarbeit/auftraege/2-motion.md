@@ -6,9 +6,9 @@ Im selben Chat wie Auftrag 1, direkt danach. Claude animiert die Drehbücher im 
 Jetzt brauche ich Drehbücher für vier kurze animierte Momente aus den Dateien tuer-23.md und tuer-24.md. Antworte nur mit Text, erstelle keine Bilder, keine Videos und keinen Code. Der Programmierer setzt sie in einem 2D-Spiel um (1280 × 720, handgezeichneter Comic-Look, warme Farben, Nacht).
 
 Die vier Momente:
-A) Kapitel 23, 8 Sekunden: Der Gegenton trifft den Ruf. Zwei Wellen löschen sich aus, und es wird still. Der ganze Bildschirm soll die Stille zeigen.
+A) Kapitel 23, 8 Sekunden: Joseph setzt seinen Schuh neben den letzten Abdruck auf der Insel. Er passt genau. Der Spieler soll es sehen, bevor es jemand sagt.
 B) Kapitel 23, 6 Sekunden: Die Lampentafel ist gelöst. Die Lampen im Tunnel gehen nacheinander an, bis ganz hinten Herr Tick zu sehen ist.
-C) Kapitel 24, 20 Sekunden: Sechs Fahrgäste kommen aus dem dunklen Tunnel am verschneiten Bahnsteig an, wo ihre Leute warten. Die Stimmen des Liedes kommen eine nach der anderen zurück.
+C) Kapitel 24, 20 Sekunden: Sechs Fahrgäste kommen aus dem dunklen Tunnel am verschneiten Bahnsteig an, wo ihre Leute warten. Für jeden, der ankommt, geht im Bahnhof ein Fenster an.
 D) Kapitel 24, 10 Sekunden: Zwei Hände, eine junge und eine ältere, ziehen im selben Moment zwei Hebel. Danach die Bahnhofsuhr, die seit Jahren kurz vor 23:47 steht.
 
 Für jeden Moment genau so:

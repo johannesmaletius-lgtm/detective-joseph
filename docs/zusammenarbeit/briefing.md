@@ -25,7 +25,7 @@ Der Tunnel wird jede Runde einen „Tick“ länger. Bei 25 Ticks wird es darin 
 - Für Erwachsene, am PC mit der Maus oder am iPad mit dem Finger. Wer hier ankommt, hat 22 Wagen gespielt und kennt alle Räume und Figuren.
 - Eine feste Bildfläche, 1280 × 720. Räume zum Herumlaufen, dazu Nahansichten für Rätsel.
 - Anklicken und Ziehen, sonst nichts. Kein Tippen und keine schnellen Reaktionen. Einzige Ausnahme ist das Zeichen bei Kilometer 24,7 am Schluss, das es schon gibt.
-- Ton hilft, darf aber nie nötig sein. Jedes Geräusch, das ein Hinweis ist, sieht man auch.
+- **Kein Rätsel zum Hören.** Keine Töne, Lieder oder Stimmen als Aufgabe oder Hinweis. Alles wird mit den Augen gelöst. Musik und Geräusche sind nur Stimmung.
 - Ein Fehler kostet nie mehr als ein paar Sekunden. Tipps gibt es nur auf Wunsch, zwei pro Rätsel.
 
 ## Woran wir ein gutes Rätsel erkennen

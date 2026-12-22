@@ -24,7 +24,7 @@ Ziel: Tür 23 (30 Minuten) und Tür 24 (60 Minuten) sollen die besten zwei Wagen
 | Runde | Auftrag | Ergebnis | Stand |
 | --- | --- | --- | --- |
 | 1 | [Kritik](auftraege/1-kritik.md) | die schwächsten Rätsel sind ersetzt | offen |
-| 2 | Bilder (Planungsseite, Reiter „Block 6“) | 17 Bilder | offen |
+| 2 | Bilder (Planungsseite, Reiter „Block 6“) | 18 Bilder | offen |
 | 3 | [Motion Graphics](auftraege/2-motion.md) | vier Drehbücher | offen |
 | 4 | [Blindtest](auftraege/3-blindtest.md) | ChatGPT löst jedes Rätsel nur mit Bildschirmfotos | nach dem Bau |
 
