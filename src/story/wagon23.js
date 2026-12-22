@@ -1,4 +1,4 @@
-import { drawMap, mapSpots } from './art/wagon23Map.js';
+import { drawMap, routeSpots } from './art/wagon23Map.js';
 import { echoes, fitsRoute, fragments } from './finalePuzzles.js';
 import { DARK_JUNCTION, SMUDGED } from '../scene/serviceTunnel.js';
 import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCommon.js';
@@ -204,8 +204,8 @@ async function routeMap(story) {
   if (route.length > section) return story.say(fragments[route[section]].marks + '. ' + signLine(story));
   const state = { pulses: 0, time: 0 };
   const id = await story.view('picture', {
-    state, spots: mapSpots, draw: (ctx) => drawMap(ctx, route, state.pulses),
-    help: 'Das passende Kartenstück antippen  ·  Ein Loch je Schritt',
+    state, spots: () => routeSpots(route, state.pulses), draw: (ctx) => drawMap(ctx, route, state.pulses),
+    help: 'Echo beobachten oder hören  ·  Ein Loch je Schritt  ·  Danach Kartenstück antippen',
     update: (dt) => {
       state.time += dt;
       if (state.pulses < echoes[section] && state.time > 0.3 + state.pulses * 0.55) {
@@ -215,7 +215,7 @@ async function routeMap(story) {
     },
     onClick: async (spot, view) => {
       if (spot.id === 'echo') { state.pulses = state.time = 0; return; }
-      if (state.pulses < echoes[section]) return;
+      if (state.pulses < echoes[section] || route.includes(spot.id)) return;
       if (fitsRoute(route, spot.id)) return view.close(spot.id);
       await story.say('Der Anfang muss zum letzten Ziel passen. Und jedes Loch steht für einen Schritt.');
     },

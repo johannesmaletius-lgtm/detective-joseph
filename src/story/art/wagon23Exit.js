@@ -215,7 +215,7 @@ function trackAt(u) {
 
 // Die Erzählung: stage(n) wechselt den Abschnitt, update(dt) läuft weiter, draw(ctx) malt
 export function createExit() {
-  let t = 0, stage = 0, stageAt = 0;
+  let t = 0, stage = 0, vanishAt = null;
   let u = START, walking = false, stride = 0, shown = 0, clock = 0;
   const flakes = [];
   // Schichten: fern (klein, langsam fallend), mittel, nah (mit leichter Tiefenbewegung)
@@ -228,7 +228,9 @@ export function createExit() {
   return {
     stage(n) {
       stage = n;
-      stageAt = t;
+      if (stage >= 6 && vanishAt === null) vanishAt = t;
+      // Klick zum Überspringen: Nach dem Abschied darf Tick nicht durch den nächsten Satz wiederkehren.
+      if (stage >= 7) vanishAt = Math.min(vanishAt, t - 2.4);
     },
     update(dt) {
       t += dt;
@@ -261,7 +263,7 @@ export function createExit() {
       }
     },
     get vanished() {
-      return stage >= 6 && t - stageAt > 2.4;
+      return vanishAt !== null && t - vanishAt >= 2.4;
     },
     draw(ctx) {
       if (!parts) {
@@ -283,7 +285,7 @@ export function createExit() {
       drawClock(ctx, clock, t);
       // ferne Flocken hinter Herrn Tick
       drawFar(ctx, flakes, 0);
-      drawTick(ctx, { u, walking, stride, shown, t, gone: stage >= 6 ? clamp((t - stageAt - 0.4) / 2) : 0 });
+      drawTick(ctx, { u, walking, stride, shown, t, gone: vanishAt !== null ? clamp((t - vanishAt - 0.4) / 2) : 0 });
       drawFar(ctx, flakes, 1);
       drawNear(ctx, flakes);
       // das Gitter hebt sich (in den ersten 2,6 s)
