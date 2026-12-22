@@ -2,12 +2,13 @@ import {
   coasterHome, crossButton, dollRect, DOLLS, drawFlag, drawKnit, drawMenu, drawPlatform, drawReport, drawSheets, flameAt, heldWidth, gapRect, overSpike, placeAt, readButton, runButton, seatRect, sheetSpots, slipRect, socketSpots, stitchSpots, testSpots, tileHomes, wordHome,
 } from './art/wagon24Views.js';
 import {
-  WALKERS, againButton, boardSpots, drawCabCut, drawDuo, drawLanternWalk, drawStation, goButton, leverSpots, showButton, walkerSpots,
+  WALKERS, againButton, undoButton, boardSpots, drawCabCut, drawDuo, drawLanternWalk, drawStation, goButton, leverSpots, showButton, walkerSpots,
 } from './art/wagon24Tunnel.js';
 import {
   COASTERS, DISHES, DUO, LAST_TICK, LOCO, REPORT, SHEET_START, SIGNS, TESTS, WORDS,
   canCook, canWalk, duoLever, flagPasses, flagShows, flagWanted, isCandle, knitState, menuFault, mirrored, platformState, reportFaults, walk,
 } from './wagon24Puzzles.js';
+import { hydrate24, save24 } from './wagon24Progress.js';
 import { FULL, carry, dragOver, handAt, pause, runTweens, tween } from './viewTools.js';
 
 // Bedienung der Rätsel in Tür 24. Regeln: wagon24Puzzles.js, Zeichnungen: art/wagon24Views.js und art/wagon24Tunnel.js.
@@ -26,7 +27,17 @@ function once(state, key, say) {
 }
 
 // Nahansicht öffnen. Gelöst bleibt gelöst, auch wenn jemand sie während der Schlussbewegung schließt.
-const open = (story, state, options) => story.view('picture', { ...FULL, state, ...options }).then((result) => result === true || state.solved === true);
+const open = (story, state, options) => {
+  if (state.solved) return Promise.resolve(true);
+  return story.view('picture', { ...FULL, state, ...options }).then((result) => {
+    const solved = result === true || state.solved === true;
+    // Ein gegriffenes Teil oder ein gerade animierter Weg ist kein stabiler Zustand.
+    // Neue Objekte verhindern, dass alte asynchrone View-Aktionen nach dem erneuten Öffnen eingreifen.
+    story.pieces = hydrate24(story.flags.puzzles24);
+    return solved;
+  });
+};
+const active = (view, state) => view.isOpen && view.state === state;
 
 // ============================================================================================
 //  Bruno: das Festessen
@@ -44,14 +55,16 @@ export function menuView(story) {
       if (from) state.plan[id] = from; // kein Platz: zurück, wo der Zettel war
       if (target) return story.sound('thud');
     }
+    save24(story);
     story.sound(state.plan[id] === 'spike' ? 'snap' : 'pickup');
     const fault = menuFault(state.plan);
     if (fault?.rule === 'open') return;
     if (!fault) {
       state.solved = true;
+      save24(story);
       story.sound('success');
       await story.wait(0.9);
-      return view.close(true);
+      if (active(view, state)) return view.close(true);
     }
     state.wrong = fault.id;
     story.sound('wrong');
@@ -96,17 +109,19 @@ export function knitView(story) {
     if (on && state[other].has(i)) return;
     if (on === state[kind].has(i)) return;
     state[kind][on ? 'add' : 'delete'](i);
+    save24(story);
     story.sound('click');
     if (knitState(state.red).done) finish(view);
   };
   const finish = (view) => {
     state.drag = null;
     state.done = state.solved = true;
+    save24(story);
     pause(view, async () => {
       story.sound('success');
       await tween(state, 1.4, (u) => { state.glow = Math.max(0.01, u); });
       await story.wait(1.4);
-      view.close(true);
+      if (active(view, state)) view.close(true);
     });
   };
 
@@ -120,6 +135,7 @@ export function knitView(story) {
     onClick: ({ id }, view) => {
       if (id === 'cross') {
         state.crossing = !state.crossing;
+        save24(story);
         return story.sound('click');
       }
       const kind = state.crossing ? 'crosses' : 'red';
@@ -133,6 +149,7 @@ export function knitView(story) {
       if (typeof spot?.id !== 'number') return false;
       state.red.delete(spot.id);
       if (!state.crosses.delete(spot.id)) state.crosses.add(spot.id);
+      save24(story);
       story.sound('click');
       return true;
     },
@@ -169,7 +186,7 @@ export function reportView(story) {
         story.sound('page');
       },
       put: (id, point) => {
-        if (!point) return;
+        if (!point) { save24(story); return; }
         const kind = isCoaster(id) ? 'coaster' : 'word';
         const size = kind === 'coaster' ? coasterHome(id) : wordHome(id);
         const center = { x: point.x + size.w / 2, y: point.y + size.h / 2 };
@@ -177,9 +194,10 @@ export function reportView(story) {
           const box = kind === 'coaster' ? seatRect(k) : gapRect(k);
           return !state.fixed[k] && Math.abs(center.x - box.x - box.w / 2) < box.w / 2 + 44 && Math.abs(center.y - box.y - box.h / 2) < 40;
         });
-        if (i < 0) return;
+        if (i < 0) { save24(story); return; }
         state.gaps[i][kind] = id;
         if (state.wrong?.[i]) state.wrong[i][kind] = false;
+        save24(story);
         story.sound(kind === 'coaster' ? 'toyClack' : 'pickup');
       },
       click: async (spot, view) => {
@@ -188,10 +206,13 @@ export function reportView(story) {
         state.wrong.forEach((fault, i) => { state.fixed[i] = !fault.word && !fault.coaster; });
         if (state.fixed.every(Boolean)) {
           state.solved = true;
+          save24(story);
           story.sound('success');
           await story.wait(1.2);
-          return view.close(true);
+          if (active(view, state)) return view.close(true);
+          return;
         }
+        save24(story);
         story.sound('wrong');
         const right = state.fixed.filter(Boolean).length;
         return tell(story, 'barkeeper', right ? 'Was rot umrandet ist, glaube ich Ihnen noch nicht. Der Rest steht.' : 'Das überzeugt mich noch nicht. Ich habe es rot umrandet.');
@@ -221,13 +242,15 @@ export function sheetsView(story) {
       if (id.startsWith('on')) sheet.on = !sheet.on;
       else if (id.startsWith('turn')) sheet.turn = (sheet.turn + 1) % 4;
       else Object.assign(sheet, { turn: (4 - sheet.turn) % 4, flip: !sheet.flip }); // links und rechts tauschen
+      save24(story);
       story.sound('page');
       if (!isCandle(state.sheets.map((s) => (s.on ? s : null)))) return;
       state.solved = true;
+      save24(story);
       story.sound('match');
       await tween(state, 1.6, (u) => { state.glow = Math.max(0.01, u); });
       await story.wait(1.6);
-      view.close(true);
+      if (active(view, state)) view.close(true);
     },
     help: 'Blatt anklicken: auflegen oder wegnehmen  ·  Rechtsklick: zurück',
   });
@@ -247,17 +270,20 @@ export function flagView(story) {
       state.test = i;
       story.sound('click');
       await story.wait(0.55);
+      if (!active(view, state)) return;
       const wanted = flagWanted(TESTS[i]);
       state.marks[i] = flagShows(state.slots, TESTS[i]).z === wanted;
+      save24(story);
       if (state.marks[i]) continue;
       story.sound('wrong');
       return tell(story, 'heizer', wanted ? 'Halt! Hier sind sie sich nicht einig. Die Fahne müsste hoch.' : 'Halt! Hier sind sich alle drei einig. Die Fahne müsste unten bleiben.');
     }
     if (!flagPasses(state.slots)) return;
     state.solved = true;
+    save24(story);
     story.sound('success');
     await story.wait(1);
-    view.close(true);
+    if (active(view, state)) view.close(true);
   };
 
   return open(story, state, {
@@ -267,15 +293,17 @@ export function flagView(story) {
       take: () => story.sound('pickup'),
       put: (id, point) => {
         const socket = point && socketSpots.find((spot) => Math.abs(spot.x - point.x) < 120 && Math.abs(spot.y - point.y) < 64);
-        if (!socket) return;
+        if (!socket) { save24(story); return; }
         state.slots[socket.id] = id;
         state.marks = [];
+        save24(story);
         story.sound('latch');
       },
       click: (spot, view) => {
         if (spot.id === 'run') return run(view);
         if (spot.i !== undefined) {
           state.test = spot.i;
+          save24(story);
           return story.sound('click');
         }
         // Plättchen wieder aus dem Steckplatz nehmen
@@ -313,6 +341,7 @@ export function platformView(story) {
       }
       state.places[who] = place;
     }
+    save24(story);
     story.sound('toyClack');
     if (place === 'train' && who !== 'papa') return once(state, 'train', () => tell(story, 'mira', 'Nein. Da fährt keiner weg. Da kommt einer an!'));
     if (who === 'papa' && typeof place === 'number') return once(state, 'papa', () => tell(story, 'mira', 'Papa stand schon mal am Bahnsteig. Dann ist einer zu viel. Wo gehört er diesmal hin?'));
@@ -324,10 +353,11 @@ export function platformView(story) {
     if (now === 'papa') return tell(story, 'mira', 'Ja! Genau so stehen sie. Und Papa?');
     if (now !== 'ok') return;
     state.solved = true;
+    save24(story);
     story.sound('toyWhistle');
     await tween(state, 0.9, (u) => { state.train = Math.sin(u * Math.PI) * -22; });
     await story.wait(0.9);
-    view.close(true);
+    if (active(view, state)) view.close(true);
   };
   return open(story, state, {
     ...carry(state, {
@@ -345,13 +375,21 @@ export function platformView(story) {
 //  Eine Laterne für sechs
 // ============================================================================================
 export function lanternView(story) {
-  const fresh = () => ({ gate: new Set(), lantern: 'train', ticks: 0, shown: 0, chosen: [], walking: null, locked: false });
-  const state = { time: 0, ...fresh() };
+  const fresh = () => ({ gate: new Set(), lantern: 'train', ticks: 0, history: [], solved: false });
+  const state = (story.pieces.lantern ??= fresh());
+  Object.assign(state, { time: 0, shown: state.ticks, chosen: [], walking: null, locked: false });
+  const snapshot = () => ({ gate: [...state.gate], lantern: state.lantern, ticks: state.ticks });
+  const undo = () => {
+    const previous = state.history.pop();
+    if (!previous) return;
+    Object.assign(state, previous, { gate: new Set(previous.gate), shown: previous.ticks, chosen: [], walking: null });
+    save24(story);
+  };
 
   const go = async (view) => {
     const group = [...state.chosen];
-    if (!canWalk(state, group)) return;
-    const next = walk(state, group), from = state.ticks;
+    if (state.ticks > LAST_TICK || !canWalk(state, group)) return;
+    const previous = snapshot(), next = walk(state, group), from = state.ticks;
     state.walking = { group, u: 0 };
     state.chosen = [];
     story.sound('footsteps');
@@ -361,30 +399,36 @@ export function lanternView(story) {
       if (Math.floor(shown) > Math.floor(state.shown)) story.sound('click');
       state.shown = shown;
     });
+    if (!active(view, state)) return;
+    state.history.push(previous);
     Object.assign(state, next, { shown: next.ticks, walking: null });
+    save24(story);
     if (state.ticks > LAST_TICK) {
-      state.locked = true;
       story.sound('lightsOff');
-      await story.say('Dunkel. Bei fünfundzwanzig wird es nicht mehr hell. Noch einmal, alle zurück zum Zug.');
-      Object.assign(state, fresh());
-      return;
+      return story.say('Dunkel. Bei fünfundzwanzig wird es nicht mehr hell. Den letzten Weg kann ich noch zurücknehmen.');
     }
     if (state.gate.size < WALKERS.length) return;
     state.locked = state.solved = true;
+    save24(story);
     story.sound('success');
     await story.wait(1.4);
-    view.close(true);
+    if (active(view, state)) view.close(true);
   };
 
   return open(story, state, {
-    spots: () => (state.walking || state.locked ? [] : [...walkerSpots(state.gate), ...(state.chosen.length ? [goButton] : []), ...(state.ticks ? [againButton] : [])]),
+    spots: () => (state.walking || state.locked ? [] : [
+      ...(state.ticks <= LAST_TICK ? [...walkerSpots(state.gate), ...(state.chosen.length ? [goButton] : [])] : []),
+      ...(state.history.length ? [undoButton, againButton] : []),
+    ]),
     draw: (ctx) => drawLanternWalk(ctx, state),
     update: (dt) => { state.time += dt; runTweens(state, dt); },
     onClick: ({ id }, view) => {
       if (id === 'go') return go(view);
+      if (id === 'undo') { story.sound('page'); return undo(); }
       if (id === 'again') {
         story.sound('page');
-        return void Object.assign(state, fresh());
+        Object.assign(state, fresh(), { shown: 0, chosen: [], walking: null });
+        return save24(story);
       }
       if (state.gate.has(id) !== (state.lantern === 'gate')) {
         story.sound('thud');
@@ -403,7 +447,9 @@ export function lanternView(story) {
 // ============================================================================================
 export function duoView(story) {
   const done = story.flags.duoRound ?? 0;
-  const state = { time: 0, round: done, mine: [], his: [], board: [null, null, null, null], lever: null, pull: 0, raise: 0, shake: 0, cut: null, locked: true };
+  if (done > DUO.length || story.pieces.duo?.solved) return Promise.resolve(true);
+  const state = (story.pieces.duo ??= { board: [null, null, null, null] });
+  Object.assign(state, { time: 0, round: done, mine: [], his: [], lever: null, pull: 0, raise: 0, shake: 0, cut: null, locked: true });
   const inLoco = () => state.round === DUO.length;
   const begin = async () => {
     Object.assign(state, { lever: null, pull: 0, raise: 0 });
@@ -419,8 +465,9 @@ export function duoView(story) {
     return tween(state, 0.35, (u) => { state.pull = u; });
   };
 
-  const tryLever = async (i) => {
+  const tryLever = async (i, view) => {
     await pull(i);
+    if (!active(view, state)) return;
     if (duoLever(state.mine, mirrored(state.his)).lever !== i) {
       story.sound('wrong');
       await headShake();
@@ -430,8 +477,10 @@ export function duoView(story) {
     }
     story.sound('unlock');
     await story.wait(0.5);
+    if (!active(view, state)) return;
     state.round += 1;
     story.flags.duoRound = state.round;
+    save24(story);
     if (inLoco()) {
       await tween(state, 0.4, (u) => { state.raise = 1 - u; });
       state.cut = 0;
@@ -446,6 +495,7 @@ export function duoView(story) {
     if (!state.board.every(Boolean)) return tell(story, 'conductor', 'Die Tafel ist noch nicht voll. Vier Gläser, vier Zeichen.');
     state.locked = true;
     await story.wait(0.4);
+    if (!active(view, state)) return;
     if (state.board.join() !== mirrored(LOCO.glasses).join()) {
       story.sound('wrong');
       await headShake();
@@ -453,10 +503,12 @@ export function duoView(story) {
       return tell(story, 'conductor', 'Er zieht den falschen Hebel. Er steht mir gegenüber. Was bei mir links ist, ist bei ihm …');
     }
     state.round += 1;
+    story.flags.duoRound = state.round;
     state.solved = true;
+    save24(story);
     story.sound('unlock');
     await story.wait(1.1);
-    view.close(true);
+    if (active(view, state)) view.close(true);
   };
 
   begin();
@@ -470,8 +522,9 @@ export function duoView(story) {
     update: (dt) => { state.time += dt; runTweens(state, dt); },
     onClick: ({ id, i }, view) => {
       if (id === 'show') return showBoard(view);
-      if (!inLoco()) return tryLever(i);
+      if (!inLoco()) return tryLever(i, view);
       state.board[i] = SIGNS[(SIGNS.indexOf(state.board[i]) + 1) % SIGNS.length];
+      save24(story);
       story.sound('toyClack');
     },
     help: 'Tafel und Dienstbuch lesen, dann handeln  ·  Rechtsklick: zurück',
@@ -479,11 +532,11 @@ export function duoView(story) {
 }
 
 // ============================================================================================
-//  Der Bahnhof um 23:46 (ohne Rätsel)
+//  Der Bahnhof um 23:47 (ohne Rätsel)
 // ============================================================================================
 // lines: [[Fenster, Satz], …] – erst gehen die Fenster an, dann sagt Joseph etwas dazu
 export async function stationView(story, lines) {
-  const state = { time: 0, on: [], lit: [], minute: 46 };
+  const state = { time: 0, on: [], lit: [], minute: 47 };
   let showing = true;
   const closed = story.view('picture', {
     ...FULL, state, spots: [], help: '',

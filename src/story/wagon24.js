@@ -3,7 +3,7 @@ import { button, label } from './art/finalePanel.js';
 import { drawCab, prepareCab } from './art/wagon24Cab.js';
 import { ENDING } from '../audio/music.js';
 import {
-  CANDLE_SPOT, STONE_EVERY, KICKS, LAST_CHANCE, PRACTICE_TARGET, FINAL_TARGET, MIRA_WAGONS, OCCUPIED, PADDLE_SPOT, TREE_STAR, TREE_TOP, drawDoorPasses, drawFinal, drawPanel, drawSnow, drawStubeLife, drawWindowRun,
+  CANDLE_SPOT, STONE_EVERY, KICKS, LAST_CHANCE, PRACTICE_TARGET, FINAL_TARGET, MIRA_WAGONS, OCCUPIED, PADDLE_SPOT, TREE_STAR, TREE_TOP, drawDoorPasses, drawFinal, drawPanel, drawSnow, prepareHands, drawStubeLife, drawWindowRun,
   panelSpots, panelSwitch, stoneAt, signalResult, visibleMarker,
 } from './art/wagon24.js';
 import { createProcessionFilm, prepareProcessionFilm } from './art/wagon24Film.js';
@@ -13,10 +13,11 @@ import * as hitSpark from '../effects/pixelfx/fx/impacts/hit-spark.js';
 import * as collectBurst from '../effects/pixelfx/fx/pickups/collect-burst.js';
 import * as dustPuff from '../effects/pixelfx/fx/detective/dust-puff.js';
 import * as fallingDust from '../effects/pixelfx/fx/detective/falling-dust.js';
-import { offerCheckpoint, saveCheckpoint } from '../advent/checkpoint.js';
+import { offerCheckpoint } from '../advent/checkpoint.js';
+import { restore24, save24 } from './wagon24Progress.js';
 import { preloadConductorCap } from '../player/conductorCap.js';
 import { finale as conductorRoom } from '../scene/finale.js';
-import { drawCandles } from './art/wagon24Tunnel.js';
+import { drawCandles, prepareStation } from './art/wagon24Tunnel.js';
 import { duoView, lanternView, stationView } from './wagon24Views.js';
 import { ROOMS, roomTips, visit, wagonOf, waiting } from './wagon24Rooms.js';
 import { playAusgang, preloadAusgang } from './ausgang3d.js';
@@ -45,9 +46,9 @@ import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCom
 //      Tafel ohne Zahl – die siebte nach „24“) und genau bei 24,7 Miras Kelle heben und gleichzeitig ins
 //      Mikrofon der Lautsprecheranlage „Jetzt!“ rufen – der andere Joseph sieht vorne keinen Stein (die
 //      Stirnlampe der Lok ist im Tunnel aus), er hört den Ruf in der Lok. Vorne zieht er, hinten Joseph –
-//      Weiche 7 springt halb um, der Zug entgleist.
+//      der leere Ringzug zerbricht.
 //   7. Schluss: warme Stube, Joseph ist der Schaffner, Mira: „Papa, du bist ja wach!“
-//      Sechs Kerzen brennen schon am Baum, die siebte zündet er an. Die Wanduhr springt auf 23:47.
+//      Sechs Kerzen brennen schon am Baum, die siebte zündet er an. Die Wanduhr zeigt eine spätere Uhrzeit und tickt.
 //
 // ANIMATIONEN (animations-toolkit, Paket „Abschied“ + „Ankunft“; Rätsel und Lösungen unverändert)
 //   - Schaffnerstimme UND Josephs eigene Durchsage kommen aus dem Lautsprecher: es knistert am Trichter
@@ -162,6 +163,8 @@ export const wagon24 = {
     ausgang?.dispose();
     ausgang = preloadAusgang(); // lädt und backt schon jetzt, während der Spieler die Rätsel löst
     prepareCab();
+    prepareStation();
+    prepareHands();
     prepareProcessionFilm();
     prepareCreditsFilm();
     loadBeats();
@@ -256,6 +259,7 @@ async function putOnCap(story) {
   sceneFx(story, collectBurst, { x: 850, y: 168 + 60, palette: BRASS_GLINT }); // Ursprung des Effekts liegt 60 px unter seiner Mitte
   await story.say('Ich setze die Mütze des Schaffners auf. Sie passt. Natürlich passt sie.');
   story.note('Ich trage die Mütze des Schaffners.');
+  save24(story);
 }
 
 // ============================================================================================
@@ -285,6 +289,7 @@ async function announce(story) {
       if (spot.id === 'speak') {
         const missing = OCCUPIED.some((n) => !s.on.includes(n)) || !MIRA_WAGONS.some((n) => s.on.includes(n));
         const wrong = s.on.some((n) => !OCCUPIED.includes(n) && !MIRA_WAGONS.includes(n));
+        if (MIRA_WAGONS.filter((n) => s.on.includes(n)).length > 1) return story.say('Mira kann nicht gleichzeitig in zwei Wagen sitzen.');
         if (!s.on.length) return story.say('Erst die Wagen einschalten, in denen noch jemand sitzt.');
         if (wrong) {
           story.sound('wrong');
@@ -310,6 +315,7 @@ async function announce(story) {
       const n = Number(spot.id.slice(1));
       s.on = s.on.includes(n) ? s.on.filter((m) => m !== n) : [...s.on, n];
       f.on = s.on;
+      save24(story);
       story.sound('click');
       // Messingfunke am Kippschalter – bei jedem, ob richtig oder nicht
       const sw = panelSwitch(n);
@@ -350,7 +356,7 @@ async function theCall(story) {
     await story.say('Eine leere Laterne nehme ich mit. Der Weg durch den Tunnel ist dunkel. Ein Licht für sechs.');
   });
   story.note('Niemand kommt zum Tunnel. Jeden hält noch eine Sache fest. Ich gehe zu jedem hin. Die Lautsprecheranlage ist mein Wagenplan: Wo eine Lampe leuchtet, sitzt noch jemand.');
-  saveCheckpoint(story);
+  save24(story);
   await trainMap(story);
 }
 
@@ -405,7 +411,10 @@ async function resume(story) {
   skipIntro(story, 140);
   Object.assign(f, { startedAt: started, room: null, miraHere: false, speakerLive: false });
   if (f.capOn) preloadConductorCap();
+  restore24(story);
+  if (f.signalDone) return finale(story);
   const left = waiting(story).length;
+  if (!f.announced) return story.say('Wo war ich? Ach ja. Die letzte Durchsage.');
   await story.say(f.farewell ? 'Wo war ich? Ach ja. Im leeren Zug.' : left ? `Wo war ich? Ach ja. ${['', 'Einer sitzt', 'Zwei sitzen', 'Drei sitzen', 'Vier sitzen', 'Fünf sitzen', 'Alle sechs sitzen'][left]} noch im Zug.` : 'Wo war ich? Ach ja. Alle sechs sind bereit für den Tunnel.');
 }
 
@@ -432,9 +441,36 @@ async function oneLantern(story) {
       passBy(story, 'bun', 0);
       await story.wait(0.6);
       await story.say('Oma Ilse mit ihrem Strickzeug. Im Vorbeigehen zupft sie mir den Schal zurecht: „Steht dir immer noch, Junge.“');
+      // Mira kommt durch die Tür herein und läuft zu Joseph
+      const mira = story.character('mira');
+      await story.walkTo(600, 610, 'right');
+      mira.moveTo(...MIRA_DOOR, 0);
+      mira.alpha = 0;
+      f.miraHere = true;
+      story.sound('door');
+      mira.fade(1, 0.5);
+      await mira.moveTo(...MIRA_SPOT, 2.4);
+      mira.pose = 'front';
+      story.faceToward(mira);
+      await story.say('Mira bleibt an der Tür stehen. Die anderen warten mit der Laterne.');
+      await story.speakAs('mira', 'Papa?');
+      await story.speakAs('mira', 'Kommst du nach, Papa?');
+      await story.say('Papa. Zum ersten Mal klingt das Wort nicht falsch.');
+      await story.say('… Ja, Mira. Ich komme nach. Versprochen.');
+      await story.speakAs('mira', 'Dann geh ich schon mal vor. Mama wartet.');
+      // Sie geht zu den anderen zurück, bevor die gemeinsame Tunnelpassage beginnt.
+      const going = mira.moveTo(...MIRA_DOOR, 2.6);
+      await story.wait(1.9);
+      await mira.fade(0, 0.6);
+      await going;
+      f.miraHere = false;
+      mira.alpha = 1;
+      mira.pose = 'front';
       await story.say('Sechs Leute, eine Laterne. Der Wartungsgang ist so eng, dass nur zwei zusammen gehen können. Und das Licht reicht für vierundzwanzig Ticks.');
+      await story.say('Bis vor das Gittertor. Erst danach gehen sie hinaus. Wer draußen ist, kommt nicht zurück.');
     });
     f.gathered = true;
+    save24(story);
   }
   if (!(await lanternView(story))) return;
   await farewells(story);
@@ -445,31 +481,6 @@ async function farewells(story) {
   await story.cutscene(async () => {
     await story.say('Alle sechs stehen vor dem Tor. Beim vierundzwanzigsten Tick. Kein einziger zu viel.');
     await procession(story, 'Bruno mit seiner Schürze. Der Barkeeper. Herr Moll. Der Heizer, der mir zuzwinkert.');
-    // Mira kommt durch die Tür herein und läuft zu Joseph
-    const mira = story.character('mira');
-    await story.walkTo(600, 610, 'right');
-    mira.moveTo(...MIRA_DOOR, 0);
-    mira.alpha = 0;
-    f.miraHere = true;
-    story.sound('door');
-    mira.fade(1, 0.5);
-    await mira.moveTo(...MIRA_SPOT, 2.4);
-    mira.pose = 'front';
-    story.faceToward(mira);
-    await story.say('Mira ist noch einmal zurückgelaufen. Ganz allein durch den dunklen Gang.');
-    await story.speakAs('mira', 'Papa?');
-    await story.speakAs('mira', 'Kommst du nach, Papa?');
-    await story.say('Papa. Zum ersten Mal klingt das Wort nicht falsch.');
-    await story.say('… Ja, Mira. Ich komme nach. Versprochen.');
-    await story.speakAs('mira', 'Dann geh ich schon mal vor. Mama wartet.');
-    // … und läuft zurück zur Tür, hinaus zum Tunnel
-    const going = mira.moveTo(...MIRA_DOOR, 2.6);
-    await story.wait(1.9);
-    await mira.fade(0, 0.6);
-    await going;
-    f.miraHere = false;
-    mira.alpha = 1;
-    mira.pose = 'front';
     await story.say('Durchs Fenster sehe ich den Bahnhof. Zum ersten Mal hält der Nebel nicht dagegen.');
     await stationView(story, [
       [[], 'Martha wartet. Neben ihr Herr K. Und Herr Tick mit einem kleinen Mädchen an der Hand.'],
@@ -477,12 +488,12 @@ async function farewells(story) {
       [[1, 2, 3], 'Der Barkeeper. Herr Moll. Der Heizer.'],
       [[4], 'Oma Ilse.'],
       [[5], 'Und Mira.'],
-      [[], 'Sechs Fenster sind hell. Die Bahnhofsuhr zeigt 23:46. Jetzt fehlt nur noch der Zug.'],
+      [[], 'Sechs Fenster sind hell. Die Bahnhofsuhr zeigt 23:47. Genau wie bei Herrn Tick. Jetzt fehlen nur noch wir zwei.'],
     ]);
   });
   f.farewell = true;
-  story.note('Alle Fahrgäste sind draußen. Mira als Letzte: „Kommst du nach, Papa?“ – „Ja. Versprochen.“ Die Bahnhofsuhr zeigt 23:46. Jetzt muss der Zug selbst aus dem Ring: Weiche 7, der rote Hebel.');
-  saveCheckpoint(story);
+  story.note('Alle Fahrgäste sind draußen. Miras Abschied vor dem gemeinsamen Weg: „Kommst du nach, Papa?“ – „Ja. Versprochen.“ Die Bahnhofsuhr zeigt 23:47. Jetzt muss der Zug selbst aus dem Ring: Weiche 7, der rote Hebel.');
+  save24(story);
 }
 
 // Der Schattentheater-Film (art/wagon24Film.js): die Fahrgäste gehen ins Licht des Tunnels. Josephs Satz
@@ -530,6 +541,7 @@ async function cutSeal(story) {
   story.sound('speaker');
   await overSpeaker(story, 'Hier vorne hängt derselbe Kasten, Junge. Weiche 7 gibt erst nach, wenn wir viermal dieselbe Leitung treffen. In der Kurve siehst du mich am Fenster. Ich halte dir Tafeln hoch.');
   story.note('Plombe ab. Dahinter ein Kasten mit vier Gläsern und vier Hebeln, in der Lok hängt der gleiche. Er hält mir Tafeln hoch: seine Gläser, von links nach rechts, so wie er sie sieht.');
+  save24(story);
   await switchBox(story);
 }
 
@@ -542,10 +554,15 @@ async function switchBox(story) {
   story.sound('chain');
   shakeUntil = story.motion.time + 0.6;
   await story.say('Viermal dieselbe Leitung. Tief unter dem Boden löst sich etwas Schweres.');
+  await overSpeaker(story, 'Damals, bei Kilometer vierundzwanzig Komma sieben, bog der Zug falsch ab. Seitdem wiederholt er die letzte Fahrt. Ich habe versucht, dich festzuhalten, anstatt dir zu vertrauen.');
+  await story.say('Wer ruft, muss bleiben. Wir wollten die Fahrt festhalten, um die anderen zu retten. Stattdessen haben wir sie gefangen gehalten. Darum können wir nicht einfach durch die Tür gehen wie sie.');
+  await overSpeaker(story, 'Jetzt sind alle in Sicherheit. Nur noch der Ring hält uns beide fest. Wenn wir beide loslassen, könnte er endlich enden.');
+  await story.say('Die Zeitung vom nächsten Tag. Das war die Zukunft, in der wir verschwunden blieben. Aber jetzt können wir es anders machen.');
+  await story.say('Diesmal zusammen.');
   story.sound('speaker');
   await overSpeaker(story, 'Ich bin bereit. Von hier vorne sehe ich keinen Stein – die Stirnlampe der Lok ist aus. Heb die Kelle und ruf „Jetzt!“ ins Mikrofon, dann ziehe ich. Bei 24,7 – nicht früher, nicht später.');
   story.note('Weiche 7 ist entriegelt. Vorne in der Lok sieht er keinen Stein – die Stirnlampe ist aus. Genau bei Kilometer 24,7 hebe ich die Kelle und rufe ins Mikrofon der Lautsprecheranlage „Jetzt!“. Dann zieht er.');
-  saveCheckpoint(story);
+  save24(story);
 }
 
 // Dieselbe Fensterfahrt und derselbe Takt wie später. Die Probe betätigt keinen Hebel.
@@ -593,7 +610,7 @@ async function rehearsal(story) {
   });
   if (!ok) return;
   f.rehearsed = true;
-  saveCheckpoint(story);
+  save24(story);
   story.note('Probe geschafft. Im Ernstfall nach Stein 24 sieben Tafeln zählen. Erst wenn die siebte im Fenster steht, die Kelle heben.');
   await story.say('Das war die Probe. Beim nächsten Blick aus dem Fenster gilt es. Sieben Tafeln nach der 24.');
 }
@@ -674,11 +691,13 @@ async function watchStones(story) {
         return;
       }
       s.derail = 0;
+      f.signalDone = true;
+      save24(story);
       story.sound('speaker'); // „Jetzt!“ geht über das Mikrofon nach vorne in die Lok
       view.help = '';
       await story.speak('Jetzt!');
       while (view.isOpen && s.derail < 1.15) await story.wait(0.05);
-      if (view.isOpen) await story.say('Weiche 7 springt nur halb um!');
+      if (view.isOpen) await story.say('Der Ring bricht auseinander!');
     },
   });
   // Ein Rechtsklick mitten im Entgleisen hält es nicht mehr auf
@@ -701,43 +720,52 @@ async function finale(story) {
   story.game.music.stop(1.5);
   story.sceneVolume = 0;
   // Erst der Gang durch den zerstörten Wagen bis zur Tür (3D). Klappt etwas nicht, geht es wie bisher mit der Stille weiter.
-  const walked = await playAusgang(ausgang);
-  const snow = { time: 0 };
-  const falling = story.view('picture', {
-    state: snow,
-    backdrop: 1,
-    opaque: true,
-    staysInDark: true,
-    draw: (ctx, view) => drawSnow(ctx, view.state),
-    spots: [],
-    help: '',
-    update: (dt, view) => {
-      view.state.time += dt;
-    },
-    onMiss: () => story.game.speech.skip(),
-  });
-  story.game.views.picture.age = 1; // sofort ganz zeigen – sonst blitzt kurz das Abteil zwischen Weiß und Schnee auf
-  ausgang?.dispose(walked === 'fertig' ? 2.2 : 0); // das Weiß der Tür löst sich langsam in die dunkle Stille auf
-  ausgang = null;
-  story.scenes += 1; // wie eine Zwischensequenz: Joseph läuft nicht los
-  try {
-    await story.wait(1.8);
-    if (story.game.views.picture.isOpen) await story.say('Stille.');
-    await story.wait(0.8);
-    if (story.game.views.picture.isOpen) await story.say('Schnee.');
-    await story.wait(1.2);
-    if (story.game.views.picture.isOpen) await story.say('Irgendwo in der Stille greift eine Hand nach meiner. Eine ältere Hand. Sie fühlt sich an wie meine eigene.');
-    await story.wait(1.0);
-  } finally {
-    story.scenes -= 1;
+  if (!f.arrivalReached) {
+    const walked = await playAusgang(ausgang);
+    const snow = { time: 0, handAt: null };
+    const falling = story.view('picture', {
+      state: snow,
+      backdrop: 1,
+      opaque: true,
+      staysInDark: true,
+      draw: (ctx, view) => drawSnow(ctx, view.state),
+      spots: [],
+      help: '',
+      update: (dt, view) => {
+        view.state.time += dt;
+      },
+      onMiss: () => story.game.speech.skip(),
+    });
+    story.game.views.picture.age = 1; // sofort ganz zeigen – sonst blitzt kurz das Abteil zwischen Weiß und Schnee auf
+    ausgang?.dispose(walked === 'fertig' ? 2.2 : 0); // das Weiß der Tür löst sich langsam in die dunkle Stille auf
+    ausgang = null;
+    story.scenes += 1; // wie eine Zwischensequenz: Joseph läuft nicht los
+    try {
+      await story.wait(1.8);
+      if (story.game.views.picture.isOpen) await story.say('Stille.');
+      await story.wait(0.8);
+      if (story.game.views.picture.isOpen) await story.say('Schnee.');
+      await story.wait(1.2);
+      snow.handAt = snow.time;
+      if (story.game.views.picture.isOpen) await story.say('Irgendwo in der Stille greift eine Hand nach meiner. Eine ältere Hand. Sie fühlt sich an wie meine eigene.');
+      await story.wait(1.8);
+    } finally {
+      story.scenes -= 1;
+    }
+    // schwarz zwischen Schnee und Stube (sonst blitzt beim Wechsel kurz das Abteil auf)
+    story.game.overlay.fade = 1;
+    story.game.views.picture.close();
+    await falling;
+    f.arrivalReached = true;
+    save24(story);
+  } else {
+    ausgang?.dispose();
+    ausgang = null;
+    story.game.overlay.fade = 1;
   }
-  // schwarz zwischen Schnee und Stube (sonst blitzt beim Wechsel kurz das Abteil auf)
-  story.game.overlay.fade = 1;
-  story.game.views.picture.close();
-  await falling;
   // Erst erzählt Joseph, wo er aufgewacht ist – danach lässt sich die letzte Kerze anzünden.
   // (Früher kamen diese Sätze nur bei einem Klick neben die Kerze und gingen leicht verloren.)
-  const state = { lit: false, time: 0, ready: false, readyAt: null, litAt: null, beat: null, minute: 46 };
+  const state = { lit: Boolean(f.candleLit), time: 0, ready: false, readyAt: null, litAt: null, beat: null, hour: 0, minute: 12 };
   let chooseCandle;
   const candleChosen = new Promise((resolve) => { chooseCandle = resolve; });
   const pixels = new PixelLayer();
@@ -767,6 +795,8 @@ async function finale(story) {
     onClick: (spot, view) => {
       if (!state.ready || state.lit) return;
       state.lit = true;
+      f.candleLit = true;
+      save24(story);
       state.litAt = state.time;
       room.help = '';
       view.help = '';
@@ -798,28 +828,29 @@ async function finale(story) {
   story.game.music.play(ENDING, 1.5); // warme Musik, Kaminfeuer
   await story.wait(1.6);
   if (!f.finalSaid) {
-    f.finalSaid = true;
     for (const line of [
+      'Später. Zu Hause.',
       'Eine warme Stube. Ein Weihnachtsbaum. Und ich – in meinem Sessel, mit Schnurrbart.',
       'Ich erinnere mich. An alles. An Martha, an Mira, an die Nacht am Bahnsteig. Ich bin nicht mehr zwei.',
+      'Wir waren beide am richtigen Ort, im richtigen Moment. Endlich ging die Zeit wieder weiter.',
       'Mira: „Papa, du bist ja wach!“ Und in der Tür steht Martha und lacht.',
-      'Aus der Küche ruft Oma Ilse, die Plätzchen sind fertig. Am Haken hängt meine Uniform – und darüber ein weißer Schal.',
+      'Mira nimmt meine Hand. „Weißt du noch, Papa? Das Haus vom Nikolaus!“ Natürlich weiß ich es noch.',
+      'Aus der Küche ruft Oma Ilse, die Plätzchen sind fertig. Am Haken hängt meine Uniform.',
       'Am Baum brennen sechs Kerzen. Ich weiß genau, von wem jede einzelne ist.',
       'Oben auf dem Baum brennt eine Kerze noch nicht.',
     ]) {
       await story.say(line);
     }
+    f.finalSaid = true;
+    save24(story);
   }
   state.ready = true;
   state.readyAt = state.time;
-  room.help = 'Klicken: die letzte Kerze anzünden';
+  room.help = f.candleLit ? '' : 'Klicken: die letzte Kerze anzünden';
   story.game.views.picture.help = room.help;
-  await candleChosen;
+  if (!f.candleLit) await candleChosen;
   await story.wait(1.5);
-  state.minute = 47;
-  story.sound('clockStrike');
-  await story.wait(0.6);
-  await story.say('Die Wanduhr zeigt 23:47. Die Zeit, zu der der Zug ankommen sollte. Jetzt ist er angekommen.');
+  await story.say('Die Wanduhr tickt. Schon nach Mitternacht. Zum ersten Mal seit einer Ewigkeit vergeht die Zeit.');
   await story.speak('Frohe Weihnachten, Papa.', { color: '#ffdfa6' });
   await story.wait(1.5);
   roomFinished = true;
@@ -827,7 +858,7 @@ async function finale(story) {
   await shown;
   pixels.clear();
   await credits(story);
-  story.note('Ich bin zu Hause – und nicht mehr zwei. Mira, Martha, Oma Ilse, der Weihnachtsbaum. Die Wanduhr zeigt 23:47 – der Zug ist angekommen. Frohe Weihnachten.');
+  story.note('Ich bin zu Hause – und nicht mehr zwei. Mira, Martha, Oma Ilse, der Weihnachtsbaum. Am Bahnhof war es 23:47. Zu Hause geht die Uhr endlich weiter. Frohe Weihnachten.');
   await story.cutscene(async () => {
     await finishWagon(story, {
       number: 24,

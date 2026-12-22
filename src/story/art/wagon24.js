@@ -6,7 +6,7 @@ import { inSight } from '../finalePuzzles.js';
 
 // ---------------------------------------------------------------- Lautsprecheranlage
 // In diesen Wagen sitzt noch jemand: Bruno (4), Ilse (5), Barkeeper (7), Moll (12), Heizer (21) – und Mira,
-// die man im Spielzimmer (15) oder im Packwagen (20) rufen kann (eins von beiden genügt, beide gehen auch).
+// die man im Spielzimmer (15) oder im Packwagen (20) rufen kann (genau einen der beiden Wagen wählen).
 export const OCCUPIED = [4, 5, 7, 12, 21];
 export const MIRA_WAGONS = [15, 20];
 const NAMES = ['Abteil', 'Gepäck', 'Post', 'Speise', 'Schlaf', 'Fundbüro', 'Bar', 'Kino', 'Spiegel', 'Lautspr.', 'Uhren', 'Musik',
@@ -566,7 +566,9 @@ function disc(ctx, x, y, r) {
 
 // ---------------------------------------------------------------- Stille, Schnee
 // Nach dem Entgleisen: Schnee fällt auf Schwarz, langsam erscheinen draußen die Lichter.
-export function drawSnow(ctx, { time }) {
+export const HANDS_ART = 'assets/scenes/wagon-24/hands.webp';
+export function prepareHands() { picture(HANDS_ART); }
+export function drawSnow(ctx, { time, handAt = null }) {
   ctx.fillStyle = '#05060a';
   ctx.fillRect(0, 0, 1280, 720);
   const reveal = Math.max(0, Math.min(1, (time - 1.5) / 5));
@@ -575,6 +577,18 @@ export function drawSnow(ctx, { time }) {
     ctx.globalAlpha = reveal * 0.55;
     filteredPicture(ctx, 'assets/photos/ausgang.webp', 'blur(2px)', 0, 0, 1280, 720);
     ctx.restore();
+  }
+  if (handAt !== null) {
+    const hands = picture(HANDS_ART);
+    if (hands.complete && hands.naturalWidth) {
+      const t = Math.max(0, Math.min(1, (time - handAt) / 1.1));
+      ctx.save();
+      ctx.globalAlpha = t * t * (3 - 2 * t);
+      const zoom = 1 + Math.min(0.018, (time - handAt) * 0.0025);
+      const w = 1280 * zoom, h = 720 * zoom;
+      ctx.drawImage(hands, (1280 - w) / 2, (720 - h) / 2, w, h);
+      ctx.restore();
+    }
   }
   for (let i = 0; i < 220; i++) {
     const depth = 0.3 + noise(i * 1.7) * 0.7;
@@ -594,14 +608,14 @@ export function drawSnow(ctx, { time }) {
 }
 
 // ---------------------------------------------------------------- Schlussbild
-// Wanduhr (der ovale Rahmen) zeigt 23:47; oben auf dem Baum die letzte, noch nicht brennende Kerze.
+// Wanduhr (der ovale Rahmen) zeigt die Uhrzeit nach der Ankunft; oben auf dem Baum die letzte, noch nicht brennende Kerze.
 export const FINAL_Y = -10;
 // Die unbeleuchtete Spitze bleibt eindeutig, der Trefferbereich ist auch auf dem iPad komfortabel.
 export const CANDLE_SPOT = { id: 'candle', x: 503, y: 6, w: 96, h: 104, label: 'Die letzte Kerze anzünden' };
 
-export function drawFinal(ctx, { lit, time, readyAt = null, minute = 47 }) {
+export function drawFinal(ctx, { lit, time, readyAt = null, hour = 23, minute = 47 }) {
   drawPicture(ctx, 'assets/photos/schluss.webp', 0, FINAL_Y, 1280, 853);
-  drawWallClock(ctx, 706, 128 + FINAL_Y, 56, 61, time, minute);
+  drawWallClock(ctx, 706, 128 + FINAL_Y, 56, 61, time, minute, hour);
   // Kerze
   if (lit) {
     const flicker = 1 + Math.sin(time * 18) * 0.12;
@@ -629,7 +643,7 @@ export function drawFinal(ctx, { lit, time, readyAt = null, minute = 47 }) {
 // gebläute Zeiger mit Herzspitze, Messingkappe, tickender Sekundenzeiger, Glasreflex.
 const ROMAN = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
 
-function drawWallClock(ctx, cx, cy, rx, ry, time = 0, atMinute = 47) {
+function drawWallClock(ctx, cx, cy, rx, ry, time = 0, atMinute = 47, atHour = 23) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(1, ry / rx);
@@ -714,13 +728,13 @@ function drawWallClock(ctx, cx, cy, rx, ry, time = 0, atMinute = 47) {
     ctx.restore();
   };
   const sec = Math.floor(time) % 60;
-  const minute = atMinute + sec / 60;
+  const minute = atMinute + time / 60;
   ctx.save();
   ctx.shadowColor = 'rgba(40, 20, 5, 0.35)';
   ctx.shadowOffsetX = 1.5;
   ctx.shadowOffsetY = 2;
   ctx.shadowBlur = 2;
-  hand(((11 + minute / 60) / 12) * Math.PI * 2, R * 0.55, R * 0.1, 3, 4.2);
+  hand((((atHour % 12) + minute / 60) / 12) * Math.PI * 2, R * 0.55, R * 0.1, 3, 4.2);
   hand((minute / 60) * Math.PI * 2, R * 0.86, R * 0.14, 2, 3.4);
   // Sekundenzeiger, dünn und rötlich-messing
   ctx.save();

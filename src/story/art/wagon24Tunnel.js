@@ -1,4 +1,4 @@
-import { HAND, PRINT, SERIF, cachedLayer, drawPicture, fineGrain, glow, line, paper, paragraph, plank, roundedRect, seeded, text } from './common.js';
+import { HAND, PRINT, SERIF, cachedLayer, drawPicture, picture, fineGrain, glow, line, paper, paragraph, plank, roundedRect, seeded, text } from './common.js';
 import { dollPicture, drawDoll } from './dolls.js';
 import { OUTLINE, PALE, TAU, WARM, darkAround, drawButton, heading, ironPlate, lanternPicture, small, stage } from './viewKit.js';
 import { LAST_TICK, PEOPLE } from '../wagon24Puzzles.js';
@@ -7,6 +7,13 @@ import { LAST_TICK, PEOPLE } from '../wagon24Puzzles.js';
 
 const TUNNEL = 'assets/scenes/wagon-23/background.webp', CONDUCTOR = 'assets/scenes/wagon-18/background.webp';
 const SHOT = 'assets/scenes/wagon-24/cab-shot.webp';
+const STATION = 'assets/scenes/wagon-24/station.webp';
+const WAITING = 'assets/scenes/wagon-24/station-waiting.webp';
+const STATION_SPRITES = { bruno: 'bruno', barkeeper: 'barkeeper', moll: 'moll', heizer: 'heizer', mira: 'mira', k: 'herr-k', tick: 'tick' };
+export function prepareStation() {
+  picture(STATION); picture(WAITING);
+  for (const id of Object.values(STATION_SPRITES)) picture('assets/characters/' + id + '/front.webp');
+}
 const INKY = '#2b1a0c', RUST = '#a4381f';
 
 // Die Laterne auf dem Wagenplan: für jede Kerze ein Licht
@@ -43,6 +50,7 @@ const FLOOR = 566, WHO = { mira: 'Mira', barkeeper: 'Barkeeper', moll: 'Herr Mol
 const spotX = (who, atGate) => (atGate ? 772 : 88) + WALKERS.indexOf(who) * 84;
 export const walkerSpots = (gate) => WALKERS.map((who) => ({ id: who, x: spotX(who, gate.has(who)) - 40, y: FLOOR - 150, w: 80, h: 196, label: WHO[who], quiet: true }));
 export const goButton = { id: 'go', x: 516, y: 634, w: 248, h: 54, text: 'Losgehen' };
+export const undoButton = { id: 'undo', x: 40, y: 634, w: 240, h: 54, text: 'Weg zurücknehmen' };
 export const againButton = { id: 'again', x: 1040, y: 634, w: 200, h: 54, text: 'Von vorn' };
 
 export function drawLanternWalk(ctx, state) {
@@ -95,8 +103,8 @@ export function drawLanternWalk(ctx, state) {
   const over = state.shown > LAST_TICK;
   small(ctx, over ? 'Zu spät. Es wird nicht mehr hell.' : `${Math.floor(state.shown)} von ${LAST_TICK} Ticks`, 640, 154, { size: 22, color: over ? '#ff9a7a' : PALE });
   if (walking || state.locked) return;
-  drawButton(ctx, { ...goButton, text: side ? 'Zurückbringen' : 'Losgehen' }, chosen.length > 0);
-  if (state.shown > 0) drawButton(ctx, againButton);
+  if (!over) drawButton(ctx, { ...goButton, text: side ? 'Zurückbringen' : 'Losgehen' }, chosen.length > 0);
+  if (state.history?.length) { drawButton(ctx, undoButton); drawButton(ctx, againButton); }
 }
 
 function walkTable(ctx) {
@@ -340,30 +348,44 @@ export function drawCabCut(ctx, u) {
 //  Der Bahnhof um 23:46: für jeden, der ankommt, geht ein Fenster an
 // ============================================================================================
 const WINDOWS = [150, 290, 430, 850, 990, 1130].map((x) => ({ x, y: 318, w: 92, h: 134 }));
+// Lichtmasken passen auf die sechs tatsächlichen Glasflächen des neuen Bildes.
+const PAINTED_WINDOWS = [178, 306, 432, 845, 972, 1101].map((x) => ({ x, y: 342, w: 70, h: 111 }));
 const shadowOf = (who) => cachedLayer('w24-shadow-' + who, (c) => {
-  c.drawImage(dollPicture(who), 0, 0, 120, 170);
+  const sprite = STATION_SPRITES[who] && picture('assets/characters/' + STATION_SPRITES[who] + '/front.webp');
+  if (sprite?.complete && sprite.naturalWidth) { const w = 170 * sprite.naturalWidth / sprite.naturalHeight; c.drawImage(sprite, (120 - w) / 2, 0, w, 170); }
+  else c.drawImage(dollPicture(who === 'tick' ? 'moll' : who), 0, 0, 120, 170);
   c.globalCompositeOperation = 'source-in';
   c.fillStyle = '#2a130a';
   c.fillRect(0, 0, 120, 170);
 }, 120, 170);
 
 export function drawStation(ctx, state) {
-  ctx.drawImage(cachedLayer('w24-station', stationFront), 0, 0, 1280, 720);
-  WINDOWS.forEach((w, i) => {
+  const painted = picture(STATION);
+  const ready = painted.complete && painted.naturalWidth;
+  if (ready) ctx.drawImage(painted, 0, 0, 1280, 720);
+  else ctx.drawImage(cachedLayer('w24-station', stationFront), 0, 0, 1280, 720);
+  (ready ? PAINTED_WINDOWS : WINDOWS).forEach((w, i) => {
     const on = state.lit[i] ?? 0;
     if (!on) return;
     ctx.save();
     ctx.globalAlpha *= on;
     windowPath(ctx, w);
-    ctx.fillStyle = '#ffd278';
+    const light = ctx.createLinearGradient(w.x, w.y, w.x, w.y + w.h);
+    light.addColorStop(0, '#ffdc93'); light.addColorStop(1, '#e99e3b');
+    ctx.fillStyle = light;
     ctx.fill();
     ctx.clip();
-    ctx.drawImage(shadowOf(WALKERS_HOME[i]), w.x - 52, w.y + 4, 104, 147);
+    ctx.drawImage(shadowOf(WALKERS_HOME[i]), w.x - w.w * 0.57, w.y + 4, w.w * 1.14, w.h * 1.1);
     ctx.restore();
     ctx.save();
     ctx.globalAlpha *= on;
     glow(ctx, w.x, w.y + 70, 150, WARM, 0.42);
-    windowBars(ctx, w);
+    if (ready) {
+      ctx.lineWidth = 3.5; ctx.strokeStyle = '#35271e';
+      line(ctx, w.x, w.y + 4, w.x, w.y + w.h);
+      line(ctx, w.x - w.w / 2, w.y + 37, w.x + w.w / 2, w.y + 37);
+      line(ctx, w.x - w.w / 2, w.y + 74, w.x + w.w / 2, w.y + 74);
+    } else windowBars(ctx, w);
     ctx.fillStyle = 'rgba(255, 205, 120, 0.14)'; // Lichtschein auf dem Schnee
     ctx.beginPath();
     ctx.moveTo(w.x - 46, 540);
@@ -373,8 +395,15 @@ export function drawStation(ctx, state) {
     ctx.fill();
     ctx.restore();
   });
-  ctx.drawImage(cachedLayer('w24-waiting', waitingOutside, 1280, 720), 0, 0, 1280, 720);
-  clock(ctx, 640, 176, 54, state.minute ?? 46);
+  const waiting = picture(WAITING);
+  if (ready && waiting.complete && waiting.naturalWidth) {
+    // Vier Personen auf dem Bahnsteig. Der leichte Schatten verankert sie im Schnee.
+    const h = 192, w = h * waiting.naturalWidth / waiting.naturalHeight;
+    ctx.fillStyle = 'rgba(24, 22, 46, 0.30)';
+    ctx.beginPath(); ctx.ellipse(640, 611, w * 0.48, 10, 0, 0, TAU); ctx.fill();
+    ctx.drawImage(waiting, 640 - w / 2, 615 - h, w, h);
+  } else ctx.drawImage(cachedLayer('w24-waiting', waitingOutside, 1280, 720), 0, 0, 1280, 720);
+  clock(ctx, 640, ready ? 211 : 176, ready ? 44 : 54, state.minute ?? 47);
   ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
   for (let i = 0; i < 90; i++) {
     const speed = 26 + (i * 37) % 40, r = 1.3 + (i % 4) * 0.7;
@@ -385,7 +414,7 @@ export function drawStation(ctx, state) {
 }
 function waitingOutside(ctx) {
   // Wer schon zu Hause ist, wartet draußen: Martha, Herr K., Herr Tick mit seiner Tochter
-  for (const [who, x, size] of [['mama', 470, 176], ['k', 566, 190], ['moll', 730, 184], ['mira', 806, 150]]) {
+  for (const [who, x, size] of [['mama', 470, 176], ['k', 566, 190], ['tick', 730, 184], ['mira', 806, 150]]) {
     ctx.fillStyle = 'rgba(20, 24, 60, 0.35)';
     ctx.beginPath();
     ctx.ellipse(x, 604, 44, 10, 0, 0, TAU);

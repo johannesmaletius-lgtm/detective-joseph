@@ -118,7 +118,7 @@ Naheliegend: Mira ist die Schnellste und begleitet jeden. Das dauert **26**, und
 
 Bei jedem Versuch geht die Zahl der Ticks sichtbar hoch und das Licht wird schwächer. Reicht es nicht, stehen alle wieder am Zug, ohne Strafe.
 
-**Danach** der Bahnsteig: Martha, Herr K., Herr Tick und seine Tochter warten. Für jeden, der ankommt, geht im Bahnhof ein Fenster an, und die Bahnhofsuhr zeigt 23:46. Sie springt erst ganz am Ende um.
+**Danach** der Bahnsteig: Martha, Herr K., Herr Tick und seine Tochter warten. Für jeden, der ankommt, geht im Bahnhof ein Fenster an, und die Bahnhofsuhr zeigt 23:47, wie schon bei Herrn Tick. Miras Versprechen findet vor der gemeinsamen Tunnelpassage statt; niemand kehrt nach dem Tor um.
 
 ## 4. Zu zweit an der Weiche
 
@@ -139,7 +139,7 @@ Dienstbuch, Seite 7. Es gilt die erste Regel, die passt:
 
 ## 5. Kilometer 24,7 und das Ende
 
-Dazu kommt der Feinschliff von `codex/wagen24-finale-feinschliff`: fairere Trefferzone, klare Rückmeldung, neue Lok-Bilder, sichere Kerze. Bleibt: Probelauf, Kelle, „Jetzt!“, Entgleisen, der Gang durch den zerstörten Wagen, Stille, Stube, Abspann. Neu ist nur, dass auf dem Baum schon sechs Kerzen brennen, wenn Joseph aufwacht. Die siebte zündet er selbst an, und die Uhr springt auf 23:47.
+Dazu kommt der Feinschliff von `codex/wagen24-finale-feinschliff`: fairere Trefferzone, klare Rückmeldung, neue Lok-Bilder, sichere Kerze. Bleibt: Probelauf, Kelle, „Jetzt!“, Entgleisen, der Gang durch den zerstörten Wagen, Stille, Stube, Abspann. Neu ist nur, dass auf dem Baum schon sechs Kerzen brennen, wenn Joseph aufwacht. Die siebte zündet er selbst an, und die Uhr zu Hause zeigt bereits eine spätere Uhrzeit und tickt weiter.
 
 ## Wege, die wir verworfen haben
 
