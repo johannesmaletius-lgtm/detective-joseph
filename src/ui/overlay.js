@@ -132,7 +132,7 @@ export class Overlay {
   }
 }
 
-function drawTitle(ctx, { title, subtitle, age }) {
+function drawTitle(ctx, { title, subtitle, age, notice }) {
   const night = ctx.createLinearGradient(0, 0, 0, 720);
   night.addColorStop(0, '#05040c');
   night.addColorStop(1, '#0d0a1c');
@@ -179,10 +179,31 @@ function drawTitle(ctx, { title, subtitle, age }) {
   ctx.textBaseline = 'middle';
   ctx.font = FONTS.title;
   ctx.fillStyle = COLORS.brass;
-  ctx.fillText(title, 640, 320);
+  ctx.fillText(title, 640, notice ? 180 : 320);
   ctx.font = FONTS.subtitle;
   ctx.fillStyle = '#c9b48f';
-  ctx.fillText(subtitle, 640, 386);
+  ctx.fillText(subtitle, 640, notice ? 247 : 386);
+
+  if (notice) {
+    // Deutlich sichtbar, aber passend zum ruhigen Titelbild. Der Startknopf
+    // der Overlay-Karte liegt darunter (y=466), ohne sich mit Text zu überdecken.
+    roundedRect(ctx, 210, 293, 860, 151, 14);
+    ctx.fillStyle = 'rgba(24, 15, 11, 0.94)';
+    ctx.fill();
+    ctx.strokeStyle = COLORS.brass;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = COLORS.brass;
+    ctx.font = 'bold 22px "Trebuchet MS", "Avenir Next", "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(notice.heading, 640, 318);
+    ctx.font = FONTS.subtitle;
+    ctx.fillStyle = '#ffe5ae';
+    ctx.fillText(notice.estimate, 640, 352);
+    ctx.font = '20px "Trebuchet MS", "Avenir Next", "Segoe UI", system-ui, sans-serif';
+    ctx.fillStyle = COLORS.joseph;
+    ctx.fillText(notice.message, 640, 390);
+    ctx.fillText(notice.pause, 640, 420);
+  }
 }
 
 // Josephs Unterarm mit der Schrift "Nicht einschlafen" (die Schrift ist Teil des Bildes)

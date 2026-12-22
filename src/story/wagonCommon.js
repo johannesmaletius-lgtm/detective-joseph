@@ -2,6 +2,7 @@ import { isUnlocked, today } from '../advent/doors.js';
 import { clearCheckpoint } from '../advent/checkpoint.js';
 import { FAKE_DATE, TEST_MODE } from '../config.js';
 import { loadPreview } from './previews.js';
+import { wagonStartCard } from './finaleNotice.js';
 
 // Helfer, die alle Wagen ab Wagen 4 benutzen: Tunnel zählen, Zahlwörter, Anfang und Ende eines
 // Wagens, auf den Tunnel warten, Tipps.
@@ -37,7 +38,7 @@ export function tunnelsSince(story, flag) {
 export async function wagonIntro(story, { number, title, lines = [], firstTunnelIn = 70 }) {
   story.game.overlay.fade = 1;
   await story.cutscene(async () => {
-    await story.card({ kind: 'title', title: `Wagen ${number}`, subtitle: title, continueText: 'Klicken zum Starten' });
+    await story.card(wagonStartCard(number, title));
     story.motion.restartAt(story.motion.lapLength - story.motion.settings.tunnel.length / 2 - firstTunnelIn);
     story.player.facing = story.scene.data.playerStart.facing ?? 'back';
     await story.wait(0.4);
