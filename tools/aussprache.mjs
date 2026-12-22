@@ -186,4 +186,26 @@ export const AUSSPRACHE = {
     "Zu früh. Erst beim dritten Klick nach Stein dreiundzwanzig.",
   "Abteil 1. Leer. Das Bett ist frisch bezogen – da könnte ich mich kurz hinlegen.":
     "Abteil eins. Leer. Das Bett ist frisch bezogen – da könnte ich mich kurz hinlegen.",
+  "Bruno: „Unmöglich! Um 23:47 muss alles auf dem Tisch stehen.“":
+    "Unmöglich! Um dreiundzwanzig Uhr siebenundvierzig muss alles auf dem Tisch stehen.",
+  "Hier vorne hängt derselbe Kasten, Junge. Weiche 7 gibt erst nach, wenn wir viermal dieselbe Leitung treffen. In der Kurve siehst du mich am Fenster. Ich halte dir Tafeln hoch.":
+    "Hier vorne hängt derselbe Kasten, Junge. Weiche sieben gibt erst nach, wenn wir viermal dieselbe Leitung treffen. In der Kurve siehst du mich am Fenster. Ich halte dir Tafeln hoch.",
+  "Der Glühwein kommt heiß auf den Tisch. Um 23:47, keine Minute früher.":
+    "Der Glühwein kommt heiß auf den Tisch. Um dreiundzwanzig Uhr siebenundvierzig, keine Minute früher.",
+  "Die Klöße kommen heiß auf den Tisch. Um 23:47, keine Minute früher.":
+    "Die Klöße kommen heiß auf den Tisch. Um dreiundzwanzig Uhr siebenundvierzig, keine Minute früher.",
+  "Unter dem Hebel klappt ein Kasten auf. Vier Gläser, vier kleine Hebel. Und Seite 7 aus dem Dienstbuch.":
+    "Unter dem Hebel klappt ein Kasten auf. Vier Gläser, vier kleine Hebel. Und Seite sieben aus dem Dienstbuch.",
+  "Erst der Kasten unter dem roten Hebel. Weiche 7 ist noch verriegelt.":
+    "Erst der Kasten unter dem roten Hebel. Weiche sieben ist noch verriegelt.",
+  "Sechs Fenster sind hell. Die Bahnhofsuhr zeigt 23:46. Jetzt fehlt nur noch der Zug.":
+    "Sechs Fenster sind hell. Die Bahnhofsuhr zeigt dreiundzwanzig Uhr sechsundvierzig. Jetzt fehlt nur noch der Zug.",
+  "Zu früh. Erst die dritte kleine Tafel nach Stein 23.":
+    "Zu früh. Erst die dritte kleine Tafel nach Stein dreiundzwanzig.",
+  "Das Fahrgastbuch. Abteil 3: „Bitte nicht wecken.“":
+    "Das Fahrgastbuch. Abteil drei: „Bitte nicht wecken.“",
+  "Abteil 4. Herr K. hat hier gewohnt. Das Bett ist gemacht.":
+    "Abteil vier. Herr K. hat hier gewohnt. Das Bett ist gemacht.",
+  "Der Puppenhaus-Bahnhof. Die Uhr steht auf 23:47.":
+    "Der Puppenhaus-Bahnhof. Die Uhr steht auf dreiundzwanzig Uhr siebenundvierzig.",
 };

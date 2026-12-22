@@ -16,16 +16,16 @@ export const PEOPLE = {
 // ============================================================================================
 export const FIELDS = 12;
 export const DISHES = {
-  goose: { name: 'Gans', fields: 9, by: 'Heizer' },
-  cabbage: { name: 'Rotkohl', fields: 6, by: 'Oma Ilse' },
-  soup: { name: 'Suppe', fields: 5, by: 'Herr Moll' },
-  dumplings: { name: 'Klöße', fields: 4, by: 'Mira' },
-  pudding: { name: 'Pudding', fields: 4, by: 'Mira' },
+  goose: { name: 'Gans', fields: 9, by: 'Heizer', stays: 'Die Gans wird' },
+  cabbage: { name: 'Rotkohl', fields: 6, by: 'Oma Ilse', stays: 'Der Rotkohl wird' },
+  soup: { name: 'Suppe', fields: 5, by: 'Herr Moll', stays: 'Die Suppe wird' },
+  dumplings: { name: 'Klöße', fields: 4, by: 'Mira', stays: 'Die Klöße werden' },
+  pudding: { name: 'Pudding', fields: 4, by: 'Mira', stays: 'Der Pudding wird' },
   trout: { name: 'Forelle', fields: 4, by: 'Herr K.', gone: true },
-  gravy: { name: 'Soße', fields: 3, by: 'Heizer' },
-  chestnuts: { name: 'Maronen', fields: 3, by: 'Oma Ilse' },
+  gravy: { name: 'Soße', fields: 3, by: 'Heizer', stays: 'Die Soße wird' },
+  chestnuts: { name: 'Maronen', fields: 3, by: 'Oma Ilse', stays: 'Die Maronen werden' },
   omelette: { name: 'Omelett', fields: 3, by: 'Herr Tick', gone: true },
-  wine: { name: 'Glühwein', fields: 2, by: 'Barkeeper' },
+  wine: { name: 'Glühwein', fields: 2, by: 'Barkeeper', stays: 'Der Glühwein wird' },
 };
 
 // plan = { Gericht: { flame, start } oder 'spike' (abgesagt) }. Passt ein Zettel an diese Stelle?

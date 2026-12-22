@@ -736,6 +736,21 @@
  },
  {
   "speaker": "tick",
+  "text": "… rote Schuhe … sie wollte immer nur die roten …",
+  "file": "wagon23.js"
+ },
+ {
+  "speaker": "tick",
+  "text": "… jeden Abend am Fenster … sie hat die Züge gezählt …",
+  "file": "wagon23.js"
+ },
+ {
+  "speaker": "tick",
+  "text": "… und einen hat sie mitgezählt, der noch gar nicht da war … meinen …",
+  "file": "wagon23.js"
+ },
+ {
+  "speaker": "tick",
   "text": "Ach … wie die Luft riecht. Nach Schnee.",
   "file": "wagon23.js"
  },
@@ -771,7 +786,7 @@
  },
  {
   "speaker": "conductor",
-  "text": "Die Wanduhr zeigt 23:47. Die Zeit, zu der der Zug ankommen sollte. Jetzt ist er angekommen.",
+  "text": "Am Baum brennen sechs Kerzen. Ich weiß genau, von wem jede einzelne ist.",
   "file": "wagon24.js"
  },
  {
@@ -780,8 +795,64 @@
   "file": "wagon24.js"
  },
  {
+  "speaker": "conductor",
+  "text": "Bist du so weit, Junge? Ich stehe in der Lok. Der Schlüssel steckt.",
+  "file": "wagon24.js"
+ },
+ {
   "speaker": "mira",
   "text": "Kommst du nach, Papa?",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "„Liebe Fahrgäste. Hier spricht der Schaffner.“",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "„Bruno. Ilse. Herr Moll. Mira. Und alle anderen. Bitte zum Tunnel.“",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "„Es ist Zeit, nach Hause zu gehen.“",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "bruno",
+  "key": "Bruno: „Unmöglich! Um 23:47 muss alles auf dem Tisch stehen.“",
+  "text": "Unmöglich! Um 23:47 muss alles auf dem Tisch stehen.",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "heizer",
+  "key": "Heizer: „Und wer hält dann die Warnfahne?“",
+  "text": "Und wer hält dann die Warnfahne?",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "moll",
+  "key": "Herr Moll: „Ich kann nicht aufhören. Hier steht kein Schluss.“",
+  "text": "Ich kann nicht aufhören. Hier steht kein Schluss.",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "barkeeper",
+  "key": "Der Barkeeper: „Zwei Gläser sind noch voll.“",
+  "text": "Zwei Gläser sind noch voll.",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "ilse",
+  "key": "Oma Ilse: „… nur noch diese eine Reihe …“",
+  "text": "… nur noch diese eine Reihe …",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "mira",
+  "key": "Mira: „Ich warte auf Papa.“",
+  "text": "Ich warte auf Papa.",
   "file": "wagon24.js"
  },
  {
@@ -796,13 +867,283 @@
  },
  {
   "speaker": "conductor",
+  "text": "Hier vorne hängt derselbe Kasten, Junge. Weiche 7 gibt erst nach, wenn wir viermal dieselbe Leitung treffen. In der Kurve siehst du mich am Fenster. Ich halte dir Tafeln hoch.",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "Ich bin bereit. Von hier vorne sehe ich keinen Stein – die Stirnlampe der Lok ist aus. Heb die Kelle und ruf „Jetzt!“ ins Mikrofon, dann ziehe ich. Bei 24,7 – nicht früher, nicht später.",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "conductor",
   "text": "Jetzt!",
+  "file": "wagon24.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "Ruhig, Junge. Noch wird es hell. Noch eine Runde. Bei 24,7.",
   "file": "wagon24.js"
  },
  {
   "speaker": "conductor",
   "text": "Frohe Weihnachten, Papa.",
   "file": "wagon24.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Herr Schaffner! Zehn Bestellungen, drei Flammen, eine Stunde. Es geht nie auf!",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Jede Runde fange ich von vorn an. Erst wenn alles auf dem Tisch steht, kann ich hier weg.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Acht. Es sind nur noch acht.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Herr K. und Herr Tick … die essen längst zu Hause.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Und ich habe jede Runde für sie mitgekocht. Deshalb ging es nie auf.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "ilse",
+  "text": "… zwei rechts … zwei links … und dann … wie ging das Muster …",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "ilse",
+  "text": "Das ist unser Haus.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "ilse",
+  "text": "Jetzt weiß ich, wo ich hinwill.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "barkeeper",
+  "text": "Zwei Gläser sind noch voll. Auf dem einen Deckel steht „Joseph“. Auf dem anderen „ich“.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "barkeeper",
+  "text": "Beides ist Ihre Schrift. Und ich mache keine Bar zu, solange ein Fall offen ist.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "barkeeper",
+  "text": "Was in diesem Zug geredet wurde, habe ich auf Deckel geschrieben. Schreiben Sie Ihren letzten Bericht, Herr Detektiv.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "barkeeper",
+  "text": "Dann fehlt ja nur noch der Beweis.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "moll",
+  "text": "Ich kann nicht aufhören, Junge. Auf dem letzten Blatt steht kein Schluss.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "moll",
+  "text": "Vier dünne Blätter. Keine Noten, nur Löcher. So etwas hat das Klavier früher allein gespielt.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "moll",
+  "text": "Eine Kerze. Und sie brennt.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "moll",
+  "text": "Da steht kein Schluss. Da steht: Mach das Licht aus und geh nach Hause.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "heizer",
+  "text": "Weg kann ich hier nicht, Chef. Einer muss die Warnfahne halten!",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "heizer",
+  "text": "Drei Schaugläser. Sind die sich nicht einig, muss die Fahne hoch. Das mache ich von Hand. Tag und Nacht.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "heizer",
+  "text": "Der Kasten da könnte das allein. Aber mir hat nie einer gezeigt, wie die Plättchen gehören.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "heizer",
+  "text": "Und jetzt … nehme ich die Hände weg.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "heizer",
+  "text": "Nichts passiert.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "heizer",
+  "text": "Der braucht mich gar nicht.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "mira",
+  "text": "Ich kann noch nicht. Ich warte auf Papa.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "mira",
+  "text": "Wenn der Zug ankommt, stehen alle am Bahnsteig. Ich hab aufgeschrieben, wer wo steht.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "mira",
+  "text": "Aber einer bleibt immer übrig.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "mira",
+  "text": "Papa wartet gar nicht. Papa kommt an!",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "mira",
+  "text": "Diesmal kommst du mit.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Die stand auf Tisch sechs. Nehmen Sie sie mit. Der Abwasch bleibt stehen. Zum ersten Mal!",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "ilse",
+  "text": "Vom Nachttisch, Junge. Ich brauche sie nicht mehr. Ich bin wach.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "barkeeper",
+  "text": "Vom hinteren Tisch. Da hat Herr K. immer gewartet. Sie wird nicht mehr gebraucht.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "moll",
+  "text": "Vom Klavier. Sie hat mir lange genug geleuchtet.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "heizer",
+  "text": "Für die Nachtschicht. Die ist jetzt vorbei.",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "mira",
+  "text": "Die ist vom Puppenhaus. Die ist ganz klein. Geht das?",
+  "file": "wagon24Rooms.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Die Soße! Gleich nach der Gans, auf derselben Flamme. Sonst fehlt der Bratensaft.",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Der Pudding muss abkühlen. Er muss vor allem anderen fertig sein.",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Die Maronen kommen in den Rotkohl. So sind sie zu früh dran, oder zu spät.",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Der Glühwein kommt heiß auf den Tisch. Um 23:47, keine Minute früher.",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Die Klöße kommen heiß auf den Tisch. Um 23:47, keine Minute früher.",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "barkeeper",
+  "text": "Erst alle fünf Lücken. Zu jeder ein Wort und ein Deckel.",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "barkeeper",
+  "text": "Was rot umrandet ist, glaube ich Ihnen noch nicht. Der Rest steht.",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "barkeeper",
+  "text": "Das überzeugt mich noch nicht. Ich habe es rot umrandet.",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "heizer",
+  "text": "Da fehlt noch ein Plättchen. Alle drei Plätze müssen voll sein.",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "heizer",
+  "text": "Halt! Hier sind sie sich nicht einig. Die Fahne müsste hoch.",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "heizer",
+  "text": "Halt! Hier sind sich alle drei einig. Die Fahne müsste unten bleiben.",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "mira",
+  "text": "Nein. Da fährt keiner weg. Da kommt einer an!",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "mira",
+  "text": "Papa stand schon mal am Bahnsteig. Dann ist einer zu viel. Wo gehört er diesmal hin?",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "mira",
+  "text": "Nein, so nicht. Lies noch mal, was ich geschrieben hab.",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "mira",
+  "text": "Ja! Genau so stehen sie. Und Papa?",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "Jetzt du für mich, Junge. Ich zeige dir, was meine Gläser zeigen. Du liest von deiner linken Seite.",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "Die Tafel ist noch nicht voll. Vier Gläser, vier Zeichen.",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "conductor",
+  "text": "Er zieht den falschen Hebel. Er steht mir gegenüber. Was bei mir links ist, ist bei ihm …",
+  "file": "wagon24Views.js"
  },
  {
   "speaker": "bruno",
@@ -1288,5 +1629,45 @@
   "speaker": "k",
   "text": "Wenn der Schaffner ruft, gehe ich, Junge. Das habe ich ihm versprochen.",
   "file": "wagon7.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Halt! Der Heizer sitzt noch im Zug. Die Gans wird gekocht!",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Halt! Oma Ilse sitzt noch im Zug. Der Rotkohl wird gekocht!",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Halt! Herr Moll sitzt noch im Zug. Die Suppe wird gekocht!",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Halt! Mira sitzt noch im Zug. Die Klöße werden gekocht!",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Halt! Mira sitzt noch im Zug. Der Pudding wird gekocht!",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Halt! Der Heizer sitzt noch im Zug. Die Soße wird gekocht!",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Halt! Oma Ilse sitzt noch im Zug. Die Maronen werden gekocht!",
+  "file": "wagon24Views.js"
+ },
+ {
+  "speaker": "bruno",
+  "text": "Halt! Der Barkeeper sitzt noch im Zug. Der Glühwein wird gekocht!",
+  "file": "wagon24Views.js"
  }
 ]

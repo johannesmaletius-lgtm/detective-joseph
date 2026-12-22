@@ -3,12 +3,15 @@
 //   node tools/voice-lines.mjs
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { DISHES } from '../src/story/wagon24Puzzles.js';
 const require = createRequire(import.meta.url);
 const acorn = require('acorn');
 const walk = require('acorn-walk');
 
 const DIR = new URL('../src/story/', import.meta.url);
 const lines = new Map();
+// „Bruno: „Unmöglich! …““ über den Lautsprecher (Wagen 24): Der Name steht nur im Text, gesprochen wird das Zitat von der Figur selbst
+const QUOTED = { Bruno: 'bruno', Heizer: 'heizer', 'Herr Moll': 'moll', 'Der Barkeeper': 'barkeeper', 'Oma Ilse': 'ilse', Mira: 'mira' };
 const unresolved = [];
 
 function strings(node, consts, out = [], seen = new Set()) {
@@ -31,7 +34,7 @@ function strings(node, consts, out = [], seen = new Set()) {
   return out;
 }
 
-for (const name of readdirSync(DIR).filter((f) => /^wagon\d+\.js$/.test(f))) {
+for (const name of readdirSync(DIR).filter((f) => /^wagon\d+(Views|Rooms)?\.js$/.test(f))) {
   const src = readFileSync(new URL(name, DIR), 'utf8');
   const ast = acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'module' });
   const consts = new Map();
@@ -49,19 +52,27 @@ for (const name of readdirSync(DIR).filter((f) => /^wagon\d+\.js$/.test(f))) {
   const add = (speaker, node) => {
     for (const text of strings(node, consts)) {
       if (text.length < 2 || !/[\p{L}]/u.test(text)) continue;
+      const quote = /^([^:„]+): „([^„“]+)“$/.exec(text);
+      if (quote && QUOTED[quote[1]]) {
+        lines.set(text, { speaker: QUOTED[quote[1]], key: text, text: quote[2], file: name });
+        continue;
+      }
       const key = speaker + '|' + text;
       if (!lines.has(key)) lines.set(key, { speaker, text, file: name });
     }
   };
   const speakFor = (opts) => {
     if (name === 'wagon5.js') return 'ilse';
-    return 'conductor';
+    const color = opts?.properties?.find((p) => p.key?.name === 'color')?.value; // color: VOICES.ilse
+    return color?.type === 'MemberExpression' && color.object.name === 'VOICES' && color.property.name ? color.property.name : 'conductor';
   };
   walk.full(ast, (n) => {
     if (n.type !== 'CallExpression') return;
     const c = n.callee;
     const method = c.type === 'MemberExpression' ? c.property.name : c.type === 'Identifier' ? c.name : null;
     if (method === 'speakAs' && n.arguments[0]?.type === 'Literal') add(n.arguments[0].value, n.arguments[1]);
+    else if (method === 'tell' && n.arguments[1]?.type === 'Literal') add(n.arguments[1].value, n.arguments[2]); // Nahansichten
+    else if (method === 'overSpeaker') add('conductor', n.arguments[1]);
     else if (method === 'speakAs') unresolved.push(`${name}: speakAs mit Variable`);
     else if (method === 'speak' && n.arguments[0]?.type !== 'Identifier') add(speakFor(n.arguments[1]), n.arguments[0]);
     else if (method === 'speak' || (method === 'voice' && name === 'wagon10.js')) {
@@ -69,6 +80,19 @@ for (const name of readdirSync(DIR).filter((f) => /^wagon\d+\.js$/.test(f))) {
       else add(speakFor(), n.arguments[0]);
     }
   });
+  // Die Räume in Tür 24: Zu jeder Figur gehört der Satz, mit dem sie ihre Kerze gibt
+  walk.full(ast, (n) => {
+    if (n.type !== 'Property' || n.value.type !== 'ObjectExpression') return;
+    const candle = n.value.properties.find((p) => p.key?.name === 'candle');
+    if (candle) add(n.key.name, candle.value);
+  });
+}
+// Brunos Einspruch hat Platzhalter: jedes Gericht einzeln
+for (const { stays, by, gone } of Object.values(DISHES)) {
+  if (gone) continue;
+  const who = { Heizer: 'Der Heizer', Barkeeper: 'Der Barkeeper' }[by] ?? by;
+  const text = `Halt! ${who} sitzt noch im Zug. ${stays} gekocht!`;
+  lines.set('bruno|' + text, { speaker: 'bruno', text, file: 'wagon24Views.js' });
 }
 const list = [...lines.values()];
 writeFileSync(new URL('voice-lines.json', import.meta.url), JSON.stringify(list, null, 1));

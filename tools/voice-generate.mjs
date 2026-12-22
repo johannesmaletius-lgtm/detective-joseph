@@ -1,6 +1,8 @@
 // Erzeugt die Tondateien für die Sprechtexte der Figuren mit ElevenLabs.
 //   node tools/voice-lines.mjs              (erst die Sätze sammeln; für Joseph: tools/joseph-dialogue-lines.mjs)
 //   node tools/voice-generate.mjs bruno     (dann eine oder mehrere Figuren vertonen)
+//   node tools/voice-generate.mjs neu       (nur Sätze, die noch gar keine Aufnahme haben; sonst bleibt alles, wie es ist)
+//   node tools/voice-generate.mjs neu zaehlen   (nur zeigen, was fehlt, ohne etwas zu erzeugen)
 //   node tools/voice-generate.mjs alle      (alles Fehlende vertonen, veraltete Sätze entfernen)
 // Bereits vorhandene Dateien werden übersprungen. Ergebnis: assets/voices/<figur>/<nr>.mp3
 // und assets/voices/manifest.json (Satz → Datei), das das Spiel beim Start lädt.
@@ -43,8 +45,8 @@ const manifestUrl = new URL('assets/voices/manifest.json', root);
 const manifest = existsSync(manifestUrl) ? JSON.parse(readFileSync(manifestUrl, 'utf8')) : {};
 const key = process.env.ELEVENLABS_API_KEY ?? 'proxy-injected';
 
-const all = process.argv[2] === 'alle';
-const speakers = all ? Object.keys(VOICES) : process.argv.slice(2);
+const all = process.argv[2] === 'alle', onlyNew = process.argv[2] === 'neu', countOnly = process.argv[3] === 'zaehlen';
+const speakers = all || onlyNew ? Object.keys(VOICES) : process.argv.slice(2);
 if (!speakers.length) throw new Error('Welche Figur? z. B. node tools/voice-generate.mjs bruno  (oder: alle)');
 let chars = 0;
 let quotaOut = false;
@@ -54,6 +56,8 @@ for (const speaker of speakers) {
   if (!voice) throw new Error(`Keine Stimme für „${speaker}“ in VOICES eingetragen`);
   mkdirSync(new URL(`assets/voices/${speaker}/`, root), { recursive: true });
   for (const { text, key: entry = text, model = MODEL } of lines.filter((l) => l.speaker === speaker)) {
+    if (onlyNew && manifest[entry]) continue;
+    if (countOnly) { chars += text.length; manifest[entry] = 'fehlt'; console.log(speaker.padEnd(10), text); continue; }
     const id = createHash('sha1').update(speaker + '|' + (entry === text ? text : entry + '|' + text)).digest('hex').slice(0, 10);
     const file = `assets/voices/${speaker}/${id}.mp3`;
     if (!existsSync(new URL(file, root))) {
@@ -90,5 +94,5 @@ if (all && !quotaOut) {
     console.log('– entfernt:', text);
   }
 }
-writeFileSync(manifestUrl, JSON.stringify(manifest, null, 1));
-console.log('Fertig. Verbrauchte Zeichen:', chars);
+if (!countOnly) writeFileSync(manifestUrl, JSON.stringify(manifest, null, 1));
+console.log(countOnly ? 'Es fehlen Zeichen:' : 'Fertig. Verbrauchte Zeichen:', chars);

@@ -49,7 +49,7 @@ function ownCalls(fn) {
 }
 const method = (c) => (c.callee.type === 'MemberExpression' ? c.callee.property.name : c.callee.name);
 
-for (const name of readdirSync(DIR).filter((f) => /^wagon\d+\.js$/.test(f))) {
+for (const name of readdirSync(DIR).filter((f) => /^wagon\d+(Views|Rooms)?\.js$/.test(f))) {
   const ast = acorn.parse(readFileSync(new URL(name, DIR), 'utf8'), { ecmaVersion: 'latest', sourceType: 'module' });
   const consts = new Map();
   walk.full(ast, (n) => {
@@ -89,7 +89,7 @@ for (const name of readdirSync(DIR).filter((f) => /^wagon\d+\.js$/.test(f))) {
 // passiert (onTunnel, update), gelöste Rätsel (Geräusch success/unlock/dread) und gefundene Gegenstände (give).
 // Dazu die gemeinsamen Sätze aus wagonCommon.js (z. B. Warten auf den Tunnel).
 const KEY_SOUNDS = new Set(['success', 'unlock', 'dread']);
-for (const name of readdirSync(DIR).filter((f) => /^wagon(\d+|Common)\.js$/.test(f))) {
+for (const name of readdirSync(DIR).filter((f) => /^wagon(\d+(Views|Rooms)?|Common)\.js$/.test(f))) {
   const ast = acorn.parse(readFileSync(new URL(name, DIR), 'utf8'), { ecmaVersion: 'latest', sourceType: 'module' });
   const consts = new Map();
   walk.full(ast, (n) => {
@@ -114,7 +114,7 @@ for (const name of readdirSync(DIR).filter((f) => /^wagon(\d+|Common)\.js$/.test
 }
 
 // Türen und Schlösser: was Joseph beim Anschauen sagt (look), und die Sätze bei falschem Code (tryCode: wrong, dark)
-for (const name of readdirSync(DIR).filter((f) => /^wagon\d+\.js$/.test(f))) {
+for (const name of readdirSync(DIR).filter((f) => /^wagon\d+(Views|Rooms)?\.js$/.test(f))) {
   const ast = acorn.parse(readFileSync(new URL(name, DIR), 'utf8'), { ecmaVersion: 'latest', sourceType: 'module' });
   const consts = new Map();
   walk.full(ast, (n) => {
@@ -139,13 +139,13 @@ for (const name of readdirSync(DIR).filter((f) => /^wagon\d+\.js$/.test(f))) {
 // Alles Übrige, was Joseph sagt (Art rest), Wagen für Wagen ab Wagen 1 – damit bei knappem Budget vorne angefangen wird.
 // Erfasst: say(...) überall und Sätze in hotspots/items (look, use, Kombinationen …).
 // Nicht: Sätze der Figuren (speakAs/speak), Notizbuch (note, recap), Karten (card), Tipps (lines in hintFor-Zielen).
-const npcLines = new Set(JSON.parse(readFileSync(new URL('voice-lines.json', import.meta.url), 'utf8')).map((l) => l.text));
-const SKIP_CALLS = new Set(['speakAs', 'speak', 'note', 'card', 'hintFor']);
-const SKIP_KEYS = new Set(['recap', 'lines', 'name', 'label', 'title', 'subtitle', 'id', 'nextTitle', 'help']);
+const npcLines = new Set(JSON.parse(readFileSync(new URL('voice-lines.json', import.meta.url), 'utf8')).map((l) => l.key ?? l.text));
+const SKIP_CALLS = new Set(['speakAs', 'speak', 'note', 'card', 'hintFor', 'tell', 'overSpeaker', 'roomTips']);
+const SKIP_KEYS = new Set(['recap', 'lines', 'name', 'label', 'title', 'subtitle', 'id', 'nextTitle', 'help', 'candle', 'note', 'tips']);
 // ganzer Satz; nicht: Farben, Hinweiskärtchen („Bruno: …“), Lücken aus Platzhaltern
 const sentence = (t) => /\p{L}/u.test(t) && /\s/.test(t) && /[.!?…“”)]$/.test(t.trim())
   && !/^rgba|^Bruno: |  | ,|^Herr K\.$/.test(t) && t === t.trim();
-const wagonFiles = readdirSync(DIR).filter((f) => /^wagon\d+\.js$/.test(f)).sort((a, b) => parseInt(a.slice(5)) - parseInt(b.slice(5)));
+const wagonFiles = readdirSync(DIR).filter((f) => /^wagon\d+(Views|Rooms)?\.js$/.test(f)).sort((a, b) => parseInt(a.slice(5)) - parseInt(b.slice(5)));
 for (const name of [...wagonFiles, 'wagonCommon.js']) {
   const ast = acorn.parse(readFileSync(new URL(name, DIR), 'utf8'), { ecmaVersion: 'latest', sourceType: 'module' });
   const consts = new Map();
@@ -156,7 +156,8 @@ for (const name of [...wagonFiles, 'wagonCommon.js']) {
   const add = (text) => { if (sentence(text) && !out.has(text) && !npcLines.has(text)) out.set(text, { text, file: name, kind: 'rest' }); };
   const skip = new Set(); // Knoten in Aufrufen/Eigenschaften, die nicht gesprochen werden
   walk.full(ast, (n) => {
-    if ((n.type === 'CallExpression' && SKIP_CALLS.has(method(n))) || (n.type === 'Property' && SKIP_KEYS.has(n.key?.name))) walk.full(n, (m) => skip.add(m));
+    if ((n.type === 'CallExpression' && SKIP_CALLS.has(method(n))) || (n.type === 'Property' && SKIP_KEYS.has(n.key?.name))
+      || (n.type === 'VariableDeclarator' && /HINTS|REASONS/.test(n.id.name))) walk.full(n, (m) => skip.add(m));
   });
   walk.full(ast, (c) => { if (c.type === 'CallExpression' && method(c) === 'say' && !skip.has(c)) lits(c.arguments[0], consts).forEach(add); });
   walk.full(ast, (p) => {
@@ -178,7 +179,7 @@ for (const name of ['items.js', 'wagonItems.js', 'wagonItems2.js', 'adventItems.
 
 // Der Einstieg (src/advent/einstieg.js) wird in einem Stück vertont: tools/einstieg-generate.mjs
 
-const list = [...out.values()];
+const list = [...out.values()].filter(({ text }) => !text.includes('  ')); // doppelte Leerzeichen: Lücke aus einem Platzhalter
 writeFileSync(new URL('joseph-dialogue-lines.json', import.meta.url), JSON.stringify(list, null, 1));
 for (const kind of ['say', 'choice', 'intro', 'moment', 'door', 'rest']) {
   const l = list.filter((x) => x.kind === kind);

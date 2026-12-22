@@ -55,9 +55,9 @@ export function menuView(story) {
     }
     state.wrong = fault.id;
     story.sound('wrong');
-    const { by, name } = DISHES[fault.id];
+    const { by, stays } = DISHES[fault.id];
     await tell(story, 'bruno', {
-      cancelled: `Halt! ${FULL_NAME[by] ?? by} sitzt noch im Zug. ${name} wird gekocht!`,
+      cancelled: `Halt! ${FULL_NAME[by] ?? by} sitzt noch im Zug. ${stays} gekocht!`,
       gravy: 'Die Soße! Gleich nach der Gans, auf derselben Flamme. Sonst fehlt der Bratensaft.',
       pudding: 'Der Pudding muss abkühlen. Er muss vor allem anderen fertig sein.',
       chestnuts: 'Die Maronen kommen in den Rotkohl. So sind sie zu früh dran, oder zu spät.',
