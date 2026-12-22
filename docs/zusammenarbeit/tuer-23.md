@@ -1,6 +1,6 @@
-# Tür 23: Der Wartungsgang (30 Minuten)
+# Tür 23: Der Wartungsgang (45 Minuten)
 
-**Gebaut am 22.12.2026.** Ergänzt um zwei Klassiker: das Rillenschloss (Haus vom Nikolaus, Doppelhaus, Weihnachtsbaum in einem Zug) nach Abzweigung 1 und den morschen Steg (Minesweeper, 9 × 6) nach Abzweigung 4. Die Drehscheibe kommt nach Abzweigung 5. Alle Werte stehen in `src/story/wagon23Puzzles.js`.
+**Gebaut am 22.12.2026.** Nach der [Diskussion mit ChatGPT](diskussion/tuer-23.md) angepasst: Drei Lichtkammern ersetzen die Lampentafel, das Rillenschloss hat eine vierte Gravur mit fehlender Rille, der Steg fängt nie von vorn an. Ergänzt um zwei Klassiker: das Rillenschloss (Haus vom Nikolaus, Doppelhaus, Weihnachtsbaum in einem Zug) nach Abzweigung 1 und den morschen Steg (Minesweeper, 9 × 6) nach Abzweigung 4. Die Drehscheibe kommt nach Abzweigung 5. Alle Werte stehen in `src/story/wagon23Puzzles.js`.
 
 **Der eine Satz:** Joseph folgt einer Spur durch den Tunnel und merkt, dass es seine eigene ist.
 
@@ -10,7 +10,7 @@
 | --- | --- | --- | --- |
 | 1 | Die Spuren | 6 | Herr Tick bleibt bei jedem dritten Schritt stehen. Und die zweite Spur ist Josephs eigene. |
 | 2 | Karte, sechs Abzweigungen, dazwischen 3 und 4 | 8 | (gibt es schon, bleibt) |
-| 3 | Die Lampentafel | 5 | Alle Lampen an ist falsch. |
+| 3 | Die Lichtkammern | 14 | Eine Laterne ausprobieren und den Widerspruch finden |
 | 4 | Die Drehscheibe | 6 | Erst eine schwere Lore von ihrem Platz nehmen, damit eine andere dorthin kann. |
 | 5 | Das Torgetriebe | 5 | Ticks Zahnrad ändert nicht die Geschwindigkeit, nur die Richtung. |
 | 6 | Die Hand | 1 | Helfen heißt hier loslassen. |
@@ -51,25 +51,32 @@ F D D Z D H D F
 
 ## 2. Karte und Abzweigungen
 
-Bleibt wie gebaut: drei Kartenstücke, sechs Abzweigungen, Kreidezeichen, zwei verwischt. Neu ist, dass nach der zweiten Abzweigung die Lampentafel den Weg versperrt und nach der vierten die Drehscheibe. So wiederholt sich nichts.
+Bleibt wie gebaut: drei Kartenstücke, sechs Abzweigungen, Kreidezeichen, zwei verwischt. Neu ist, dass nach der zweiten Abzweigung die Lichtkammern den Weg versperren und nach der vierten die Drehscheibe. So wiederholt sich nichts.
 
 Bei jedem Abschnitt murmelt Herr Tick ein Stück Erinnerung an seine Tochter. Die drei Stücke ergeben zusammen den Satz, den er draußen sagt.
 
-## 3. Die Lampentafel
+## 3. Die Lichtkammern
 
-Der Gang ist stockdunkel. Im Verteilerkasten hängen 15 Lampen, 3 Reihen zu 5. Wer eine drückt, kippt auch die Lampen darüber, darunter, links und rechts.
+Der Gang ist stockdunkel. Im Kasten hängt ein Plan mit drei Kammern und Haken für kleine Laternen. Eine Laterne leuchtet geradeaus in alle vier Richtungen bis zur Wand. Jedes Feld soll hell sein, keine zwei Laternen dürfen sich anleuchten, und eine Zahl sagt, wie viele Laternen direkt daneben stehen. `#` ist Wand ohne Zahl.
 
 ```
-Start      Ziel
-○ ○ ○ ● ●   ● ○ ● ○ ●
-○ ○ ● ○ ●   ○ ● ○ ● ○
-○ ○ ○ ○ ○   ● ○ ● ○ ●
+Kammer 1      Kammer 2        Kammer 3
+. . . . .     . 3 . . . .     . 2 . . . 2 . .
+0 1 . . 2     . . . . . .     # . . . . . # .
+. . 1 . 1     . 2 . . . .     . . 0 . . . . #
+. . 1 . .     . . 2 . . 1     # . . . . 1 . .
+1 . . . .     0 2 . . . 0     . 1 . . . . . 1
+                              . . 1 . . . 2 .
 ```
 
-- Auf dem Schild steht „Sicherung: höchstens 8 Lampen“. Mehr als acht: Es knallt, und die Tafel steht wieder auf Start.
-- Dass Lampen im richtigen Gang in festen Abständen hängen, weiß sie aus dem Kino (Tür 8) und von den Abzweigungen davor.
-- Lösbar in 6 Drücken, zum Beispiel 1, 2, 4, 6, 8, 10 (Reihe für Reihe gezählt). Jeder andere Weg zum selben Bild zählt auch.
+- Kammer 1 (ChatGPT): E1, D2, B3, A4, E4, C5. Ohne Ausprobieren lösbar.
+- Kammer 2 (ChatGPT): A1, C1, B2, D3, B4, E4, C5. Einmal „was wäre, wenn“.
+- Kammer 3 (Claude): A1, C1, G1, F2, H2, A3, E3, D4, G4, C5, A6, F6, H6. Dreimal „was wäre, wenn“.
 - **Danach** gehen die Lampen im Gang eine nach der anderen an, bis ganz hinten Herr Tick zu sehen ist.
+
+## Das Rillenschloss, vierte Gravur (Idee von ChatGPT)
+
+Ein kleiner Tunnel. Vorhandene Rillen: AB, BC, CD, EF, BE, CE, EG, GC. Eine Rille ist herausgebrochen, das lose Stück passt an vier Stellen: BD, AD, CF oder DG. Von der Laterne (A) zum Tor (F), jede Rille genau einmal. Nur mit **BD** geht es, zum Beispiel A B D C G E B C E F.
 
 ## 4. Die Drehscheibe
 
@@ -110,5 +117,5 @@ An der Schwelle geht es nicht weiter, solange man ihn festhält. Er kann nur all
 ## Wo wir Hilfe brauchen
 
 - Die Spuren tragen den ganzen Wagen. Merkt man von selbst, dass Herr Tick alle drei Schritte stehen bleibt?
-- Drehscheibe und Lampentafel sind bekannte Rätselarten. Geht es überraschender, mit demselben Ort und derselben Länge?
+- Die Drehscheibe ist eine bekannte Rätselart. Geht es überraschender, mit demselben Ort und derselben Länge?
 - Ticks drei Erinnerungen: je ein Satz, zusammen ein Bild von seiner Tochter.

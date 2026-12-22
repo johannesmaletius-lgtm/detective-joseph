@@ -7,7 +7,7 @@ Jetzt brauche ich Drehbücher für vier kurze animierte Momente aus den Dateien 
 
 Die vier Momente:
 A) Kapitel 23, 8 Sekunden: Joseph setzt seinen Schuh neben den letzten Abdruck auf der Insel. Er passt genau. Der Spieler soll es sehen, bevor es jemand sagt.
-B) Kapitel 23, 6 Sekunden: Die Lampentafel ist gelöst. Die Lampen im Tunnel gehen nacheinander an, bis ganz hinten Herr Tick zu sehen ist.
+B) Kapitel 23, 6 Sekunden: Die Lichtkammern sind gelöst. Die Lampen im Tunnel gehen nacheinander an, bis ganz hinten Herr Tick zu sehen ist.
 C) Kapitel 24, 20 Sekunden: Sechs Fahrgäste kommen aus dem dunklen Tunnel am verschneiten Bahnsteig an, wo ihre Leute warten. Für jeden, der ankommt, geht im Bahnhof ein Fenster an.
 D) Kapitel 24, 10 Sekunden: Zwei Hände, eine junge und eine ältere, ziehen im selben Moment zwei Hebel. Danach die Bahnhofsuhr, die seit Jahren kurz vor 23:47 steht.
 

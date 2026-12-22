@@ -71,4 +71,14 @@ ChatGPT schreibt, Tür 23 solle jetzt 45 Minuten dauern. In unseren Aufträgen s
 
 ## Antwort von ChatGPT
 
-*(noch offen)*
+[Vollständig hier](../antworten/2026-12-22-diskussion.md). Kurz: Lampentafel streichen, Kammer 2 ist nicht zu schwer, dazu ein Zwischenfeld 6 × 5. Als Nächstes würde er das Rillenschloss angreifen: Wer das Haus vom Nikolaus kennt, löst es mechanisch.
+
+## Ergebnis, gebaut am 22.12.
+
+| Entscheidung | Grund |
+| --- | --- |
+| Lampentafel raus, **drei Lichtkammern** rein (5 × 5, 6 × 5, 8 × 6) | Einig. Das Zwischenfeld ist nachgerechnet: genau eine Lösung, 19 von 23 Feldern sofort, dann einmal „was wäre, wenn“. |
+| **Vierte Gravur** im Rillenschloss: eine Rille fehlt | Sein Einwand stimmt. Von vier Stellen passt nur BD, dann gibt es 16 Wege von der Laterne zum Tor. |
+| **Steg ohne Zurücksetzen** | Er hat recht: Ein neuer Steg nach drei Fehlern ist nur Wiederholung. Jetzt bleibt ein Loch liegen, sonst geht nichts verloren. |
+| Kreidekreuze, Rückgängig und zwei Tipps je Kammer | Sein Vorschlag, übernommen |
+| **45 Minuten** gelten | Von Johannes bestätigt. Geschätzt, nicht gestoppt. |

@@ -55,13 +55,25 @@ Ilse strickt seit Jahren an derselben Reihe, weil sie das Muster vergessen hat. 
 
 **Aha:** Masche für Masche entsteht ein Haus mit Schornstein. „Das ist unser Haus. Jetzt weiß ich, wo ich hinwill.“ Dann kettet sie ab.
 
-### Der Barkeeper, Barwagen: Die letzte Runde
+### Der Barkeeper, Barwagen: Der letzte Fall
 
-Er hat für jeden, der verschwunden ist, das Glas stehen lassen. Fünf Gläser, in jedem vier Schichten durcheinander, dazu zwei leere. Umfüllen nur auf dieselbe Farbe oder in ein leeres Glas. Die Farben haben auch Zeichen.
+Er hat jedes Gespräch der letzten Runden auf Bierdeckel geschrieben. Zwei Gläser stehen noch auf dem Tresen, auf den Deckeln „Joseph“ und „ich“. Joseph schreibt seinen letzten Bericht. Text und Deckel von ChatGPT:
 
-Start, von unten nach oben: B K W G / R K B G / G W G K / R W B K / R B W R / leer / leer. Lösbar in 18 Schritten (`proben.mjs`).
+> Ticks Gesicht wurde älter, weil der Ausgang ihm seine verlorenen **[1]** zurückgab. Im Zug verlor er sie durch das **[2]**. Der Siebzehnjährige ist ein **[3]** des Schaffners und kein eigenständiger Fahrgast. Hinter dem Tunnel gilt für beide immer dieselbe **[4]**, egal in welcher Runde sie hinausgehen. Wenn beide gleichzeitig die Schleife verlassen, könnte aus ihnen wieder ein **[5]** werden.
 
-**Aha:** Am Ende sind fünf Gläser voll und zwei leer. Auf den Deckeln unter den leeren steht „Joseph“ und „ich“. Er trinkt nichts, er stellt sie um.
+Zwölf Wörter: Richtung, Jahre, Teil, Schlafen, Paar, Vergessen, Uhrzeit, Runden, Ganzes, Erinnerungen, Doppelgänger, Warten.
+
+| Lücke | Wort | Beleg |
+| --- | --- | --- |
+| 1 | Jahre | Deckel „Die Uhr“: Tick vorher und nachher. „Sein Alter kommt zurück.“ |
+| 2 | Vergessen | Deckel „Die leere Seite“: „Wer bleibt, vergisst. Das Vergessen nimmt die Jahre.“ |
+| 3 | Teil | Deckel „Zwei Gesichter“: „Ein Teil von mir hat alles vergessen. Der Teil bist du.“ |
+| 4 | Uhrzeit | Deckel „Der Bahnhof“: zwei Rundenstempel, zweimal 23:47 |
+| 5 | Ganzes | Deckel „Ein Mensch, zwei Teile“: zwei Hälften einer Gestalt, daneben ein Fragezeichen |
+
+Zu jeder Lücke gehört ein Wort **und** ein Deckel. Falsches wird leise markiert, Richtiges bleibt stehen.
+
+**Aha:** Beide Josephs kommen vielleicht nur als einer an. Beweisen kann er es nicht. Der Barkeeper schiebt die beiden Gläser zusammen: „Dann fehlt ja nur noch der Beweis.“
 
 ### Herr Moll, Musiksalon: Das letzte Blatt
 
@@ -75,13 +87,13 @@ Moll hört nicht auf zu spielen, weil auf dem letzten Notenblatt kein Schluss st
 
 ### Der Heizer, Kesselwagen: Ohne ihn
 
-Der Zug muss bis Kilometer 24,7 weiterfahren, also muss jemand schaufeln. Drei Räder (Kohle, Wasser, Dampf, je 0 bis 8), drei Zeiger (Druck, Wasserstand, Glut). Nach jedem Umlauf sieht man, wohin die Zeiger wandern.
+Der Zug muss bis Kilometer 24,7 allein weiterfahren. Der Heizer hält Tag und Nacht eine Warnfahne fest, weil er ihr nicht traut. Idee von ChatGPT: Drei Schaugläser A, B, C sind hell oder dunkel. Die Fahne soll nur hochgehen, wenn sie sich **nicht einig** sind. Dafür gibt es drei Steckplätze und vier Regelplättchen, jedes darf mehrmals benutzt werden.
 
-- Druck: + 3 je Kohle, − 2 je Wasser, − 1 je Dampf
-- Wasserstand: + 2 je Wasser, − 1 je Dampf
-- Glut: + 1 je Kohle, − 1 je Wasser, − 1 immer
+- Platz X schaut auf A und B, Platz Y auf B und C, Platz Z auf das, was X und Y melden.
+- Plättchen: beide hell / mindestens eins hell / genau eins hell / beide gleich.
+- Acht Testbilder auf dem Prüfzettel, in jeder Reihenfolge, so oft man will. Man sieht jeden Zwischenschritt.
 
-Die Regeln stehen nirgends als Formel. Der Heizer sagt sie in seinen Worten, und man sieht sie beim Ausprobieren. Einzige Lösung: Kohle 4, Wasser 3, Dampf 6. **Aha:** Gesucht ist nicht der höchste Druck, sondern die Stellung, in der sich nichts mehr bewegt. Er nimmt die Hände weg und wartet. Nichts passiert. „Der braucht mich gar nicht.“
+Einzige Lösung unter 64: X genau eins, Y genau eins, Z mindestens eins. **Aha:** Drei auf einmal vergleichen kann kein Plättchen. Aber wenn alle Nachbarn sich einig sind, sind sich alle einig. Dann läuft die Prüfung von allein durch. Er nimmt die Hände weg und wartet. Nichts passiert. „Der braucht mich gar nicht.“
 
 ### Mira, Spielzimmer: Der Bahnsteig
 
@@ -96,7 +108,7 @@ Lösung: Mama, Herr K., Mira, Oma, Bruno, Herr Moll. Eine Figur bleibt übrig: P
 
 ## 3. Eine Laterne für sechs
 
-Alle sechs stehen am Zugende, die Laterne mit ihren Kerzen brennt. Der Tunnel dauert 24 Ticks. Höchstens zwei gehen zusammen, immer mit Laterne, also muss sie jemand zurückbringen. Zu zweit geht man so schnell wie der Langsamere.
+Alle sechs stehen am Anfang des Wartungsgangs, die Laterne mit ihren Kerzen brennt. Joseph bringt sie bis **vor** das Gittertor. Hinaus geht noch niemand, denn wer draußen ist, kommt nicht zurück. Der Tunnel dauert 24 Ticks. Höchstens zwei gehen zusammen, immer mit Laterne, also muss sie jemand zurückbringen. Zu zweit geht man so schnell wie der Langsamere.
 
 | Mira | Barkeeper | Herr Moll | Bruno | Heizer | Oma Ilse |
 | --- | --- | --- | --- | --- | --- |
@@ -123,11 +135,11 @@ Dienstbuch, Seite 7. Es gilt die erste Regel, die passt:
 | 2 | Tunnel, Turm, Laterne, Glocke | Tunnel, Glocke, Glocke, Laterne | 4 | 1 |
 | 3 | Glocke, Tunnel, Laterne, Turm | Tunnel, Glocke, Turm, Laterne | 2 | 3 |
 
-**Aha:** Die beiden schauen sich an. Sein Links ist Josephs Rechts, wie im Spiegelwagen (Tür 9). Alle drei Runden haben eine Falle für den, der nicht spiegelt. In einer vierten Runde ist es umgekehrt: Joseph legt die Tafel, und zwar so, dass der andere sie versteht.
+**Aha:** Die beiden schauen sich an. Sein Links ist Josephs Rechts, wie im Spiegelwagen (Tür 9). Alle drei Runden haben eine Falle für den, der nicht spiegelt. Die vierte Runde spielt man **aus der Lok**, mit den Augen des älteren Joseph (Bilder von ChatGPT): Jetzt legt man selbst die Tafel, und zwar so, dass der Junge sie versteht.
 
 ## 5. Kilometer 24,7 und das Ende
 
-Bleibt: Probelauf, Kelle, „Jetzt!“, Entgleisen, der Gang durch den zerstörten Wagen, Stille, Stube, Abspann. Neu ist nur, dass auf dem Baum schon sechs Kerzen brennen, wenn Joseph aufwacht. Die siebte zündet er selbst an, und die Uhr springt auf 23:47.
+Dazu kommt der Feinschliff von `codex/wagen24-finale-feinschliff`: fairere Trefferzone, klare Rückmeldung, neue Lok-Bilder, sichere Kerze. Bleibt: Probelauf, Kelle, „Jetzt!“, Entgleisen, der Gang durch den zerstörten Wagen, Stille, Stube, Abspann. Neu ist nur, dass auf dem Baum schon sechs Kerzen brennen, wenn Joseph aufwacht. Die siebte zündet er selbst an, und die Uhr springt auf 23:47.
 
 ## Wege, die wir verworfen haben
 
@@ -136,6 +148,5 @@ Bleibt: Probelauf, Kelle, „Jetzt!“, Entgleisen, der Gang durch den zerstört
 
 ## Wo wir Hilfe brauchen
 
-- Welcher der sechs Fahrgäste ist am schwächsten? Verdächtig ist der Barkeeper, sein Rätsel kennt man vom Handy.
 - Sechsmal hintereinander „Person hat ein Problem, Joseph löst es“: Wie wird der Rhythmus abwechslungsreich?
 - Ein Satz je Fahrgast beim Überreichen der Kerze. Kurz, ohne Kitsch.

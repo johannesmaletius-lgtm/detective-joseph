@@ -49,7 +49,18 @@ export const FIGURES = [
     points: { S: [0, -1.3], A: [-0.42, -0.6], B: [0.42, -0.6], C: [-0.8, 0.12], D: [0.8, 0.12], E: [-1.15, 0.86], F: [1.15, 0.86], G: [-0.28, 1.2], H: [0.28, 1.2] },
     grooves: ['SA', 'SB', 'AB', 'AC', 'BD', 'CD', 'AD', 'BC', 'CE', 'DF', 'EF', 'CF', 'DE', 'EG', 'FH', 'GH'],
   },
+  {
+    // Der Tunnel: Eine Rille fehlt. Erst muss das lose Stück an die richtige Stelle, dann geht es von der Laterne
+    // zum Tor. Nur BD passt: Sonst bleibt man an einem Punkt mit ungerade vielen Rillen stecken.
+    points: { A: [-1.38, 0.8], B: [-0.6, 0.8], C: [0, -0.1], D: [-0.6, -0.92], E: [0.5, 0.8], F: [1.38, 0.8], G: [0.8, -0.42] },
+    grooves: ['AB', 'BC', 'CD', 'EF', 'BE', 'CE', 'EG', 'GC'],
+    start: 'A',
+    gaps: ['BD', 'AD', 'CF', 'DG'],
+  },
 ];
+
+// Die Gravur mit eingesetztem Stück (gap = 'BD' … oder null)
+export const withPiece = (figure, gap) => (gap ? { ...figure, grooves: [...figure.grooves, gap] } : figure);
 
 // Welche Rillen hat der Stift auf seinem Weg (Liste von Punkten) schon benutzt?
 export function usedGrooves({ grooves }, trail) {
@@ -62,7 +73,7 @@ export function usedGrooves({ grooves }, trail) {
 }
 
 export function canSlide(figure, trail, to) {
-  if (!trail.length) return true;
+  if (!trail.length) return !figure.start || to === figure.start;
   const used = usedGrooves(figure, trail);
   return figure.grooves.some((groove, id) => !used.includes(id) && to !== trail.at(-1) && groove.includes(to) && groove.includes(trail.at(-1)));
 }
@@ -71,33 +82,56 @@ export const isTraced = (figure, trail) => trail.length === figure.grooves.lengt
 export const isStuck = (figure, trail) => trail.length > 0 && !isTraced(figure, trail) && !Object.keys(figure.points).some((p) => canSlide(figure, trail, p));
 
 // ============================================================================================
-//  3. Die Lampentafel – 3 × 5 Lampen, jeder Druck kippt auch die Nachbarn
+//  3. Die Lichtkammern
 // ============================================================================================
-export const LAMP_ROWS = 3, LAMP_COLUMNS = 5, FUSE = 8;
-export const LAMP_START = [0, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0];
+// . freies Feld, Ziffer = Wand, an der genau so viele Laternen stehen, # Wand ohne Zahl.
+// Eine Laterne leuchtet waagerecht und senkrecht bis zur nächsten Wand. Jedes freie Feld soll hell sein,
+// keine zwei Laternen dürfen sich anleuchten. Jede Kammer hat genau eine Lösung (Felder reihenweise gezählt).
+export const CHAMBERS = [
+  ['.....', '01..2', '..1.1', '..1..', '1....'],
+  ['.3....', '......', '.2....', '..2..1', '02...0'],
+  ['.2...2..', '#.....#.', '..0....#', '#....1..', '.1.....1', '..1...2.'],
+];
+const SIDES = [[0, 1], [1, 0], [0, -1], [-1, 0]];
 
-export function pressLamp(lamps, id) {
-  const r = Math.floor(id / LAMP_COLUMNS), c = id % LAMP_COLUMNS;
-  return lamps.map((on, i) => {
-    const distance = Math.abs(Math.floor(i / LAMP_COLUMNS) - r) + Math.abs((i % LAMP_COLUMNS) - c);
-    return distance <= 1 ? 1 - on : on;
-  });
+// Welche Felder erreicht eine Laterne auf diesem Feld? [[Feld, Abstand], …], sie selbst zuerst
+export function beams(rows, id) {
+  const columns = rows[0].length, list = [[id, 0]];
+  for (const [down, right] of SIDES) {
+    let r = Math.floor(id / columns) + down, c = (id % columns) + right;
+    for (let far = 1; rows[r]?.[c] === '.'; far++, r += down, c += right) list.push([r * columns + c, far]);
+  }
+  return list;
 }
 
-export const litCount = (lamps) => lamps.reduce((sum, on) => sum + on, 0);
-// Acht Lampen, keine zwei nebeneinander – dafür gibt es nur ein Muster: das Schachbrett
-export const lampsRight = (lamps) => lamps.every((on, i) => on === (i + 1) % 2);
+// Wie steht es? dark = noch dunkle Felder, clash = Laternen, die sich anleuchten, counts = { Wandfeld: Laternen daneben }
+export function lookAround(rows, lamps) {
+  const columns = rows[0].length, lit = new Set(), clash = new Set(), counts = {};
+  for (const lamp of lamps) {
+    for (const [id] of beams(rows, lamp)) {
+      lit.add(id);
+      if (id !== lamp && lamps.has(id)) clash.add(id);
+    }
+  }
+  let dark = 0;
+  rows.forEach((row, r) => [...row].forEach((kind, c) => {
+    if (kind === '.') dark += lit.has(r * columns + c) ? 0 : 1;
+    else if (kind !== '#') counts[r * columns + c] = SIDES.filter(([down, right]) => rows[r + down]?.[c + right] === '.' && lamps.has((r + down) * columns + c + right)).length;
+  }));
+  return { lit, dark, clash, counts };
+}
+
+export function chamberBright(rows, lamps) {
+  const { dark, clash, counts } = lookAround(rows, lamps), kinds = rows.join('');
+  return dark === 0 && clash.size === 0 && Object.entries(counts).every(([id, n]) => n === Number(kinds[id]));
+}
 
 // ============================================================================================
 //  4. Die morschen Bohlen – 9 × 6, die Zahl nennt die morschen Bohlen ringsum
 // ============================================================================================
 export const BRIDGE_COLUMNS = 9, BRIDGE_ROWS = 6, BRIDGE_START = 49; // unten in der Mitte
-// Wo es morsch ist. Nach drei Fehltritten kommt der nächste Steg an die Reihe.
-export const BRIDGES = [
-  [1, 3, 5, 7, 14, 18, 19, 24, 26, 31, 52],
-  [3, 7, 13, 18, 24, 32, 37, 42, 45, 47, 52],
-  [7, 10, 12, 13, 14, 23, 25, 29, 45, 52, 53],
-];
+// Wo es morsch ist. Ohne Raten lösbar. Eine durchgebrochene Bohle bleibt als Loch liegen, sonst geht nichts verloren.
+export const BRIDGE = [1, 3, 5, 7, 14, 18, 19, 24, 26, 31, 52];
 
 export function around(id) {
   const r = Math.floor(id / BRIDGE_COLUMNS), c = id % BRIDGE_COLUMNS, list = [];

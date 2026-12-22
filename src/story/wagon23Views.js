@@ -1,12 +1,13 @@
+import { saveCheckpoint } from '../advent/checkpoint.js';
 import { touch } from '../core/touch.js';
 import {
-  HAND_END, SHOE_SPOT, axlePoint, axleSpots, chalkSpot, crankSpot, drawBridge, drawGears, drawHand, drawLamps, drawShoe, drawStroke, drawTrail,
-  drawTurntable, hubTarget, lampSpots, plankSpots, platePoint, plateSpots, prepareHand, slotPoint, strokeAgain, strokePoint, trackSpots, traySpots,
-  turntableAgain,
+  HAND_END, SHOE_SPOT, axlePoint, axleSpots, chalkSpot, chamberButtons, chamberSpots, crankSpot, drawBridge, drawChamber, drawGears, drawHand,
+  drawShoe, drawStroke, drawTrail, drawTurntable, gapPoint, hubTarget, plankSpots, platePoint, plateSpots, prepareHand, slotPoint, strokeAgain,
+  strokePoint, trackSpots, traySpots, turntableAgain,
 } from './art/wagon23Views.js';
 import {
-  BRIDGES, BRIDGE_START, FIGURES, FREE_AXLES, FUSE, LAMP_START, TRACK_START, TRAILS,
-  bridgeDone, canPark, canSlide, gateTurns, gearFits, isStuck, isTraced, lampsRight, litCount, pressLamp, tracksRight, treadOn, tryStep,
+  BRIDGE, BRIDGE_START, CHAMBERS, FIGURES, FREE_AXLES, TRACK_START, TRAILS,
+  beams, bridgeDone, canPark, canSlide, chamberBright, gateTurns, gearFits, isStuck, isTraced, tracksRight, treadOn, tryStep, withPiece,
 } from './wagon23Puzzles.js';
 
 // Bedienung der Nahansichten im Wartungsgang. Jede Funktion öffnet ihr Rätsel und liefert true, wenn es
@@ -143,14 +144,15 @@ const TRACED = [
   'Das ist das Haus vom Nikolaus! Das habe ich mal jemandem beigebracht. Einer Kleinen. Wem nur?',
   'Und nebenan vom Weihnachtsmann. Sie hat so gelacht.',
   'Ein Weihnachtsbaum. Und er geht nur auf, wenn man in der Mitte anfängt.',
+  'Wer hineinkommt, kommt auch wieder hinaus. Es hat nur ein Stück gefehlt.',
 ];
 
 export function strokeView(story) {
-  const state = (story.pieces.stroke ??= { level: 0, trail: [], time: 0, done: 0, drag: false, stuckSaid: false });
+  const state = (story.pieces.stroke ??= { level: 0, trail: [], gap: null, time: 0, done: 0, drag: false, said: [] });
   state.drag = false;
 
   const slide = (spot, view) => {
-    const figure = FIGURES[state.level], { trail } = state;
+    const figure = withPiece(FIGURES[state.level], state.gap), { trail } = state;
     if (spot.id === trail.at(-1)) return;
     if (canSlide(figure, trail, spot.id)) {
       trail.push(spot.id);
@@ -159,9 +161,11 @@ export function strokeView(story) {
       if (isStuck(figure, trail)) {
         state.drag = false;
         story.sound('wrong');
-        if (!state.stuckSaid) {
-          state.stuckSaid = true;
-          return pause(view, () => story.say('Festgefahren. Eine Rille fehlt noch. Vielleicht muss ich woanders anfangen.'));
+        const line = !figure.gaps ? 'Festgefahren. Eine Rille fehlt noch. Vielleicht muss ich woanders anfangen.'
+          : state.gap ? 'Hier bleibe ich stecken. Vielleicht gehört das lose Stück woanders hin.' : 'Sackgasse. So geht es nicht. Erst das lose Stück.';
+        if (!state.said.includes(line)) {
+          state.said.push(line);
+          return pause(view, () => story.say(line));
         }
       }
     } else if (spot.id === trail.at(-2)) trail.pop();
@@ -177,6 +181,7 @@ export function strokeView(story) {
     state.level += 1;
     state.trail = [];
     state.done = 0;
+    if (FIGURES[state.level].gaps) await story.say('Hier ist eine Rille herausgebrochen. Das Stück liegt lose daneben. Von der Laterne zum Tor …');
   };
 
   return story.view('picture', {
@@ -184,17 +189,26 @@ export function strokeView(story) {
     spots: () => [...Object.keys(FIGURES[state.level].points).map((id) => {
       const p = strokePoint(FIGURES[state.level], id);
       return { id, cx: p.x, cy: p.y, r: 36, quiet: state.trail.length > 0 };
+    }), ...(FIGURES[state.level].gaps ?? []).map((gap) => {
+      const p = gapPoint(FIGURES[state.level], gap);
+      return { id: gap, gap, cx: p.x, cy: p.y, r: 28 };
     }), strokeAgain],
     draw: (ctx) => drawStroke(ctx, state),
     update: (dt, view) => {
       state.time += dt;
       runTweens(state, dt);
-      dragOver(state, view, (spot) => (spot.id === 'again' ? undefined : slide(spot, view)));
+      dragOver(state, view, (spot) => (spot.id === 'again' || spot.gap ? undefined : slide(spot, view)));
     },
     onClick: (spot, view) => {
       if (spot.id === 'again') {
         state.trail = [];
         story.sound('rotate');
+        return;
+      }
+      if (spot.gap) {
+        state.gap = state.gap === spot.gap ? null : spot.gap;
+        state.trail = [];
+        story.sound('thud');
         return;
       }
       state.drag = true;
@@ -207,49 +221,101 @@ export function strokeView(story) {
 }
 
 // ============================================================================================
-//  3. Die Lampentafel
+//  3. Die Lichtkammern
 // ============================================================================================
-export function lampView(story) {
-  const state = (story.pieces.lamps ??= { lamps: [...LAMP_START], blown: 0, done: 0, said: false });
+const BRIGHT = ['Eine Kammer ist hell. Zwei noch.', 'Und jetzt die große ganz hinten.'];
+
+export function chamberView(story) {
+  const fresh = (level) => ({ level, lamps: new Map(), marks: new Set(), glow: [], past: [], chalk: false, time: 0, done: 0 });
+  const state = (story.pieces.chamber ??= fresh(story.flags.chambers ?? 0)); // lamps: Feld → wie lange sie schon brennt
+
+  const remember = () => state.past.push([[...state.lamps.keys()], [...state.marks]]);
+  const mark = (id) => {
+    if (state.lamps.has(id)) return;
+    remember();
+    if (!state.marks.delete(id)) state.marks.add(id);
+    story.sound('crayon');
+  };
+  const buttons = {
+    chalk: () => { state.chalk = !state.chalk; },
+    undo: () => {
+      const before = state.past.pop();
+      if (!before) return;
+      state.lamps = new Map(before[0].map((id) => [id, state.lamps.get(id) ?? 0]));
+      state.marks = new Set(before[1]);
+      story.sound('click');
+    },
+    again: () => {
+      if (!state.lamps.size && !state.marks.size) return;
+      remember();
+      state.lamps = new Map();
+      state.marks = new Set();
+      story.sound('click');
+    },
+  };
+
   return story.view('picture', {
     ...FULL, state,
-    spots: lampSpots,
-    draw: (ctx) => drawLamps(ctx, state),
-    update: (dt) => runTweens(state, dt),
-    onClick: async (spot, view) => {
-      state.lamps = pressLamp(state.lamps, spot.id);
-      story.sound('click');
-      if (litCount(state.lamps) > FUSE) {
-        story.sound('snap');
-        await tween(state, 1.1, (u) => { state.blown = Math.max(0.001, u); });
-        state.lamps = [...LAMP_START];
-        state.blown = 0;
-        if (!state.said) {
-          state.said = true;
-          await story.say('Neun Lampen, das war eine zu viel. Die Sicherung ist wieder drin, alles auf Anfang.');
-        }
-        return;
+    spots: () => [...chamberSpots(state.level), ...chamberButtons],
+    draw: (ctx) => drawChamber(ctx, state),
+    update: (dt) => {
+      state.time += dt;
+      runTweens(state, dt);
+      shine(state, dt);
+    },
+    onRight: (spot) => {
+      if (typeof spot?.id !== 'number') return false;
+      mark(spot.id);
+      return true;
+    },
+    onClick: async ({ id }, view) => {
+      if (buttons[id]) return buttons[id]();
+      if (state.chalk || state.marks.has(id)) return mark(id);
+      remember();
+      if (state.lamps.delete(id)) story.sound('click');
+      else {
+        state.lamps.set(id, 0);
+        story.sound('match');
       }
-      if (!lampsRight(state.lamps)) return;
+      if (!chamberBright(CHAMBERS[state.level], new Set(state.lamps.keys()))) return;
+      await story.wait(0.7);
       story.sound('power');
       await tween(state, 1.4, (u) => { state.done = u; });
-      view.close(true);
+      const next = state.level + 1;
+      story.flags.chambers = next;
+      if (next === CHAMBERS.length) return view.close(true);
+      saveCheckpoint(story);
+      await story.say(BRIGHT[state.level]);
+      Object.assign(state, fresh(next));
     },
-    help: 'Eine Lampe antippen kippt auch die Nachbarn  ·  Rechtsklick: zurück',
+    help: touch.active ? 'Tippen: Laterne hinstellen oder wegnehmen  ·  ✕: zurück' : 'Klicken: Laterne hinstellen oder wegnehmen  ·  Rechtsklick: Kreidekreuz, hier steht keine  ·  Esc: zurück',
   });
+}
+
+// Das Licht läuft von der Laterne aus Feld für Feld bis zur Wand
+function shine(state, dt) {
+  const rows = CHAMBERS[state.level], target = [];
+  for (const [lamp, age] of state.lamps) {
+    state.lamps.set(lamp, age + dt);
+    for (const [id, far] of beams(rows, lamp)) if (age * 18 >= far) target[id] = 1;
+  }
+  for (let id = 0; id < rows.length * rows[0].length; id++) {
+    const now = state.glow[id] ?? 0, goal = target[id] ?? 0;
+    state.glow[id] = now + (goal - now) * (1 - Math.exp(-dt * (goal ? 14 : 7)));
+  }
 }
 
 // ============================================================================================
 //  4. Die morschen Bohlen
 // ============================================================================================
-function newBridge(number) {
-  const bridge = BRIDGES[number % BRIDGES.length], open = new Set();
-  treadOn(bridge, open, BRIDGE_START);
-  return { number, bridge, open, marks: new Set(), broken: new Set(), chalk: false, shake: 0 };
+function newBridge() {
+  const open = new Set();
+  treadOn(BRIDGE, open, BRIDGE_START);
+  return { bridge: BRIDGE, open, marks: new Set(), broken: new Set(), chalk: false, shake: 0 };
 }
 
 export function bridgeView(story) {
-  const state = (story.pieces.bridge ??= newBridge(0));
+  const state = (story.pieces.bridge ??= newBridge());
   const mark = (id) => {
     if (state.open.has(id) || state.broken.has(id)) return;
     if (!state.marks.delete(id)) state.marks.add(id);
@@ -273,11 +339,8 @@ export function bridgeView(story) {
         state.broken.add(id);
         state.shake = 1;
         story.sound('snap');
-        if (state.broken.size === 1) await story.say('Knack! Gerade noch zurückgezogen. Raten ist hier keine gute Idee.');
-        if (state.broken.size < 3) return;
-        await story.say('Der Steg gibt nach! Zurück, nebenan liegt noch einer.');
-        Object.assign(state, newBridge(state.number + 1));
-        return;
+        if (state.broken.size === 1) return story.say('Knack! Gerade noch zurückgezogen. Raten ist hier keine gute Idee.');
+        return story.wait(1.2);
       }
       treadOn(state.bridge, state.open, id);
       story.sound('stomp');

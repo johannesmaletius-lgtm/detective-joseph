@@ -67,4 +67,17 @@ Tür 24 geht am 24.12. um 0 Uhr auf. Gebaut wird in dieser Reihenfolge, jedes St
 
 ## Antwort von ChatGPT
 
-*(noch offen)*
+[Vollständig hier](../antworten/2026-12-22-diskussion.md). Kurz: Der Rundgang ist stärker als sein Schreibtisch. Der letzte Fall kommt an den Tresen, aber als **Vermutung**, nicht als Beweis. Schwächstes Rätsel, das bleibt: der Heizer.
+
+## Ergebnis
+
+| Entscheidung | Grund |
+| --- | --- |
+| **Der letzte Fall** mit seinem Bericht, zwölf Wörtern und fünf Bierdeckeln | Alle fünf Lücken folgen aus Tür 22 und 23. „Könnte wieder ein Ganzes werden“ lässt das Ende offen. |
+| Der Barkeeper nimmt **kein** Glas weg, er schiebt beide zusammen | Sein Einwand stimmt: Sonst ist das Ende verraten. |
+| **Heizer neu:** drei Regelplättchen für die Warnfahne | Er hat recht, und es ist sogar schlimmer: Mit Rädern den Druck einstellen gab es in Tür 21 **im selben Wagen**. Nachgerechnet: eine von 64 Kombinationen passt. |
+| **Laterne für sechs** spielt **vor** der Schwelle, am Gittertor | Wer draußen ist, kann nicht zurückkommen. Das hatte ich übersehen. |
+| Miras Bahnsteig bleibt kurz | Nah an der Sitzordnung aus Tür 4. Wichtig ist nur, wohin Papa gehört. |
+| Siegel, Zeitleiste, Leitungsnetz und Aufgaben im 3D-Ausgang | raus, einig |
+
+Alle Werte stehen in [tuer-24.md](../tuer-24.md), nachgerechnet in [proben.mjs](../proben.mjs). Das Konzept ist damit fertig, als Nächstes wird gebaut.

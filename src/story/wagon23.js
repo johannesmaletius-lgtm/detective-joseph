@@ -1,7 +1,7 @@
 import { drawMap, openSpots } from './art/wagon23Map.js';
 import { fitsRoute, fragments } from './finalePuzzles.js';
 import { prepareViews } from './art/wagon23Views.js';
-import { bridgeView, gearView, handView, lampView, shoeView, strokeView, trailView, turntableView } from './wagon23Views.js';
+import { bridgeView, chamberView, gearView, handView, shoeView, strokeView, trailView, turntableView } from './wagon23Views.js';
 import { offerCheckpoint, saveCheckpoint } from '../advent/checkpoint.js';
 import { WalkArea } from '../navigation/walkArea.js';
 import { DARK_JUNCTION, SMUDGED } from '../scene/serviceTunnel.js';
@@ -29,8 +29,9 @@ import * as hitSpark from '../effects/pixelfx/fx/impacts/hit-spark.js';
 //      0 Wasser      Herrn Ticks Spur über Steinplatten: links, rechts, beide Schuhe (er schaut auf die Uhr).
 //                    Auf der Insel hört sie auf. Weiter geht es, wo jemand hin UND zurück gegangen ist –
 //                    und sein Schuh passt Joseph genau.
-//      1 Schranke    Rillenschloss: Haus vom Nikolaus, Doppelhaus, Weihnachtsbaum in einem Zug.
-//      2 Kasten      Lampentafel: 8 Lampen, keine zwei nebeneinander (jeder Druck kippt die Nachbarn).
+//      1 Schranke    Rillenschloss: Haus vom Nikolaus, Doppelhaus, Weihnachtsbaum in einem Zug. In der vierten
+//                    Gravur fehlt eine Rille, das lose Stück muss erst an die richtige Stelle (BD).
+//      2 Kasten      Drei Lichtkammern (Light Up): alles hell, keine zwei Laternen leuchten sich an.
 //      4 Steg        morsche Bohlen (wie Minesweeper).
 //      5 Scheibe     Loren umrangieren, bis die Draisine mit Herrn Tick auf Gleis 12 steht.
 //   4. Am Gittertor: Herrn Ticks Zahnrad aus Wagen 11 („Das wirst du vorne brauchen“) und das Doppelrad 20/10
@@ -167,7 +168,7 @@ export const wagon23 = {
       use: (story) => clear(story, openBarrier),
     },
     box: {
-      look: 'Ein Verteilerkasten mit fünfzehn Lampen. Ein paar brennen. Der Gang bleibt trotzdem dunkel.',
+      look: 'Ein Kasten mit einem Plan vom Gang. Drei Kammern, alle dunkel. Und ein Haufen kleiner Laternen zum Einstecken.',
       use: (story) => clear(story, lightTunnel),
     },
     bridge: {
@@ -459,11 +460,11 @@ async function openBarrier(story) {
   return true;
 }
 
-const lightTunnel = (story) => lampView(story);
+const lightTunnel = (story) => chamberView(story);
 const crossBridge = (story) => bridgeView(story);
 const freeTrolley = (story) => turntableView(story);
 
-// Ohne die Lampentafel liegt der ganze Gang im Dunkeln, nur der Kasten glimmt
+// Ohne die Laternen liegt der ganze Gang im Dunkeln, nur der Kasten glimmt
 function drawDarkness(ctx, story) {
   if (darkness <= 0 || story.game.view) return;
   // beim Einschalten springt das Licht in Stufen an, wie eine Lampe nach der anderen
@@ -652,14 +653,20 @@ function currentGoal(story) {
   ] };
 }
 
+const CHAMBER_HINTS = [
+  ['Fang bei der Null an: Daneben steht keine Laterne. Also überall ein Kreuz. Und wo eine Zahl nur noch so viele freie Nachbarn hat, stehen dort lauter Laternen.', 'Neben der Zwei ganz rechts sind nur zwei Felder frei. Auf beide gehört eine Laterne: darüber und links daneben.'],
+  ['Die Drei oben hat nur drei freie Nachbarn. Und neben die Null kommt keine.', 'Wenn ein dunkles Feld nur noch von einer einzigen Stelle aus hell werden kann, muss dort eine Laterne hin.'],
+  ['Zwei Felder liegen ganz allein zwischen Mauern: oben links und unten rechts. Die macht nur eine eigene Laterne hell. Und neben die Null kommt keine.', 'Wenn nichts mehr sicher ist: Stell probeweise eine Laterne hin. Bleibt dann irgendwo ein Feld für immer dunkel, war es falsch. Rückgängig, Kreuz drauf.'],
+];
+
 function blockGoal(story) {
   const f = story.flags;
   if (f.block === 'water') {
     if (!f.island) return { id: 'trail1', lines: ['Unten am Ufer sieht man, wie Herr Tick läuft. Er macht nicht nur links, rechts.', 'Links, rechts, beide Schuhe nebeneinander, und wieder von vorn. Unten rechts anfangen: Dort führt nur ein linker Schuh weiter.'] };
     return { id: 'trail2', lines: ['Wer jede Runde hinübergeht, muss auch wieder zurück.', 'Nur Platten betreten, auf denen Abdrücke in beide Richtungen zeigen. Los geht es auf der fünften Platte von links.'] };
   }
-  if (f.block === 'barrier') return { id: 'stroke', lines: ['Zähl an jedem Punkt die Rillen. Wo es ungerade viele sind, muss man anfangen oder aufhören.', 'Beim Haus und beim Doppelhaus unten in einer Ecke anfangen, beim Weihnachtsbaum an einer der beiden mittleren Astspitzen.'] };
-  if (f.block === 'box') return { id: 'lamps', lines: ['Acht Lampen, keine zwei direkt nebeneinander: Dafür gibt es nur ein Muster. Es sieht aus wie ein Schachbrett.', 'Die vier Ecken müssen brennen. Von der Anfangsstellung aus reichen sechs Lampen: eins, zwei, vier, sechs, acht und zehn (Reihe für Reihe gezählt).'] };
+  if (f.block === 'barrier') return { id: 'stroke', lines: ['Zähl an jedem Punkt die Rillen. Wo es ungerade viele sind, muss man anfangen oder aufhören.', 'Beim Haus und beim Doppelhaus unten in einer Ecke anfangen, beim Weihnachtsbaum an einer der beiden mittleren Astspitzen. Im Tunnel dürfen nur Laterne und Tor ungerade sein: Das lose Stück gehört senkrecht zwischen den Punkt oben links und den Punkt genau darunter.'] };
+  if (f.block === 'box') return { id: 'chamber' + (f.chambers ?? 0), lines: CHAMBER_HINTS[f.chambers ?? 0] };
   if (f.block === 'bridge') return { id: 'bridge', lines: ['Such eine Zahl, neben der genau so viele Bohlen noch zu sind. Die sind dann alle morsch: Kreuz drauf.', 'Hat eine Zahl schon alle ihre Kreuze, sind die übrigen Bohlen ringsum fest. So geht es ohne Raten bis zum Ende.'] };
   return { id: 'turntable', lines: ['Gleis vier und acht sind zum Zwischenparken da. Auf der vier darf Kohle stehen, aber nur kurz.', 'Kohle von zwei auf vier, Stein von zwei auf acht, Kohle von vier zurück auf zwei. Danach Gleis sechs genauso aufräumen.'] };
 }

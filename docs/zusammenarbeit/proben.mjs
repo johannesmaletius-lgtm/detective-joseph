@@ -57,21 +57,6 @@ function shortest(start, next, isGoal, key = String) {
   report('23 Spuren', `eindeutig: Herr Tick ${walk(tick, 'LRB')[0].length} Platten, die andere Spur ${walk(other, 'D')[0].length} Platten`);
 }
 
-// Lampentafel: 3 × 5 Lampen, ein Druck kippt die Lampe und ihre Nachbarn. Ziel: Schachbrett = genau 8 Lampen.
-{
-  const bit = (r, c) => (r >= 0 && r < 3 && c >= 0 && c < 5 ? 1 << (r * 5 + c) : 0);
-  const press = Array.from({ length: 15 }, (_, i) => {
-    const r = Math.floor(i / 5), c = i % 5;
-    return bit(r, c) | bit(r - 1, c) | bit(r + 1, c) | bit(r, c - 1) | bit(r, c + 1);
-  });
-  const parse = (rows) => [...rows.join('')].reduce((sum, ch, i) => sum | (ch === '●' ? 1 << i : 0), 0);
-  const start = parse(['○○○●●', '○○●○●', '○○○○○']);
-  const goal = parse(['●○●○●', '○●○●○', '●○●○●']);
-  const way = shortest(start, (s) => press.map((mask, i) => [s ^ mask, i + 1]), (s) => s === goal);
-  assert.ok(way.depth >= 4);
-  report('23 Lampentafel', `lösbar in ${way.depth} Drücken, z. B. Lampen ${way.path.join(', ')}`);
-}
-
 // Drehscheibe: Gleise wie Uhrziffern, das letzte Zeichen steht vorne an der Scheibe.
 // S = Stein, K = Kohle, F = Fass, H = Holz, D = Draisine. Ziel: 12 nur D, 2 = beide K, 6 = beide S.
 {
@@ -183,10 +168,12 @@ function shortest(start, next, isGoal, key = String) {
     return { lamps: m.free.filter((_, i) => s[i] === 1).map(([r, c]) => 'ABCDEFGH'[c] + (r + 1)).join(' '), direct, of: s.length, tries };
   };
   const small = check(['.....', '01..2', '..1.1', '..1..', '1....']);
+  const middle = check(['.3....', '......', '.2....', '..2..1', '02...0']);
   const big = check(['.2...2..', '#.....#.', '..0....#', '#....1..', '.1.....1', '..1...2.']);
   assert.equal(small.lamps, 'E1 D2 B3 A4 E4 C5');
   assert.equal(small.tries, 0);
-  report('23 Lichtkammer', `klein ${small.lamps} (ohne Ausprobieren), groß ${big.lamps} (${big.direct} von ${big.of} Feldern sofort, dann ${big.tries}-mal „was wäre, wenn“)`);
+  assert.equal(middle.lamps, 'A1 C1 B2 D3 B4 E4 C5');
+  report('23 Lichtkammer', `klein ${small.lamps} (ohne Ausprobieren), mittel ${middle.lamps} (${middle.tries}-mal „was wäre, wenn“), groß ${big.lamps} (${big.direct} von ${big.of} Feldern sofort, dann ${big.tries}-mal „was wäre, wenn“)`);
 }
 
 // Drei Ringe am Tor (Idee von ChatGPT): A dreht A und B, B dreht B und C, C dreht nur C
@@ -253,17 +240,13 @@ function shortest(start, next, isGoal, key = String) {
   report('24 Ilse', `eindeutig ohne Raten. Reihen ${picture.map((row) => clue(row).join(' ')).join(' / ')}; Spalten ${Array.from({ length: 10 }, (_, c) => clue(column(c)).join(' ')).join(' / ')}`);
 }
 
-// Barkeeper: 7 Gläser, 5 Farben zu je 4 Schichten (letztes Zeichen = oben). Der Lösungsweg wird nachgespielt.
+// Barkeeper, der letzte Fall: zwölf Wörter, zu jeder Lücke genau ein Wort und ein Deckel
 {
-  const glasses = ['BKWG', 'RKBG', 'GWGK', 'RWBK', 'RBWR', '', ''];
-  const way = '1→6 1→7 2→6 3→1 3→6 3→7 3→6 1→3 2→1 2→3 4→3 4→1 4→7 2→4 5→4 5→7 5→1 4→5'.split(' ');
-  for (const move of way) {
-    const [a, b] = move.split('→').map((n) => n - 1), colour = glasses[a].at(-1);
-    assert.ok(glasses[b].length < 4 && (!glasses[b] || glasses[b].at(-1) === colour), move);
-    while (glasses[a].at(-1) === colour && glasses[b].length < 4) { glasses[b] += colour; glasses[a] = glasses[a].slice(0, -1); }
-  }
-  assert.ok(glasses.every((g) => !g || /^(.)\1{3}$/.test(g)));
-  report('24 Barkeeper', `lösbar in ${way.length} Umfüllungen: ${way.join(' ')}`);
+  const words = ['Richtung', 'Jahre', 'Teil', 'Schlafen', 'Paar', 'Vergessen', 'Uhrzeit', 'Runden', 'Ganzes', 'Erinnerungen', 'Doppelgänger', 'Warten'];
+  const right = ['Jahre', 'Vergessen', 'Teil', 'Uhrzeit', 'Ganzes'];
+  assert.equal(new Set(words).size, 12);
+  assert.ok(right.every((word) => words.includes(word)));
+  report('24 Barkeeper', `${right.length} Lücken, ${words.length - right.length} falsche Wörter (ob die Belege eindeutig sind, zeigt nur ein Blindtest)`);
 }
 
 // Moll: vier gelochte Blätter übereinander, drei davon drehen und wenden. Nur eine Lage zeigt die Kerze.
@@ -293,15 +276,13 @@ function shortest(start, next, isGoal, key = String) {
   report('24 Moll', `eindeutig: 1 von ${tried} Lagen zeigt die Kerze, jede andere hat mindestens ${almost} falsche Punkte`);
 }
 
-// Heizer: drei Räder (Kohle, Wasser, Dampf 0–8). Gesucht ist die eine Stellung, in der alle drei Zeiger stehen bleiben.
+// Heizer: drei Steckplätze, vier Regelplättchen. Die Warnfahne geht hoch, wenn A, B und C sich nicht einig sind.
 {
-  const calm = [];
-  for (let coal = 0; coal <= 8; coal++) for (let water = 0; water <= 8; water++) for (let steam = 0; steam <= 8; steam++) {
-    const pressure = 3 * coal - 2 * water - steam, level = 2 * water - steam, embers = coal - water - 1;
-    if (!pressure && !level && !embers) calm.push([coal, water, steam]);
-  }
-  assert.deepEqual(calm, [[4, 3, 6]]);
-  report('24 Heizer', 'eindeutig: Kohle 4, Wasser 3, Dampf 6');
+  const tiles = { 'beide hell': (a, b) => a && b, 'mindestens eins hell': (a, b) => a || b, 'genau eins hell': (a, b) => a !== b, 'beide gleich': (a, b) => a === b };
+  const names = Object.keys(tiles), views = Array.from({ length: 8 }, (_, i) => [4, 2, 1].map((bit) => Boolean(i & bit)));
+  const hits = names.flatMap((x) => names.flatMap((y) => names.filter((z) => views.every(([a, b, c]) => tiles[z](tiles[x](a, b), tiles[y](b, c)) === !(a === b && b === c))).map((z) => [x, y, z])));
+  assert.deepEqual(hits, [['genau eins hell', 'genau eins hell', 'mindestens eins hell']]);
+  report('24 Heizer', `eindeutig unter ${names.length ** 3}: ${hits[0].join(' / ')}`);
 }
 
 // Mira: Wer steht wo auf dem Puppenhaus-Bahnsteig? Papa bleibt übrig und gehört in den Zug.

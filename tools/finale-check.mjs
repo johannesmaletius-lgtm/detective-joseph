@@ -89,7 +89,7 @@ test('23 – Spuren: genau ein Weg, der naheliegende führt nicht hinüber', () 
 });
 
 test('23 – Rillenschloss: jede Figur geht in einem Zug, aber nur von zwei Punkten aus', () => {
-  const starts = w23.FIGURES.map((figure) => {
+  const starts = w23.FIGURES.filter((figure) => !figure.gaps).map((figure) => {
     const solve = (trail) => w23.isTraced(figure, trail)
       || Object.keys(figure.points).some((p) => w23.canSlide(figure, trail, p) && solve([...trail, p]));
     // ungerade Punkte = mögliche Anfänge; von dort muss es auch wirklich gehen
@@ -103,19 +103,51 @@ test('23 – Rillenschloss: jede Figur geht in einem Zug, aber nur von zwei Punk
   assert.equal(w23.canSlide(w23.FIGURES[1], ['B', 'D'], 'B'), true); // die doppelte Wand
 });
 
-test('23 – Lampentafel: nie mehr als acht Lampen, sechs Drücke', () => {
-  let lamps = w23.LAMP_START;
-  for (const id of [1, 2, 4, 6, 8, 10]) {
-    assert.equal(w23.lampsRight(lamps), false);
-    lamps = w23.pressLamp(lamps, id - 1);
-    assert.ok(w23.litCount(lamps) <= w23.FUSE);
-  }
-  assert.ok(w23.lampsRight(lamps));
-  assert.equal(w23.litCount(lamps), w23.FUSE);
+test('23 – Rillenschloss: in der vierten Gravur passt das lose Stück nur an eine Stelle', () => {
+  const tunnel = w23.FIGURES.at(-1);
+  const ends = (figure, trail = []) => (w23.isTraced(figure, trail) ? [trail.at(-1)]
+    : Object.keys(figure.points).flatMap((p) => (w23.canSlide(figure, trail, p) ? ends(figure, [...trail, p]) : [])));
+  assert.deepEqual(tunnel.gaps.filter((gap) => ends(w23.withPiece(tunnel, gap)).length), ['BD']);
+  assert.deepEqual([...new Set(ends(w23.withPiece(tunnel, 'BD')))], ['F']);
+  assert.equal(ends(tunnel).length, 0);
+  assert.equal(w23.canSlide(tunnel, [], 'F'), false); // es geht bei der Laterne los
 });
 
-test('23 – Morsche Bohlen: alle Stege lassen sich ohne Raten lösen', () => {
-  for (const bridge of w23.BRIDGES) {
+// Alle Lösungen einer Lichtkammer: das erste dunkle Feld muss von irgendeiner Stelle hell werden
+function brighten(rows) {
+  const found = new Set(), seen = new Set();
+  const place = (lamps) => {
+    const key = [...lamps].sort((a, b) => a - b).join();
+    if (seen.has(key)) return;
+    seen.add(key);
+    const { lit, counts } = w23.lookAround(rows, lamps), kinds = rows.join('');
+    if (Object.entries(counts).some(([id, n]) => n > Number(kinds[id]))) return;
+    const dark = [...kinds].findIndex((kind, id) => kind === '.' && !lit.has(id));
+    if (dark < 0) {
+      if (w23.chamberBright(rows, lamps)) found.add(key);
+      return;
+    }
+    for (const [id] of w23.beams(rows, dark)) if (!lit.has(id)) place(new Set([...lamps, id]));
+  };
+  place(new Set());
+  return [...found];
+}
+
+test('23 – Lichtkammern: jede hat genau eine Lösung', () => {
+  const name = (rows, key) => key.split(',').map((id) => 'ABCDEFGH'[id % rows[0].length] + (Math.floor(id / rows[0].length) + 1)).join(' ');
+  assert.deepEqual(w23.CHAMBERS.map((rows) => brighten(rows).map((key) => name(rows, key))), [
+    ['E1 D2 B3 A4 E4 C5'],
+    ['A1 C1 B2 D3 B4 E4 C5'],
+    ['A1 C1 G1 F2 H2 A3 E3 D4 G4 C5 A6 F6 H6'],
+  ]);
+  // Zwei Laternen, die sich sehen, und ein Zuviel an der Zahl gelten nicht
+  assert.equal(w23.lookAround(w23.CHAMBERS[0], new Set([0, 4])).clash.size, 2);
+  assert.equal(w23.chamberBright(w23.CHAMBERS[0], new Set()), false);
+});
+
+test('23 – Morsche Bohlen: der Steg lässt sich ohne Raten lösen', () => {
+  {
+    const bridge = w23.BRIDGE;
     const open = new Set(), rotten = new Set();
     w23.treadOn(bridge, open, w23.BRIDGE_START);
     assert.ok(open.size >= 6);

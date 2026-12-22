@@ -2,11 +2,11 @@ import { PRINT, SERIF, cachedLayer, filteredPicture, fineGrain, glow, line, pict
 import { loadImage } from '../../core/assets.js';
 import { touch } from '../../core/touch.js';
 import {
-  AXLES, BOLT_TEETH, BRIDGE_COLUMNS, BRIDGE_ROWS, CRANK_TEETH, FIGURES, FREE_AXLES, FUSE, GEARS, LAMP_COLUMNS, LAMP_ROWS, TRACK_ROOM, TRAILS,
-  gearSpeeds, litCount, rottenAround, usedGrooves,
+  AXLES, BOLT_TEETH, BRIDGE_COLUMNS, BRIDGE_ROWS, CHAMBERS, CRANK_TEETH, FIGURES, FREE_AXLES, GEARS, TRACK_ROOM, TRAILS,
+  gearSpeeds, lookAround, rottenAround, usedGrooves, withPiece,
 } from '../wagon23Puzzles.js';
 
-// Die Nahansichten im Wartungsgang (Tür 23): Spuren, Rillenschloss, Lampentafel, morsche Bohlen,
+// Die Nahansichten im Wartungsgang (Tür 23): Spuren, Rillenschloss, Lichtkammern, morsche Bohlen,
 // Drehscheibe, Torgetriebe, der Schuh und die Hand. Regeln stehen in ../wagon23Puzzles.js.
 // Alles Unbewegte wird einmal gemalt (cachedLayer) – pro Bild kommen nur Licht, Wasser und Bewegtes dazu.
 
@@ -482,6 +482,11 @@ function singleBoot(ctx, x, y, scale) {
 //  2. Das Rillenschloss
 // ============================================================================================
 export const strokePoint = (figure, id) => ({ x: 640 + figure.points[id][0] * 186, y: 392 + figure.points[id][1] * 178 });
+// Griff einer Lücke: in der Mitte, bei CF weiter vorne (sonst liegt er auf der Rille EG)
+export const gapPoint = (figure, gap) => {
+  const [a, b] = [...gap].map((id) => strokePoint(figure, id)), u = gap === 'CF' ? 0.72 : 0.5;
+  return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u };
+};
 export const strokeAgain = { id: 'again', x: 1010, y: 600, w: 160, h: 48, text: 'Von vorn' };
 
 // Eine Rille als Linie; die doppelte Wand läuft in zwei Bögen
@@ -535,11 +540,80 @@ function grooveLayer(ctx, level) {
   }
 }
 
-// state = { level, trail: ['A', …], time, done: 0…1 }
+// Die vierte Gravur: wo das lose Stück hinpasst, dazu Laterne (Anfang) und Tor (Ende)
+function drawGaps(ctx, figure, state) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (const gap of figure.gaps) {
+    const [a, b] = [...gap].map((id) => strokePoint(figure, id)), set = state.gap === gap;
+    if (set) {
+      for (const [width, color, dy] of [[21, 'rgba(255, 246, 210, 0.75)', 2], [19, OUTLINE, 0], [13, '#5a3a17', 1]]) {
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        line(ctx, a.x, a.y + dy, b.x, b.y + dy);
+      }
+    } else {
+      ctx.setLineDash([4, 15]);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = 'rgba(52, 30, 10, 0.62)';
+      line(ctx, a.x, a.y, b.x, b.y);
+      ctx.setLineDash([]);
+    }
+    const p = gapPoint(figure, gap);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 15, 0, TAU);
+    ctx.fillStyle = set ? '#ffcf6b' : '#d8b063';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+    ctx.lineWidth = 3.5;
+    line(ctx, p.x - 6, p.y, p.x + 6, p.y);
+    if (!set) line(ctx, p.x, p.y - 6, p.x, p.y + 6);
+  }
+  ctx.restore();
+  const from = strokePoint(figure, 'A'), to = strokePoint(figure, 'F');
+  ctx.drawImage(cachedLayer('w23-lantern', lantern, 90, 90), from.x - 27, from.y - 82, 54, 54);
+  // Das Tor
+  ctx.save();
+  ctx.translate(to.x, to.y - 30);
+  ctx.beginPath();
+  ctx.moveTo(-19, 0);
+  ctx.lineTo(-19, -24);
+  ctx.arc(0, -24, 19, Math.PI, 0);
+  ctx.lineTo(19, 0);
+  ctx.closePath();
+  ctx.fillStyle = '#f7ecd2';
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = OUTLINE;
+  ctx.stroke();
+  ctx.lineWidth = 2.5;
+  for (const x of [-9, 0, 9]) line(ctx, x, -1, x, -40);
+  ctx.restore();
+  if (!state.gap) {
+    // Das lose Stück liegt neben der Platte
+    ctx.save();
+    ctx.translate(1100, 380);
+    ctx.rotate(-0.5);
+    for (const [width, color] of [[25, OUTLINE], [19, '#c99643'], [9, '#3a2512']]) {
+      ctx.lineCap = 'round';
+      ctx.lineWidth = width;
+      ctx.strokeStyle = color;
+      line(ctx, -58, 0, 58, 0);
+    }
+    ctx.restore();
+    small(ctx, 'Ein loses Stück.', 1100, 462);
+    small(ctx, 'Wohin gehört es?', 1100, 488);
+  }
+}
+
+// state = { level, trail: ['A', …], gap: 'BD' … oder null, time, done: 0…1 }
 export function drawStroke(ctx, state) {
-  const { level, trail } = state, figure = FIGURES[level];
+  const { level, trail } = state, figure = withPiece(FIGURES[level], state.gap);
   ctx.drawImage(cachedLayer('w23-grooves-' + level, (c) => grooveLayer(c, level)), 0, 0, 1280, 720);
   heading(ctx, 'Alles in einem Zug');
+  if (figure.gaps) drawGaps(ctx, figure, state);
   const used = usedGrooves(figure, trail);
   ctx.save();
   ctx.lineCap = 'round';
@@ -562,7 +636,7 @@ export function drawStroke(ctx, state) {
     ctx.arc(p.x, p.y, 16, 0, TAU);
     ctx.fill();
   } else {
-    for (const id in figure.points) {
+    for (const id of figure.start ?? Object.keys(figure.points)) {
       const p = strokePoint(figure, id);
       glow(ctx, p.x, p.y, 34, WARM, 0.22 + 0.14 * Math.sin(state.time * 3));
     }
@@ -575,7 +649,7 @@ export function drawStroke(ctx, state) {
   }
   for (let i = 0; i < FIGURES.length; i++) {
     ctx.beginPath();
-    ctx.arc(1090 + (i - 1) * 34, 130, 10, 0, TAU);
+    ctx.arc(1090 + (i - (FIGURES.length - 1) / 2) * 34, 130, 10, 0, TAU);
     ctx.fillStyle = i < level || state.done ? '#ffcf6b' : 'rgba(20, 12, 8, 0.8)';
     ctx.fill();
     ctx.lineWidth = 2.5;
@@ -586,98 +660,197 @@ export function drawStroke(ctx, state) {
 }
 
 // ============================================================================================
-//  3. Die Lampentafel
+//  3. Die Lichtkammern
 // ============================================================================================
-const lampPoint = (id) => ({ x: 640 + ((id % LAMP_COLUMNS) - 2) * 142, y: 236 + Math.floor(id / LAMP_COLUMNS) * 128 });
-export const lampSpots = Array.from({ length: LAMP_ROWS * LAMP_COLUMNS }, (_, id) => {
-  const p = lampPoint(id);
-  return { id, cx: p.x, cy: p.y, r: 54 };
-});
+// Von oben: Steinboden, Ziegelmauern mit Emailschildern, Laternen. Rechts die Regeln und drei Knöpfe.
+const BOARD = { x: 442, y: 384, w: 680, h: 520 };
+const CELL = CHAMBERS.map((rows) => Math.min(100, Math.floor(BOARD.w / rows[0].length), Math.floor(BOARD.h / rows.length)));
 
-function lampGlass(ctx, x, y, on) {
-  ctx.beginPath();
-  ctx.arc(x, y + 4, 53, 0, TAU);
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-  ctx.fill();
-  const ring = ctx.createLinearGradient(x - 50, y - 50, x + 50, y + 50);
-  ring.addColorStop(0, '#f0cd80');
-  ring.addColorStop(1, '#6d4a1c');
-  ctx.beginPath();
-  ctx.arc(x, y, 50, 0, TAU);
-  ctx.fillStyle = ring;
-  ctx.fill();
-  ctx.lineWidth = 3.5;
+function cellCorner(level, id) {
+  const rows = CHAMBERS[level], columns = rows[0].length, size = CELL[level];
+  return { x: BOARD.x + ((id % columns) - columns / 2) * size, y: BOARD.y + (Math.floor(id / columns) - rows.length / 2) * size };
+}
+
+const SPOTS = CHAMBERS.map((rows, level) => [...rows.join('')].flatMap((kind, id) => {
+  const { x, y } = cellCorner(level, id);
+  return kind === '.' ? [{ id, x: x + 2, y: y + 2, w: CELL[level] - 4, h: CELL[level] - 4 }] : [];
+}));
+export const chamberSpots = (level) => SPOTS[level];
+export const chamberButtons = [
+  { id: 'chalk', x: 900, y: 500, w: 280, h: 54, text: 'Kreidekreuz: aus' },
+  { id: 'undo', x: 900, y: 566, w: 152, h: 54, text: 'Rückgängig' },
+  { id: 'again', x: 1064, y: 566, w: 116, h: 54, text: 'Von vorn' },
+];
+
+// Eine Laterne, 90 × 90
+function lantern(ctx) {
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 4;
   ctx.strokeStyle = OUTLINE;
-  ctx.stroke();
-  const glass = ctx.createRadialGradient(x - 8, y - 10, 3, x, y, 40);
-  if (on) {
-    glass.addColorStop(0, '#fffbe2');
-    glass.addColorStop(0.45, '#ffdc7a');
-    glass.addColorStop(1, '#e08a24');
-  } else {
-    glass.addColorStop(0, '#4a4238');
-    glass.addColorStop(1, '#1a1512');
-  }
   ctx.beginPath();
-  ctx.arc(x, y, 39, 0, TAU);
+  ctx.arc(45, 19, 11, Math.PI, 0);
+  ctx.stroke();
+  const glass = ctx.createRadialGradient(45, 46, 2, 45, 46, 26);
+  glass.addColorStop(0, '#fffdec');
+  glass.addColorStop(0.5, '#ffdb78');
+  glass.addColorStop(1, '#ee9a30');
+  roundedRect(ctx, 27, 30, 36, 36, 7);
   ctx.fillStyle = glass;
   ctx.fill();
   ctx.stroke();
-  ctx.strokeStyle = on ? '#fff8d8' : '#6b5c48';
   ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  for (let i = 0; i <= 8; i++) ctx.lineTo(x - 16 + i * 4, y + 6 + (i % 2 ? -9 : 0));
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+  line(ctx, 45, 31, 45, 65);
   ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.arc(x, y, 31, Math.PI * 1.1, Math.PI * 1.45);
-  ctx.stroke();
-}
-
-function lampLayer(ctx) {
-  tunnelBehind(ctx);
-  ironPlate(ctx, 240, 92, 800, 566, { tone: [56, 62, 60], seed: 31, rivets: 7 });
-  ctx.strokeStyle = 'rgba(12, 10, 8, 0.6)';
-  ctx.lineWidth = 7;
-  for (let r = 0; r < LAMP_ROWS; r++) line(ctx, 356, 236 + r * 128, 924, 236 + r * 128);
-  for (let c = 0; c < LAMP_COLUMNS; c++) line(ctx, 356 + c * 142, 236, 356 + c * 142, 492);
-  // Emailschild
-  roundedRect(ctx, 372, 566, 536, 66, 8);
-  ctx.fillStyle = '#efe4c6';
-  ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = '#7b231b';
-  ctx.stroke();
-  text(ctx, 'SICHERUNG: HÖCHSTENS 8 LAMPEN', 640, 594, { font: `bold 20px ${PRINT}`, color: '#7b231b', align: 'center' });
-  text(ctx, '8 sollen brennen, nie zwei direkt nebeneinander', 640, 620, { font: `bold 17px ${PRINT}`, color: '#3a2a1c', align: 'center' });
-}
-
-// state = { lamps, blown: 0…1 (Sicherung raus), done: 0…1 }
-export function drawLamps(ctx, state) {
-  ctx.drawImage(cachedLayer('w23-lamps', lampLayer), 0, 0, 1280, 720);
-  heading(ctx, 'Lampentafel');
-  const off = cachedLayer('w23-lamp-off', (c) => lampGlass(c, 60, 60, false), 120, 120);
-  const on = cachedLayer('w23-lamp-on', (c) => lampGlass(c, 60, 60, true), 120, 120);
-  state.lamps.forEach((lit, id) => {
-    const p = lampPoint(id);
-    const shine = lit && !state.blown;
-    if (shine) glow(ctx, p.x, p.y, 96, WARM, 0.42 + (state.done ? 0.25 * Math.sin(state.done * Math.PI) : 0));
-    ctx.drawImage(shine ? on : off, p.x - 60, p.y - 60, 120, 120);
-  });
-  // Acht Kerben: so viel hält die Sicherung aus
-  const count = state.blown ? 0 : litCount(state.lamps);
-  for (let i = 0; i < FUSE; i++) {
-    roundedRect(ctx, 524 + i * 30, 138, 22, 16, 4);
-    ctx.fillStyle = i < count ? '#ffcf6b' : 'rgba(10, 8, 6, 0.8)';
+  ctx.fillStyle = '#7c2f20';
+  for (const [x, y, w, h] of [[32, 18, 26, 12], [22, 65, 46, 11]]) {
+    roundedRect(ctx, x, y, w, h, 4);
     ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#a9793f';
     ctx.stroke();
   }
-  if (state.blown) {
-    ctx.fillStyle = `rgba(255, 245, 220, ${0.75 * Math.max(0, 1 - state.blown * 4)})`;
-    ctx.fillRect(0, 0, 1280, 720);
+}
+
+// Bodenplatte, dunkel oder im Licht
+function floorTile(ctx, size, id, bright) {
+  const random = seeded(id * 13 + 5), tone = random() * 10;
+  roundedRect(ctx, 2, 2, size - 4, size - 4, 6);
+  ctx.fillStyle = bright ? `rgb(${246 - tone}, ${206 - tone}, ${128 - tone})` : `rgb(${50 + tone}, ${44 + tone}, ${44 + tone})`;
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  fineGrain(ctx, 2, 2, size - 4, size - 4, { seed: id + 3, count: 0.06, dark: bright ? 0.14 : 0.35, light: bright ? 0.35 : 0.1, size: 2.4 });
+  ctx.fillStyle = bright ? 'rgba(255, 250, 220, 0.5)' : 'rgba(255, 235, 200, 0.08)';
+  ctx.fillRect(4, 3, size - 8, 3);
+  ctx.restore();
+}
+
+function brickBlock(ctx, x, y, size, id) {
+  const random = seeded(id * 7 + 2), high = size / 4;
+  ctx.fillStyle = '#1c0f09';
+  ctx.fillRect(x, y, size, size);
+  for (let r = 0; r < 4; r++) {
+    for (let c = -1; c < 2; c++) {
+      const x0 = Math.max(0, c * size * 0.62 + (r % 2 ? size * 0.31 : 0) + 1.5), x1 = Math.min(size, (c + 1) * size * 0.62 + (r % 2 ? size * 0.31 : 0) - 1.5);
+      if (x1 - x0 < 4) continue;
+      const tone = random() * 34;
+      ctx.fillStyle = `rgb(${108 + tone}, ${52 + tone * 0.6}, ${32 + tone * 0.4})`;
+      ctx.fillRect(x + x0, y + r * high + 1.5, x1 - x0, high - 3);
+    }
+  }
+}
+
+function chamberLayer(ctx, level) {
+  tunnelBehind(ctx);
+  const rows = CHAMBERS[level], size = CELL[level], columns = rows[0].length;
+  const w = columns * size, h = rows.length * size, x = BOARD.x - w / 2, y = BOARD.y - h / 2;
+  roundedRect(ctx, x - 20, y - 20, w + 40, h + 40, 12);
+  ctx.fillStyle = '#2b1610';
+  ctx.fill();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = OUTLINE;
+  ctx.stroke();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#8b4a2c';
+  roundedRect(ctx, x - 13, y - 13, w + 26, h + 26, 8);
+  ctx.stroke();
+  ctx.fillStyle = '#120c0a';
+  ctx.fillRect(x, y, w, h);
+  [...rows.join('')].forEach((kind, id) => {
+    const p = cellCorner(level, id);
+    if (kind === '.') {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      floorTile(ctx, size, id, false);
+      ctx.restore();
+    } else {
+      brickBlock(ctx, p.x, p.y, size, id);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = OUTLINE;
+      ctx.strokeRect(p.x + 1, p.y + 1, size - 2, size - 2);
+    }
+  });
+  // Regeln auf Emaille
+  roundedRect(ctx, 880, 112, 320, 356, 12);
+  ctx.fillStyle = '#efe4c6';
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#7b231b';
+  ctx.stroke();
+  for (const [sx, sy] of [[898, 130], [1182, 130], [898, 450], [1182, 450]]) screw(ctx, sx, sy, 6, sx * 0.02);
+  ctx.drawImage(cachedLayer('w23-lantern', lantern, 90, 90), 1013, 122, 54, 54);
+  const rules = [
+    ['Eine Laterne leuchtet', 'geradeaus in alle vier', 'Richtungen bis zur Wand.'],
+    ['Jedes Feld soll hell sein.'],
+    ['Keine Laterne darf eine', 'andere anleuchten.'],
+    ['Die Zahl sagt, wie viele', 'Laternen direkt daneben', 'stehen.'],
+  ];
+  let at = 206;
+  for (const rule of rules) {
+    for (const value of rule) {
+      text(ctx, value, 1040, at, { font: `bold 20px ${PRINT}`, color: '#3a2417', align: 'center' });
+      at += 25;
+    }
+    at += 14;
+  }
+}
+
+// state = { level, lamps: Map(Feld → Alter), marks: Set, glow: [0…1 je Feld], chalk, time, done: 0…1 }
+export function drawChamber(ctx, state) {
+  const { level } = state, rows = CHAMBERS[level], size = CELL[level], kinds = rows.join('');
+  ctx.drawImage(cachedLayer('w23-chamber-' + level, (c) => chamberLayer(c, level)), 0, 0, 1280, 720);
+  heading(ctx, 'Die Lichtkammer');
+  const { clash, counts, dark } = lookAround(rows, new Set(state.lamps.keys()));
+  const flicker = 0.95 + 0.05 * Math.sin(state.time * 7) * Math.sin(state.time * 2.3);
+  ctx.save();
+  for (const { id } of SPOTS[level]) {
+    const { x, y } = cellCorner(level, id), light = state.glow[id] ?? 0;
+    if (light > 0.02) {
+      ctx.globalAlpha = Math.min(1, light) * flicker;
+      ctx.drawImage(cachedLayer(`w23-lit-${size}-${id % 6}`, (c) => floorTile(c, size, id % 6, true), size, size), x, y, size, size);
+    }
+  }
+  ctx.restore();
+  for (const [id, count] of Object.entries(counts)) {
+    const p = cellCorner(level, Number(id)), x = p.x + size / 2, y = p.y + size / 2, want = Number(kinds[id]);
+    ctx.beginPath();
+    ctx.arc(x, y, size * 0.31, 0, TAU);
+    ctx.fillStyle = count > want ? '#c5442f' : count === want ? '#ffcf6b' : '#efe4c6';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = OUTLINE;
+    ctx.stroke();
+    text(ctx, kinds[id], x, y + size * 0.15, { font: `bold ${Math.round(size * 0.43)}px ${SERIF}`, color: count > want ? '#fff3dc' : '#2b1a0c', align: 'center' });
+  }
+  const art = cachedLayer('w23-lantern', lantern, 90, 90), wide = size * 0.92;
+  for (const id of state.lamps.keys()) {
+    const p = cellCorner(level, id), x = p.x + size / 2, y = p.y + size / 2;
+    glow(ctx, x, y, size * 0.75, clash.has(id) ? '255, 60, 40' : '255, 246, 205', clash.has(id) ? 0.75 + 0.2 * Math.sin(state.time * 8) : 0.7);
+    ctx.drawImage(art, x - wide / 2, y - wide / 2, wide, wide);
+  }
+  ctx.save();
+  ctx.strokeStyle = 'rgba(248, 244, 232, 0.92)';
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 6;
+  for (const id of state.marks) {
+    const p = cellCorner(level, id), x = p.x + size / 2, y = p.y + size / 2, k = size * 0.15;
+    ctx.strokeStyle = (state.glow[id] ?? 0) > 0.5 ? 'rgba(92, 58, 26, 0.85)' : 'rgba(248, 244, 232, 0.92)';
+    line(ctx, x - k, y - k, x + k, y + k);
+    line(ctx, x + k, y - k, x - k, y + k);
+  }
+  ctx.restore();
+  if (state.done) glow(ctx, BOARD.x, BOARD.y, 460, WARM, 0.5 * Math.sin(Math.min(1, state.done) * Math.PI));
+  for (const button of chamberButtons) {
+    const on = button.id === 'chalk' && state.chalk;
+    drawButton(ctx, on ? { ...button, text: 'Kreidekreuz: an' } : button, on);
+  }
+  small(ctx, dark ? `Noch dunkel: ${dark}` : clash.size ? 'Zwei leuchten sich an.' : state.done ? 'Alles hell.' : 'Eine Zahl stimmt noch nicht.', 1040, 656, { size: 21, color: '#ffcf6b' });
+  for (let i = 0; i < CHAMBERS.length; i++) {
+    ctx.beginPath();
+    ctx.arc(1040 + (i - 1) * 34, 84, 9, 0, TAU);
+    ctx.fillStyle = i < level || state.done ? '#ffcf6b' : 'rgba(20, 12, 8, 0.8)';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#a9793f';
+    ctx.stroke();
   }
 }
 
@@ -752,12 +925,6 @@ export function drawBridge(ctx, state) {
   small(ctx, 'Alle festen Bohlen finden.', 1066, 232, { size: 19, color: 'rgba(255, 235, 200, 0.65)' });
   text(ctx, String(Math.max(0, left)), 1066, 334, { font: `bold 78px ${SERIF}`, color: '#ffcf6b', align: 'center' });
   small(ctx, 'morsche noch ohne Kreuz', 1066, 372, { size: 19 });
-  for (let i = 0; i < 3; i++) {
-    ctx.beginPath();
-    ctx.arc(1032 + i * 34, 402, 7, 0, TAU);
-    ctx.fillStyle = i < state.broken.size ? '#c5442f' : 'rgba(255, 235, 200, 0.25)';
-    ctx.fill();
-  }
   drawButton(ctx, { ...chalkSpot, text: 'Kreidekreuz: ' + (state.chalk ? 'an' : 'aus') }, state.chalk);
   if (!touch.active) small(ctx, 'oder Rechtsklick auf die Bohle', 1066, 552, { size: 17, color: 'rgba(255, 235, 200, 0.6)' });
 }
@@ -1446,16 +1613,19 @@ const OBSTACLES = {
     ctx.lineWidth = 5;
     ctx.strokeStyle = OUTLINE;
     ctx.stroke();
-    for (let i = 0; i < 15; i++) {
-      ctx.beginPath();
-      ctx.arc(944 + (i % 5) * 19.5, 300 + Math.floor(i / 5) * 28, 7, 0, TAU);
-      ctx.fillStyle = [3, 4, 7, 9].includes(i) ? '#ffd070' : '#1c1815';
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
+    // Der Plan vom Gang: Felder, Wände und eine kleine Laterne, die schon hängt
     ctx.fillStyle = '#e8dcc0';
-    ctx.fillRect(944, 386, 78, 16);
+    ctx.fillRect(938, 280, 90, 90);
+    ctx.lineWidth = 1.5;
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        ctx.fillStyle = CHAMBERS[0][r][c] === '.' ? '#cdb98f' : '#6d3a24';
+        ctx.fillRect(941 + c * 17, 283 + r * 17, 15, 15);
+      }
+    }
+    glow(ctx, 1016, 291, 30, WARM, 0.9);
+    ctx.fillStyle = '#ffd070';
+    ctx.fillRect(948, 384, 70, 20);
   },
   bridge(ctx) {
     floorPatch(ctx, 8);

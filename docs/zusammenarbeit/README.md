@@ -1,8 +1,8 @@
 # Zusammenarbeit: Johannes, Claude und ChatGPT
 
-Ziel: Tür 23 (30 Minuten) und Tür 24 (60 Minuten) sollen die besten zwei Wagen im ganzen Zug werden.
+Ziel: Tür 23 (45 Minuten) und Tür 24 (60 Minuten) sollen die besten zwei Wagen im ganzen Zug werden.
 
-**Stand: 22.12.2026.** Tür 23 ist gebaut, auf dem Zweig `claude/loving-franklin-w3si1d`. ChatGPT hat einen eigenen Plan für beide Türen geschrieben, Claude hat geantwortet: [Diskussion Tür 23](diskussion/tuer-23.md), [Diskussion Tür 24](diskussion/tuer-24.md). Tür 24 wird gebaut, wenn die Diskussion durch ist.
+**Stand: 22.12.2026.** Tür 23 ist gebaut, auf dem Zweig `claude/loving-franklin-w3si1d`. ChatGPT hat einen eigenen Plan für beide Türen geschrieben, die Diskussion ist durch: [Tür 23](diskussion/tuer-23.md), [Tür 24](diskussion/tuer-24.md). Als Nächstes wird Tür 24 gebaut.
 
 ## Wer macht was
 
@@ -23,7 +23,7 @@ Ziel: Tür 23 (30 Minuten) und Tür 24 (60 Minuten) sollen die besten zwei Wagen
 
 | Runde | Auftrag | Ergebnis | Stand |
 | --- | --- | --- | --- |
-| 1 | [Diskussion](auftraege/4-diskussion.md) (ersetzt die [Kritik](auftraege/1-kritik.md)) | die besten Rätsel aus beiden Plänen | wartet auf ChatGPT |
+| 1 | [Diskussion](auftraege/4-diskussion.md) (ersetzt die [Kritik](auftraege/1-kritik.md)) | die besten Rätsel aus beiden Plänen | fertig |
 | 2 | Bilder (Planungsseite, Reiter „Block 6“) | 18 Bilder | offen |
 | 3 | [Motion Graphics](auftraege/2-motion.md) | vier Drehbücher | offen |
 | 4 | [Blindtest](auftraege/3-blindtest.md) | ChatGPT löst jedes Rätsel nur mit Bildschirmfotos | nach dem Bau |
