@@ -38,7 +38,7 @@ writeFileSync(join(out, '.nojekyll'), '');
 const manifest = JSON.parse(readFileSync(join(root, 'assets/voices/manifest.json'), 'utf8'));
 const wagonOf = {};
 for (const list of ['tools/voice-lines.json', 'tools/joseph-dialogue-lines.json']) {
-  for (const { text, file } of JSON.parse(readFileSync(join(root, list), 'utf8'))) {
+  for (const { text: spoken, key: text = spoken, file } of JSON.parse(readFileSync(join(root, list), 'utf8'))) {
     const n = /^wagon(\d+)(?:Views|Rooms)?\.js$/.exec(file)?.[1];
     if (n) wagonOf[text] ??= n;
   }
