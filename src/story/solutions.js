@@ -163,9 +163,16 @@ export const SOLUTIONS = {
   ],
   23: [
     'Kopfhörer aufsetzen (Rechtsklick im Inventar), dann Herrn Tick in den Gang folgen.',
-    'Vor Abzweigung 1, 3 und 5 jeweils die Kreide antippen. Der Anfang des Kartenstücks muss zum letzten Ziel passen. Die Echo-Kreise zählen: Lok → Brücke (2), Brücke → Rad (3), Rad → Turm (3).',
+    'Wasser, erste Hälfte: Herr Tick geht links, rechts, beide Schuhe, und wieder von vorn. Ab der sechsten Platte unten: 2× rechts, 3× hoch, links, runter, links, runter, links, 2× hoch, links, runter, links, 2× hoch, rechts, hoch.',
+    'Wasser, zweite Hälfte: nur Platten mit Abdrücken in beide Richtungen. Ab der fünften Platte unten: hoch, rechts, 2× hoch, 3× links, runter, 2× links, 2× hoch. Danach den Fuß daneben setzen.',
+    'Vor Abzweigung 1, 3 und 5 jeweils die Kreide antippen. Der Anfang des Kartenstücks muss zum letzten Ziel passen, die Abdrücke nennen die Lochzahl: Lok → Brücke (2), Brücke → Rad (3), Rad → Turm (3).',
     'An den sechs Abzweigungen den Kreidezeichen folgen: links, geradeaus (verwischt – dort, wo die Lampen in festen Abständen hängen), rechts, geradeaus (dunkel – Taschenlampe auf die Wand), links (halb verwischt – Lampen), rechts. Turm = das Tor.',
-    'Herrn Ticks Zahnrad in die leere Achse am Gittertor setzen.',
+    'Schranke: jede Rille genau einmal. Haus und Doppelhaus unten in einer Ecke beginnen, den Weihnachtsbaum an einer der beiden mittleren Astspitzen.',
+    'Lampentafel (Reihe für Reihe gezählt): Lampen 1, 2, 4, 6, 8, 10 drücken → Schachbrett mit acht Lampen.',
+    'Morscher Steg: wie Minesweeper. Die Zahl nennt die morschen Bohlen ringsum, ohne Raten lösbar.',
+    'Drehscheibe: Kohle 2→4, Stein 2→8, Kohle 4→2, Stein 6→8, Kohle 6→2, Stein 8→6, Stein 8→6, Holz 12→4, Fass 12→8, Draisine 10→12.',
+    'Gittertor: Herrn Ticks Zahnrad (16) auf die erste obere Achse, das Doppelrad 20/10 auf die zweite, dann kurbeln.',
+    'Gedrückt halten und Herrn Tick zur Schwelle führen. Dort loslassen.',
   ],
   24: [
     'Die Mütze des Schaffners aufsetzen.',

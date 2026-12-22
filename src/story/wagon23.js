@@ -1,5 +1,9 @@
 import { drawMap, mapSpots } from './art/wagon23Map.js';
-import { echoes, fitsRoute, fragments } from './finalePuzzles.js';
+import { fitsRoute, fragments } from './finalePuzzles.js';
+import { prepareViews } from './art/wagon23Views.js';
+import { bridgeView, gearView, handView, lampView, shoeView, strokeView, trailView, turntableView } from './wagon23Views.js';
+import { offerCheckpoint, saveCheckpoint } from '../advent/checkpoint.js';
+import { WalkArea } from '../navigation/walkArea.js';
 import { DARK_JUNCTION, SMUDGED } from '../scene/serviceTunnel.js';
 import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCommon.js';
 import { createExit, prepareExit } from './art/wagon23Exit.js';
@@ -21,7 +25,18 @@ import * as hitSpark from '../effects/pixelfx/fx/impacts/hit-spark.js';
 //      Herr Tick sie mit der Schulter verwischt: Dann hilft nur, was man schon weiß – auf dem richtigen
 //      Weg hängen die Lampen in festen Abständen (wie auf den Filmbildern, Wagen 8), sonst unregelmäßig.
 //      Bei einer Sackgasse geht es zur letzten Abzweigung zurück.
-//   3. Am Gittertor fehlt ein Zahnrad: Herrn Ticks Zahnrad aus Wagen 11 („Das wirst du vorne brauchen“).
+//   3. An fast jeder Abzweigung ist zuerst etwas im Weg (BLOCKS, Regeln in wagon23Puzzles.js):
+//      0 Wasser      Herrn Ticks Spur über Steinplatten: links, rechts, beide Schuhe (er schaut auf die Uhr).
+//                    Auf der Insel hört sie auf. Weiter geht es, wo jemand hin UND zurück gegangen ist –
+//                    und sein Schuh passt Joseph genau.
+//      1 Schranke    Rillenschloss: Haus vom Nikolaus, Doppelhaus, Weihnachtsbaum in einem Zug.
+//      2 Kasten      Lampentafel: 8 Lampen, keine zwei nebeneinander (jeder Druck kippt die Nachbarn).
+//      4 Steg        morsche Bohlen (wie Minesweeper).
+//      5 Scheibe     Loren umrangieren, bis die Draisine mit Herrn Tick auf Gleis 12 steht.
+//   4. Am Gittertor: Herrn Ticks Zahnrad aus Wagen 11 („Das wirst du vorne brauchen“) und das Doppelrad 20/10
+//      auf die beiden oberen Achsen – viermal rechts, dann einmal links.
+//   5. Joseph führt Herrn Tick an der Hand zur Schwelle. Weiter geht es erst, wenn er loslässt.
+//   Kein Rätsel hat mit Hören zu tun. Nach jeder Abzweigung wird ein Zwischenstand gemerkt.
 //
 // ERGEBNIS: Draußen Schnee und Bahnhofslichter. Herr Tick geht hinaus, wird mit jedem Schritt älter
 // und lächelt: „Danke, Junge.“ Joseph versteht: Der Tunnel ist wirklich der Ausgang.
@@ -39,6 +54,14 @@ import * as hitSpark from '../effects/pixelfx/fx/impacts/hit-spark.js';
 
 const PATH = ['archLeft', 'ahead', 'archRight', 'ahead', 'archLeft', 'archRight']; // die sechs Abzweigungen vor dem Tor
 const GATE = PATH.length; // nach der letzten Abzweigung steht man vor dem Tor
+const BLOCKS = ['water', 'barrier', 'box', null, 'bridge', 'turntable']; // was an der Abzweigung im Weg ist
+const AT = { water: 'atWater', barrier: 'atBarrier', box: 'atBox', bridge: 'atBridge', turntable: 'atTurntable' };
+const ON_FLOOR = { // so weit vorne ist Schluss (Loch im begehbaren Boden)
+  water: [[440, 496], [840, 496], [960, 612], [320, 612]],
+  barrier: [[330, 500], [950, 500], [980, 584], [300, 584]],
+  bridge: [[440, 496], [840, 496], [960, 612], [320, 612]],
+  turntable: [[420, 496], [860, 496], [960, 612], [320, 612]],
+};
 const VOICE = '#a6f0b6';
 const CALL = '… Fahrgast Tick … bitte zum Tunnel …';
 const CALL_FROM = { x: 640, y: 120 };
@@ -74,6 +97,7 @@ export const wagon23 = {
   ],
 
   async intro(story) {
+    if (await offerCheckpoint(story)) return resume(story);
     await wagonIntro(story, {
       number: 23,
       title: 'Der Wartungsgang',
@@ -84,19 +108,25 @@ export const wagon23 = {
   },
 
   async skipIntro(story) {
+    if (await offerCheckpoint(story)) return resume(story);
     skipIntro(story, 140);
     await theCall(story);
   },
 
   setup(story) {
     prepareExit();
+    prepareViews();
     rings.age = 0;
     rings.until = 0;
+    story.pieces = {}; // angefangene Rätsel bleiben stehen, wenn man die Nahansicht schließt
+    setBlock(story);
     story.scene.paintSpot('voice', (ctx) => drawRings(ctx, story));
+    story.scene.paintSpot('dark', (ctx) => drawDarkness(ctx, story));
   },
 
   update(story, dt) {
     rings.age += dt;
+    if (story.flags.block !== 'box' && darkness > 0) darkness = Math.max(0, darkness - dt * 0.7);
     // Die vorhandene Durchsage wiederholt sich nur in Gesprächspausen.
     const { voices, speech } = story.game;
     if (!story.flags.headphonesOn && rings.age >= story.nextCall && !speech.line && !voices.playing) {
@@ -125,12 +155,32 @@ export const wagon23 = {
     lamps: { look: 'Tunnellampen. Auf den Filmbildern im Kino hingen sie in festen Abständen.' },
     gate: {
       look: (story) => story.say(story.flags.junction >= GATE ? 'Ein Gittertor. Dahinter – Schnee? Im Mechanismus fehlt ein Zahnrad.' : 'Ganz hinten ein Gittertor. Aber dazwischen liegen noch Abzweigungen.'),
-      use: (story) => (story.flags.junction >= GATE ? story.say('Es klemmt. Im Mechanismus fehlt ein Zahnrad.') : go(story, 'ahead')),
+      use: (story) => (story.flags.junction >= GATE ? openGate(story) : go(story, 'ahead')),
       items: { gear: (story) => insertGear(story) },
+    },
+    water: {
+      look: 'Der Gang ist überflutet. Nur Steinplatten schauen heraus. Auf jeder ist ein Schuhabdruck.',
+      use: (story) => clear(story, crossWater),
+    },
+    barrier: {
+      look: 'Eine Schranke. Im Schloss sind Rillen, darin läuft eine Stahlkugel. Die Form kenne ich doch …',
+      use: (story) => clear(story, openBarrier),
+    },
+    box: {
+      look: 'Ein Verteilerkasten mit fünfzehn Lampen. Ein paar brennen. Der Gang bleibt trotzdem dunkel.',
+      use: (story) => clear(story, lightTunnel),
+    },
+    bridge: {
+      look: 'Ein Holzsteg über einem tiefen Schacht. Manche Bohlen sind morsch, und das sieht man ihnen nicht an.',
+      use: (story) => clear(story, crossBridge),
+    },
+    turntable: {
+      look: 'Eine Drehscheibe, überall stehen Loren. Und auf der Draisine sitzt Herr Tick und schläft.',
+      use: (story) => clear(story, freeTrolley),
     },
     gearGap: {
       look: 'Eine leere Achse. Hier fehlt ein Zahnrad.',
-      use: (story) => story.say('Hier gehört ein Zahnrad hin.'),
+      use: (story) => (story.flags.junction >= GATE ? openGate(story) : story.say('Hier gehört ein Zahnrad hin.')),
       items: { gear: (story) => insertGear(story) },
     },
   },
@@ -198,24 +248,15 @@ async function putOnHeadphones(story) {
 
 async function routeMap(story) {
   const f = story.flags;
+  if (f.block === 'box') return story.say('Zu dunkel. Erst brauche ich Licht im Gang.');
   if (!f.headphonesOn || f.junction >= GATE) return story.say(signLine(story));
   const route = f.route ??= [];
   const section = Math.floor(f.junction / 2);
   if (route.length > section) return story.say(fragments[route[section]].marks + '. ' + signLine(story));
-  const state = { pulses: 0, time: 0 };
   const id = await story.view('picture', {
-    state, spots: mapSpots, draw: (ctx) => drawMap(ctx, route, state.pulses),
-    help: 'Das passende Kartenstück antippen  ·  Ein Loch je Schritt',
-    update: (dt) => {
-      state.time += dt;
-      if (state.pulses < echoes[section] && state.time > 0.3 + state.pulses * 0.55) {
-        state.pulses++;
-        story.sound('stomp');
-      }
-    },
+    spots: mapSpots, draw: (ctx) => drawMap(ctx, route),
+    help: 'Klicken: das passende Kartenstück  ·  Rechtsklick: zurück',
     onClick: async (spot, view) => {
-      if (spot.id === 'echo') { state.pulses = state.time = 0; return; }
-      if (state.pulses < echoes[section]) return;
       if (fitsRoute(route, spot.id)) return view.close(spot.id);
       await story.say('Der Anfang muss zum letzten Ziel passen. Und jedes Loch steht für einen Schritt.');
     },
@@ -229,6 +270,7 @@ async function routeMap(story) {
 
 function signLine(story) {
   const n = story.flags.junction;
+  if (story.flags.block === 'box') return 'Hier ist alles dunkel. Ich sehe die Wand kaum.';
   if (n >= GATE) return 'Wieder ein Kreidezeichen. Ein anderes als bisher.';
   if (n === DARK_JUNCTION && story.flags.chalkLit !== n) return 'Hier ist die Lampe kaputt. Die Wand ist stockdunkel – ich sehe kein Zeichen.';
   if (SMUDGED[n] === 'all') return 'Verwischt. Herr Tick ist mit der Schulter an der Wand entlanggestreift.';
@@ -271,6 +313,7 @@ async function go(story, way) {
     if (way === 'ahead') return story.say('Hier ist das Tor. Weiter geht es nur hindurch.');
     return story.say('Nein. Das Turmzeichen – hier ist das Ziel. Das Tor.');
   }
+  if (f.block) return story.say(IN_THE_WAY[f.block]);
   if ((f.route?.length ?? 0) <= Math.floor(f.junction / 2)) {
     return story.say('Mir fehlt das nächste Kartenstück. Ich sehe unter dem Kreidezeichen links nach.');
   }
@@ -296,27 +339,181 @@ async function go(story, way) {
     story.sound('footsteps');
     await story.fadeOut(0.7);
     f.junction += 1;
-    story.player.x = 640;
+    setBlock(story);
+    saveCheckpoint(story);
+    story.player.x = f.block ? 470 : 640; // das Hindernis nicht verdecken
     story.player.y = 680;
     story.player.facing = 'back';
     await story.wait(0.5);
     story.fadeIn(0.7);
     await story.say(f.junction >= GATE ? 'Da vorne ist Herr Tick – am Gittertor! Und an der Wand: wieder ein Zeichen.'
+      : ARRIVAL[f.block] ? ARRIVAL[f.block]
       : f.junction === DARK_JUNCTION ? 'Herr Tick ist noch vor mir. Hier ist es dunkel – die Lampe an dieser Abzweigung ist kaputt.'
         : 'Herr Tick ist noch vor mir. Die nächste Abzweigung. Wieder ein Zeichen an der Wand.');
   });
 }
 
 // ============================================================================================
+//  Was im Weg ist
+// ============================================================================================
+
+const IN_THE_WAY = {
+  water: 'Hier komme ich nicht weiter, der Gang steht unter Wasser. Nur über die Steinplatten.',
+  barrier: 'Erst muss die Schranke auf.',
+  box: 'Im Dunkeln laufe ich nirgendwohin. An der Wand rechts glimmt ein Kasten.',
+  bridge: 'Zwischen mir und dem Gang liegt ein Schacht. Ich muss über den Steg.',
+  turntable: 'Die Loren versperren alles. Und Herrn Tick lasse ich hier nicht sitzen.',
+};
+const ARRIVAL = {
+  box: 'Hier ist alles dunkel. Nur rechts an der Wand glimmt ein Kasten.',
+  bridge: 'Ein Schacht. Der Steg darüber sieht nicht gut aus. Herr Tick ist trotzdem schon drüben.',
+  turntable: 'Eine Drehscheibe. Da sitzt Herr Tick auf einer Draisine und schläft!',
+};
+
+let darkness = 0; // 0 … 1, solange der Verteilerkasten nicht stimmt
+
+function setBlock(story) {
+  const f = story.flags;
+  const name = f.cleared === f.junction ? null : BLOCKS[f.junction] ?? null;
+  f.block = name;
+  for (const [key, flag] of Object.entries(AT)) f[flag] = key === name;
+  f.tickHere = Boolean(f.headphonesOn || f.tickHere) && name !== 'turntable' && name !== 'box';
+  if (name === 'box') darkness = 1;
+  const { outline } = story.scene.data.walkArea;
+  story.scene.walkArea = new WalkArea({ outline, holes: ON_FLOOR[name] ? [ON_FLOOR[name]] : [] });
+}
+
+// Ein Hindernis angehen: erst die Kopfhörer, dann das Rätsel. solve() liefert true, wenn der Weg frei ist.
+async function clear(story, solve) {
+  const f = story.flags;
+  if (!f.headphonesOn) return go(story, 'ahead');
+  if (!(await solve(story))) return;
+  const crossed = f.block === 'water' || f.block === 'bridge';
+  await story.cutscene(async () => {
+    if (crossed) await story.fadeOut(0.6);
+    f.cleared = f.junction;
+    setBlock(story);
+    saveCheckpoint(story);
+    if (crossed) {
+      story.player.x = 640;
+      story.player.y = 680;
+      story.player.facing = 'back';
+      story.fadeIn(0.8);
+    }
+    await AFTER[BLOCKS[f.junction]](story);
+  });
+}
+
+// Herr Tick murmelt im Schlaf – drei Stücke von derselben Erinnerung
+const AFTER = {
+  water: async (story) => {
+    await story.speakAs('tick', '… rote Schuhe … sie wollte immer nur die roten …');
+    story.note('Herr Tick murmelt im Schlaf: „Rote Schuhe. Sie wollte immer nur die roten.“');
+  },
+  barrier: async (story) => {
+    story.sound('creak');
+    await story.say('Die Schranke geht hoch. Weiter.');
+  },
+  box: async (story) => {
+    story.sound('power');
+    await story.wait(1.2);
+    await story.say('Licht! Bis ganz nach hinten. Und da steht er.');
+    await story.speakAs('tick', '… jeden Abend am Fenster … sie hat die Züge gezählt …');
+    story.note('Herr Tick murmelt: „Jeden Abend am Fenster. Sie hat die Züge gezählt.“');
+  },
+  bridge: async (story) => {
+    await story.say('Drüben. Nicht nach unten sehen.');
+  },
+  turntable: async (story) => {
+    story.sound('chain');
+    await story.say('Freie Fahrt. Die Draisine rollt von allein los.');
+    await story.speakAs('tick', '… und einen hat sie mitgezählt, der noch gar nicht da war … meinen …');
+    story.note('Herr Tick murmelt: „Einen Zug hat sie mitgezählt, der noch gar nicht da war. Meinen.“');
+  },
+};
+
+async function crossWater(story) {
+  const f = story.flags;
+  if (!f.island) {
+    if (!(await trailView(story, 'tick'))) return false;
+    f.island = true;
+    saveCheckpoint(story);
+    story.note('Herrn Ticks Spur über das Wasser: links, rechts, beide Schuhe – er bleibt immer stehen und schaut auf die Uhr. In der Mitte ist eine Insel.');
+    await story.say('Eine Insel. Und hier hört Herrn Ticks Spur einfach auf.');
+    await story.say('Daneben fängt eine andere an. Mit einer Kerbe im Absatz. Jemand hat ihn hinübergeführt.');
+  }
+  if (!f.shore) {
+    if (!(await trailView(story, 'other'))) return false;
+    f.shore = true;
+  }
+  if (!(await shoeView(story))) return false;
+  await story.say('Gleiche Größe. Gleiche Kerbe.');
+  await story.say('Das sind meine Schuhe.');
+  story.note('Die zweite Spur führt hin und zurück, immer wieder. Mein Schuh passt genau hinein, sogar die Kerbe im Absatz.');
+  return true;
+}
+
+async function openBarrier(story) {
+  if (!(await strokeView(story))) return false;
+  story.note('Das Rillenschloss: Jede Rille genau einmal. Das Haus vom Nikolaus … Das habe ich mal jemandem beigebracht.');
+  return true;
+}
+
+const lightTunnel = (story) => lampView(story);
+const crossBridge = (story) => bridgeView(story);
+const freeTrolley = (story) => turntableView(story);
+
+// Ohne die Lampentafel liegt der ganze Gang im Dunkeln, nur der Kasten glimmt
+function drawDarkness(ctx, story) {
+  if (darkness <= 0 || story.game.view) return;
+  // beim Einschalten springt das Licht in Stufen an, wie eine Lampe nach der anderen
+  const level = story.flags.block === 'box' ? 1 : Math.ceil(darkness * 5) / 5;
+  const shade = ctx.createRadialGradient(984, 340, 40, 984, 340, 520);
+  shade.addColorStop(0, `rgba(5, 4, 9, ${0.08 * level})`);
+  shade.addColorStop(0.28, `rgba(5, 4, 9, ${0.7 * level})`);
+  shade.addColorStop(1, `rgba(5, 4, 9, ${0.9 * level})`);
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, 1280, 720);
+}
+
+// Zurück aus einem Zwischenstand
+async function resume(story) {
+  const started = story.flags.startedAt;
+  skipIntro(story, 140);
+  setBlock(story);
+  story.flags.startedAt = started;
+  await story.say('Wo war ich? Ach ja. Im Wartungsgang.');
+}
+
+// ============================================================================================
 //  Das Tor
 // ============================================================================================
+
+async function openGate(story) {
+  const f = story.flags;
+  if (!(await gearView(story, Boolean(f.tickGear)))) {
+    if (!f.tickGear) await story.say('In der Kiste ist kein Rad, das hier passt. Ich hatte doch eins dabei …');
+    return;
+  }
+  await gateOpens(story);
+}
 
 async function insertGear(story) {
   const f = story.flags;
   if (f.junction < GATE) return story.say('So weit bin ich noch nicht.');
+  if (!f.tickGear) {
+    f.tickGear = true;
+    story.remove('gear');
+    story.sound('click');
+    saveCheckpoint(story);
+    await story.say('Herrn Ticks Zahnrad. Sechzehn Zähne. Mal sehen, wohin es gehört.');
+  }
+  await openGate(story);
+}
+
+async function gateOpens(story) {
+  const f = story.flags;
   f.gearIn = true;
-  story.remove('gear');
-  story.sound('click');
   await story.cutscene(async () => {
     await story.say('„Das wirst du vorne brauchen.“ Herrn Ticks Zahnrad. Es passt genau.');
     story.sound('chain');
@@ -332,7 +529,10 @@ async function insertGear(story) {
     setTimeout(() => sceneFx(story, fallingDust, { x: 560, y: 210, width: 60, count: 14 }), 300);
     setTimeout(() => sceneFx(story, fallingDust, { x: 720, y: 205, width: 60, count: 14 }), 500);
     await story.say('Die Zahnräder greifen ineinander – das Gitter hebt sich!');
-    await story.fadeOut(1.2);
+    await story.say('Herr Tick schläft im Stehen. Ich nehme seine Hand.');
+    await story.fadeOut(0.8);
+    await handView(story);
+    await story.fadeOut(0.6);
     await exitScene(story, [
       () => story.say('Schnee. Ein Feld. Und weit hinten die Lichter eines Bahnhofs.'),
       () => story.speakAs('tick', 'Ach … wie die Luft riecht. Nach Schnee.'),
@@ -434,8 +634,9 @@ function drawRings(ctx, story) {
 function currentGoal(story) {
   const f = story.flags;
   if (!f.headphonesOn) return { id: 'phones', lines: ['Die Stimme im Tunnel zieht an mir. Ich muss sie irgendwie ausblenden.', 'Die Stimme zieht auch an mir. Etwas, das die Ohren zuhält … die Kopfhörer aus dem Funkraum (Rechtsklick im Inventar).'] };
+  if (f.block) return blockGoal(story);
   if (f.junction < GATE && (f.route?.length ?? 0) <= Math.floor(f.junction / 2)) {
-    return { id: 'map' + f.junction, lines: ['Kreide links antippen. Am letzten Ziel ansetzen und auf Ticks Schritte achten. Die Kreise zeigen sie auch ohne Ton.', 'Lok mit zwei Löchern, Brücke mit drei, Rad mit drei. Nach jeweils zwei Abzweigungen das nächste Stück wählen.'] };
+    return { id: 'map' + f.junction, lines: ['Kreide links antippen. Am letzten Ziel ansetzen. Und unter der Kreide sind Abdrücke, so viele Löcher hat das richtige Stück.', 'Lok mit zwei Löchern, Brücke mit drei, Rad mit drei. Nach jeweils zwei Abzweigungen das nächste Stück wählen.'] };
   }
   if (f.junction < GATE) {
     return { id: 'maze', lines: [
@@ -444,5 +645,21 @@ function currentGoal(story) {
       'Der ganze Weg: links, geradeaus, rechts, geradeaus, links, rechts.',
     ] };
   }
-  return { id: 'gear', lines: ['Das Gittertor hat einen Zahnradmechanismus. Fehlt da etwas?', 'Im Tor fehlt ein Zahnrad. Herrn Ticks Zahnrad im Inventar anklicken, dann die leere Achse.'] };
+  if (!f.tickGear) return { id: 'gear', lines: ['Das Gittertor hat einen Zahnradmechanismus. Fehlt da etwas?', 'Im Tor fehlt ein Zahnrad. Herrn Ticks Zahnrad im Inventar anklicken, dann die leere Achse.'] };
+  return { id: 'gears', lines: [
+    'Zwei Räder greifen nur, wenn sich ihre Zähne genau berühren. Herrn Ticks Rad gehört direkt neben die Kurbel, auf die obere Achse.',
+    'Das Riegelrad liegt weiter vorne als die Kurbel. Dazwischen braucht es ein doppeltes Rad: zwanzig Zähne hinten, zehn vorne, auf die zweite obere Achse. Die unteren Achsen bleiben leer.',
+  ] };
+}
+
+function blockGoal(story) {
+  const f = story.flags;
+  if (f.block === 'water') {
+    if (!f.island) return { id: 'trail1', lines: ['Unten am Ufer sieht man, wie Herr Tick läuft. Er macht nicht nur links, rechts.', 'Links, rechts, beide Schuhe nebeneinander, und wieder von vorn. Unten rechts anfangen: Dort führt nur ein linker Schuh weiter.'] };
+    return { id: 'trail2', lines: ['Wer jede Runde hinübergeht, muss auch wieder zurück.', 'Nur Platten betreten, auf denen Abdrücke in beide Richtungen zeigen. Los geht es auf der fünften Platte von links.'] };
+  }
+  if (f.block === 'barrier') return { id: 'stroke', lines: ['Zähl an jedem Punkt die Rillen. Wo es ungerade viele sind, muss man anfangen oder aufhören.', 'Beim Haus und beim Doppelhaus unten in einer Ecke anfangen, beim Weihnachtsbaum an einer der beiden mittleren Astspitzen.'] };
+  if (f.block === 'box') return { id: 'lamps', lines: ['Acht Lampen, keine zwei direkt nebeneinander: Dafür gibt es nur ein Muster. Es sieht aus wie ein Schachbrett.', 'Die vier Ecken müssen brennen. Von der Anfangsstellung aus reichen sechs Lampen: eins, zwei, vier, sechs, acht und zehn (Reihe für Reihe gezählt).'] };
+  if (f.block === 'bridge') return { id: 'bridge', lines: ['Such eine Zahl, neben der genau so viele Bohlen noch zu sind. Die sind dann alle morsch: Kreuz drauf.', 'Hat eine Zahl schon alle ihre Kreuze, sind die übrigen Bohlen ringsum fest. So geht es ohne Raten bis zum Ende.'] };
+  return { id: 'turntable', lines: ['Gleis vier und acht sind zum Zwischenparken da. Auf der vier darf Kohle stehen, aber nur kurz.', 'Kohle von zwei auf vier, Stein von zwei auf acht, Kohle von vier zurück auf zwei. Danach Gleis sechs genauso aufräumen.'] };
 }

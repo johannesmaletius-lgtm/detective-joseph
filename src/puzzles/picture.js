@@ -11,6 +11,7 @@ import { View } from './view.js';
 //     onClick: async (spot, view) => { … },          // Linksklick auf eine Stelle; view.close(ergebnis) schließt
 //     onMiss: async (point, view) => { … },          // (optional) Linksklick daneben, aber auf dem Bild
 //     onRelease: (spot, view, point) => { … },       // (optional) Maustaste losgelassen (Ziehen und Ablegen)
+//     onRight: (spot, view) => true,                 // (optional) Rechtsklick; true = verbraucht (schließt nicht)
 //     area: { x, y, w, h },                          // (optional) das Bild – ein Klick daneben schließt
 //     update: (dt, view) => { … },                   // (optional) in jedem Bild
 //     help: 'Klicken: …',
@@ -77,6 +78,11 @@ export class PictureView extends View {
     } finally {
       this.running = false;
     }
+  }
+
+  handleClick(point, right) {
+    if (right && !this.running && this.options.onRight?.(this.spotAt(point), this)) return;
+    super.handleClick(point, right);
   }
 
   // Tastendruck an die Nahansicht (options.onKey); true heißt: die Taste ist verbraucht

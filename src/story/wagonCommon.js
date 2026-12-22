@@ -1,4 +1,5 @@
 import { isUnlocked, today } from '../advent/doors.js';
+import { clearCheckpoint } from '../advent/checkpoint.js';
 import { FAKE_DATE, TEST_MODE } from '../config.js';
 import { loadPreview } from './previews.js';
 
@@ -84,6 +85,7 @@ export function hintFor(story, goal) {
 
 // Das Ende eines Wagens: abblenden, Endkarte, dann zurück zur Wagenübersicht von Detective Joseph (der Spielstand wird gespeichert)
 export async function finishWagon(story, { number, title, lines = [], nextTitle }) {
+  clearCheckpoint(story);
   await story.fadeOut(1.6);
   const minutes = Math.max(1, Math.round((performance.now() - (story.flags.startedAt ?? performance.now())) / 60000));
   const [preview, ranking] = await Promise.all([nextPreview(number), story.game.finishRun()]);

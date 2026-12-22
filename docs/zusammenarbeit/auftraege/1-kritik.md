@@ -18,7 +18,7 @@ Antworte nur mit Text. Erstelle keine Bilder und keinen Code, und ändere nichts
 
 Feste Regel: Kein Rätsel hat mit Hören, Tönen, Musik oder Stimmen zu tun. Alles wird mit den Augen gelöst.
 
-Teil A, Noten: Bewerte jedes der zwölf neuen Rätsel (vier in Kapitel 23, acht in Kapitel 24) von 1 bis 10 in drei Spalten: Aha-Moment, passt zur Person oder zum Ort, Spielspaß. Dazu ein Satz, was dich als Spieler am meisten stören würde.
+Teil A, Noten: Bewerte jedes der vierzehn neuen Rätsel (sechs in Kapitel 23, das schon gebaut ist, und acht in Kapitel 24) von 1 bis 10 in drei Spalten: Aha-Moment, passt zur Person oder zum Ort, Spielspaß. Dazu ein Satz, was dich als Spieler am meisten stören würde.
 
 Teil B, die drei schwächsten: Schlage für jedes dieser drei Rätsel genau einen Ersatz vor. Er muss am selben Ort spielen, gleich lang sein, denselben Aha-Moment der Geschichte treffen und darf keine Rätselart benutzen, die im Briefing unter „Was es schon gab“ steht. Für jeden Ersatz:
 1. Name und die Idee in einem Satz

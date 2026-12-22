@@ -1,6 +1,7 @@
 import { background, box, perspective, train } from './wagonKit.js';
 import { drawSymbol } from '../ui/symbols.js';
 import { cachedLayer } from '../story/art/common.js';
+import { drawObstacle } from '../story/art/wagon23Views.js';
 import * as waterDrip from '../effects/pixelfx/fx/detective/water-drip.js';
 
 // Wagen 23 (Tür 23): der Wartungsgang im Tunnel. Nur DATEN – was passiert, steht in src/story/wagon23.js.
@@ -30,7 +31,10 @@ export const serviceTunnel = {
   ],
 
   // Schallringe der Stimme malt src/story/wagon23.js (paintSpot 'voice')
-  animations: [{ id: 'voice', layer: 'front', x: 0, y: 0, width: 1280, height: 720 }],
+  animations: [
+    { id: 'voice', layer: 'front', x: 0, y: 0, width: 1280, height: 720 },
+    { id: 'dark', layer: 'over', x: 0, y: 0, width: 1280, height: 720 }, // Stromausfall, auch über den Figuren
+  ],
 
   // Wasser tropft von der Gewölbedecke in die Pfützen – an jeder Abzweigung gleich und weit weg von den
   // Lampen (die sind ein Hinweis). fall = Höhe bis zum Boden in Effekt-Pixeln (scale 2).
@@ -95,6 +99,10 @@ export const serviceTunnel = {
       },
     },
     {
+      // Hindernis im Gang
+      paint: (ctx, scene) => drawObstacle(ctx, scene.flags.block),
+    },
+    {
       // die leere Achse im Tor – oder Herrn Ticks Zahnrad darin
       paint: (ctx, scene) => {
         const x = 580, y = 300;
@@ -128,6 +136,12 @@ export const serviceTunnel = {
   ],
 
   hotspots: [
+    // Was gerade im Weg ist (BLOCKS in src/story/wagon23.js setzt die Merker at…)
+    { id: 'water', name: 'Überfluteter Gang', when: 'atWater', area: box(370, 496, 910, 612), walkTo: [480, 664], facing: 'back' },
+    { id: 'barrier', name: 'Schranke mit Rillenschloss', when: 'atBarrier', area: box(410, 416, 872, 574), walkTo: [480, 664], facing: 'back' },
+    { id: 'box', name: 'Verteilerkasten', when: 'atBox', area: box(918, 256, 1050, 424), walkTo: [900, 600], facing: 'right' },
+    { id: 'bridge', name: 'Morscher Steg', when: 'atBridge', area: box(370, 496, 910, 612), walkTo: [480, 664], facing: 'back' },
+    { id: 'turntable', name: 'Drehscheibe', when: 'atTurntable', area: box(390, 440, 890, 612), walkTo: [480, 664], facing: 'back' },
     { id: 'gearGap', name: 'Leere Achse', area: box(546, 266, 614, 334), walkTo: [500, 540], facing: 'back' },
     { id: 'gate', name: 'Gittertor', area: box(500, 180, 770, 462), walkTo: [640, 500], facing: 'back' },
     { id: 'chalk', name: 'Kreidezeichen', area: box(240, 260, 360, 380), walkTo: [400, 560], facing: 'left' },

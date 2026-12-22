@@ -1,5 +1,7 @@
 # Tür 23: Der Wartungsgang (30 Minuten)
 
+**Gebaut am 22.12.2026.** Ergänzt um zwei Klassiker: das Rillenschloss (Haus vom Nikolaus, Doppelhaus, Weihnachtsbaum in einem Zug) nach Abzweigung 1 und den morschen Steg (Minesweeper, 9 × 6) nach Abzweigung 4. Die Drehscheibe kommt nach Abzweigung 5. Alle Werte stehen in `src/story/wagon23Puzzles.js`.
+
 **Der eine Satz:** Joseph folgt einer Spur durch den Tunnel und merkt, dass es seine eigene ist.
 
 **Was besonders ist:** Der ganze Wagen handelt von Spuren, alles ist zu sehen, nichts muss man hören. Am Anfang folgt Joseph Herrn Ticks Schuhabdrücken. Dann hören sie auf, und daneben läuft eine zweite Spur weiter, hin und zurück, Runde für Runde. Der Schuh passt ihm genau. Am Ende führt er Herrn Tick an der Hand und muss sie loslassen. Damit ist Tür 24 vorbereitet, in der er alle loslässt.

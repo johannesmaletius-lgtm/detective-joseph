@@ -5,6 +5,7 @@ import { canPlay, opensOn } from '../src/advent/doors.js';
 import { SaveGame } from '../src/advent/save.js';
 import { echoes, fitsRoute, fragments, inSight, pipes, tenderResult, traceSteam, turnPipe } from '../src/story/finalePuzzles.js';
 import { STONE_EVERY, stoneAt } from '../src/story/art/wagon24.js';
+import * as w23 from '../src/story/wagon23Puzzles.js';
 
 test('Vier Türchen, Datumsgrenzen und Übernahme eines Spielstands aus Wagen 20', () => {
   let data = { done: { 20: { items: ['paddle'], notes: ['Mira'], minutes: 12 } } };
@@ -56,6 +57,125 @@ test('23 – an jedem Anschluss passt genau ein Fragment zum Echo', () => {
     route.push(choices[0]);
   }
   assert.deepEqual(route.map((i) => fragments[i].to), ['Brücke', 'Rad', 'Turm']);
+});
+
+// Alle Wege über die Platten (hört bei zwei auf – es darf nur einen geben)
+function crossings(trail) {
+  const found = [];
+  const walk = (path) => {
+    if (found.length > 1) return;
+    const at = path.at(-1);
+    if (at?.r === 0) return void found.push(path);
+    const next = at
+      ? [[at.r - 1, at.c], [at.r + 1, at.c], [at.r, at.c - 1], [at.r, at.c + 1]]
+      : [...trail.rows[0]].map((_, c) => [trail.rows.length - 1, c]);
+    for (const [r, c] of next) if (w23.tryStep(trail, path, { r, c }) === 'step') walk([...path, { r, c }]);
+  };
+  walk([]);
+  return found;
+}
+
+test('23 – Spuren: genau ein Weg, der naheliegende führt nicht hinüber', () => {
+  const { tick, other } = w23.TRAILS;
+  assert.deepEqual([tick, other].map((t) => crossings(t).length), [1, 1]);
+  assert.deepEqual([crossings(tick)[0].length, crossings(other)[0].length], [20, 13]);
+  assert.equal(crossings({ ...tick, order: 'LR' }).length, 0);
+  assert.equal(crossings({ ...other, order: 'H' }).length, 0);
+  const [a, b] = crossings(tick)[0];
+  assert.equal(w23.tryStep(tick, [a, b], a), 'back');
+  assert.equal(w23.tryStep(tick, [], { r: 0, c: 0 }), null);
+});
+
+test('23 – Rillenschloss: jede Figur geht in einem Zug, aber nur von zwei Punkten aus', () => {
+  const starts = w23.FIGURES.map((figure) => {
+    const solve = (trail) => w23.isTraced(figure, trail)
+      || Object.keys(figure.points).some((p) => w23.canSlide(figure, trail, p) && solve([...trail, p]));
+    // ungerade Punkte = mögliche Anfänge; von dort muss es auch wirklich gehen
+    const odd = Object.keys(figure.points).filter((p) => figure.grooves.filter((g) => g.includes(p)).length % 2);
+    assert.ok(odd.every((p) => solve([p])));
+    if (figure.words) assert.equal(figure.words.length, figure.grooves.length);
+    return odd.join('');
+  });
+  assert.deepEqual(starts, ['AB', 'AF', 'CD']);
+  assert.equal(w23.canSlide(w23.FIGURES[0], ['A', 'B'], 'A'), false);
+  assert.equal(w23.canSlide(w23.FIGURES[1], ['B', 'D'], 'B'), true); // die doppelte Wand
+});
+
+test('23 – Lampentafel: nie mehr als acht Lampen, sechs Drücke', () => {
+  let lamps = w23.LAMP_START;
+  for (const id of [1, 2, 4, 6, 8, 10]) {
+    assert.equal(w23.lampsRight(lamps), false);
+    lamps = w23.pressLamp(lamps, id - 1);
+    assert.ok(w23.litCount(lamps) <= w23.FUSE);
+  }
+  assert.ok(w23.lampsRight(lamps));
+  assert.equal(w23.litCount(lamps), w23.FUSE);
+});
+
+test('23 – Morsche Bohlen: alle Stege lassen sich ohne Raten lösen', () => {
+  for (const bridge of w23.BRIDGES) {
+    const open = new Set(), rotten = new Set();
+    w23.treadOn(bridge, open, w23.BRIDGE_START);
+    assert.ok(open.size >= 6);
+    for (let moved = true; moved;) {
+      moved = false;
+      const rules = [...open].map((id) => {
+        const hidden = w23.around(id).filter((i) => !open.has(i) && !rotten.has(i));
+        return [hidden, w23.rottenAround(bridge, id) - w23.around(id).filter((i) => rotten.has(i)).length];
+      }).filter(([hidden]) => hidden.length);
+      const conclude = (planks, count) => {
+        if (count === 0) planks.forEach((i) => { assert.ok(!bridge.includes(i)); w23.treadOn(bridge, open, i); });
+        else if (count === planks.length) planks.forEach((i) => { assert.ok(bridge.includes(i)); rotten.add(i); });
+        else return false;
+        return true;
+      };
+      moved = rules.some(([planks, count]) => conclude(planks, count))
+        || rules.some(([a, x]) => rules.some(([b, y]) => a.length < b.length && a.every((i) => b.includes(i)) && conclude(b.filter((i) => !a.includes(i)), y - x)));
+    }
+    assert.ok(w23.bridgeDone(bridge, open));
+  }
+});
+
+test('23 – Drehscheibe: zehn Züge, kürzer geht es nicht', () => {
+  const key = (t) => Object.values(t).join('|');
+  let layer = [w23.TRACK_START], depth = 0;
+  const seen = new Set([key(w23.TRACK_START)]);
+  while (!layer.some(w23.tracksRight)) {
+    const next = [];
+    for (const tracks of layer) for (const a in tracks) for (const b in tracks) {
+      const car = tracks[a].at(-1);
+      if (!car || a === b || w23.canPark(tracks, b, car) !== 'ok') continue;
+      const moved = { ...tracks, [a]: tracks[a].slice(0, -1), [b]: tracks[b] + car };
+      if (seen.has(key(moved))) continue;
+      seen.add(key(moved));
+      next.push(moved);
+    }
+    layer = next;
+    depth++;
+    assert.ok(layer.length);
+  }
+  assert.equal(depth, 10);
+});
+
+test('23 – Torgetriebe: nur Ticks Rad und das Doppelrad 20/10 bewegen den Riegel', () => {
+  const working = [];
+  const place = (i, placed) => {
+    if (i === w23.FREE_AXLES.length) {
+      if (w23.gearSpeeds(placed).bolt) working.push(placed);
+      return;
+    }
+    place(i + 1, placed);
+    for (const gear in w23.GEARS) {
+      if (!Object.values(placed).includes(gear) && w23.gearFits(placed, w23.FREE_AXLES[i], gear)) place(i + 1, { ...placed, [w23.FREE_AXLES[i]]: gear });
+    }
+  };
+  place(0, {});
+  assert.ok(working.length);
+  for (const placed of working) {
+    assert.ok(w23.gateTurns(placed));
+    assert.equal(placed.upper1, 'tick');
+    assert.equal(placed.upper2, 'd20');
+  }
 });
 
 test('24 – Probe und Ernstfall haben dasselbe Sichtfenster', () => {
