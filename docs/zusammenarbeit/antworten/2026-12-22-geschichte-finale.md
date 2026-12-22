@@ -45,7 +45,7 @@ Diese Regeln sind eine **vorgeschlagene Klarstellung** der vorhandenen Erzählun
 | 2/3: Koffer zurückgesetzt, Post aus Runde 107/108 | Wie entsteht Fortschritt bei Wiederholung? | Akte, Gegenstände und Spuren überdauern die Wiederholungen in diesem Ring. Brief aus Runde 107 meint die nächste Runde, nicht einen neuen Morgen. |
 | 4: Bittermandelglas | Echte Ermordung? | Der ältere hat bereits in 22 den Schlaftrunk erklärt. Joseph gesteht Bruno: Er hat Angst mit Mord verwechselt; niemand soll dieses Mal ohne eigene Entscheidung gehen. |
 | 5–7: K.s Abteil leer, später sitzt K. im Barwagen | Er war scheinbar schon verschwunden. | Barkeeper bestätigt: Aus dem Abteil geholt, aber noch nicht aus dem Zug. Er wartete am Tresen freiwillig auf den Ruf und verließ die Nacht erst in Runde 108. Er wusste, dass er seinen Freund einst im Stich ließ. |
-| 6: Fundkartei 109, 110, 112, 115, die Spielrunde ist 108 | Daten aus der Zukunft, andere Zeitlinien? | Das Spiel zeigt Runden, keine tatsächlichen zukünftigen Kalenderjahre. Frühere/spätere Spuren derselben wiederkehrenden Nacht überlagern sich. Die Karten zeigen, wann sie im Ring auftauchen, nicht wann K. draußen stirbt. |
+| 6: Fundkartei 109, 110, 112, 115, die Spielrunde ist 108 | Daten aus der Zukunft, andere Zeitlinien? | Das Spiel zeigt Runden, keine tatsächlichen zukünftigen Kalenderjahre. Frühere/spätere Spuren derselben wiederkehrenden Nacht überlagern sich. Die Karten zeigen, wann sie im Ring auftauchen, nicht den Tod von K. |
 | 8–10: Film, Spiegel mit Schatten, Ruf und Bedrohung „geh schlafen“ | Warum täuscht der ältere Joseph seinen jüngeren Teil? | Die Nacht zeigt zeitversetzte Spuren derselben Person. Der ältere hatte Angst, dass der junge Teil erneut jemanden zurückholt. Er hat ihn auf die Probe gestellt und später weggeschickt, anstatt ihm zu vertrauen. Er gesteht diesen Fehler in 24 ein. |
 | 11: Tick wurde „gerettet“, Tunnel 11 Ticks, Zahnrad | Wieso war die Rettung falsch, weshalb wird das Zahnrad gebraucht? | Beim Loslassen vor dem Tor erlebt Joseph, dass er Tick festgehalten hat. Das bekannte Zahnrad öffnet den realen Weg im Spiel, Ticks Wissen über Uhren und Dunkelheit zahlt sich aus. |
 | 12: Molls Weihnachtslied | Warum hat der Musiker nie aufgehört? | Er hängt an der letzten Feier und einem fehlenden Schluss. Jetzt akzeptiert er, dass er nach Hause gehen darf, auch wenn das Lied nicht exakt endet wie damals. |
@@ -107,7 +107,7 @@ Den vorhandenen Abschiedsfilm und die warme/kalte Lichtinszenierung unbedingt be
 >
 > Die Zeitung und die Gedenktafel zeigen, was aus dieser Nacht wird, wenn wir sie niemals beenden. Im Ring tauchen solche Spuren auf. Aber wir müssen nicht darin verschwinden.
 >
-> Ich bin nach jener verpassten Ankunft in den Tunnel gegangen. Ich habe versprochen, alle nach Hause zu bringen. Seitdem hält mich die Nacht fest. Ich habe das Tor selbst versucht. Ich wachte wieder im Zug auf. Wer als Schaffner ruft, muss bleiben. Und du bist nicht ein zweiter Fahrgast. Du bist ein Teil von mir.
+> Ich bin nach jener verpassten Ankunft in den Tunnel gegangen. Ich habe versprochen, alle nach Hause zu bringen. Seitdem hält mich die Nacht fest. Ich habe das Tor selbst versucht. Ich wachte wieder im Zug auf. Wer ruft, muss bleiben. Für diese Nacht bin ich der Schaffner, den sie festhält. Und du bist nicht ein zweiter Fahrgast. Du bist ein Teil von mir.
 >
 > Erst wenn wirklich alle anderen draußen sind, dürfen wir zur Stelle zurück, an der die Fahrt falsch abgebogen ist. **Weiche 7, Kilometer 24,7.** Zwei Hebel, zur selben Zeit. Ich vorne, du hinten.
 >
