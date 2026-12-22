@@ -4,7 +4,7 @@ import { diningCar } from '../scene/diningCar.js';
 import { musicSalon } from '../scene/musicSalon.js';
 import { playroom } from '../scene/playroom.js';
 import { sleepingCar } from '../scene/sleepingCar.js';
-import { saveCheckpoint } from '../advent/checkpoint.js';
+import { save24 } from './wagon24Progress.js';
 import { cachedLayer } from './art/common.js';
 import { darkAround } from './art/viewKit.js';
 import { clamp, ease } from './viewTools.js';
@@ -248,7 +248,7 @@ async function help(story, who, leave) {
       dark = { at: story.motion.time };
       await story.wait(1.6);
     }
-    saveCheckpoint(story);
+    save24(story);
   });
   await leave(story);
 }

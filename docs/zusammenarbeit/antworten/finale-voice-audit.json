@@ -1,0 +1,1242 @@
+{
+  "scanned": 280,
+  "missingOrWrongSpeaker": 195,
+  "bySpeaker": {
+    "joseph": {
+      "sentences": 126,
+      "characters": 6319
+    },
+    "tick": {
+      "sentences": 3,
+      "characters": 169
+    },
+    "bruno": {
+      "sentences": 12,
+      "characters": 810
+    },
+    "heizer": {
+      "sentences": 11,
+      "characters": 604
+    },
+    "moll": {
+      "sentences": 6,
+      "characters": 361
+    },
+    "barkeeper": {
+      "sentences": 9,
+      "characters": 604
+    },
+    "ilse": {
+      "sentences": 5,
+      "characters": 204
+    },
+    "mira": {
+      "sentences": 11,
+      "characters": 504
+    },
+    "conductor": {
+      "sentences": 12,
+      "characters": 1173
+    }
+  },
+  "missing": [
+    {
+      "speaker": "joseph",
+      "text": "Die Ticks zählen die Dunkelheit auf dem Weg zum Tor. Nicht die Minuten, die hier vergehen.",
+      "source": "wagon23.js:102",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Zu dunkel. Erst brauche ich Licht im Gang.",
+      "source": "wagon23.js:253",
+      "status": "missing"
+    },
+    {
+      "speaker": "tick",
+      "text": "… rote Schuhe … sie wollte immer nur die roten …",
+      "source": "wagon23.js:416",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Die Schranke geht hoch. Weiter.",
+      "source": "wagon23.js:421",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Licht! Bis ganz nach hinten. Und da steht er.",
+      "source": "wagon23.js:426",
+      "status": "missing"
+    },
+    {
+      "speaker": "tick",
+      "text": "… jeden Abend am Fenster … sie hat die Züge gezählt …",
+      "source": "wagon23.js:427",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Drüben. Nicht nach unten sehen.",
+      "source": "wagon23.js:431",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Freie Fahrt. Die Draisine rollt von allein los.",
+      "source": "wagon23.js:435",
+      "status": "missing"
+    },
+    {
+      "speaker": "tick",
+      "text": "… und einen hat sie mitgezählt, der noch gar nicht da war … meinen …",
+      "source": "wagon23.js:436",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Eine Insel. Und hier hört Herrn Ticks Spur einfach auf.",
+      "source": "wagon23.js:448",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Daneben fängt eine andere an. Mit einer Kerbe im Absatz. Jemand hat ihn hinübergeführt.",
+      "source": "wagon23.js:449",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Gleiche Größe. Gleiche Kerbe.",
+      "source": "wagon23.js:457",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Das sind meine Schuhe.",
+      "source": "wagon23.js:458",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Wo war ich? Ach ja. Im Wartungsgang.",
+      "source": "wagon23.js:492",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "In der Kiste ist kein Rad, das hier passt. Ich hatte doch eins dabei …",
+      "source": "wagon23.js:502",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Herrn Ticks Zahnrad. Sechzehn Zähne. Mal sehen, wohin es gehört.",
+      "source": "wagon23.js:516",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Herr Tick schläft im Stehen. Ich nehme seine Hand.",
+      "source": "wagon23.js:539",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Die Platte kippt! So ist er nicht gegangen.",
+      "source": "wagon23Views.js:22",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Links, rechts … und dann? Er bleibt doch dauernd stehen und schaut auf seine Uhr.",
+      "source": "wagon23Views.js:22",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Die Platte kippt. Hier ist niemand zurückgekommen.",
+      "source": "wagon23Views.js:22",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Wer jede Runde hier hinüber muss, muss auch wieder zurück.",
+      "source": "wagon23Views.js:22",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Das ist das Haus vom Nikolaus! Das habe ich mal jemandem beigebracht. Einer Kleinen. Wem nur?",
+      "source": "wagon23Views.js:114",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Und nebenan vom Weihnachtsmann. Sie hat so gelacht.",
+      "source": "wagon23Views.js:114",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Ein Weihnachtsbaum. Und er geht nur auf, wenn man in der Mitte anfängt.",
+      "source": "wagon23Views.js:114",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Wer hineinkommt, kommt auch wieder hinaus. Es hat nur ein Stück gefehlt.",
+      "source": "wagon23Views.js:114",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Hier ist eine Rille herausgebrochen. Das Stück liegt lose daneben. Von der Laterne zum Tor …",
+      "source": "wagon23Views.js:160",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Knack! Gerade noch zurückgezogen. Raten ist hier keine gute Idee.",
+      "source": "wagon23Views.js:332",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Gleis zwölf stimmt. Aber Stein und Kohle müssen noch auf ihre Gleise, sonst klemmt die Weiche.",
+      "source": "wagon23Views.js:445",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Kein Platz. Die Zähne stoßen aneinander.",
+      "source": "wagon23Views.js:468",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Die Kurbel läuft, aber beim Riegel kommt nichts an. Es greift nur, was genau Zahn an Zahn sitzt.",
+      "source": "wagon23Views.js:517",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Weiter geht es nur allein.",
+      "source": "wagon23Views.js:559",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Mira kann nicht gleichzeitig in zwei Wagen sitzen.",
+      "source": "wagon24.js:292",
+      "status": "missing"
+    },
+    {
+      "speaker": "bruno",
+      "text": "Bruno: „Unmöglich! Um 23:47 muss alles auf dem Tisch stehen.“",
+      "spokenText": "Unmöglich! Um 23:47 muss alles auf dem Tisch stehen.",
+      "source": "wagon24.js:332",
+      "status": "missing"
+    },
+    {
+      "speaker": "heizer",
+      "text": "Heizer: „Und wer hält dann die Warnfahne?“",
+      "spokenText": "Und wer hält dann die Warnfahne?",
+      "source": "wagon24.js:332",
+      "status": "missing"
+    },
+    {
+      "speaker": "moll",
+      "text": "Herr Moll: „Ich kann nicht aufhören. Hier steht kein Schluss.“",
+      "spokenText": "Ich kann nicht aufhören. Hier steht kein Schluss.",
+      "source": "wagon24.js:332",
+      "status": "missing"
+    },
+    {
+      "speaker": "barkeeper",
+      "text": "Der Barkeeper: „Zwei Gläser sind noch voll.“",
+      "spokenText": "Zwei Gläser sind noch voll.",
+      "source": "wagon24.js:332",
+      "status": "missing"
+    },
+    {
+      "speaker": "ilse",
+      "text": "Oma Ilse: „… nur noch diese eine Reihe …“",
+      "spokenText": "… nur noch diese eine Reihe …",
+      "source": "wagon24.js:332",
+      "status": "missing"
+    },
+    {
+      "speaker": "mira",
+      "text": "Mira: „Ich warte auf Papa.“",
+      "spokenText": "Ich warte auf Papa.",
+      "source": "wagon24.js:332",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "„Liebe Fahrgäste. Hier spricht der Schaffner.“",
+      "source": "wagon24.js:345",
+      "status": "speaker-review",
+      "existing": "assets/voices/conductor/0e38ed402d.mp3"
+    },
+    {
+      "speaker": "joseph",
+      "text": "„Bruno. Ilse. Herr Moll. Mira. Und alle anderen. Bitte zum Tunnel.“",
+      "source": "wagon24.js:346",
+      "status": "speaker-review",
+      "existing": "assets/voices/conductor/bd2fcc61fd.mp3"
+    },
+    {
+      "speaker": "joseph",
+      "text": "„Es ist Zeit, nach Hause zu gehen.“",
+      "source": "wagon24.js:347",
+      "status": "speaker-review",
+      "existing": "assets/voices/conductor/5897cdf608.mp3"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Nichts. Niemand kommt.",
+      "source": "wagon24.js:349",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Die Tür steht offen, und keiner geht hindurch. Jeden hält noch etwas fest.",
+      "source": "wagon24.js:354",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Dann rufe ich nicht mehr. Dann gehe ich hin.",
+      "source": "wagon24.js:355",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Eine leere Laterne nehme ich mit. Der Weg durch den Tunnel ist dunkel. Ein Licht für sechs.",
+      "source": "wagon24.js:356",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Wo war ich? Ach ja. Die letzte Durchsage.",
+      "source": "wagon24.js:417",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Wo war ich? Ach ja. Im leeren Zug.",
+      "source": "wagon24.js:418",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Wo war ich? Ach ja. Alle sechs sind bereit für den Tunnel.",
+      "source": "wagon24.js:418",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Mira bleibt an der Tür stehen. Die anderen warten mit der Laterne.",
+      "source": "wagon24.js:455",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Sechs Leute, eine Laterne. Der Wartungsgang ist so eng, dass nur zwei zusammen gehen können. Und das Licht reicht für vierundzwanzig Ticks.",
+      "source": "wagon24.js:469",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Bis vor das Gittertor. Erst danach gehen sie hinaus. Wer draußen ist, kommt nicht zurück.",
+      "source": "wagon24.js:470",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Alle sechs stehen vor dem Tor. Beim vierundzwanzigsten Tick. Kein einziger zu viel.",
+      "source": "wagon24.js:482",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Durchs Fenster sehe ich den Bahnhof. Zum ersten Mal hält der Nebel nicht dagegen.",
+      "source": "wagon24.js:484",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Martha wartet. Neben ihr Herr K. Und Herr Tick mit einem kleinen Mädchen an der Hand.",
+      "source": "wagon24.js:485",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Bruno ist da. Im Bahnhof geht ein Fenster an.",
+      "source": "wagon24.js:485",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Der Barkeeper. Herr Moll. Der Heizer.",
+      "source": "wagon24.js:485",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Oma Ilse.",
+      "source": "wagon24.js:485",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Und Mira.",
+      "source": "wagon24.js:485",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Sechs Fenster sind hell. Die Bahnhofsuhr zeigt 23:47. Genau wie bei Herrn Tick. Jetzt fehlen nur noch wir zwei.",
+      "source": "wagon24.js:485",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Unter dem Hebel klappt ein Kasten auf. Vier Gläser, vier kleine Hebel. Und Seite 7 aus dem Dienstbuch.",
+      "source": "wagon24.js:540",
+      "status": "missing"
+    },
+    {
+      "speaker": "conductor",
+      "text": "Hier vorne hängt derselbe Kasten, Junge. Weiche 7 gibt erst nach, wenn wir viermal dieselbe Leitung treffen. In der Kurve siehst du mich am Fenster. Ich halte dir Tafeln hoch.",
+      "source": "wagon24.js:542",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Viermal dieselbe Leitung. Tief unter dem Boden löst sich etwas Schweres.",
+      "source": "wagon24.js:556",
+      "status": "missing"
+    },
+    {
+      "speaker": "conductor",
+      "text": "Damals, bei Kilometer vierundzwanzig Komma sieben, bog der Zug falsch ab. Seitdem wiederholt er die letzte Fahrt. Ich habe versucht, dich festzuhalten, anstatt dir zu vertrauen.",
+      "source": "wagon24.js:557",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Wer ruft, muss bleiben. Wir wollten die Fahrt festhalten, um die anderen zu retten. Stattdessen haben wir sie gefangen gehalten. Darum können wir nicht einfach durch die Tür gehen wie sie.",
+      "source": "wagon24.js:558",
+      "status": "missing"
+    },
+    {
+      "speaker": "conductor",
+      "text": "Jetzt sind alle in Sicherheit. Nur noch der Ring hält uns beide fest. Wenn wir beide loslassen, könnte er endlich enden.",
+      "source": "wagon24.js:559",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Die Zeitung vom nächsten Tag. Das war die Zukunft, in der wir verschwunden blieben. Aber jetzt können wir es anders machen.",
+      "source": "wagon24.js:560",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Diesmal zusammen.",
+      "source": "wagon24.js:561",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Erst der Kasten unter dem roten Hebel. Weiche 7 ist noch verriegelt.",
+      "source": "wagon24.js:630",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Der Ring bricht auseinander!",
+      "source": "wagon24.js:700",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Stille.",
+      "source": "wagon24.js:745",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Schnee.",
+      "source": "wagon24.js:747",
+      "status": "missing"
+    },
+    {
+      "speaker": "conductor",
+      "text": "Später. Zu Hause.",
+      "source": "wagon24.js:831",
+      "status": "missing"
+    },
+    {
+      "speaker": "conductor",
+      "text": "Wir waren beide am richtigen Ort, im richtigen Moment. Endlich ging die Zeit wieder weiter.",
+      "source": "wagon24.js:831",
+      "status": "missing"
+    },
+    {
+      "speaker": "conductor",
+      "text": "Mira nimmt meine Hand. „Weißt du noch, Papa? Das Haus vom Nikolaus!“ Natürlich weiß ich es noch.",
+      "source": "wagon24.js:831",
+      "status": "missing"
+    },
+    {
+      "speaker": "conductor",
+      "text": "Aus der Küche ruft Oma Ilse, die Plätzchen sind fertig. Am Haken hängt meine Uniform.",
+      "source": "wagon24.js:831",
+      "status": "missing"
+    },
+    {
+      "speaker": "conductor",
+      "text": "Am Baum brennen sechs Kerzen. Ich weiß genau, von wem jede einzelne ist.",
+      "source": "wagon24.js:831",
+      "status": "missing"
+    },
+    {
+      "speaker": "conductor",
+      "text": "Die Wanduhr tickt. Schon nach Mitternacht. Zum ersten Mal seit einer Ewigkeit vergeht die Zeit.",
+      "source": "wagon24.js:853",
+      "status": "missing"
+    },
+    {
+      "speaker": "bruno",
+      "text": "Herr Schaffner! Zehn Bestellungen, drei Flammen, eine Stunde. Es geht nie auf!",
+      "source": "wagon24Rooms.js:38",
+      "status": "missing"
+    },
+    {
+      "speaker": "bruno",
+      "text": "Jede Runde fange ich von vorn an. Erst wenn alles auf dem Tisch steht, kann ich hier weg.",
+      "source": "wagon24Rooms.js:39",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Zeigen Sie mir die Zettel.",
+      "source": "wagon24Rooms.js:40",
+      "status": "missing"
+    },
+    {
+      "speaker": "bruno",
+      "text": "Acht. Es sind nur noch acht.",
+      "source": "wagon24Rooms.js:43",
+      "status": "missing"
+    },
+    {
+      "speaker": "bruno",
+      "text": "Herr K. und Herr Tick … die essen längst zu Hause.",
+      "source": "wagon24Rooms.js:44",
+      "status": "missing"
+    },
+    {
+      "speaker": "bruno",
+      "text": "Und ich habe jede Runde für sie mitgekocht. Deshalb ging es nie auf.",
+      "source": "wagon24Rooms.js:45",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Dann ist jetzt alles auf dem Tisch.",
+      "source": "wagon24Rooms.js:46",
+      "status": "missing"
+    },
+    {
+      "speaker": "ilse",
+      "text": "… zwei rechts … zwei links … und dann … wie ging das Muster …",
+      "source": "wagon24Rooms.js:62",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Sie schläft. Aber unter der Decke stricken ihre Hände weiter. Immer dieselbe Reihe.",
+      "source": "wagon24Rooms.js:63",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Neben ihr liegt das Muster. Darauf stehen nur Zahlen. Wenn sie wüsste, was es wird …",
+      "source": "wagon24Rooms.js:64",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Ein Dach. Ein Schornstein. Zwei Fenster, und in beiden brennt Licht.",
+      "source": "wagon24Rooms.js:67",
+      "status": "missing"
+    },
+    {
+      "speaker": "ilse",
+      "text": "Das ist unser Haus.",
+      "source": "wagon24Rooms.js:68",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Sie hat die Augen offen. Zum ersten Mal.",
+      "source": "wagon24Rooms.js:70",
+      "status": "missing"
+    },
+    {
+      "speaker": "ilse",
+      "text": "Jetzt weiß ich, wo ich hinwill.",
+      "source": "wagon24Rooms.js:71",
+      "status": "missing"
+    },
+    {
+      "speaker": "barkeeper",
+      "text": "Zwei Gläser sind noch voll. Auf dem einen Deckel steht „Joseph“. Auf dem anderen „ich“.",
+      "source": "wagon24Rooms.js:87",
+      "status": "missing"
+    },
+    {
+      "speaker": "barkeeper",
+      "text": "Beides ist Ihre Schrift. Und ich mache keine Bar zu, solange ein Fall offen ist.",
+      "source": "wagon24Rooms.js:88",
+      "status": "missing"
+    },
+    {
+      "speaker": "barkeeper",
+      "text": "Was in diesem Zug geredet wurde, habe ich auf Deckel geschrieben. Schreiben Sie Ihren letzten Bericht, Herr Detektiv.",
+      "source": "wagon24Rooms.js:89",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Zwei, die gleichzeitig hinausgehen. Und dann vielleicht nur noch einer.",
+      "source": "wagon24Rooms.js:92",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Er schiebt die beiden Gläser zusammen, bis sie sich berühren.",
+      "source": "wagon24Rooms.js:94",
+      "status": "missing"
+    },
+    {
+      "speaker": "barkeeper",
+      "text": "Dann fehlt ja nur noch der Beweis.",
+      "source": "wagon24Rooms.js:95",
+      "status": "missing"
+    },
+    {
+      "speaker": "moll",
+      "text": "Ich kann nicht aufhören, Junge. Auf dem letzten Blatt steht kein Schluss.",
+      "source": "wagon24Rooms.js:111",
+      "status": "missing"
+    },
+    {
+      "speaker": "moll",
+      "text": "Vier dünne Blätter. Keine Noten, nur Löcher. So etwas hat das Klavier früher allein gespielt.",
+      "source": "wagon24Rooms.js:112",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Legen wir sie übereinander. Und stellen eine Lampe dahinter.",
+      "source": "wagon24Rooms.js:113",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Das sind keine Noten. Das ist ein Bild.",
+      "source": "wagon24Rooms.js:116",
+      "status": "missing"
+    },
+    {
+      "speaker": "moll",
+      "text": "Eine Kerze. Und sie brennt.",
+      "source": "wagon24Rooms.js:117",
+      "status": "missing"
+    },
+    {
+      "speaker": "moll",
+      "text": "Da steht kein Schluss. Da steht: Mach das Licht aus und geh nach Hause.",
+      "source": "wagon24Rooms.js:118",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Er klappt den Deckel zu.",
+      "source": "wagon24Rooms.js:120",
+      "status": "missing"
+    },
+    {
+      "speaker": "heizer",
+      "text": "Weg kann ich hier nicht, Chef. Einer muss die Warnfahne halten!",
+      "source": "wagon24Rooms.js:136",
+      "status": "missing"
+    },
+    {
+      "speaker": "heizer",
+      "text": "Drei Schaugläser. Sind die sich nicht einig, muss die Fahne hoch. Das mache ich von Hand. Tag und Nacht.",
+      "source": "wagon24Rooms.js:137",
+      "status": "missing"
+    },
+    {
+      "speaker": "heizer",
+      "text": "Der Kasten da könnte das allein. Aber mir hat nie einer gezeigt, wie die Plättchen gehören.",
+      "source": "wagon24Rooms.js:138",
+      "status": "missing"
+    },
+    {
+      "speaker": "heizer",
+      "text": "Und jetzt … nehme ich die Hände weg.",
+      "source": "wagon24Rooms.js:141",
+      "status": "missing"
+    },
+    {
+      "speaker": "heizer",
+      "text": "Nichts passiert.",
+      "source": "wagon24Rooms.js:143",
+      "status": "missing"
+    },
+    {
+      "speaker": "heizer",
+      "text": "Der braucht mich gar nicht.",
+      "source": "wagon24Rooms.js:144",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Er sieht seine Hände an, als hätte er sie lange nicht gesehen.",
+      "source": "wagon24Rooms.js:145",
+      "status": "missing"
+    },
+    {
+      "speaker": "mira",
+      "text": "Ich kann noch nicht. Ich warte auf Papa.",
+      "source": "wagon24Rooms.js:161",
+      "status": "missing"
+    },
+    {
+      "speaker": "mira",
+      "text": "Wenn der Zug ankommt, stehen alle am Bahnsteig. Ich hab aufgeschrieben, wer wo steht.",
+      "source": "wagon24Rooms.js:162",
+      "status": "missing"
+    },
+    {
+      "speaker": "mira",
+      "text": "Aber einer bleibt immer übrig.",
+      "source": "wagon24Rooms.js:163",
+      "status": "missing"
+    },
+    {
+      "speaker": "mira",
+      "text": "Papa wartet gar nicht. Papa kommt an!",
+      "source": "wagon24Rooms.js:166",
+      "status": "missing"
+    },
+    {
+      "speaker": "mira",
+      "text": "Diesmal kommst du mit.",
+      "source": "wagon24Rooms.js:167",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "… Ja. Diesmal komme ich mit.",
+      "source": "wagon24Rooms.js:168",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Die ist genau richtig.",
+      "source": "wagon24Rooms.js:171",
+      "status": "missing"
+    },
+    {
+      "speaker": "bruno",
+      "text": "Die stand auf Tisch sechs. Nehmen Sie sie mit. Der Abwasch bleibt stehen. Zum ersten Mal!",
+      "source": "wagon24Rooms.js:33",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Es riecht nach Gans. Und nach Rotkohl. Und nach allem anderen auch.",
+      "source": "wagon24Rooms.js:33",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Drei Flammen. Jede brennt.",
+      "source": "wagon24Rooms.js:33",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Das Weihnachtsmenü. Für alle.",
+      "source": "wagon24Rooms.js:33",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Die Kasse. Heute zahlt niemand mehr.",
+      "source": "wagon24Rooms.js:33",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Acht Gläser. Mehr braucht er nicht.",
+      "source": "wagon24Rooms.js:33",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Die Fliegerbrille des jungen J. Meine.",
+      "source": "wagon24Rooms.js:33",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Der grüne Schal. Liegen geblieben.",
+      "source": "wagon24Rooms.js:33",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Hier saß Herr K. Sein Stuhl ist leer.",
+      "source": "wagon24Rooms.js:33",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Tisch sechs. Eine Dame und ein kleines Mädchen.",
+      "source": "wagon24Rooms.js:33",
+      "status": "missing"
+    },
+    {
+      "speaker": "ilse",
+      "text": "Vom Nachttisch, Junge. Ich brauche sie nicht mehr. Ich bin wach.",
+      "source": "wagon24Rooms.js:57",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Hier ist es still. Nur zwei Nadeln klappern.",
+      "source": "wagon24Rooms.js:57",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Ihre Wolle. Rote ist noch da, die grüne ist leer.",
+      "source": "wagon24Rooms.js:57",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Das Fahrgastbuch. Abteil 3: „Bitte nicht wecken.“",
+      "source": "wagon24Rooms.js:57",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Kalter Tee.",
+      "source": "wagon24Rooms.js:57",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Die Lampe summt leise.",
+      "source": "wagon24Rooms.js:57",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Abteil 4. Herr K. hat hier gewohnt. Das Bett ist gemacht.",
+      "source": "wagon24Rooms.js:57",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Der Mond.",
+      "source": "wagon24Rooms.js:57",
+      "status": "missing"
+    },
+    {
+      "speaker": "barkeeper",
+      "text": "Vom hinteren Tisch. Da hat Herr K. immer gewartet. Sie wird nicht mehr gebraucht.",
+      "source": "wagon24Rooms.js:82",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Die Bar ist leer. Nur einer steht noch da und poliert Gläser.",
+      "source": "wagon24Rooms.js:82",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Ein Bierdeckel. Meine Schrift. Beide Male.",
+      "source": "wagon24Rooms.js:82",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Zwei davon sind noch voll. Niemand hat sie angerührt.",
+      "source": "wagon24Rooms.js:82",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Alle Flaschen stehen gerade. Er hat aufgeräumt.",
+      "source": "wagon24Rooms.js:82",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Sie ist aus.",
+      "source": "wagon24Rooms.js:82",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Hier hat Herr K. gewartet. Jede Runde.",
+      "source": "wagon24Rooms.js:82",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Ein leerer Tisch, eine Laterne.",
+      "source": "wagon24Rooms.js:82",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Schnee, und dahinter der Turm.",
+      "source": "wagon24Rooms.js:82",
+      "status": "missing"
+    },
+    {
+      "speaker": "moll",
+      "text": "Vom Klavier. Sie hat mir lange genug geleuchtet.",
+      "source": "wagon24Rooms.js:106",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Er steht am Klavier und bewegt die Finger in der Luft.",
+      "source": "wagon24Rooms.js:106",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Vier dünne Blätter mit Löchern.",
+      "source": "wagon24Rooms.js:106",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Der Deckel ist offen. Noch.",
+      "source": "wagon24Rooms.js:106",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Frische Blumen. Jede Runde dieselben.",
+      "source": "wagon24Rooms.js:106",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Die Platte ist zu Ende.",
+      "source": "wagon24Rooms.js:106",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Sechs Kerzen, die nie herunterbrennen.",
+      "source": "wagon24Rooms.js:106",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Hier hat ihm nie jemand zugehört.",
+      "source": "wagon24Rooms.js:106",
+      "status": "missing"
+    },
+    {
+      "speaker": "heizer",
+      "text": "Für die Nachtschicht. Die ist jetzt vorbei.",
+      "source": "wagon24Rooms.js:131",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Heiß hier. Der Heizer steht da und hält mit beiden Händen eine Schnur fest.",
+      "source": "wagon24Rooms.js:131",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Der kleine Kasten für die Warnfahne. Drei Plätze, alle leer.",
+      "source": "wagon24Rooms.js:131",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Der Druck steht ruhig bei fünfundzwanzig.",
+      "source": "wagon24Rooms.js:131",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Rot, Gelb, Blau. Alles zu.",
+      "source": "wagon24Rooms.js:131",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Die Glut reicht noch für ein paar Kilometer.",
+      "source": "wagon24Rooms.js:131",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Fast leer.",
+      "source": "wagon24Rooms.js:131",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Der Griff ist ganz blank.",
+      "source": "wagon24Rooms.js:131",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Innen hängt das Foto: er und ich vor der alten Lok.",
+      "source": "wagon24Rooms.js:131",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Funken.",
+      "source": "wagon24Rooms.js:131",
+      "status": "missing"
+    },
+    {
+      "speaker": "mira",
+      "text": "Die ist vom Puppenhaus. Die ist ganz klein. Geht das?",
+      "source": "wagon24Rooms.js:156",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Mira sitzt vor dem Puppenhaus-Bahnhof und stellt Figuren um.",
+      "source": "wagon24Rooms.js:156",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Der Puppenhaus-Bahnhof. Die Uhr steht auf 23:47.",
+      "source": "wagon24Rooms.js:156",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Die kleine Bahn. Sie ist im Bahnhof stehen geblieben.",
+      "source": "wagon24Rooms.js:156",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Das Schaukelpferd wippt noch ein bisschen.",
+      "source": "wagon24Rooms.js:156",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Die Puppen sitzen in einer Reihe.",
+      "source": "wagon24Rooms.js:156",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Der Bär passt auf.",
+      "source": "wagon24Rooms.js:156",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Buntstifte. Auf dem Papier: ein Zug.",
+      "source": "wagon24Rooms.js:156",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Alles eingeräumt.",
+      "source": "wagon24Rooms.js:156",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Die sechste Kerze. Die Laterne ist voll.",
+      "source": "wagon24Rooms.js:230",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Sie macht hinter sich das Licht aus.",
+      "source": "wagon24Rooms.js:239",
+      "status": "missing"
+    },
+    {
+      "speaker": "bruno",
+      "text": "Die Soße! Gleich nach der Gans, auf derselben Flamme. Sonst fehlt der Bratensaft.",
+      "source": "wagon24Views.js:72",
+      "status": "missing"
+    },
+    {
+      "speaker": "bruno",
+      "text": "Der Pudding muss abkühlen. Er muss vor allem anderen fertig sein.",
+      "source": "wagon24Views.js:72",
+      "status": "missing"
+    },
+    {
+      "speaker": "bruno",
+      "text": "Die Maronen kommen in den Rotkohl. So sind sie zu früh dran, oder zu spät.",
+      "source": "wagon24Views.js:72",
+      "status": "missing"
+    },
+    {
+      "speaker": "bruno",
+      "text": "Der Glühwein kommt heiß auf den Tisch. Um 23:47, keine Minute früher.",
+      "source": "wagon24Views.js:72",
+      "status": "missing"
+    },
+    {
+      "speaker": "bruno",
+      "text": "Die Klöße kommen heiß auf den Tisch. Um 23:47, keine Minute früher.",
+      "source": "wagon24Views.js:72",
+      "status": "missing"
+    },
+    {
+      "speaker": "barkeeper",
+      "text": "Erst alle fünf Lücken. Zu jeder ein Wort und ein Deckel.",
+      "source": "wagon24Views.js:204",
+      "status": "missing"
+    },
+    {
+      "speaker": "barkeeper",
+      "text": "Was rot umrandet ist, glaube ich Ihnen noch nicht. Der Rest steht.",
+      "source": "wagon24Views.js:218",
+      "status": "missing"
+    },
+    {
+      "speaker": "barkeeper",
+      "text": "Das überzeugt mich noch nicht. Ich habe es rot umrandet.",
+      "source": "wagon24Views.js:218",
+      "status": "missing"
+    },
+    {
+      "speaker": "heizer",
+      "text": "Da fehlt noch ein Plättchen. Alle drei Plätze müssen voll sein.",
+      "source": "wagon24Views.js:267",
+      "status": "missing"
+    },
+    {
+      "speaker": "heizer",
+      "text": "Halt! Hier sind sie sich nicht einig. Die Fahne müsste hoch.",
+      "source": "wagon24Views.js:279",
+      "status": "missing"
+    },
+    {
+      "speaker": "heizer",
+      "text": "Halt! Hier sind sich alle drei einig. Die Fahne müsste unten bleiben.",
+      "source": "wagon24Views.js:279",
+      "status": "missing"
+    },
+    {
+      "speaker": "mira",
+      "text": "Nein. Da fährt keiner weg. Da kommt einer an!",
+      "source": "wagon24Views.js:346",
+      "status": "missing"
+    },
+    {
+      "speaker": "mira",
+      "text": "Papa stand schon mal am Bahnsteig. Dann ist einer zu viel. Wo gehört er diesmal hin?",
+      "source": "wagon24Views.js:347",
+      "status": "missing"
+    },
+    {
+      "speaker": "mira",
+      "text": "Nein, so nicht. Lies noch mal, was ich geschrieben hab.",
+      "source": "wagon24Views.js:351",
+      "status": "missing"
+    },
+    {
+      "speaker": "mira",
+      "text": "Ja! Genau so stehen sie. Und Papa?",
+      "source": "wagon24Views.js:353",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Dunkel. Bei fünfundzwanzig wird es nicht mehr hell. Den letzten Weg kann ich noch zurücknehmen.",
+      "source": "wagon24Views.js:408",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Dort ist gerade kein Licht. Ohne Laterne geht niemand.",
+      "source": "wagon24Views.js:435",
+      "status": "missing"
+    },
+    {
+      "speaker": "joseph",
+      "text": "Er schüttelt den Kopf. Falsche Leitung.",
+      "source": "wagon24Views.js:476",
+      "status": "missing"
+    },
+    {
+      "speaker": "conductor",
+      "text": "Jetzt du für mich, Junge. Ich zeige dir, was meine Gläser zeigen. Du liest von deiner linken Seite.",
+      "source": "wagon24Views.js:491",
+      "status": "missing"
+    },
+    {
+      "speaker": "conductor",
+      "text": "Die Tafel ist noch nicht voll. Vier Gläser, vier Zeichen.",
+      "source": "wagon24Views.js:495",
+      "status": "missing"
+    },
+    {
+      "speaker": "conductor",
+      "text": "Er zieht den falschen Hebel. Er steht mir gegenüber. Was bei mir links ist, ist bei ihm …",
+      "source": "wagon24Views.js:503",
+      "status": "missing"
+    }
+  ],
+  "unresolved": [
+    "wagon23.js:149 CallExpression",
+    "wagon23.js:254 CallExpression",
+    "wagon23.js:257 BinaryExpression",
+    "wagon23.js:271 BinaryExpression",
+    "wagon23.js:292 CallExpression",
+    "wagon23.js:319 MemberExpression",
+    "wagon23Views.js:63 Identifier",
+    "wagon23Views.js:140 Identifier",
+    "wagon23Views.js:153 MemberExpression",
+    "wagon23Views.js:277 Identifier",
+    "wagon23Views.js:428 MemberExpression",
+    "wagon24.js:522 Identifier",
+    "wagon24.js:842 Identifier",
+    "wagon24Rooms.js:197 Identifier",
+    "wagon24Rooms.js:225 Identifier",
+    "wagon24Views.js:558 Identifier"
+  ],
+  "note": "Kandidatenliste: auch optionale Objektreaktionen. Vor dem Vertonen Sprecher und Nutzungsstelle prüfen. Dynamische Sätze und Varianten separat prüfen. Bei Ziffern Originalschlüssel behalten, natürliche Aussprache in tools/aussprache.mjs eintragen. Kein Audio generiert."
+}

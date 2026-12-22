@@ -132,7 +132,7 @@ export class Overlay {
   }
 }
 
-function drawTitle(ctx, { title, subtitle, age }) {
+function drawTitle(ctx, { title, subtitle, age, notice }) {
   const night = ctx.createLinearGradient(0, 0, 0, 720);
   night.addColorStop(0, '#05040c');
   night.addColorStop(1, '#0d0a1c');
@@ -179,10 +179,31 @@ function drawTitle(ctx, { title, subtitle, age }) {
   ctx.textBaseline = 'middle';
   ctx.font = FONTS.title;
   ctx.fillStyle = COLORS.brass;
-  ctx.fillText(title, 640, 320);
+  ctx.fillText(title, 640, notice ? 180 : 320);
   ctx.font = FONTS.subtitle;
   ctx.fillStyle = '#c9b48f';
-  ctx.fillText(subtitle, 640, 386);
+  ctx.fillText(subtitle, 640, notice ? 247 : 386);
+
+  if (notice) {
+    // Deutlich sichtbar, aber passend zum ruhigen Titelbild. Der Startknopf
+    // der Overlay-Karte liegt darunter (y=466), ohne sich mit Text zu überdecken.
+    roundedRect(ctx, 210, 293, 860, 151, 14);
+    ctx.fillStyle = 'rgba(24, 15, 11, 0.94)';
+    ctx.fill();
+    ctx.strokeStyle = COLORS.brass;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = COLORS.brass;
+    ctx.font = 'bold 22px "Trebuchet MS", "Avenir Next", "Segoe UI", system-ui, sans-serif';
+    ctx.fillText(notice.heading, 640, 318);
+    ctx.font = FONTS.subtitle;
+    ctx.fillStyle = '#ffe5ae';
+    ctx.fillText(notice.estimate, 640, 352);
+    ctx.font = '20px "Trebuchet MS", "Avenir Next", "Segoe UI", system-ui, sans-serif';
+    ctx.fillStyle = COLORS.joseph;
+    ctx.fillText(notice.message, 640, 390);
+    ctx.fillText(notice.pause, 640, 420);
+  }
 }
 
 // Josephs Unterarm mit der Schrift "Nicht einschlafen" (die Schrift ist Teil des Bildes)
@@ -197,13 +218,13 @@ function drawHand(ctx) {
 }
 
 // Ein handgeschriebenes Blatt. Jede Zeile in "lines" ist ein Absatz; das Blatt wächst mit dem Text.
-function drawLetter(ctx, { lines, signature }) {
+function drawLetter(ctx, { lines, signature, wide = false }) {
   ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
   ctx.fillRect(0, 0, 1280, 720);
   ctx.font = FONTS.hand;
-  const textWidth = 500;
+  const textWidth = wide ? 850 : 500;
   const rows = lines.flatMap((line, i) => [...wrapText(ctx, line, textWidth), ...(i < lines.length - 1 ? [''] : [])]);
-  const rowHeight = (row) => (row === '' ? 14 : 34);
+  const rowHeight = (row) => (row === '' ? (wide ? 10 : 14) : (wide ? 31 : 34));
   const textHeight = rows.reduce((sum, row) => sum + rowHeight(row), 0) + (signature ? 46 : 0);
   const height = Math.max(380, textHeight + 90);
   drawPaper(ctx, 640 - (textWidth + 100) / 2, 348 - height / 2, textWidth + 100, height, -0.02);

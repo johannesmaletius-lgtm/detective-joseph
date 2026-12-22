@@ -236,6 +236,7 @@ export class Game {
       notes: carried.notes,
     });
     this.door = door;
+    this.completedDoor = null;
     this.playTime.start(door, !this.save.isDone(door)); // die Uhr läuft nur, bis der Wagen zum ersten Mal geschafft ist
     const startedAt = performance.now();
     const done = new Promise((resolve) => {
@@ -250,14 +251,22 @@ export class Game {
     this.music.stop(2.5);
     this.finished = null;
     this.playTime.stop();
-    this.save.complete(door, {
-      items: this.inventory.items.filter((id) => ITEMS[id]?.keep),
-      notes: this.notebook.entries.filter((entry) => !entry.carried).map((entry) => entry.text),
-      minutes: Math.max(1, Math.round((performance.now() - startedAt) / 60000)),
-    });
+    this.persistDoorCompletion(door, Math.max(1, Math.round((performance.now() - startedAt) / 60000)));
     this.closeViews();
     this.speech.finish();
     this.hints.hide();
+  }
+
+  // Den Abschluss eines langen Wagens schon vor der Endkarte merken. Ein Schließen
+  // oder Neuladen auf der Dankeskarte darf nicht die gesamte Rätselkette verlieren.
+  persistDoorCompletion(door, minutes) {
+    if (this.completedDoor === door) return;
+    this.save.complete(door, {
+      items: this.inventory.items.filter((id) => ITEMS[id]?.keep),
+      notes: this.notebook.entries.filter((entry) => !entry.carried).map((entry) => entry.text),
+      minutes,
+    });
+    this.completedDoor = door;
   }
 
   // Vom Drehbuch aufgerufen (story.finish()), wenn der Wagen geschafft ist
