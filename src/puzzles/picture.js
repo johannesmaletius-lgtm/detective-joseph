@@ -69,6 +69,7 @@ export class PictureView extends View {
 
   async pointerDown(point) {
     if (this.running) return this.onSkip?.();
+    this.mouse = point; // Finger: Die Stelle steht sonst erst im nächsten Bild fest
     const spot = this.spotAt(point);
     const action = spot ? this.options.onClick?.(spot, this) : this.options.onMiss?.(point, this);
     if (!action) return;

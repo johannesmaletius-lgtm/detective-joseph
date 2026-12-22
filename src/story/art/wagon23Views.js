@@ -1,4 +1,5 @@
 import { PRINT, SERIF, cachedLayer, filteredPicture, fineGrain, glow, line, picture, plank, rivet, roundedRect, screw, seeded, text, vignette } from './common.js';
+import { OUTLINE, TAU, WARM, blurredBehind, drawButton, heading, ironPlate, lanternPicture, small } from './viewKit.js';
 import { loadImage } from '../../core/assets.js';
 import { touch } from '../../core/touch.js';
 import {
@@ -12,8 +13,6 @@ import {
 
 const TUNNEL = 'assets/scenes/wagon-23/background.webp';
 const SNOW = 'assets/photos/ausgang.webp';
-const OUTLINE = '#170d08', WARM = '255, 200, 110', PALE = '#ffe6b0';
-const TAU = Math.PI * 2;
 
 // Beim Betreten des Wagens laden, damit die Hintergründe da sind, bevor die erste Nahansicht gemalt wird
 export function prepareViews() {
@@ -21,71 +20,7 @@ export function prepareViews() {
   picture(SNOW);
 }
 
-function heading(ctx, value, y = 52, color = PALE) {
-  text(ctx, value, 640, y, { font: `bold 30px ${SERIF}`, color, align: 'center' });
-}
-
-function small(ctx, value, x, y, { size = 20, color = 'rgba(255, 235, 200, 0.85)', align = 'center' } = {}) {
-  text(ctx, value, x, y, { font: `${size}px ${PRINT}`, color, align });
-}
-
-function tunnelBehind(ctx) {
-  ctx.fillStyle = '#120b07';
-  ctx.fillRect(0, 0, 1280, 720);
-  filteredPicture(ctx, TUNNEL, 'blur(7px) brightness(0.4)', 0, 0, 1280, 720);
-}
-
-export function drawButton(ctx, spot, active = false) {
-  roundedRect(ctx, spot.x, spot.y, spot.w, spot.h, 10);
-  ctx.fillStyle = active ? '#ffcf6b' : 'rgba(30, 18, 11, 0.92)';
-  ctx.fill();
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = active ? '#fff1c8' : '#a9793f';
-  ctx.stroke();
-  text(ctx, spot.text, spot.x + spot.w / 2, spot.y + spot.h / 2 + 7, { font: `bold 20px ${PRINT}`, color: active ? '#2b1a0c' : PALE, align: 'center' });
-}
-
-// Genietete Eisenplatte
-function ironPlate(ctx, x, y, w, h, { tone = [58, 56, 54], seed = 4, rivets = 6 } = {}) {
-  const [r, g, b] = tone;
-  roundedRect(ctx, x + 6, y + 10, w, h, 18);
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-  ctx.fill();
-  roundedRect(ctx, x, y, w, h, 18);
-  const shade = ctx.createLinearGradient(x, y, x + w * 0.3, y + h);
-  shade.addColorStop(0, `rgb(${r + 26}, ${g + 22}, ${b + 16})`);
-  shade.addColorStop(0.5, `rgb(${r}, ${g}, ${b})`);
-  shade.addColorStop(1, `rgb(${r - 24}, ${g - 25}, ${b - 25})`);
-  ctx.fillStyle = shade;
-  ctx.fill();
-  ctx.save();
-  ctx.clip();
-  fineGrain(ctx, x, y, w, h, { seed, count: 0.012, dark: 0.22, light: 0.07 });
-  // Rostfahnen
-  const random = seeded(seed + 11);
-  for (let i = 0; i < 9; i++) {
-    const rx = x + random() * w, ry = y + random() * h * 0.5, long = 60 + random() * 160;
-    const rust = ctx.createLinearGradient(0, ry, 0, ry + long);
-    rust.addColorStop(0, 'rgba(150, 74, 30, 0.22)');
-    rust.addColorStop(1, 'rgba(150, 74, 30, 0)');
-    ctx.fillStyle = rust;
-    ctx.fillRect(rx, ry, 5 + random() * 16, long);
-  }
-  ctx.restore();
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = OUTLINE;
-  roundedRect(ctx, x, y, w, h, 18);
-  ctx.stroke();
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgba(255, 220, 170, 0.16)';
-  roundedRect(ctx, x + 6, y + 6, w - 12, h - 12, 13);
-  ctx.stroke();
-  for (let i = 0; i < rivets; i++) {
-    const u = i / (rivets - 1);
-    rivet(ctx, x + 22 + u * (w - 44), y + 22, 6, [120, 110, 95]);
-    rivet(ctx, x + 22 + u * (w - 44), y + h - 22, 6, [120, 110, 95]);
-  }
-}
+const tunnelBehind = (ctx) => blurredBehind(ctx, TUNNEL);
 
 // ============================================================================================
 //  Schuhabdrücke
@@ -573,7 +508,7 @@ function drawGaps(ctx, figure, state) {
   }
   ctx.restore();
   const from = strokePoint(figure, 'A'), to = strokePoint(figure, 'F');
-  ctx.drawImage(cachedLayer('w23-lantern', lantern, 90, 90), from.x - 27, from.y - 82, 54, 54);
+  ctx.drawImage(lanternPicture(), from.x - 27, from.y - 82, 54, 54);
   // Das Tor
   ctx.save();
   ctx.translate(to.x, to.y - 30);
@@ -682,33 +617,6 @@ export const chamberButtons = [
   { id: 'again', x: 1064, y: 566, w: 116, h: 54, text: 'Von vorn' },
 ];
 
-// Eine Laterne, 90 × 90
-function lantern(ctx) {
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = OUTLINE;
-  ctx.beginPath();
-  ctx.arc(45, 19, 11, Math.PI, 0);
-  ctx.stroke();
-  const glass = ctx.createRadialGradient(45, 46, 2, 45, 46, 26);
-  glass.addColorStop(0, '#fffdec');
-  glass.addColorStop(0.5, '#ffdb78');
-  glass.addColorStop(1, '#ee9a30');
-  roundedRect(ctx, 27, 30, 36, 36, 7);
-  ctx.fillStyle = glass;
-  ctx.fill();
-  ctx.stroke();
-  ctx.lineWidth = 2.5;
-  line(ctx, 45, 31, 45, 65);
-  ctx.lineWidth = 4;
-  ctx.fillStyle = '#7c2f20';
-  for (const [x, y, w, h] of [[32, 18, 26, 12], [22, 65, 46, 11]]) {
-    roundedRect(ctx, x, y, w, h, 4);
-    ctx.fill();
-    ctx.stroke();
-  }
-}
-
 // Bodenplatte, dunkel oder im Licht
 function floorTile(ctx, size, id, bright) {
   const random = seeded(id * 13 + 5), tone = random() * 10;
@@ -776,7 +684,7 @@ function chamberLayer(ctx, level) {
   ctx.strokeStyle = '#7b231b';
   ctx.stroke();
   for (const [sx, sy] of [[898, 130], [1182, 130], [898, 450], [1182, 450]]) screw(ctx, sx, sy, 6, sx * 0.02);
-  ctx.drawImage(cachedLayer('w23-lantern', lantern, 90, 90), 1013, 122, 54, 54);
+  ctx.drawImage(lanternPicture(), 1013, 122, 54, 54);
   const rules = [
     ['Eine Laterne leuchtet', 'geradeaus in alle vier', 'Richtungen bis zur Wand.'],
     ['Jedes Feld soll hell sein.'],
@@ -820,7 +728,7 @@ export function drawChamber(ctx, state) {
     ctx.stroke();
     text(ctx, kinds[id], x, y + size * 0.15, { font: `bold ${Math.round(size * 0.43)}px ${SERIF}`, color: count > want ? '#fff3dc' : '#2b1a0c', align: 'center' });
   }
-  const art = cachedLayer('w23-lantern', lantern, 90, 90), wide = size * 0.92;
+  const art = lanternPicture(), wide = size * 0.92;
   for (const id of state.lamps.keys()) {
     const p = cellCorner(level, id), x = p.x + size / 2, y = p.y + size / 2;
     glow(ctx, x, y, size * 0.75, clash.has(id) ? '255, 60, 40' : '255, 246, 205', clash.has(id) ? 0.75 + 0.2 * Math.sin(state.time * 8) : 0.7);

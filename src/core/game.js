@@ -285,8 +285,27 @@ export class Game {
       this.notebook.clear(carried.notes);
     }
     this.overlay.card = null;
-    this.scene = scene;
     this.story = new Story(this, script);
+    this.showScene(scene, previous);
+  }
+
+  // Innerhalb eines Wagens in einen anderen Raum gehen (Tür 24: der Rundgang durch den Zug).
+  // Geschichte, Merker, Inventar und Notizbuch bleiben, nur Bild und anklickbare Stellen wechseln.
+  async enterRoom(sceneData, hotspots) {
+    const scene = new Scene(sceneData);
+    const script = { ...this.story.script, hotspots };
+    scene.fitCursors(script);
+    await scene.load();
+    const previous = this.scene?.motion;
+    this.closeViews();
+    this.inventory.selected = null;
+    this.story.script = script;
+    this.showScene(scene, previous);
+  }
+
+  // Szene zeigen, Zugfahrt und Joseph hineinstellen
+  showScene(scene, previous) {
+    this.scene = scene;
     scene.flags = this.story.flags;
     if (scene.motion) {
       if (previous) scene.motion.continueFrom(previous);

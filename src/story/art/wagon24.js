@@ -599,9 +599,9 @@ export const FINAL_Y = -10;
 // Die unbeleuchtete Spitze bleibt eindeutig, der Trefferbereich ist auch auf dem iPad komfortabel.
 export const CANDLE_SPOT = { id: 'candle', x: 503, y: 6, w: 96, h: 104, label: 'Die letzte Kerze anzünden' };
 
-export function drawFinal(ctx, { lit, time, readyAt = null }) {
+export function drawFinal(ctx, { lit, time, readyAt = null, minute = 47 }) {
   drawPicture(ctx, 'assets/photos/schluss.webp', 0, FINAL_Y, 1280, 853);
-  drawWallClock(ctx, 706, 128 + FINAL_Y, 56, 61, time);
+  drawWallClock(ctx, 706, 128 + FINAL_Y, 56, 61, time, minute);
   // Kerze
   if (lit) {
     const flicker = 1 + Math.sin(time * 18) * 0.12;
@@ -629,7 +629,7 @@ export function drawFinal(ctx, { lit, time, readyAt = null }) {
 // gebläute Zeiger mit Herzspitze, Messingkappe, tickender Sekundenzeiger, Glasreflex.
 const ROMAN = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
 
-function drawWallClock(ctx, cx, cy, rx, ry, time = 0) {
+function drawWallClock(ctx, cx, cy, rx, ry, time = 0, atMinute = 47) {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(1, ry / rx);
@@ -688,7 +688,7 @@ function drawWallClock(ctx, cx, cy, rx, ry, time = 0) {
   ctx.fillStyle = 'rgba(43, 28, 18, 0.75)';
   ctx.fillText('Ringbahn', 0, R * 0.3);
 
-  // Zeiger: 23:47, Sekunden ticken
+  // Zeiger: 23 Uhr und atMinute, Sekunden ticken
   const hand = (angle, len, tail, width, tip) => {
     ctx.save();
     ctx.rotate(angle);
@@ -714,7 +714,7 @@ function drawWallClock(ctx, cx, cy, rx, ry, time = 0) {
     ctx.restore();
   };
   const sec = Math.floor(time) % 60;
-  const minute = 47 + sec / 60;
+  const minute = atMinute + sec / 60;
   ctx.save();
   ctx.shadowColor = 'rgba(40, 20, 5, 0.35)';
   ctx.shadowOffsetX = 1.5;

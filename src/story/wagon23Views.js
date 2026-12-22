@@ -1,5 +1,6 @@
 import { saveCheckpoint } from '../advent/checkpoint.js';
 import { touch } from '../core/touch.js';
+import { FULL, dragOver, pause, runTweens, tween } from './viewTools.js';
 import {
   HAND_END, SHOE_SPOT, axlePoint, axleSpots, chalkSpot, chamberButtons, chamberSpots, crankSpot, drawBridge, drawChamber, drawGears, drawHand,
   drawShoe, drawStroke, drawTrail, drawTurntable, gapPoint, hubTarget, plankSpots, platePoint, plateSpots, prepareHand, slotPoint, strokeAgain,
@@ -12,44 +13,6 @@ import {
 
 // Bedienung der Nahansichten im Wartungsgang. Jede Funktion öffnet ihr Rätsel und liefert true, wenn es
 // gelöst ist (false = geschlossen). Angefangenes bleibt in story.pieces stehen.
-
-const clamp = (v) => Math.max(0, Math.min(1, v));
-const ease = (v) => v * v * (3 - 2 * v);
-
-// Kleine Bewegungen: await tween(state, 0.4, (u) => { … u: 0 … 1 … }); braucht state.tweens und runTweens in update
-function tween(state, seconds, move) {
-  return new Promise((resolve) => (state.tweens ??= []).push({ age: 0, seconds, move, resolve }));
-}
-function runTweens(state, dt) {
-  for (const t of state.tweens ?? []) {
-    t.age += dt;
-    t.move(ease(clamp(t.age / t.seconds)));
-  }
-  const over = (state.tweens ?? []).filter((t) => t.age >= t.seconds);
-  if (over.length) state.tweens = state.tweens.filter((t) => t.age < t.seconds);
-  for (const t of over) t.resolve();
-}
-
-const FULL = { opaque: true, backdrop: 1, staysInDark: true };
-
-// Ziehen über mehrere Stellen: solange gedrückt ist, zählt jede neue Stelle unter der Maus wie ein Klick
-function dragOver(state, view, touch) {
-  if (!state.drag || view.running) return;
-  const spot = view.spotAt(view.mouse);
-  if (!spot || spot.id === state.lastSpot) return;
-  state.lastSpot = spot.id;
-  touch(spot, view);
-}
-
-// Etwas sagen, ohne dass Klicks inzwischen weiterspielen
-async function pause(view, work) {
-  view.running = true;
-  try {
-    await work();
-  } finally {
-    view.running = false;
-  }
-}
 
 // ============================================================================================
 //  1. Die Spuren
