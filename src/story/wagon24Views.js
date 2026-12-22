@@ -202,7 +202,7 @@ export function reportView(story) {
       const over = !state.hand && view.spotAt(view.mouse)?.id;
       if (isCoaster(over || '')) state.reading = over;
     },
-    help: 'Wörter und Deckel in den Bericht ziehen  ·  Deckel anschauen: Maus darauf  ·  Rechtsklick: zurück',
+    help: 'Wörter und Deckel in den Bericht ziehen  ·  Rechtsklick: zurück',
   });
 }
 

@@ -1,6 +1,6 @@
 import { HAND, PRINT, SERIF, cachedLayer, drawPicture, fineGrain, glow, line, paper, paragraph, plank, roundedRect, seeded, text } from './common.js';
 import { dollPicture, drawDoll } from './dolls.js';
-import { OUTLINE, PALE, TAU, WARM, drawButton, heading, ironPlate, lanternPicture, small, stage } from './viewKit.js';
+import { OUTLINE, PALE, TAU, WARM, darkAround, drawButton, heading, ironPlate, lanternPicture, small, stage } from './viewKit.js';
 import { LAST_TICK, PEOPLE } from '../wagon24Puzzles.js';
 
 // Gezeichnetes für den Schluss von Tür 24: eine Laterne für sechs, zu zweit an der Weiche, der Bahnhof um 23:46.
@@ -56,9 +56,6 @@ export function drawLanternWalk(ctx, state) {
   // Das Dunkel rückt mit jedem Tick näher
   ctx.save();
   const flicker = 1 + Math.sin(state.time * 8) * 0.02 + Math.sin(state.time * 19) * 0.015;
-  const shade = ctx.createRadialGradient(lx, FLOOR - 70, 60, lx, FLOOR - 70, (360 + 640 * left) * flicker);
-  shade.addColorStop(0, 'rgba(6, 3, 2, 0)');
-  shade.addColorStop(1, `rgba(6, 3, 2, ${0.84 - left * 0.5})`);
   for (const who of WALKERS) {
     const there = gate.has(who), goes = walking?.group.includes(who), picked = chosen.includes(who);
     const x0 = spotX(who, there), x1 = spotX(who, !there);
@@ -67,8 +64,7 @@ export function drawLanternWalk(ctx, state) {
     if (picked && !goes) glow(ctx, x, FLOOR - 60, 80, WARM, 0.5);
     drawDoll(ctx, who, x, FLOOR - hop - (picked && !goes ? 12 : 0), { size: 146, tilt: goes ? Math.sin(u * 44) * 0.05 : 0 });
   }
-  ctx.fillStyle = shade;
-  ctx.fillRect(0, 0, 1280, 720);
+  darkAround(ctx, 'w24-walk-dark', [[0.08, '6, 3, 2', 0], [1, '6, 3, 2', 1]], lx, FLOOR - 70, (360 + 640 * left) * flicker, 0.84 - left * 0.5);
   ctx.restore();
   glow(ctx, lx, FLOOR - 62, 80 + 90 * left, WARM, 0.35 + 0.4 * left);
   ctx.drawImage(lanternPicture(), lx - 37, FLOOR - 84, 74, 74);
@@ -87,7 +83,7 @@ export function drawLanternWalk(ctx, state) {
   // Vierundzwanzig Lichter: eins je Tick
   for (let i = 0; i < LAST_TICK; i++) {
     const x = 640 + (i - (LAST_TICK - 1) / 2) * 34, on = i >= state.shown;
-    if (on) ctx.drawImage(cachedLayer('w24-pip', (c) => glow(c, 30, 30, 28, WARM, 0.6), 60, 60), x - 30, 72);
+    if (on) ctx.drawImage(cachedLayer('w24-pip', (c) => glow(c, 30, 30, 28, WARM, 0.6), 60, 60), x - 30, 72, 60, 60);
     ctx.beginPath();
     ctx.arc(x, 102, 10, 0, TAU);
     ctx.fillStyle = on ? '#ffd778' : '#241a14';
@@ -377,6 +373,7 @@ export function drawStation(ctx, state) {
     ctx.fill();
     ctx.restore();
   });
+  ctx.drawImage(cachedLayer('w24-waiting', waitingOutside, 1280, 720), 0, 0, 1280, 720);
   clock(ctx, 640, 176, 54, state.minute ?? 46);
   ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
   for (let i = 0; i < 90; i++) {
@@ -384,6 +381,16 @@ export function drawStation(ctx, state) {
     ctx.beginPath();
     ctx.arc((i * 191 + Math.sin(state.time * 0.7 + i) * 18 + 1280) % 1280, (i * 83 + state.time * speed) % 720, r, 0, TAU);
     ctx.fill();
+  }
+}
+function waitingOutside(ctx) {
+  // Wer schon zu Hause ist, wartet draußen: Martha, Herr K., Herr Tick mit seiner Tochter
+  for (const [who, x, size] of [['mama', 470, 176], ['k', 566, 190], ['moll', 730, 184], ['mira', 806, 150]]) {
+    ctx.fillStyle = 'rgba(20, 24, 60, 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(x, 604, 44, 10, 0, 0, TAU);
+    ctx.fill();
+    ctx.drawImage(shadowOf(who), x - size * 0.353, 604 - size * 0.94, size * 0.706, size);
   }
 }
 const WALKERS_HOME = ['bruno', 'barkeeper', 'moll', 'heizer', 'ilse', 'mira'];
@@ -500,12 +507,4 @@ function stationFront(ctx) {
   ctx.strokeStyle = OUTLINE;
   line(ctx, 0, 542, 1280, 542);
   glow(ctx, 640, 520, 260, WARM, 0.5);
-  // Wer schon zu Hause ist, wartet draußen: Martha, Herr K., Herr Tick mit seiner Tochter
-  for (const [who, x, size] of [['mama', 470, 176], ['k', 566, 190], ['moll', 730, 184], ['mira', 806, 150]]) {
-    ctx.fillStyle = 'rgba(20, 24, 60, 0.35)';
-    ctx.beginPath();
-    ctx.ellipse(x, 604, 44, 10, 0, 0, TAU);
-    ctx.fill();
-    ctx.drawImage(shadowOf(who), x - size * 0.353, 604 - size * 0.94, size * 0.706, size);
-  }
 }

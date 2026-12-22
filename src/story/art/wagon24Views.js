@@ -441,13 +441,16 @@ export function drawSheets(ctx, state) {
   ctx.fillRect(x, y, 513, 513);
   const shine = cachedLayer('w24-shine', lightSpot, 120, 120);
   const flicker = 1 + Math.sin(state.time * 9) * 0.04 + Math.sin(state.time * 23) * 0.02;
-  for (let i = 0; i < HOLES * HOLES; i++) {
-    const cx = x + (i % HOLES + 0.5) * cell, cy = y + (Math.floor(i / HOLES) + 0.5) * cell;
-    const hole = top < 0 ? SHEETS[0][i] : sheetHole(SHEETS[top + 1], state.sheets[top], i);
-    if (!hole) continue;
-    ctx.fillStyle = lit[i] ? '#fff3c0' : '#4a3520';
+  for (const on of [false, true]) { // alle Löcher einer Farbe in einem Zug malen
     ctx.beginPath();
-    ctx.arc(cx, cy, 15, 0, TAU);
+    for (let i = 0; i < HOLES * HOLES; i++) {
+      const hole = top < 0 ? SHEETS[0][i] : sheetHole(SHEETS[top + 1], state.sheets[top], i);
+      if (!hole || Boolean(lit[i]) !== on) continue;
+      const cx = x + (i % HOLES + 0.5) * cell, cy = y + (Math.floor(i / HOLES) + 0.5) * cell;
+      ctx.moveTo(cx + 15, cy);
+      ctx.arc(cx, cy, 15, 0, TAU);
+    }
+    ctx.fillStyle = on ? '#fff3c0' : '#4a3520';
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = 'rgba(60, 36, 16, 0.6)';
@@ -464,9 +467,7 @@ export function drawSheets(ctx, state) {
     const spot = sheetSpots[k * 3];
     ctx.save();
     ctx.globalAlpha *= sheet.on ? 1 : 0.5;
-    ctx.drawImage(cachedLayer('w24-notes' + (sheet.flip ? '-back' : ''), (c) => notePaper(c, sheet.flip), 513, 513), spot.x, spot.y, spot.w, spot.h);
-    ctx.fillStyle = '#2a1a10';
-    for (let i = 0; i < HOLES * HOLES; i++) if (sheetHole(SHEETS[k + 1], sheet, i)) ctx.fillRect(spot.x + 7 + (i % HOLES) * 14.2, spot.y + 7 + Math.floor(i / HOLES) * 14.2, 11, 11);
+    ctx.drawImage(cachedLayer(`w24-mini-${k}-${sheet.turn}-${sheet.flip ? 1 : 0}`, (c) => smallSheet(c, k, { ...sheet }, spot), spot.w, spot.h), spot.x, spot.y, spot.w, spot.h);
     ctx.restore();
     ctx.lineWidth = sheet.on ? 4 : 2;
     ctx.strokeStyle = sheet.on ? '#ffcf6b' : 'rgba(255, 230, 176, 0.4)';
@@ -474,6 +475,12 @@ export function drawSheets(ctx, state) {
     small(ctx, sheet.on ? 'liegt auf' : 'liegt daneben', spot.x + 70, spot.y + 160, { size: 15, color: sheet.on ? '#ffcf6b' : 'rgba(255, 235, 200, 0.6)' });
     if (!state.glow) for (const button of sheetSpots.slice(k * 3 + 1, k * 3 + 3)) drawButton(ctx, button);
   });
+}
+
+function smallSheet(ctx, k, sheet, { w, h }) {
+  ctx.drawImage(cachedLayer('w24-notes' + (sheet.flip ? '-back' : ''), (c) => notePaper(c, sheet.flip), 513, 513), 0, 0, w, h);
+  ctx.fillStyle = '#2a1a10';
+  for (let i = 0; i < HOLES * HOLES; i++) if (sheetHole(SHEETS[k + 1], sheet, i)) ctx.fillRect(7 + (i % HOLES) * 14.2, 7 + Math.floor(i / HOLES) * 14.2, 11, 11);
 }
 
 function lightSpot(ctx) {

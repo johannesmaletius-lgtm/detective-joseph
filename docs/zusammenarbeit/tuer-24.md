@@ -80,8 +80,8 @@ Zu jeder Lücke gehört ein Wort **und** ein Deckel. Falsches wird leise markier
 Moll hört nicht auf zu spielen, weil auf dem letzten Notenblatt kein Schluss steht. Es sind vier dünne Blätter aus dem selbstspielenden Klavier, voller Löcher. Jedes allein sieht aus wie Zufall. Man legt sie auf dem Notenpult übereinander und stellt die Lampe dahinter. Licht kommt nur durch, wo alle vier ein Loch haben.
 
 - Das unterste Blatt ist festgesteckt. Die anderen drei lassen sich drehen und wenden, das sind 512 Möglichkeiten.
-- Nur eine Lage zeigt ein Bild ohne überzählige Punkte. Die Löcher stehen in `proben.mjs`.
-- Jedes Blatt, das richtig liegt, löscht sichtbar Lichtpunkte, die stören. Man kommt Blatt für Blatt voran.
+- Nur eine Lage zeigt ein Bild ohne überzählige Punkte. Im Spiel haben die Blätter 9 × 9 Felder und die Kerze 28 Lichter, sie stehen in `src/story/wagon24Puzzles.js`.
+- Man kommt Blatt für Blatt voran: Liegt nur eins auf, zeigt die richtige Lage die meisten Lichter.
 
 **Aha:** Es sind keine Noten. Es ist ein Bild: eine Kerze, und sie brennt. „Da steht kein Schluss. Da steht: Mach das Licht aus und geh nach Hause.“ Er klappt den Deckel zu.
 

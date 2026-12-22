@@ -6,6 +6,7 @@ import { playroom } from '../scene/playroom.js';
 import { sleepingCar } from '../scene/sleepingCar.js';
 import { saveCheckpoint } from '../advent/checkpoint.js';
 import { cachedLayer } from './art/common.js';
+import { darkAround } from './art/viewKit.js';
 import { clamp, ease } from './viewTools.js';
 import { flagView, knitView, menuView, platformView, reportView, sheetsView, VOICES } from './wagon24Views.js';
 
@@ -263,13 +264,7 @@ function drawDark(ctx, story) {
   const { x, y } = story.player;
   const candles = story.flags.helped?.length ?? 1;
   const r = 230 + candles * 34 + Math.sin(story.motion.time * 7) * 4;
-  const shade = ctx.createRadialGradient(x, y - 130, 20, x, y - 130, r);
-  shade.addColorStop(0, `rgba(30, 14, 4, ${0.12 * u})`);
-  shade.addColorStop(0.36, `rgba(24, 11, 5, ${0.26 * u})`);
-  shade.addColorStop(0.68, `rgba(12, 7, 8, ${0.66 * u})`);
-  shade.addColorStop(1, `rgba(5, 5, 14, ${0.9 * u})`);
-  ctx.fillStyle = shade;
-  ctx.fillRect(-60, -60, 1400, 840);
+  darkAround(ctx, 'w24-dark', [[0, '30, 14, 4', 0.13], [0.36, '24, 11, 5', 0.29], [0.68, '12, 7, 8', 0.73], [1, '5, 5, 14', 1]], x, y - 130, r, 0.9 * u);
 }
 
 // Oma Ilse ist Teil des Hintergrundbilds: offene Augen und, wenn sie weg ist, ein zugezogener Vorhang

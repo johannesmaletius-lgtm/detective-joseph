@@ -1,6 +1,7 @@
 // Rechenproben für die Rätsel in tuer-23.md und tuer-24.md.
 // Starten: node docs/zusammenarbeit/proben.mjs   (dauert wenige Sekunden)
 // Jede Idee, die eine feste Lösung hat, bekommt hier zuerst eine Probe. Erst danach wird sie gebaut.
+import { lightsThrough } from '../../src/story/wagon24Puzzles.js';
 import assert from 'node:assert/strict';
 
 const permutations = (list) => (list.length ? list.flatMap((x, i) => permutations([...list.slice(0, i), ...list.slice(i + 1)]).map((rest) => [x, ...rest])) : [[]]);
@@ -251,25 +252,13 @@ function shortest(start, next, isGoal, key = String) {
 
 // Moll: vier gelochte Blätter übereinander, drei davon drehen und wenden. Nur eine Lage zeigt die Kerze.
 {
-  const n = 7;
-  const candle = '...#... ...#... ....... ..##... ..##.## ..##..# .######'.split(' ');
-  const sheets = [
-    '...###. ..###.# #.##..# ####.#. ####.## ..##### #######',
-    '..####. #.##... .#..### #####.# ####### .###..# .######',
-    '####.## ..##... #####.. #.##.## ..##### .####.# .######',
-    '##.##.# ##.#.## ..#.#.. .#####. ..##### ####.## .######',
-  ].map((sheet) => [...sheet.replaceAll(' ', '')].map((ch) => ch === '#'));
-  const turn = (sheet) => sheet.map((_, i) => sheet[(n - 1 - (i % n)) * n + Math.floor(i / n)]);
-  const flip = (sheet) => sheet.map((_, i) => sheet[Math.floor(i / n) * n + n - 1 - (i % n)]);
-  const ways = sheets.map((sheet) => {
-    const all = [];
-    for (let k = 0, s = sheet; k < 4; k++, s = turn(s)) all.push(s, flip(s));
-    return all;
-  });
-  let right = 0, tried = 0, almost = 49;
-  for (const b of ways[1]) for (const c of ways[2]) for (const d of ways[3]) {
+  // Im Spiel 9 × 9 statt 7 × 7, damit man die Kerze erkennt. Die Blätter stehen in src/story/wagon24Puzzles.js.
+  const ways = [false, true].flatMap((flip) => [0, 1, 2, 3].map((turn) => ({ turn, flip })));
+  const candle = lightsThrough([ways[0], ways[0], ways[0]]);
+  let right = 0, tried = 0, almost = 81;
+  for (const b of ways) for (const c of ways) for (const d of ways) {
     tried++;
-    const wrong = candle.join('').split('').filter((ch, i) => (ch === '#') !== (sheets[0][i] && b[i] && c[i] && d[i])).length;
+    const wrong = lightsThrough([b, c, d]).filter((on, i) => on !== candle[i]).length;
     if (wrong === 0) right++; else almost = Math.min(almost, wrong);
   }
   assert.equal(right, 1);

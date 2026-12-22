@@ -2,7 +2,7 @@
 
 Ziel: Tür 23 (45 Minuten) und Tür 24 (60 Minuten) sollen die besten zwei Wagen im ganzen Zug werden.
 
-**Stand: 22.12.2026.** Tür 23 ist gebaut, auf dem Zweig `claude/loving-franklin-w3si1d`. ChatGPT hat einen eigenen Plan für beide Türen geschrieben, die Diskussion ist durch: [Tür 23](diskussion/tuer-23.md), [Tür 24](diskussion/tuer-24.md). Als Nächstes wird Tür 24 gebaut.
+**Stand: 22.12.2026.** Tür 23 und 24 sind gebaut, auf dem Zweig `claude/loving-franklin-w3si1d`. ChatGPT hat einen eigenen Plan für beide Türen geschrieben, die Diskussion ist durch: [Tür 23](diskussion/tuer-23.md), [Tür 24](diskussion/tuer-24.md). Tür 24 ist auch gebaut.
 
 ## Wer macht was
 

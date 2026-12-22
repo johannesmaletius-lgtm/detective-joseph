@@ -6,6 +6,7 @@ import { SaveGame } from '../src/advent/save.js';
 import { echoes, fitsRoute, fragments, inSight, pipes, tenderResult, traceSteam, turnPipe } from '../src/story/finalePuzzles.js';
 import { STONE_EVERY, stoneAt } from '../src/story/art/wagon24.js';
 import * as w23 from '../src/story/wagon23Puzzles.js';
+import * as w24 from '../src/story/wagon24Puzzles.js';
 import { openSpots } from '../src/story/art/wagon23Map.js';
 import { createExit } from '../src/story/art/wagon23Exit.js';
 
@@ -247,4 +248,122 @@ test('Wagen 23: In jedem Kartenabschnitt passt genau ein Stück, eingesetzte sin
     assert.deepEqual(openSpots(route).filter((spot) => fitsRoute(route, spot.id)).map((spot) => spot.id), [id]);
     route.push(id);
   }
+});
+
+// ---------------------------------------------------------------- Tür 24: jedes Rätsel hat genau eine Lösung
+
+// Alle Kochpläne, in denen jedes Gericht liegt. gone = welche Zettel auf dem Spieß stecken
+function menus(gone, limit = 1e9) {
+  const { DISHES, FIELDS, canCook, menuFault } = w24;
+  const plan = Object.fromEntries(gone.map((id) => [id, 'spike'])), found = new Set();
+  const rest = Object.keys(DISHES).filter((id) => !gone.includes(id)); // die langen zuerst
+  const place = (k) => {
+    if (found.size >= limit) return;
+    if (k === rest.length) {
+      // Die drei Flammen sind gleich: nur zählen, was wo hintereinander kocht
+      if (!menuFault(plan)) found.add([0, 1, 2].map((f) => rest.filter((id) => plan[id].flame === f).sort((a, b) => plan[a].start - plan[b].start).map((id) => `${id}${plan[id].start}`).join(' ')).sort().join(' | '));
+      return;
+    }
+    for (let flame = 0; flame < 3; flame++) for (let start = 0; start < FIELDS; start++) {
+      if (!canCook(plan, rest[k], flame, start)) continue;
+      plan[rest[k]] = { flame, start };
+      place(k + 1);
+      delete plan[rest[k]];
+    }
+  };
+  place(0);
+  return [...found];
+}
+
+test('Wagen 24, Bruno: Nur ohne die zwei, die schon zu Hause sind, geht der Kochplan auf – auf genau eine Art', () => {
+  const { DISHES, FIELDS } = w24;
+  const sum = (ids) => ids.reduce((all, id) => all + DISHES[id].fields, 0);
+  const gone = Object.keys(DISHES).filter((id) => DISHES[id].gone);
+  assert.deepEqual(gone, ['trout', 'omelette']);
+  assert.ok(sum(Object.keys(DISHES)) > 3 * FIELDS);
+  assert.ok(gone.every((id) => sum(Object.keys(DISHES)) - DISHES[id].fields > 3 * FIELDS)); // einer allein reicht nicht
+  assert.equal(menus(gone).length, 1);
+});
+
+test('Wagen 24, Oma Ilse: Die Zahlen am Rand lassen genau ein Bild zu', () => {
+  const { ROW_CLUES, COLUMN_CLUES, PATTERN, knitState } = w24;
+  const clue = (cells) => cells.split('.').map((run) => run.length).filter(Boolean).join();
+  const lines = Array.from({ length: 1024 }, (_, n) => n.toString(2).padStart(10, '0').replaceAll('0', '.').replaceAll('1', '#'));
+  const options = ROW_CLUES.map((numbers) => lines.filter((row) => clue(row) === numbers.join()));
+  const columns = COLUMN_CLUES.map((numbers) => lines.filter((column) => clue(column) === numbers.join()));
+  const found = [];
+  const fill = (rows, open) => {
+    if (rows.length === 10) return found.push(rows);
+    for (const row of options[rows.length]) {
+      const next = open.map((list, c) => list.filter((column) => column[rows.length] === row[c]));
+      if (next.every((list) => list.length)) fill([...rows, row], next);
+    }
+  };
+  fill([], columns);
+  assert.deepEqual(found, [PATTERN]);
+  const red = new Set(PATTERN.flatMap((row, r) => [...row].flatMap((ch, c) => (ch === '#' ? [r * 10 + c] : []))));
+  assert.equal(knitState(red).done, true);
+  red.delete(4);
+  assert.equal(knitState(red).done, false);
+});
+
+test('Wagen 24, Barkeeper: Alle Wörter und Deckel im Bericht gibt es, jedes nur einmal', () => {
+  const { REPORT, WORDS, COASTERS, reportFaults } = w24;
+  assert.ok(REPORT.every(({ word, coaster }) => WORDS.includes(word) && COASTERS[coaster]));
+  assert.equal(new Set(REPORT.map(({ word }) => word)).size, REPORT.length);
+  assert.deepEqual(REPORT.map(({ coaster }) => coaster).sort(), Object.keys(COASTERS).sort());
+  assert.ok(reportFaults(REPORT).every(({ word, coaster }) => !word && !coaster));
+});
+
+test('Wagen 24, Herr Moll: Genau eine von 512 Lagen zeigt die Kerze, und einzeln gelegt führt jedes Blatt hin', () => {
+  const { SHEET_START, CANDLE_LIGHTS, isCandle, lightsThrough } = w24;
+  const ways = [false, true].flatMap((flip) => [0, 1, 2, 3].map((turn) => ({ turn, flip })));
+  const count = (lying) => lightsThrough(lying).filter(Boolean).length;
+  const right = ways.flatMap((a) => ways.flatMap((b) => ways.map((c) => [a, b, c]))).filter(isCandle);
+  assert.equal(right.length, 1);
+  assert.equal(count(right[0]), CANDLE_LIGHTS);
+  assert.equal(isCandle(SHEET_START), false);
+  // Der Tipp: ein Blatt allein auflegen – die Lage mit den meisten Lichtern ist die richtige
+  for (const k of [0, 1, 2]) {
+    const lights = ways.map((way) => count([0, 1, 2].map((i) => (i === k ? way : null))));
+    const best = Math.max(...lights);
+    assert.equal(lights.filter((n) => n === best).length, 1);
+    assert.deepEqual(ways[lights.indexOf(best)], right[0][k]);
+  }
+});
+
+test('Wagen 24, Heizer: Von 64 Belegungen besteht genau eine alle acht Prüfungen', () => {
+  const names = Object.keys(w24.TILES);
+  const right = names.flatMap((x) => names.flatMap((y) => names.map((z) => ({ x, y, z })))).filter(w24.flagPasses);
+  assert.deepEqual(right, [{ x: 'one', y: 'one', z: 'any' }]);
+});
+
+test('Wagen 24, Mira: Genau eine Aufstellung stimmt, und nur Papa gehört in den Zug', () => {
+  const { PLATFORM, platformState } = w24;
+  const orders = (list) => (list.length ? list.flatMap((who, i) => orders(list.filter((_, k) => k !== i)).map((rest) => [who, ...rest])) : [[]]);
+  const right = orders([0, 1, 2, 3, 4, 5]).map((order) => Object.fromEntries(PLATFORM.map((who, i) => [who, order[i]]))).filter((places) => platformState(places) === 'papa');
+  assert.equal(right.length, 1);
+  assert.equal(platformState({ ...right[0], papa: 'train' }), 'ok');
+});
+
+test('Wagen 24, Laterne: Der schnellste Weg dauert genau 24 Ticks', () => {
+  const { PEOPLE, LAST_TICK, canWalk, walk } = w24;
+  const names = Object.keys(PEOPLE);
+  const groups = names.flatMap((a, i) => names.slice(i).map((b) => [...new Set([a, b])]));
+  const key = ({ gate, lantern }) => [...gate].sort().join() + lantern;
+  const best = new Map(), open = [{ gate: new Set(), lantern: 'train', ticks: 0 }];
+  while (open.length) {
+    const state = open.sort((a, b) => a.ticks - b.ticks).shift();
+    if (best.has(key(state))) continue;
+    best.set(key(state), state.ticks);
+    for (const group of groups) if (canWalk(state, group)) open.push(walk(state, group));
+  }
+  assert.equal(best.get(key({ gate: new Set(names), lantern: 'gate' })), LAST_TICK);
+});
+
+test('Wagen 24, Weiche: In jeder Runde ein klarer Hebel, und wer nicht spiegelt, zieht den falschen', () => {
+  const { DUO, LOCO, duoLever, mirrored } = w24;
+  assert.deepEqual(DUO.map(({ mine, his }) => duoLever(mine, mirrored(his)).rule), [1, 2, 3]);
+  for (const { mine, his } of DUO) assert.notEqual(duoLever(mine, mirrored(his)).lever, duoLever(mine, his).lever);
+  assert.notDeepEqual(mirrored(LOCO.glasses), LOCO.glasses);
 });
