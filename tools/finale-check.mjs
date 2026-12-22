@@ -6,6 +6,8 @@ import { SaveGame } from '../src/advent/save.js';
 import { echoes, fitsRoute, fragments, inSight, pipes, tenderResult, traceSteam, turnPipe } from '../src/story/finalePuzzles.js';
 import { STONE_EVERY, stoneAt } from '../src/story/art/wagon24.js';
 import * as w23 from '../src/story/wagon23Puzzles.js';
+import { openSpots } from '../src/story/art/wagon23Map.js';
+import { createExit } from '../src/story/art/wagon23Exit.js';
 
 test('Vier Türchen, Datumsgrenzen und Übernahme eines Spielstands aus Wagen 20', () => {
   let data = { done: { 20: { items: ['paddle'], notes: ['Mira'], minutes: 12 } } };
@@ -188,4 +190,29 @@ test('24 – Probe und Ernstfall haben dasselbe Sichtfenster', () => {
   }
   assert.equal(inSight(0.15), false);
   assert.equal(inSight(0.85), false);
+});
+
+test('Wagen 23: Herr Tick bleibt nach dem Abschied weg, auch wenn man schnell weiterklickt', () => {
+  const exit = createExit();
+  exit.stage(6);
+  for (let i = 0; i < 25; i++) exit.update(0.1);
+  for (const stage of [6, 7, 8]) {
+    exit.stage(stage);
+    assert.equal(exit.vanished, true);
+  }
+  const skipped = createExit();
+  skipped.stage(6);
+  skipped.update(0.1);
+  assert.equal(skipped.vanished, false);
+  skipped.stage(7);
+  assert.equal(skipped.vanished, true);
+});
+
+test('Wagen 23: In jedem Kartenabschnitt passt genau ein Stück, eingesetzte sind gesperrt', () => {
+  const route = [];
+  for (const id of [1, 5, 2]) {
+    assert.equal(openSpots(route).length, 6 - route.length);
+    assert.deepEqual(openSpots(route).filter((spot) => fitsRoute(route, spot.id)).map((spot) => spot.id), [id]);
+    route.push(id);
+  }
 });

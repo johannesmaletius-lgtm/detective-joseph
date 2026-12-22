@@ -125,6 +125,77 @@ function shortest(start, next, isGoal, key = String) {
   report('23 Torgetriebe', 'nur mit Ticks Rad auf B und Doppelrad 20/10 auf C dreht sich der Riegel (4 × rechts → 1 × links)');
 }
 
+// Lichtkammer (Idee von ChatGPT, zweite Kammer von Claude): Laternen leuchten waagerecht und senkrecht bis zur Wand,
+// jedes freie Feld wird hell, keine zwei Laternen sehen sich, eine Zahl nennt die Laternen direkt daneben. # = Wand ohne Zahl.
+{
+  const around = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+  const room = (rows) => {
+    const free = [], id = {};
+    rows.forEach((row, r) => [...row].forEach((x, c) => { if (x === '.') { id[[r, c]] = free.length; free.push([r, c]); } }));
+    const see = free.map(([r, c], i) => {
+      const line = [i];
+      for (const [a, b] of around) for (let y = r + a, x = c + b; rows[y]?.[x] === '.'; y += a, x += b) line.push(id[[y, x]]);
+      return line;
+    });
+    const numbers = [];
+    rows.forEach((row, r) => [...row].forEach((x, c) => { if (x >= '0' && x <= '4') numbers.push({ n: +x, near: around.map(([a, b]) => id[[r + a, c + b]]).filter((i) => i !== undefined) }); }));
+    return { free, see, numbers };
+  };
+  // Schließt alles Zwingende; 1 = Laterne, 2 = keine. false = Widerspruch
+  const deduce = ({ see, numbers }, s) => {
+    for (let changed = true; changed;) {
+      changed = false;
+      const put = (i, v) => { if (s[i] && s[i] !== v) return false; if (!s[i]) { s[i] = v; changed = true; } return true; };
+      for (const [i, line] of see.entries()) {
+        if (s[i] === 1 && !line.every((j) => j === i || put(j, 2))) return false;
+        if (line.some((j) => s[j] === 1)) continue;
+        const open = line.filter((j) => !s[j]);
+        if (!open.length || (open.length === 1 && !put(open[0], 1))) return false;
+      }
+      for (const { n, near } of numbers) {
+        const on = near.filter((i) => s[i] === 1).length, open = near.filter((i) => !s[i]);
+        if (on > n || on + open.length < n) return false;
+        if (on === n) open.forEach((i) => put(i, 2));
+        else if (on + open.length === n && !open.every((i) => put(i, 1))) return false;
+      }
+    }
+    return true;
+  };
+  const all = (m, s) => {
+    s = [...s];
+    if (!deduce(m, s)) return [];
+    const i = s.indexOf(0);
+    return i < 0 ? [s] : [1, 2].flatMap((v) => all(m, s.with(i, v)));
+  };
+  const check = (rows) => {
+    const m = room(rows), s = m.free.map(() => 0), solutions = all(m, s);
+    assert.equal(solutions.length, 1);
+    deduce(m, s);
+    const direct = s.filter(Boolean).length;
+    let tries = 0; // „Was wäre, wenn hier eine stünde?“ – ein Schritt, der sofort zum Widerspruch führt
+    while (s.includes(0)) {
+      const hit = s.flatMap((x, i) => (x ? [] : [[i, 1], [i, 2]])).find(([i, v]) => !deduce(m, s.with(i, v)));
+      assert.ok(hit, 'nur mit Raten lösbar');
+      s[hit[0]] = 3 - hit[1];
+      deduce(m, s);
+      tries++;
+    }
+    return { lamps: m.free.filter((_, i) => s[i] === 1).map(([r, c]) => 'ABCDEFGH'[c] + (r + 1)).join(' '), direct, of: s.length, tries };
+  };
+  const small = check(['.....', '01..2', '..1.1', '..1..', '1....']);
+  const big = check(['.2...2..', '#.....#.', '..0....#', '#....1..', '.1.....1', '..1...2.']);
+  assert.equal(small.lamps, 'E1 D2 B3 A4 E4 C5');
+  assert.equal(small.tries, 0);
+  report('23 Lichtkammer', `klein ${small.lamps} (ohne Ausprobieren), groß ${big.lamps} (${big.direct} von ${big.of} Feldern sofort, dann ${big.tries}-mal „was wäre, wenn“)`);
+}
+
+// Drei Ringe am Tor (Idee von ChatGPT): A dreht A und B, B dreht B und C, C dreht nur C
+{
+  const turns = [0, 1, 2, 3], hits = turns.flatMap((a) => turns.flatMap((b) => turns.filter((c) => a % 4 === 1 && (a + b) % 4 === 2 && (b + c) % 4 === 0).map((c) => [a, b, c])));
+  assert.deepEqual(hits, [[1, 1, 3]]);
+  report('23 Ringe', 'eindeutig 1–1–3, aber A hängt von nichts ab: von links nach rechts einstellen löst es ohne Nachdenken');
+}
+
 // ------------------------------------------------------------------ Tür 24
 
 // Bruno: 3 Flammen, 12 Felder zu 5 Minuten (22:47–23:47), randvoll. Zehn Zettel, nur acht passen.
@@ -283,4 +354,14 @@ function shortest(start, next, isGoal, key = String) {
   });
   assert.deepEqual(answers.map(([rule, n]) => `${rule.at(-1)}:${n}`), ['1:3', '2:4', '3:2']);
   report('24 Weiche zu zweit', answers.map(([rule, n, trap], i) => `Runde ${i + 1} ${rule} → Hebel ${n} (ohne Spiegeln: ${trap})`).join(', '));
+}
+
+// Siegel (Idee von ChatGPT): sechs Zeichen im Kreis, die Uhr steht fest oben
+{
+  const apart = (p, a, b) => (p.indexOf(a) - p.indexOf(b) + 6) % 6, beside = (p, a, b) => [1, 5].includes(apart(p, a, b));
+  const rules = [(p) => apart(p, 'Turm', 'Laterne') === 3, (p) => apart(p, 'Tunnel', 'Kelle') === 3, (p) => beside(p, 'Rad', 'Tunnel'), (p) => !beside(p, 'Laterne', 'Rad'), (p) => apart(p, 'Tunnel', 'Laterne') === 1];
+  let left = permutations(['Laterne', 'Tunnel', 'Rad', 'Turm', 'Kelle']).map((p) => ['Uhr', ...p]);
+  const counts = rules.map((rule) => (left = left.filter(rule)).length);
+  assert.deepEqual(counts, [24, 8, 4, 2, 1]);
+  report('24 Siegel', `eindeutig: ${left[0].join(', ')}`);
 }

@@ -1,4 +1,4 @@
-import { drawMap, mapSpots } from './art/wagon23Map.js';
+import { drawMap, openSpots } from './art/wagon23Map.js';
 import { fitsRoute, fragments } from './finalePuzzles.js';
 import { prepareViews } from './art/wagon23Views.js';
 import { bridgeView, gearView, handView, lampView, shoeView, strokeView, trailView, turntableView } from './wagon23Views.js';
@@ -254,7 +254,7 @@ async function routeMap(story) {
   const section = Math.floor(f.junction / 2);
   if (route.length > section) return story.say(fragments[route[section]].marks + '. ' + signLine(story));
   const id = await story.view('picture', {
-    spots: mapSpots, draw: (ctx) => drawMap(ctx, route),
+    spots: openSpots(route), draw: (ctx) => drawMap(ctx, route),
     help: 'Klicken: das passende Kartenstück  ·  Rechtsklick: zurück',
     onClick: async (spot, view) => {
       if (fitsRoute(route, spot.id)) return view.close(spot.id);
