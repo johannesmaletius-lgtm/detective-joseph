@@ -1613,7 +1613,7 @@ const OBSTACLES = {
     ctx.lineWidth = 5;
     ctx.strokeStyle = OUTLINE;
     ctx.stroke();
-    // Der Plan vom Gang: Felder, Wände und eine kleine Laterne, die schon hängt
+    // Der Plan vom Gang: Felder und Wände, darunter das Fach mit den Laternen
     ctx.fillStyle = '#e8dcc0';
     ctx.fillRect(938, 280, 90, 90);
     ctx.lineWidth = 1.5;
@@ -1623,7 +1623,7 @@ const OBSTACLES = {
         ctx.fillRect(941 + c * 17, 283 + r * 17, 15, 15);
       }
     }
-    glow(ctx, 1016, 291, 30, WARM, 0.9);
+    glow(ctx, 983, 325, 70, WARM, 0.5);
     ctx.fillStyle = '#ffd070';
     ctx.fillRect(948, 384, 70, 20);
   },
