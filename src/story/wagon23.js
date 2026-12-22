@@ -102,7 +102,7 @@ export const wagon23 = {
     await wagonIntro(story, {
       number: 23,
       title: 'Der Wartungsgang',
-      lines: ['Dreiundzwanzig Ticks Dunkelheit. Noch zwei.'],
+      lines: ['Dreiundzwanzig Ticks Dunkelheit. Noch zwei.', 'Die Ticks zählen die Dunkelheit auf dem Weg zum Tor. Nicht die Minuten, die hier vergehen.'],
       firstTunnelIn: 140,
     });
     await theCall(story);
@@ -240,6 +240,7 @@ async function putOnHeadphones(story) {
   await story.say('Ich setze die Kopfhörer aus dem Funkraum auf. Rauschen – und die Stimme ist weg.');
   await story.say('Jetzt kann ich ihm folgen, ohne selbst einzuschlafen.');
   story.note('Kopfhörer auf: Die Stimme erreicht mich nicht mehr. An jedem zweiten Kreidezeichen die Karte ergänzen. Gleichmäßige Lampen zeigen den Weg.');
+  saveCheckpoint(story);
   await story.say('Papierfetzen unter der Kreide! Ein Wartungsplan. Ich sollte mir die Zeichen an der Wand ansehen.');
 }
 
@@ -266,6 +267,7 @@ async function routeMap(story) {
   route.push(id);
   const piece = fragments[id];
   story.note(piece.from + ' → ' + piece.to + ': ' + piece.marks + '. Bei „Lampen“ dem gleichmäßigen Abstand folgen.');
+  saveCheckpoint(story);
   await story.say(piece.marks + '. Zwei Abzweigungen, dann brauche ich das nächste Stück.');
 }
 
@@ -377,6 +379,8 @@ function setBlock(story) {
   const f = story.flags;
   const name = f.cleared === f.junction ? null : BLOCKS[f.junction] ?? null;
   f.block = name;
+  // Die drei neuen Kammern zeigen kein Zahnradtor; im vertrauten Gang bleibt es anklickbar.
+  f.gateVisible = !['water', 'bridge', 'turntable'].includes(name);
   for (const [key, flag] of Object.entries(AT)) f[flag] = key === name;
   f.tickHere = Boolean(f.headphonesOn || f.tickHere) && name !== 'turntable' && name !== 'box';
   if (name === 'box') darkness = 1;
@@ -390,8 +394,9 @@ async function clear(story, solve) {
   if (!f.headphonesOn) return go(story, 'ahead');
   if (!(await solve(story))) return;
   const crossed = f.block === 'water' || f.block === 'bridge';
+  const transition = crossed || f.block === 'turntable';
   await story.cutscene(async () => {
-    if (crossed) await story.fadeOut(0.6);
+    if (transition) await story.fadeOut(0.6);
     f.cleared = f.junction;
     setBlock(story);
     saveCheckpoint(story);
@@ -399,8 +404,8 @@ async function clear(story, solve) {
       story.player.x = 640;
       story.player.y = 680;
       story.player.facing = 'back';
-      story.fadeIn(0.8);
     }
+    if (transition) story.fadeIn(0.8);
     await AFTER[BLOCKS[f.junction]](story);
   });
 }
@@ -446,6 +451,7 @@ async function crossWater(story) {
   if (!f.shore) {
     if (!(await trailView(story, 'other'))) return false;
     f.shore = true;
+    saveCheckpoint(story);
   }
   if (!(await shoeView(story))) return false;
   await story.say('Gleiche Größe. Gleiche Kerbe.');
@@ -549,17 +555,18 @@ async function gateOpens(story) {
     // Am Tor steckt ein Brief des anderen Joseph: warum es am Ende Weiche 7 braucht
     story.sound('paper');
     await story.card({
-      kind: 'paper',
+      kind: 'paper', wide: true,
       lines: [
         'Joseph. Jetzt hast du es gesehen. Der Tunnel ist der Ausgang.',
-        'Aber nicht für jeden. Wer ruft, muss bleiben – die Nacht lässt den nicht gehen, der die anderen hinausschickt. Deshalb bin ich noch hier.',
-        'Wenn alle draußen sind, bleiben nur wir zwei. Dann muss der Zug selbst aus dem Ring: Weiche 7. Danach fährt hier nie wieder einer im Kreis, und die Nacht holt niemanden mehr.',
+        'Wer ruft, muss bleiben. Nicht wegen des Knopfes: Ich habe versprochen, alle nach Hause zu bringen. Solange wir an dieser Fahrt festhalten, hält sie uns beide fest.',
+        'Wer durch das Tor geht, steht um 23:47 am Bahnhof. Die vergessenen Lebensjahre kommen zurück, nicht die Jahre im Ring. Keiner muss wieder hinein.',
+        'Wenn alle draußen sind, bleiben nur wir zwei. Dann muss der leere Zug aus dem Ring: Weiche 7. Danach holt die Nacht niemanden mehr.',
         'Allein habe ich es hundertmal versucht. Sie springt nur um, wenn vorne und hinten gleichzeitig gezogen wird.',
         'Morgen. Ruf sie hinaus. Dann der rote Hebel. Bei 24,7.',
       ],
       signature: '– J.',
     });
-    story.note('Brief am Tor, in meiner Schrift: „Wer ruft, muss bleiben.“ Wenn alle draußen sind, bleiben nur er und ich. Dann muss der Zug selbst aus dem Ring – Weiche 7, vorne in der Lok und hinten am roten Hebel gleichzeitig. Danach holt die Nacht niemanden mehr. „Morgen. Ruf sie hinaus. Bei 24,7.“');
+    story.note('Brief am Tor, in meiner Schrift: „Wer ruft, muss bleiben.“ Der Schaffner hat versprochen, alle heimzubringen. Wer durchs Tor geht, kommt um 23:47 an und erhält seine vergessenen Lebensjahre zurück. Wenn alle draußen sind, bleiben nur er und ich. Dann muss der Zug selbst aus dem Ring – Weiche 7, vorne in der Lok und hinten am roten Hebel gleichzeitig. Danach holt die Nacht niemanden mehr. „Morgen. Ruf sie hinaus. Bei 24,7.“');
     await finishWagon(story, {
       number: 23,
       title: 'Ende von Wagen 23',

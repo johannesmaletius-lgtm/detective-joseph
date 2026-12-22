@@ -85,15 +85,25 @@ export function hintFor(story, goal) {
 
 // Das Ende eines Wagens: abblenden, Endkarte, dann zurück zur Wagenübersicht von Detective Joseph (der Spielstand wird gespeichert)
 export async function finishWagon(story, { number, title, lines = [], nextTitle }) {
+  const playedMinutes = () => Math.max(1, Math.round((performance.now() - (story.flags.startedAt ?? performance.now())) / 60000));
+  let minutes, finishedRank;
+  if (number === 23 || number === 24) {
+    // Der Spieler hat alle Aufgaben erledigt, nicht erst beim Schließen der Endkarte.
+    minutes = playedMinutes();
+    finishedRank = story.game.finishRun();
+    story.game.persistDoorCompletion(number, minutes);
+  }
   clearCheckpoint(story);
   await story.fadeOut(1.6);
-  const minutes = Math.max(1, Math.round((performance.now() - (story.flags.startedAt ?? performance.now())) / 60000));
-  const [preview, ranking] = await Promise.all([nextPreview(number), story.game.finishRun()]);
+  minutes ??= playedMinutes();
+  const [preview, ranking] = await Promise.all([nextPreview(number), finishedRank ?? story.game.finishRun()]);
   await story.card({
     kind: 'end',
     title,
     ranking,
-    lines: [...lines, `Gelöst in Runde ${story.lap} – nach ${minutes} ${minutes === 1 ? 'Minute' : 'Minuten'}.`,
+    lines: [...lines, number === 23 || number === 24
+      ? `Geschafft nach ${minutes} ${minutes === 1 ? 'Minute' : 'Minuten'}.`
+      : `Gelöst in Runde ${story.lap} – nach ${minutes} ${minutes === 1 ? 'Minute' : 'Minuten'}.`,
       ...(number < 24 && !preview ? [nextLine(number, nextTitle)] : [])],
     preview,
     continueText: 'Klicken – zurück zu Detective Joseph',

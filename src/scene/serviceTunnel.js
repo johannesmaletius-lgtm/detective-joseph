@@ -1,6 +1,6 @@
 import { background, box, perspective, train } from './wagonKit.js';
 import { drawSymbol } from '../ui/symbols.js';
-import { cachedLayer } from '../story/art/common.js';
+import { cachedLayer, picture } from '../story/art/common.js';
 import { drawObstacle } from '../story/art/wagon23Views.js';
 import * as waterDrip from '../effects/pixelfx/fx/detective/water-drip.js';
 
@@ -16,6 +16,47 @@ export const DARK_JUNCTION = 3; // hier ist die Lampe kaputt: das Zeichen sieht 
 // Dann zeigen nur noch die Lampen den Weg: Im richtigen Gang hängen sie in festen Abständen.
 export const SMUDGED = { 1: 'all', 4: 'arrow' };
 const WAY = { lanternLeft: 'left', tunnel: 'ahead', lanternRight: 'right' };
+
+
+// Drei gemalte Wartungskammern ersetzen die flachen Hindernis-Overlays. Kamera, Besuchsweg
+// und alle anklickbaren Stellen bleiben unverändert. Die Kreide und die Hinweis-Lampen
+// liegen weiterhin als dynamische Ebenen darüber; die Bilder enthalten keine Rätselzeichen.
+const SECTION_ART = {
+  water: 'assets/scenes/wagon-23/tunnel-flood.webp',
+  bridge: 'assets/scenes/wagon-23/tunnel-bridge.webp',
+  turntable: 'assets/scenes/wagon-23/tunnel-turntable.webp',
+};
+
+function sectionImage(scene) {
+  const src = SECTION_ART[scene.flags.block];
+  if (!src) return null;
+  const image = picture(src);
+  // Bei langsamer Verbindung/fehlenden Dateien bleibt der ursprüngliche Gang spielbar.
+  return image.complete && image.naturalWidth ? image : null;
+}
+
+// Gleiche Bildkoordinaten wie der Originalhintergrund. Nur die aktive Variante
+// in Bildschirmgröße puffern, nicht drei hochauflösende Zeichenflächen gleichzeitig.
+let sectionCache = null;
+function paintSection(ctx, scene) {
+  // Schon beim Betreten vorladen. Fehler sind unkritisch; sectionImage nutzt den Fallback.
+  for (const src of Object.values(SECTION_ART)) picture(src);
+  const image = sectionImage(scene);
+  if (!image) return;
+  const { x, y, width, height } = scene.data.background;
+  const { a, d } = ctx.getTransform(), w = Math.round(width * a), h = Math.round(height * d);
+  if (w <= 0 || h <= 0) return;
+  if (sectionCache?.image !== image || sectionCache.w !== w || sectionCache.h !== h) {
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const c = canvas.getContext('2d');
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(image, 0, 0, w, h);
+    sectionCache = { image, w, h, canvas };
+  }
+  ctx.drawImage(sectionCache.canvas, x, y, width, height);
+}
 
 export const serviceTunnel = {
   id: 'serviceTunnel',
@@ -45,6 +86,8 @@ export const serviceTunnel = {
   ],
 
   props: [
+    // Vor allen Hinweisen und Figuren, wie der ursprüngliche Hintergrund.
+    { paint: paintSection },
     {
       // Kreidezeichen auf dem hellen Putz links
       paint: (ctx, scene) => {
@@ -100,11 +143,15 @@ export const serviceTunnel = {
     },
     {
       // Hindernis im Gang
-      paint: (ctx, scene) => drawObstacle(ctx, scene.flags.block),
+      paint: (ctx, scene) => {
+        if (!sectionImage(scene)) drawObstacle(ctx, scene.flags.block);
+      },
     },
     {
       // die leere Achse im Tor – oder Herrn Ticks Zahnrad darin
       paint: (ctx, scene) => {
+        // Die gemalten Kammern haben vor dem eigentlichen Ausgang kein Zahnradtor.
+        if (sectionImage(scene)) return;
         const x = 580, y = 300;
         ctx.save();
         if (scene.flags.gearIn) {
@@ -142,8 +189,8 @@ export const serviceTunnel = {
     { id: 'box', name: 'Verteilerkasten', when: 'atBox', area: box(918, 256, 1050, 424), walkTo: [900, 600], facing: 'right' },
     { id: 'bridge', name: 'Morscher Steg', when: 'atBridge', area: box(370, 496, 910, 612), walkTo: [480, 664], facing: 'back' },
     { id: 'turntable', name: 'Drehscheibe', when: 'atTurntable', area: box(390, 440, 890, 612), walkTo: [480, 664], facing: 'back' },
-    { id: 'gearGap', name: 'Leere Achse', area: box(546, 266, 614, 334), walkTo: [500, 540], facing: 'back' },
-    { id: 'gate', name: 'Gittertor', area: box(500, 180, 770, 462), walkTo: [640, 500], facing: 'back' },
+    { id: 'gearGap', name: 'Leere Achse', when: 'gateVisible', area: box(546, 266, 614, 334), walkTo: [500, 540], facing: 'back' },
+    { id: 'gate', name: 'Gittertor', when: 'gateVisible', area: box(500, 180, 770, 462), walkTo: [640, 500], facing: 'back' },
     { id: 'chalk', name: 'Kreidezeichen', area: box(240, 260, 360, 380), walkTo: [400, 560], facing: 'left' },
     { id: 'archLeft', name: 'Gang nach links', area: box(20, 160, 200, 640), walkTo: [260, 640], facing: 'left' },
     { id: 'archRight', name: 'Gang nach rechts', area: box(1080, 160, 1260, 640), walkTo: [1020, 640], facing: 'right' },

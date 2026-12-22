@@ -197,13 +197,13 @@ function drawHand(ctx) {
 }
 
 // Ein handgeschriebenes Blatt. Jede Zeile in "lines" ist ein Absatz; das Blatt wächst mit dem Text.
-function drawLetter(ctx, { lines, signature }) {
+function drawLetter(ctx, { lines, signature, wide = false }) {
   ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
   ctx.fillRect(0, 0, 1280, 720);
   ctx.font = FONTS.hand;
-  const textWidth = 500;
+  const textWidth = wide ? 850 : 500;
   const rows = lines.flatMap((line, i) => [...wrapText(ctx, line, textWidth), ...(i < lines.length - 1 ? [''] : [])]);
-  const rowHeight = (row) => (row === '' ? 14 : 34);
+  const rowHeight = (row) => (row === '' ? (wide ? 10 : 14) : (wide ? 31 : 34));
   const textHeight = rows.reduce((sum, row) => sum + rowHeight(row), 0) + (signature ? 46 : 0);
   const height = Math.max(380, textHeight + 90);
   drawPaper(ctx, 640 - (textWidth + 100) / 2, 348 - height / 2, textWidth + 100, height, -0.02);
