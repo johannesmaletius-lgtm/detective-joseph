@@ -41,7 +41,10 @@ test('Ohne „after“ bleibt das Ende eines Wagens wie bisher', async () => {
 test('Die Arcade liegt dort, wohin der Knopf führt, und alle ihre Bilder sind da', () => {
   const page = new URL(`${ARCADE_URL}index.html`, root);
   assert.ok(existsSync(page), 'arcade/index.html fehlt');
-  const images = [...readFileSync(page, 'utf8').matchAll(/(?:src|href)="((?:cover|gameplay)\/[^"]+)"/g)].map((m) => m[1]);
-  assert.ok(images.length >= 14);
-  for (const image of images) assert.ok(existsSync(new URL(image, page)), `${image} fehlt`);
+  const html = readFileSync(page, 'utf8');
+  const figures = [...html.matchAll(/\{f:'(\w+)'/g)].map((m) => m[1]);
+  assert.ok(figures.length >= 16);
+  for (const name of figures) for (const file of [`fig/${name}.webp`, `fig/${name}-sw.webp`]) assert.ok(existsSync(new URL(file, page)), `${file} fehlt`);
+  for (const [, file] of html.matchAll(/url\(((?:font|fig)\/[^)]+)\)/g)) assert.ok(existsSync(new URL(file, page)), `${file} fehlt`);
+  assert.ok(existsSync(new URL('sushi-tycoon/index.html', page)), 'sushi-tycoon fehlt');
 });

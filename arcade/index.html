@@ -1,428 +1,286 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Jos Sammlung eigener Browserspiele und Apps."><meta name="theme-color" content="#11131b"><title>Jo Arcade | Jos Spiele und Apps</title><style>
-:root{color-scheme:dark;--bg:#11131b;--panel:#1a1d27;--text:#f6f7fa;--muted:#c0c5d1;--lime:#d8f78b}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.5 system-ui,sans-serif}main,header,footer{max-width:76rem;margin:auto;padding-inline:clamp(1rem,5vw,4rem)}header{display:flex;align-items:center;justify-content:space-between;padding-block:1.2rem;border-bottom:1px solid #343747;font-weight:800;letter-spacing:.08em}header span:last-child{font-size:.875rem;color:var(--muted);letter-spacing:0;font-weight:500}.hero{padding-block:clamp(2rem,7vw,5rem) 2rem}.label{margin:0;color:var(--muted);font:700 .875rem/1.2 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.09em}.hero .label{color:var(--lime)}h1{font-size:clamp(4rem,14vw,9rem);line-height:.95;letter-spacing:-.08em;margin:.45rem 0 1rem}.hero p:last-child{margin:0;color:var(--muted);font-size:clamp(1.05rem,2vw,1.35rem)}.tools{display:flex;gap:.65rem;flex-wrap:wrap;margin-bottom:1.4rem}.filters{display:flex;gap:.45rem;flex-wrap:wrap}input,button,a{font:inherit}input,button{border:1px solid #555a70;background:var(--panel);color:var(--text);border-radius:.5rem;min-height:44px;padding:.5rem .85rem}input{width:min(100%,16rem)}button{cursor:pointer}button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#182214;font-weight:700}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ffca85;outline-offset:3px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16.5rem),1fr));gap:1rem}.card{display:flex;flex-direction:column;border:1px solid #363a4d;border-radius:.9rem;overflow:hidden;background:var(--panel)}.art{height:8.5rem;display:grid;place-items:center;background:radial-gradient(ellipse at 68% 28%,var(--accent) -120%,transparent 77%),repeating-linear-gradient(120deg,transparent 0 17px,#ffffff0b 17px 18px),var(--deep);border-bottom:1px solid #50546a}.art span{font-size:3.3rem;filter:drop-shadow(0 6px 12px #0007)}.info{padding:1rem;display:flex;flex:1;align-items:start;flex-direction:column}.info h2{margin:.25rem 0;font-size:1.42rem;line-height:1.2}.desc{margin:0 0 1rem;color:var(--muted)}.info a{margin-top:auto;display:inline-flex;align-items:center;min-height:44px;padding:.4rem 1rem;border-radius:.45rem;background:var(--lime);color:#172013;font-weight:750;text-decoration:none}.info a:hover{background:#eaffb8}footer{margin-top:2rem;color:var(--muted);padding-block:1rem 2rem}#count{min-height:1.5rem;color:var(--muted)}@media(max-width:480px){.hero{padding-bottom:1.4rem}input{width:100%}.art{height:7rem}}
-</style><style>
-:root{--bg:#0b0b0e;--panel:#17171d;--text:#fff;--muted:#c5c6cf;--lime:#74e9ff}
-body{background:radial-gradient(ellipse at 50% 24rem,#171c2a 0,transparent 28rem),var(--bg)}
-header{border-bottom-color:#2b2c33}header span:first-child{font-size:.875rem;letter-spacing:.13em}header span:first-child:before{content:"";display:inline-block;width:.78rem;height:.78rem;background:linear-gradient(90deg,#4de1ff 49%,#ff4e69 51%);border-radius:.23rem;margin-right:.65rem}
-header a{color:var(--text);text-decoration:none;font-size:.875rem;min-height:44px;display:inline-flex;align-items:center}
-.hero{text-align:center;padding:clamp(2rem,4vw,4rem) 0 2.4rem}
-.hero .label{color:#e1e2eb}.hero h1{font-size:clamp(3.2rem,9vw,7.7rem);letter-spacing:-.07em;margin:.6rem 0 .45rem}.hero h1 em{font-style:normal;color:#61dcf7}.hero h1 em:last-child{color:#ff627a}.hero .intro{color:var(--muted);font-size:clamp(1rem,2vw,1.3rem);margin:.65rem 0 0}
-.fan{max-width:62rem;margin:1.75rem auto 0;position:relative;height:clamp(220px,41vw,370px);isolation:isolate}
-.cover{--w:25.5%;display:block;position:absolute;top:var(--top);left:var(--left);width:var(--w);height:83%;border-radius:clamp(.65rem,2vw,1.85rem);z-index:var(--z);text-align:left;text-decoration:none;color:white;overflow:hidden;background:linear-gradient(157deg,var(--light),var(--dark));border:1px solid #ffffff42;box-shadow:0 12px 30px #0008;transform:rotate(var(--turn));transform-origin:50% 78%;transition:transform .24s ease;outline-offset:3px}
-.cover:hover,.cover:focus-visible{z-index:10;transform:translateY(-9px) rotate(0)}.cover:focus-visible{outline:3px solid white}
-.cover b{position:absolute;z-index:2;inset:auto 0 0;padding:1.55rem clamp(.35rem,1.6vw,1rem) .55rem;font-size:clamp(.8rem,2.4vw,1.45rem);line-height:1.08;letter-spacing:-.025em;background:linear-gradient(transparent,#101018ed 70%);text-shadow:0 1px 5px #000}
-.cover img{display:block;width:100%;height:100%;object-fit:cover}.cover.elems img{object-fit:contain;object-position:center 55%;width:92%;margin:auto;filter:drop-shadow(0 10px 12px #29112b)}
-.cover[data-slot="0"]{--left:1%;--top:21%;--turn:-11deg;--z:1}
-.cover[data-slot="1"]{--left:18%;--top:11%;--turn:-6deg;--z:2}
-.cover[data-slot="2"]{--left:36%;--top:0%;--turn:0deg;--z:4;--w:28%;height:94%}
-.cover[data-slot="3"]{--left:56%;--top:11%;--turn:6deg;--z:3}
-.cover[data-slot="4"]{--left:73%;--top:21%;--turn:11deg;--z:1}
-#spiele{scroll-margin-top:1rem;border-top:1px solid #32333e;padding-top:1.4rem}.libhead{font-size:clamp(1.65rem,4vw,2.4rem);line-height:1.1;margin:.25rem 0 1.1rem;letter-spacing:-.035em}.art{background:radial-gradient(ellipse at 50% 45%,var(--accent) -80%,transparent 75%),var(--deep)}.art:has(img){overflow:hidden}.art img{width:100%;height:8.5rem;object-fit:cover}.art img[data-fit=contain]{object-fit:contain}.info a{background:#e8eaf0;color:#141418}.info a:hover{background:#74e9ff}
-@media(max-width:580px){header{padding-block:.55rem}.hero{padding-bottom:1.25rem}.fan{height:clamp(190px,61vw,285px)}.cover[data-slot="0"],.cover[data-slot="4"]{display:none}.cover[data-slot="1"]{--left:5%;--w:34%;--top:12%;--turn:-9deg}.cover[data-slot="2"]{--left:30%;--w:40%}.cover[data-slot="3"]{--left:61%;--w:34%;--top:12%;--turn:9deg}.cover b{font-size:clamp(.92rem,3.8vw,1.3rem)}}
-@media(prefers-reduced-motion:reduce){.cover{transition:none}}
-</style><style id="motion">
-.hero{position:relative;isolation:isolate}
-.hero::before{content:"";position:absolute;pointer-events:none;z-index:-1;inset:0 -1rem 2rem;opacity:.65;background:radial-gradient(ellipse at 38% 45%,#096e9135,transparent 58%),radial-gradient(ellipse at 62% 48%,#a2215930,transparent 57%);animation:halo-in 1.25s ease-out both}
-@keyframes halo-in{from{opacity:0;transform:scale(.88)}to{opacity:.65;transform:scale(1)}}
-.hero h1,.hero .intro{animation:title-in .55s cubic-bezier(.2,.7,.25,1) both}.hero .intro{animation-delay:80ms}
-@keyframes title-in{from{opacity:0;transform:translateY(.65rem)}to{opacity:1;transform:translateY(0)}}
-.fan{touch-action:pan-y pinch-zoom;user-select:none;container-type:inline-size}
-.cover{transition:left .48s cubic-bezier(.22,.8,.24,1),top .48s cubic-bezier(.22,.8,.24,1),width .48s cubic-bezier(.22,.8,.24,1),height .48s cubic-bezier(.22,.8,.24,1),transform .48s cubic-bezier(.22,.8,.24,1),filter .3s ease}
-.cover img{-webkit-user-drag:none;pointer-events:none}
-.cover[data-slot="0"],.cover[data-slot="4"]{filter:brightness(.85)}
-.cover[data-slot="2"]{box-shadow:0 12px 30px #0009,0 0 32px #4bdcfa30}
-.cover[data-slot="2"]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 26%,#fff5 47%,transparent 67%);transform:translateX(-110%);animation:light-pass .8s .72s ease-out both}
-@keyframes light-pass{to{transform:translateX(110%)}}
-.fan:not(.has-moved) .cover{animation:deal .76s cubic-bezier(.2,.8,.24,1) both;animation-delay:calc(65ms * var(--delay,0))}
-.cover[data-slot="0"],.cover[data-slot="4"]{--delay:3}.cover[data-slot="1"],.cover[data-slot="3"]{--delay:1}
-@keyframes deal{from{opacity:0;transform:translateX(calc((36cqw - var(--left)) * .78)) translateY(28px) rotate(0) scale(.84)}70%{opacity:1}to{opacity:1}}
-.cover.wrap{transition:none;animation:swapped .32s ease-out both}
-@keyframes swapped{from{opacity:0;scale:.89}to{opacity:1;scale:1}}
-.deck-controls{display:flex;align-items:center;justify-content:center;gap:.7rem;margin:-.2rem 0 0;position:relative;z-index:11}
-.deck-controls button{border:1px solid #52576b;min-width:44px;width:44px;padding:0;border-radius:50%;font-size:1.55rem;line-height:1;background:#1a1d27;color:#fff}
-.deck-controls button:hover{background:#74e9ff;color:#13151a}
-.deck-status{min-width:9rem;color:var(--text);font-size:.875rem;letter-spacing:.015em;font-weight:650}
-.deck-counter{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:400;margin-left:.4rem}
-.deck-help{display:none;margin:.45rem 0 0;color:var(--muted);font-size:.875rem}
-@media (pointer:coarse){.deck-help{display:block}}
-@media(max-width:580px){.hero::before{inset-inline:0}.deck-controls{margin-top:0}}
-@media(prefers-reduced-motion:reduce){.hero::before,.hero h1,.hero .intro,.fan:not(.has-moved) .cover,.cover.wrap{animation:none}.cover,.cover img{transition:none}.cover[data-slot="2"]::after{display:none}}
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jo Arcade</title>
+<meta name="description" content="Spiele und Apps von Jo. Figur aussuchen und direkt im Browser loslegen.">
+<meta name="theme-color" content="#f1ede2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ffc91f'/%3E%3Cpath d='M13 9v14l11-7z' fill='%23171512'/%3E%3C/svg%3E">
+<link rel="preload" href="font/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Bagel;src:url(font/bagel-fat-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter Tight;src:url(font/inter-tight.woff2) format("woff2");font-weight:100 900;font-display:swap}
+
+:root{color-scheme:light;--paper:#f1ede2;--paper2:#e4decf;--ink:#171512;--soft:#625d52;--sun:#ffc91f;--fat:Bagel,"Arial Black",sans-serif;--pad:clamp(1rem,4vw,3.5rem);--spring:cubic-bezier(.2,1.35,.4,1)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+html{overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 1rem/1.45 "Inter Tight",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body::after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;background:url(fig/korn.webp);opacity:.42}
+h1,h2,h3{font:400 1em/.9 var(--fat);letter-spacing:-.02em;margin:0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:.5rem}
+canvas{display:block}
+
+/* ---------- Figur: Rasterdruck, darüber die farbigen Bewegungsbilder ---------- */
+.fig{position:relative;display:block;aspect-ratio:var(--w)/var(--h);filter:drop-shadow(0 .35rem .3rem #1715122e)}
+.fig img{display:block;height:100%;width:100%;pointer-events:none;-webkit-user-drag:none;user-select:none}
+.fig span{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .16s}
+.fig span img{width:calc(var(--n)*100%);max-width:none}
+.on>.bunt span,.on>*>.bunt span{opacity:1}
+.on>.bunt>img,.on>*>.bunt>img{opacity:0;transition:opacity 0s .16s}
+.on>.fig[data-lauf] span img,.on>*>.fig[data-lauf] span img{animation:lauf calc(var(--n)*var(--takt,.12s)) steps(var(--n)) infinite}
+@keyframes lauf{to{transform:translateX(-100%)}}
+/* Stop-Motion: absichtlich ruckig, wie von Hand verschobenes Papier */
+@keyframes papier{0%,100%{transform:rotate(-1.1deg)}33%{transform:rotate(.9deg) translateY(-1px)}66%{transform:rotate(-.2deg) translateX(1.5px)}}
+@keyframes tanz{0%,100%{transform:rotate(-3.5deg)}25%{transform:translateY(-5%) rotate(-1deg) scale(.98,1.03)}50%{transform:rotate(3.5deg)}75%{transform:translateY(-5%) rotate(1deg) scale(.98,1.03)}}
+
+/* ---------- Bühne ---------- */
+.stage{--H:min(50svh,35rem,96vw);position:relative;height:100svh;min-height:34rem;max-height:66rem;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;touch-action:pan-y}
+.top{display:flex;justify-content:space-between;padding:max(1.1rem,env(safe-area-inset-top)) var(--pad) 0;font-size:.8rem;color:var(--soft)}
+.top a{color:var(--ink);padding:.9rem 0;margin:-.9rem 0}
+.sun{position:absolute;z-index:-2;left:50%;top:46%;width:min(108svh,150vw);aspect-ratio:1;translate:-50% -50%}
+.sun canvas{width:100%;height:100%}
+.stage h1{position:absolute;z-index:-1;left:0;right:0;top:clamp(3.1rem,8svh,5.5rem);text-align:center;font-size:min(20.5vw,46svh);line-height:.8;letter-spacing:-.035em;white-space:nowrap}
+.stage h1 i{display:inline-block;font-style:normal;animation:plopp .6s var(--spring) both;animation-delay:calc(var(--i)*45ms)}
+@keyframes plopp{from{transform:translateY(60%) rotate(9deg) scale(.6);opacity:0}}
+.crowd{position:absolute;left:50%;bottom:calc(var(--fuss) + .2rem);width:0;height:var(--H);--fuss:9.6rem}
+.crowd>a{position:absolute;bottom:0;left:0;height:calc(var(--H)*var(--k));aspect-ratio:var(--w)/var(--h);transform-origin:50% 100%;transform:translateX(calc(-50% + var(--x)*var(--H))) translateY(var(--y)) scale(var(--s));transition:transform .55s var(--spring),opacity .3s;cursor:pointer;-webkit-user-drag:none}
+.crowd>a>b{display:block;height:100%;transform-origin:50% 100%;animation:papier .84s steps(1) infinite;animation-delay:calc(var(--i)*-130ms)}
+.crowd .fig{height:100%}
+.crowd>a:hover:not(.on)>b{translate:0 -4%}
+.crowd>.on>b{animation:tanz .72s steps(4) infinite}
+.crowd>.on>b:has([data-lauf]){animation:none}
+.crowd.start>a{animation:auftritt .7s var(--spring) both;animation-delay:calc(.25s + var(--d)*70ms)}
+@keyframes auftritt{from{transform:translateX(calc(-50% + var(--x)*var(--H))) translateY(120%) scale(var(--s))}}
+
+.plate{margin-top:auto;height:9.6rem;padding:0 var(--pad) max(1.3rem,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:end;background:linear-gradient(transparent,var(--paper) 26%);z-index:1}
+.plate h2{font-size:clamp(2rem,4.6vw,3.9rem)}
+.plate p{margin:.5rem 0 0;font-size:.86rem;color:var(--soft);max-width:62ch}
+.plate .neu{animation:schild .4s var(--spring)}
+@keyframes schild{from{transform:translateY(.7rem) rotate(-1deg);opacity:0}}
+.keys{display:flex;gap:.45rem;align-items:center}
+.keys button,.go{font:inherit;font-weight:650;border:0;height:3.2rem;border-radius:2rem;cursor:pointer;transition:transform .25s var(--spring),background .2s}
+.keys button{width:3.2rem;display:grid;place-items:center;color:var(--ink);background:#ffffff8c;box-shadow:inset 0 0 0 1px #fff,0 .3rem 1rem #17151218;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.keys svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.go{display:inline-flex;align-items:center;padding:0 1.7rem;background:var(--ink);color:var(--paper)}
+.keys button:hover,.go:hover{transform:translateY(-3px) rotate(-1.5deg)}
+.keys button:active,.go:active{transform:scale(.94)}
+.wuerfelt .keys button:nth-of-type(2) svg{animation:lauf2 .3s steps(4) infinite}
+@keyframes lauf2{to{transform:rotate(360deg)}}
+
+/* ---------- Spiele ---------- */
+.games{padding:clamp(4rem,10vw,8rem) var(--pad);max-width:88rem;margin:auto}
+.big{font-size:clamp(4rem,13vw,10.5rem);line-height:.8;margin-bottom:clamp(4.5rem,9vw,8rem)}
+.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4.6rem,7.5vw,6.8rem) clamp(.8rem,1.6vw,1.4rem)}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:clamp(20rem,31vw,27rem);padding:clamp(1rem,1.7vw,1.5rem);border-radius:1.4rem;background:var(--paper2);transition:transform .45s var(--spring)}
+.tile::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--sun);clip-path:circle(0 at 50% 45%);transition:clip-path .55s cubic-bezier(.3,.9,.3,1)}
+.tile.on::before{clip-path:circle(120% at 50% 45%)}
+.tile>.steh{position:absolute;left:50%;bottom:calc(6.4rem + var(--hub,0rem));height:calc(100% - 3.6rem);translate:-50% 0;display:flex;align-items:flex-end;justify-content:center;width:100%;transform-origin:50% 100%;animation:papier .84s steps(1) infinite;animation-delay:var(--dl)}
+.tile .fig{height:calc(100%*var(--k2,1));max-width:94%;transition:transform .5s var(--spring);transform-origin:50% 100%}
+.tile.on .fig{transform:scale(1.07) rotate(var(--kipp,-2deg))}
+.tile h3{position:relative;font-size:clamp(1.55rem,2.5vw,2.3rem);line-height:.95;overflow-wrap:anywhere;hyphens:manual}
+.tile p{position:relative;margin:.45rem 0 0;font-size:.82rem;line-height:1.4;color:var(--soft);min-height:2.8em;transition:color .2s}
+.tile.on p{color:var(--ink)}
+.tile:active{transform:scale(.98)}
+.tile.dark{background:var(--ink);color:var(--paper)}.tile.dark p{color:#aaa496}
+.tile h3{transition:color .2s}.tile.dark.on:not(.zug) p,.tile.dark.on:not(.zug) h3{color:var(--ink)}
+.tile.lang{--hub:2.1rem}
+.tile.zug{grid-column:span 2}
+.tile.zug::before{display:none}
+.tile.zug .steh{left:80%;width:auto;bottom:0;height:calc(100% + 3rem);z-index:1}
+.tile.zug .fig{height:100%}
+.tile.zug h3{font-size:clamp(2.6rem,6.6vw,6rem);line-height:.8;width:min-content;overflow-wrap:normal}
+.tile.zug p{max-width:32ch;min-height:0;margin-top:1.5rem}
+.train{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.train i{position:absolute;top:13%;left:0;height:34%;width:200%;background:linear-gradient(90deg,#0000 0 6%,var(--sun) 6% 30%,#0000 30% 36%,var(--sun) 36% 60%,#0000 60% 66%,var(--sun) 66% 90%,#0000 90%) 0 0/25% 100%;-webkit-mask:radial-gradient(circle,#000 62%,#0000 64%) 0 0/9px 9px;mask:radial-gradient(circle,#000 62%,#0000 64%) 0 0/9px 9px;animation:fahrt 9s linear infinite}
+.train i+i{top:47%;height:20%;opacity:.28;transform-origin:top;-webkit-mask:linear-gradient(#000,#0000),radial-gradient(circle,#000 34%,#0000 38%) 0 0/9px 9px;mask:linear-gradient(#000,#0000),radial-gradient(circle,#000 34%,#0000 38%) 0 0/9px 9px;-webkit-mask-composite:source-in;mask-composite:intersect}
+@keyframes fahrt{from{background-position-x:0}to{background-position-x:-33.3333%}}
+
+/* ---------- Apps ---------- */
+.apps{position:relative;isolation:isolate;overflow:hidden;background:var(--ink);color:var(--paper);padding:clamp(4.5rem,10vw,8rem) var(--pad) clamp(13rem,20vw,18rem)}
+.apps>canvas{position:absolute;z-index:-1;left:50%;top:0;width:max(100%,70rem);height:100%;translate:-50% 0}
+.apps .in{max-width:81rem;margin:auto}
+.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(.6rem,1.1vw,1rem)}
+.app{display:flex;flex-direction:column;border-radius:1.4rem;padding:1.1rem;background:#211e19d9;box-shadow:inset 0 0 0 1px #ffffff26;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:background .3s,transform .4s var(--spring)}
+.app .steh{height:clamp(11rem,15vw,14rem);margin:-3.2rem 0 1.3rem;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%;animation:papier .84s steps(1) infinite;animation-delay:var(--dl)}
+.app .fig{width:auto;height:calc(100%*var(--k2,1));max-width:100%;transition:transform .5s var(--spring);filter:none}
+.app.on{background:#2d2922eb;transform:translateY(-.4rem)}
+.app.on .fig{transform:scale(1.06) rotate(var(--kipp,-3deg))}
+.app h3{font-size:clamp(1.35rem,1.9vw,1.75rem);line-height:.95}
+.app p{margin:.5rem 0 0;font-size:.8rem;line-height:1.4;color:#b9b3a5}
+.apps :focus-visible,.dark:focus-visible{outline-color:var(--sun)}
+
+/* ---------- Schluss: alle ziehen vorbei ---------- */
+footer{background:var(--sun);overflow:hidden;padding-top:clamp(3rem,7vw,5.5rem);text-align:center}
+footer h2{font-size:clamp(3.4rem,12vw,9.5rem)}
+footer p{margin:1.1rem 0 clamp(1.5rem,4vw,3rem);font-size:.82rem}
+footer a{text-decoration:underline;text-underline-offset:.25em;padding:.8rem 0}
+.parade{display:flex;width:max-content;align-items:flex-end;animation:parade 46s linear infinite;padding-bottom:env(safe-area-inset-bottom)}
+.parade span{height:clamp(6rem,11vw,9.5rem);display:flex;align-items:flex-end;margin-right:clamp(1.4rem,3vw,2.8rem);transform-origin:50% 100%;animation:tanz .72s steps(4) infinite;animation-delay:var(--dl)}
+.parade img{display:block;height:calc(clamp(6rem,11vw,9.5rem)*var(--k));width:auto}
+@keyframes parade{to{transform:translateX(-50%)}}
+
+.ruht *,.ruht{animation-play-state:paused!important}
+
+@media(max-width:1000px){.wall{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{height:clamp(19rem,50vw,27rem)}.row{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:4.2rem}.app{grid-column:span 2}.app:nth-child(n+4){grid-column:span 3}}
+@media(max-width:640px){
+ .stage{--H:min(43svh,88vw)}
+ .stage h1{font-size:min(29.5vw,22svh);line-height:.76;top:3.7rem}.stage h1 span{display:block}
+ .sun{top:50%}
+ .crowd{--fuss:11.8rem}
+ .plate{height:11.8rem;grid-template-columns:1fr;gap:.9rem}
+ .plate p{min-height:2.9em;margin-top:.35rem}
+ .keys .go{flex:1;justify-content:center;order:-1}
+ .wall{gap:4.4rem .7rem}
+ .tile{height:19.5rem;padding:.9rem;border-radius:1.1rem}
+ .tile h3{font-size:clamp(1.25rem,6.2vw,1.6rem)}.tile p{font-size:.76rem;min-height:4.2em}
+ .tile>.steh{bottom:7.6rem;height:calc(100% - 5rem)}
+ .tile.lang h3{font-size:min(1.3rem,5.1vw)}.tile.lang{--hub:.9rem}
+ .tile.zug{height:25rem}.tile.zug .steh{left:81%;height:calc(100% - 1.5rem);bottom:-1.2rem}.tile.zug h3{font-size:13vw}.tile.zug p{max-width:23ch}
+ .tile:last-child:nth-child(even){grid-column:auto}
+ .row{gap:4rem .7rem}.app,.app:nth-child(n+4){grid-column:span 3}.app:last-child{grid-column:1/-1}
+ .app .steh{height:10rem}
+}
+@media(max-height:560px) and (min-width:641px){.stage{min-height:0;--H:60svh}.crowd{--fuss:5.4rem}.plate{height:5.4rem}.plate p{margin-top:.2rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}html{scroll-behavior:auto}}
 </style>
-<style id="scene-style">
-.cover{background:#1b1b22}
-.cover img{object-fit:cover}
-.cover[data-slot] b{bottom:0;padding:2.9rem clamp(.35rem,1.3vw,.95rem) 2.45rem;background:linear-gradient(transparent,#090b10f1 65%)}
-.cover small{color:#f5f6fb;position:absolute;z-index:3;inset:auto 0 .58rem;min-height:1.55rem;padding:0 clamp(.35rem,1.3vw,.95rem);font-size:clamp(.65rem,1.08vw,.84rem);line-height:1.2;text-shadow:0 1px 3px #000}
-.cover.elfie{background:#100f16}
-.cover.elfie img{position:absolute;bottom:22%;height:224%;object-position:50.3% bottom;image-rendering:pixelated;mask-image:linear-gradient(#000 93%,transparent);-webkit-mask-image:linear-gradient(#000 93%,transparent)}
-.cover img[src$="surf.webp"]{object-position:50% 80%}
-.cover img[src$="joseph.webp"]{object-position:54% center}
-.cover img[src$="elements.webp"]{object-position:42% center}
-.art img{height:clamp(8.5rem,15vw,11rem)}.art:has(img){height:clamp(8.5rem,15vw,11rem)}
-.art img[src$="monna.webp"]{object-position:center 21%}
-.art img[src$="elfie.webp"]{object-position:center 63%}
-.art img[src$="surf.webp"]{object-position:center 76%}
-@media(max-width:580px){.cover[data-slot] b{padding-bottom:2.65rem;font-size:clamp(.78rem,3.8vw,1.15rem)}.cover small{font-size:.67rem}}
-</style>
-<style id="world-style">
-.hero{position:relative;isolation:isolate;overflow:clip;overflow-clip-margin:1.75rem}
-.hero .world-toggle{position:relative;margin:1.05rem auto 0;border-radius:20px;min-height:44px;background:#101421bd;color:#e1e9fa;border:1px solid #ffffff4d;font-size:.85rem;padding:.35rem .85rem}
-.hero .world-toggle:hover{background:#252d42}
-.hero{padding-top:0}
-.coast-header{position:relative;isolation:isolate;--sea:clamp(10rem,24vw,17rem);padding:clamp(1.15rem,2vw,2rem) .4rem var(--sea)}
-.arcade-world{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none;border-radius:1.2rem 1.2rem 0 0;background:linear-gradient(#111831,#394575 48%,#fd8e86)}
-.arcade-world svg{display:block;position:absolute}
-.hero .label,.hero .intro{color:white;text-shadow:0 2px 6px #101225}
-.hero h1{text-shadow:0 6px 20px #12142b88}
-.hero h1 em:first-child{color:#a7efff}.hero h1 em:last-child{color:#ffa0af}
-.hero .fan{margin-top:0}
-.hero .cover:not([data-slot="2"]):not(:hover):not(:focus-visible) small{opacity:0}
-.hero .cover:not([data-slot="2"]):not(:hover):not(:focus-visible) b{padding-bottom:1rem;font-size:clamp(.72rem,1.65vw,1.1rem);overflow-wrap:anywhere}
-.hero .cover:is([data-slot="0"],[data-slot="1"]):not(:hover):not(:focus-visible) b{padding-right:32%}
-.hero .cover:is([data-slot="3"],[data-slot="4"]):not(:hover):not(:focus-visible) b{padding-left:32%;text-align:right}
-@media(max-width:580px){.hero .cover:not([data-slot="2"]):not(:hover):not(:focus-visible) b{opacity:0}}
-.bay{height:var(--sea);position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#cc7384 33%,#ffac81 48%,#ffe2a4 55%,#33628a 55%,#104961 73%,#0b0b0e)}
-.panorama{inset:0;width:100%;height:100%}
-.sundown{height:36%;left:37%;top:25%;transform:translateX(-50%)}
-.headland{height:66%;right:0;bottom:39%}
-.trawler{height:60%;bottom:19%;left:18%;animation:crossing 16s ease-in-out infinite alternate}
-.world-boat{transform-origin:110px 113px;animation:swell 4s ease-in-out infinite}
-.world-clouds{animation:cloud-bank 32s ease-in-out infinite alternate}
-.world-beam{transform-origin:204px 46px;animation:beacon 12s ease-in-out infinite}
-.world-ripples{animation:current 9s linear infinite}
-.world-ripples.near{animation-duration:5s}
-@keyframes cloud-bank{to{transform:translateX(96px)}}
-@keyframes crossing{to{left:49%}}
-@keyframes swell{0%,100%{transform:translateY(3px) rotate(2deg)}50%{transform:translateY(-5px) rotate(-3deg)}}
-@keyframes beacon{0%,100%{transform:rotate(7deg) scaleX(.35);opacity:.08}48%,55%{transform:rotate(-6deg) scaleX(1);opacity:.84}}
-@keyframes current{to{transform:translateX(-240px)}}
-.world-paused .arcade-world *{animation-play-state:paused!important}
-@media(max-width:680px){
- .hero{overflow-clip-margin:.5rem}
- .hero .world-toggle{margin-top:.65rem}
- .hero .intro{font-size:.92rem}
- .trawler{height:52%;left:5%;animation-name:inlet}
- .headland{height:49%;right:-4%}
- .sundown{left:29%}
+</head>
+<body>
+
+<main>
+<section class="stage" aria-label="Spiel aussuchen">
+  <div class="top"><span>Spiele und Apps von Jo</span><a href="#spiele">Alle ansehen</a></div>
+  <div class="sun" aria-hidden="true"><canvas></canvas></div>
+  <h1 aria-label="Jo Arcade"></h1>
+  <div class="crowd start" aria-hidden="true"></div>
+  <div class="plate">
+    <div class="name" aria-live="polite"><h2></h2><p></p></div>
+    <div class="keys">
+      <button type="button" aria-label="Vorheriges Spiel"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" aria-label="Zufälliges Spiel" title="Zufall"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8.4 8.4h.01M15.6 8.4h.01M12 12h.01M8.4 15.6h.01M15.6 15.6h.01" stroke-width="3"/></svg></button>
+      <button type="button" aria-label="Nächstes Spiel"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <a class="go">Spielen</a>
+    </div>
+  </div>
+</section>
+
+<section class="games" id="spiele"><h2 class="big">Spiele</h2><div class="wall"></div></section>
+<section class="apps" id="apps"><canvas aria-hidden="true"></canvas><div class="in"><h2 class="big">Apps</h2><div class="row"></div></div></section>
+</main>
+
+<footer><h2>Bis bald!</h2><p>Von Jo. Alles läuft direkt im Browser.</p><div class="parade" aria-hidden="true"></div></footer>
+<noscript><p style="padding:2rem">Für die Arcade muss JavaScript an sein.</p></noscript>
+
+<script>
+{
+/* Neues Spiel: eine Zeile hier, dazu zwei Bilder in fig/ (name.webp in Farbe, name-sw.webp als Rasterdruck).
+   n = Zahl der Bewegungsbilder nebeneinander in name.webp, w/h = Größe eines Bildes, k = Größe auf der Bühne, k2 = Größe in der Kachel */
+const G='https://johannesmaletius-lgtm.github.io/';
+const SPIELE=[
+ {f:'joseph',w:260,h:560,n:8,k:1.04,t:'Detective Joseph',d:'Ein Nachtzug, 24 Wagen, eine Zeitschleife. Nicht einschlafen.',u:G+'detective-joseph/',c:'dark zug'},
+ {f:'elfie',w:268,h:520,n:4,k:.84,k2:.86,takt:.16,t:'Elfie',d:'Hilf Elfie durch Santas Werkstatt.',u:G+'Wichtler/'},
+ {f:'surfer',w:492,h:470,n:8,k:.86,k2:.86,takt:.14,t:'Surfers Surf',d:'Springen, tauchen, Münzen sammeln. In 2D oder 3D.',u:G+'Surferssurf/3d/'},
+ {f:'elementos',w:357,h:520,n:8,k:.98,takt:.09,t:'Elementos',d:'Vier Elemente, zehn Level, bis zu vier Leute.',u:G+'Elemntos/'},
+ {f:'skelett',w:424,h:640,n:5,k:1.08,k2:1.04,takt:.17,eng:.66,ab:.09,t:'Volleyskull',d:'Pixel-Volleyball mit Skeletten.',u:G+'Knochenhart/'},
+ {f:'sushi',w:513,h:600,n:4,k:.9,k2:.95,takt:.6,t:'Sushi Tycoon',d:'Reis formen, rollen, servieren. Das Band läuft.',u:'sushi-tycoon/'},
+ {f:'killer',w:377,h:520,n:8,k:.96,t:'Dead Mobile',d:'Aufgaben erledigen, leise sein, durchs Tor entkommen.',u:G+'Dead-Mobile/',c:'dark'},
+ {f:'zelt',w:731,h:560,n:1,k:.74,k2:.74,t:'Campingplatz-Simulator',d:'Bau deinen eigenen Platz und mach die Gäste glücklich.',u:G+'Montalivet-venedays/',c:'lang'},
+ {f:'monna',w:572,h:540,n:1,k:.76,k2:.84,t:'Monna',d:'Karten für Freunde und Paare. Ohne Punkte, ohne Gewinner.',u:G+'Monna/'},
+ {f:'wal',w:558,h:640,n:1,k:1,k2:1,t:'Seefahrt',d:'Bring deine Schiffe heim, bevor der Hai kommt.',u:G+'Nautilus/'},
+ {f:'schnecke',w:707,h:520,n:1,k:.66,k2:.7,t:'Trink-Schnecke',d:'Würfelspiel für bis zu acht Leute.',u:G+'Trink-Schnecke/'},
+];
+const APPS=[
+ {f:'karte',w:448,h:600,n:1,k2:1.08,t:'T-OVR',d:'Deine Spielerkarte fürs echte Leben.',u:'https://t-ovr.vercel.app/'},
+ {f:'seerose',w:597,h:420,n:1,k2:.72,t:'T-Mental',d:'Atmen, meditieren, einschlafen.',u:G+'T-Mental/'},
+ {f:'bus',w:501,h:600,n:1,k2:1,t:'ReBu Radar',d:'Wo bleibt der Bus? Live auf der Karte.',u:G+'ReBu-Radar/'},
+ {f:'stimme',w:592,h:480,n:1,k2:.78,t:'Voice Board',d:'Antippen oder tippen, das Handy spricht für dich.',u:G+'stimme/'},
+ {f:'football',w:615,h:430,n:1,k2:.72,t:'NFL Live-Ticker',d:'Football live mitlesen, Spielzug für Spielzug.',u:G+'nfl-live-ticker/'},
+];
+const $=(q,e=document)=>e.querySelector(q), $$=(q,e=document)=>[...e.querySelectorAll(q)];
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const fig=(s,lazy)=>`<span class="fig" ${s.n>1?'data-lauf':''} style="--w:${s.w};--h:${s.h};--n:${s.n};--takt:${s.takt||.12}s"><img src="fig/${s.f}-sw.webp" alt="" ${lazy?'loading="lazy"':''} draggable="false"><span><img data-src="fig/${s.f}.webp" alt="" draggable="false"></span></span>`;
+/* Farbbilder erst laden, wenn sie gleich gebraucht werden */
+const farbe=e=>{const i=e&&$('img[data-src]',e);if(i){i.onload=()=>i.closest('.fig').classList.add('bunt');i.src=i.dataset.src;i.removeAttribute('data-src')}};
+
+$('h1').innerHTML=['Jo','Arcade'].map((w,a)=>`<span>${[...w].map((l,b)=>`<i style="--i:${a*2+b}">${l}</i>`).join('')}</span>`).join(' ');
+
+/* ---------- Bühne ---------- */
+const stage=$('.stage'),crowd=$('.crowd'),name=$('.name'),go=$('.go'),N=SPIELE.length;
+crowd.innerHTML=SPIELE.map((s,i)=>`<a href="${s.u}" tabindex="-1" draggable="false" style="--k:${s.k};--w:${s.w};--h:${s.h};--i:${i}"><b>${fig(s)}</b></a>`).join('');
+const cast=$$('a',crowd);let akt=0,welle=-9;
+function zeig(i,leise){
+  akt=(i%N+N)%N;
+  /* von der Mitte nach außen aufstellen, jede Figur überlappt ihre Nachbarin ein Stück */
+  const b=j=>SPIELE[j].k*SPIELE[j].w/SPIELE[j].h*(SPIELE[j].eng||1),gr=a=>a?.8-a*.045:1;
+  for(const g of[1,-1]){let x=0;for(let a=0;a<=(N-1)/2;a++){const j=((akt+g*a)%N+N)%N,e=cast[j],d=g*a;
+    if(a)x+=(b(((akt+g*(a-1))%N+N)%N)*gr(a-1)+b(j)*gr(a))*.5*(a===1?1:.86);
+    if(!a&&g<0)continue;
+    const weit=Math.abs((+e.dataset.d||0)-d)>N/2;e.dataset.d=d;e.classList.toggle('on',!a);
+    e.style.cssText+=`;--x:${(g*x+(a?(SPIELE[j].ab||0)*gr(a):0)).toFixed(3)};--s:${gr(a)};--y:${-a*.5}rem;--d:${a};z-index:${20-a};opacity:${weit&&!leise?0:1}`;
+    if(weit)setTimeout(()=>e.style.opacity=1,260);
+  }}
+  farbe(cast[akt]);farbe(cast[(akt+1)%N]);
+  const s=SPIELE[akt];$('h2',name).textContent=s.t;$('p',name).textContent=s.d;go.href=s.u;go.setAttribute('aria-label',s.t+' spielen');
+  if(!leise){name.classList.remove('neu');void name.offsetWidth;name.classList.add('neu')}
+  welle=performance.now()/1e3;
 }
-@keyframes inlet{to{left:33%}}
-@media(prefers-reduced-motion:reduce){.arcade-world *{animation:none!important}.hero .world-toggle{display:none!important}}
-</style><style id="night-style">
-.night-feature{margin:0 auto 2.9rem;position:relative;isolation:isolate;overflow:hidden;border:1px solid #6b5142;border-radius:clamp(.65rem,2vw,1.3rem);background:#16131a;min-height:clamp(23rem,42vw,31rem);display:grid;align-items:center;color:#fff4e3}
-.night-visual{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-/* One 18 s journey. The nearest plane travels furthest as the camera pushes in. */
-.night-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0e0e17fa,#13121bdf 24%,transparent 62%),linear-gradient(0deg,#0e0c1899,transparent 31%)}
-.night-camera{width:100%;height:100%;display:block;transform-origin:83% 30%;animation:approach 18s ease-in-out infinite}
-.night-joseph{position:absolute;height:116%;width:auto;right:29%;top:9%;transform-origin:55% 18%;filter:drop-shadow(3px 8px 10px #100b17a6);animation:closeup 18s ease-in-out infinite}
-.night-distance{animation:hills 26s linear infinite}
-.night-near{animation:trees 7s linear infinite}
-.night-tunnel{animation:tunnel 18s linear infinite;transform:translateX(1500px)}
-.night-glass{opacity:0;animation:reflection 18s ease-in-out infinite}
-.night-cabin{animation:shade 18s ease-in-out infinite}
-.night-rays{animation:moonlight 18s ease-in-out infinite}
-@keyframes approach{
-  0%,100%{transform:scale(1.01)}
-  32%{transform:scale(1.065) translate(-.5%,.5%)}
-  59%{transform:scale(1.16) translate(-1.6%,-.8%)}
-  77%{transform:scale(1.095) translate(-.8%,.2%)}
+zeig(0,true);
+setTimeout(()=>crowd.classList.remove('start'),1500);
+let auto=true,lauf=0,sicht=true,drueber=false;
+const selbst=()=>{auto=false;clearTimeout(lauf);stage.classList.remove('wuerfelt')};
+setInterval(()=>{if(auto&&sicht&&!drueber&&!document.hidden&&!still.matches)zeig(akt+1)},3400);
+const [vor,wuerfel,nach]=$$('.keys button');
+vor.onclick=()=>{selbst();zeig(akt-1)};nach.onclick=()=>{selbst();zeig(akt+1)};
+wuerfel.onclick=()=>{selbst();const ziel=1+Math.floor(Math.random()*(N-1));if(still.matches)return zeig(akt+ziel);
+  let n=N+ziel;const m=n;stage.classList.add('wuerfelt');name.setAttribute('aria-live','off');
+  const dreh=()=>{if(n===1)name.setAttribute('aria-live','polite');zeig(akt+1);if(--n)lauf=setTimeout(dreh,55+260*((m-n)/m)**4);else stage.classList.remove('wuerfelt')};dreh()};
+cast.forEach((e,i)=>e.addEventListener('click',v=>{if(wisch||i!==akt){v.preventDefault();if(!wisch){selbst();zeig(i)}}}));
+stage.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();selbst();zeig(akt+d)}});
+let start=null,wisch=false;
+stage.addEventListener('pointerdown',e=>{start=e.isPrimary?[e.clientX,e.clientY]:null;wisch=false});
+stage.addEventListener('pointerup',e=>{if(!start)return;const x=e.clientX-start[0],y=e.clientY-start[1];start=null;if(Math.abs(x)>40&&Math.abs(x)>Math.abs(y)*1.2){wisch=true;selbst();zeig(akt+(x<0?1:-1));setTimeout(()=>wisch=false,350)}});
+stage.addEventListener('pointercancel',()=>start=null);
+crowd.addEventListener('pointerenter',e=>drueber=e.pointerType==='mouse');crowd.addEventListener('pointerleave',()=>drueber=false);
+
+/* ---------- Kacheln ---------- */
+const kachel=(s,i,k)=>`<a class="${k} ${s.c||''}" href="${s.u}" style="--k2:${s.k2||1};--kipp:${i%2?3:-3}deg;--dl:${-i*.19}s">${(s.c||'').includes('zug')?'<span class="train" aria-hidden="true"><i></i><i></i></span>':''}<span class="steh" aria-hidden="true">${fig(s,true)}</span><h3>${s.t}</h3><p>${s.d}</p></a>`;
+$('.wall').innerHTML=SPIELE.map((s,i)=>kachel(s,i,'tile')).join('');
+$('.row').innerHTML=APPS.map((s,i)=>kachel(s,i,'app')).join('');
+const alle=$$('.tile,.app'),an=(e,x)=>{if(x)farbe(e);e.classList.toggle('on',x)};
+if(matchMedia('(hover:hover)').matches){
+  for(const e of alle){e.addEventListener('pointerenter',()=>an(e,true));e.addEventListener('pointerleave',()=>an(e,false));e.addEventListener('focus',()=>an(e,true));e.addEventListener('blur',()=>an(e,false))}
+  const z=$('.zug');new IntersectionObserver(([v])=>an(z,v.isIntersecting),{threshold:.35}).observe(z);
+  z.addEventListener('pointerleave',()=>an(z,true));z.addEventListener('blur',()=>an(z,true));
+}else{ /* Am Handy wird bunt, was gerade in der Mitte ist */
+  const io=new IntersectionObserver(l=>l.forEach(v=>an(v.target,v.isIntersecting)),{rootMargin:'-38% 0px -38% 0px'});alle.forEach(e=>io.observe(e));
 }
-@keyframes closeup{
-  0%,100%{transform:translateX(0)}
-  32%{transform:translate(-5%,1%) scale(1.12)}
-  47%,58%{transform:translate(-15%,3%) scale(1.35);filter:drop-shadow(3px 8px 10px #100b17a6) brightness(.77) sepia(.25)}
-  76%{transform:translate(-6%,.5%) scale(1.18)}
+const zug=[...SPIELE,...APPS].map((s,i)=>`<span style="--k:${(s.k||s.k2)*.92};--dl:${-i*.17}s"><img src="fig/${s.f}-sw.webp" alt="" width="${s.w}" height="${s.h}" loading="lazy"></span>`).join('');
+$('.parade').innerHTML=zug+zug;
+
+/* ---------- Lebendes Raster ---------- */
+const maus={x:-1e4,y:-1e4};addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){maus.x=e.clientX;maus.y=e.clientY}},{passive:true});
+function raster(cv,zelle,groesse){
+  const c=cv.getContext('2d');let W=0,H=0,D=1,punkte=[],da=false;
+  const mal=t=>{const b=cv.getBoundingClientRect(),mx=maus.x-b.left,my=maus.y-b.top;c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,W,H);c.fillStyle='#ffc91f';c.beginPath();
+    for(const p of punkte){let r=groesse(p,t,W,H);const q=(p.x-mx)**2+(p.y-my)**2;if(q<19600)r+=.3*(1-q/19600);r=Math.min(r,.74)*p.z;if(r>.35){c.moveTo(p.x+r,p.y);c.arc(p.x,p.y,r,0,6.2832)}}c.fill()};
+  const mass=()=>{W=cv.clientWidth;H=cv.clientHeight;D=Math.min(devicePixelRatio||1,2);cv.width=W*D;cv.height=H*D;const z=Math.max(zelle,Math.sqrt(W*H/3600)),n=Math.ceil((W+H)/z);punkte=[];
+    for(let i=-n;i<n;i++)for(let j=-n;j<n;j++){const x=W/2+(i-j)*z*.7071,y=H/2+(i+j)*z*.7071;if(x>-z&&x<W+z&&y>-z&&y<H+z)punkte.push({x,y,z,r:Math.hypot(x-W/2,y-H/2)})}mal(1)};
+  let alt=0;const tick=ms=>{if(!da)return;requestAnimationFrame(tick);if(ms-alt<32||document.hidden)return;alt=ms;mal(ms/1e3)};
+  const ro=new ResizeObserver(mass);ro.observe(cv);
+  const io=new IntersectionObserver(([v])=>{const w=da;da=v.isIntersecting&&!still.matches;if(da&&!w)requestAnimationFrame(tick)});io.observe(cv);
 }
-@keyframes hills{to{transform:translateX(-1024px)}}
-@keyframes trees{to{transform:translateX(-1100px)}}
-@keyframes tunnel{0%,32%{transform:translateX(1500px)}65%,100%{transform:translateX(-3900px)}}
-@keyframes reflection{0%,37%,57%,100%{opacity:0}42%,52%{opacity:.48}}
-@keyframes shade{0%,32%,64%,100%{filter:none}41%,54%{filter:brightness(.58) saturate(.8)}}
-@keyframes moonlight{0%,100%{opacity:.68}31%{opacity:.86}37%,55%{opacity:0}63%{opacity:1}}
-.night-copy{padding:clamp(1.2rem,4vw,3rem);width:min(100%,36rem);text-align:left;text-shadow:0 2px 6px #050510}.night-copy h2{font-size:clamp(3.1rem,7.8vw,6.6rem);line-height:.83;letter-spacing:-.075em;margin:.65rem 0 1.15rem;font-weight:850}.night-kicker{font:700 .78rem ui-monospace,monospace;letter-spacing:.14em;color:#ffca81}.night-kicker span{display:inline-block;width:.5rem;height:.5rem;border-radius:50%;background:#ffb564;box-shadow:0 0 11px #ffae5e;margin-right:.55rem;vertical-align:1px}.night-hook{font-size:clamp(1.13rem,2.4vw,1.7rem);font-weight:750;color:#ffd2a2;margin:0}.night-description{max-width:29ch;color:#fff1e0;margin:.33rem 0 1.1rem}
-.night-actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}.night-actions a{background:#ffca81;color:#1b1314;font-weight:800;min-height:44px;padding:.65rem 1.2rem;border-radius:.45rem;text-decoration:none;text-shadow:none}
-.night-toggle{min-width:11.5em;font-size:.875rem;background:#1a1725e8;color:#fff4e3;border-color:#a88f79}
-.night-paused .night-visual *{animation-play-state:paused!important}
-@media(max-width:820px){
-  .night-joseph{right:25%}
-  .night-visual:after{background:linear-gradient(90deg,#100f18fa,#13121bc9 37%,transparent 65%)}
-  .night-description{max-width:25ch}
+raster($('.sun canvas'),13,(p,t,W)=>{const R=W/2,k=p.r/R,puls=t-welle;let r=1.55-k*1.75+.07*Math.sin(p.x*.012+p.y*.017-t*1.3);if(puls<1.6)r+=.34*Math.exp(-(((k-puls*.85)*7)**2))*(1-puls/1.6);return k>.97?0:r});
+raster($('.apps canvas'),15,(p,t,W,H)=>{const w=.07*Math.sin(p.x*.011-t*.9+p.y*.013),k=Math.hypot((p.x-W/2)/(W*.45),(p.y-H*.62)/(H*.42)),u=(H-p.y)/Math.min(300,H*.3);return Math.max(.34-k*.34+w,.8-u*.8+w*Math.min(1,u*2))});
+
+/* ---------- Tiefe mit der Maus, Ruhe außerhalb des Bildes ---------- */
+let px=0,zx=0;const sun=$('.sun'),h1=$('h1');
+stage.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||still.matches)return;zx=e.clientX/innerWidth-.5;if(Math.abs(zx-px)>.001&&!stage.dataset.r){stage.dataset.r=1;requestAnimationFrame(function f(){px+=(zx-px)*.09;crowd.style.translate=-px*46+'px';h1.style.translate=px*22+'px';sun.style.transform=`translateX(${px*46}px)`;if(Math.abs(zx-px)>.001)requestAnimationFrame(f);else delete stage.dataset.r})}});
+const ruhe=new IntersectionObserver(l=>l.forEach(v=>{v.target.classList.toggle('ruht',!v.isIntersecting);if(v.target===stage)sicht=v.isIntersecting}),{rootMargin:'80px'});
+[stage,$('.games'),$('.apps'),$('footer')].forEach(e=>ruhe.observe(e));
 }
-@media(max-width:670px){
-  .night-feature{margin-bottom:1.75rem;align-items:end;padding-top:clamp(10rem,43vw,15rem)}
-  .night-visual{height:clamp(16rem,68vw,22rem)}
-  .night-joseph{right:36%;top:6%}
-  .night-visual:after{background:linear-gradient(0deg,#16131a 1%,#16131ac9 21%,transparent 47%),linear-gradient(45deg,#16131a 4%,transparent 49%)}
-  .night-copy{padding:1rem}
-  .night-copy h2{font-size:clamp(2.85rem,12vw,4rem)}
-  .night-description{max-width:36ch}
-  .night-actions a,.night-toggle{padding-inline:.72rem}
-}
-@media(prefers-reduced-motion:reduce){.night-visual *{animation:none!important}.night-toggle{display:none!important}}
-</style><style id="gameplay-gallery">
-#spiele .art{position:relative;display:grid;place-items:center;height:auto;aspect-ratio:16/10;background:#11131b;overflow:hidden}
-#spiele .art img{width:100%;height:100%;min-height:0;object-fit:contain;object-position:center}
-#spiele .shot-open{grid-area:1/1;display:grid;place-items:center;position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;cursor:zoom-in}
-#spiele .shot-open:focus-visible{outline-offset:-4px}
-.shot-open span{position:absolute;bottom:.6rem;right:.6rem;background:#11131bed;color:#fff;padding:.35rem .55rem;border-radius:.35rem;font-size:.8rem}
-.shot-caption{display:block;color:#b9c9df;margin:0 0 .72rem;font-size:.82rem;line-height:1.35}
-.shot-caption::before{content:"";display:inline-block;width:.38rem;height:.38rem;margin-right:.45rem;vertical-align:2px;border-radius:50%;background:#74e9ff}
-.shot-caption[data-kind="Szene"]::before{background:#ffca81}
-.gameplay-dialog{width:min(94vw,72rem);max-height:92vh;padding:0;border:1px solid #57617a;border-radius:.85rem;color:#f5f7fb;background:#141923;overflow:auto}
-.gameplay-dialog::backdrop{background:#080b12e8}
-.gameplay-dialog header{max-width:none;padding:.75rem 1rem;border-bottom:1px solid #3c465b;letter-spacing:0;font-weight:600;gap:.5rem}
-.gameplay-dialog h2{margin:0;font-size:clamp(1.05rem,3vw,1.35rem)}
-.gameplay-dialog figure{margin:0;background:#0b0e16}
-.gameplay-dialog img{display:block;max-height:65vh;width:100%;object-fit:contain}
-.gameplay-dialog figcaption{padding:1rem;background:#141923;color:#dfe7f3}
-.gameplay-dialog button{min-width:44px;background:#232c3d;color:#fff;cursor:pointer}
-</style><style id="journey">
-body>header{flex-wrap:wrap;gap:.3rem .7rem}
-.flow-toggle{font-size:.82rem;border-radius:2rem;padding:.4rem .75rem;background:#121624;color:#dcf4ff;border-color:#50657b}
-@media(max-width:510px){.flow-toggle{order:3;width:100%;min-height:40px}}
-/* Continuous backdrops remain visible without script. */
-.night-feature{margin-bottom:0;border-radius:1.2rem 1.2rem 0 0;border:none;background:#151528;padding-bottom:2rem}
-.night-visual:after{box-shadow:inset 0 -3.8rem 3.4rem -2rem #151528}
-.night-feature:after{content:"";position:absolute;bottom:0;inset-inline:0;height:5rem;background:linear-gradient(transparent,#151528);pointer-events:none;z-index:-1}
-@media(max-width:670px){.night-visual:after{box-shadow:inset 0 -1.8rem 1.5rem -1rem #151528}}
-.hero{overflow:visible;padding-bottom:4rem;background:linear-gradient(#151528 0%,#164059 43%,#132136 69%,transparent 99%)}
-.hero:before{display:none}
-.coast-header{padding-top:3.6rem}
-.arcade-world{border-radius:0;background:linear-gradient(#151528,#263556 35%,#69486b 60%,#fd8e86)}
-.bay{background:linear-gradient(transparent,#cc7384 33%,#ffac81 48%,#ffe2a4 55%,#33628a 55%,#104961 73%,#132136)}
-.panorama:last-child{mask-image:linear-gradient(black 77%,transparent 99%);-webkit-mask-image:linear-gradient(black 77%,transparent 99%)}
-.hero .fan{margin-top:-.45rem}
-.hero .fan:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 0%,#3aabc66b,transparent 70%)}
-#spiele,body>footer{position:relative;isolation:isolate}
-#spiele{border:0;padding-top:3rem;scroll-margin-top:0}
-body>footer{margin-top:3rem;padding-block:3.5rem 4rem;text-align:center;color:#d3ddea}
-.tide{position:absolute;pointer-events:none;left:0;right:0;top:0;height:clamp(7rem,16vw,12rem);transform:translateY(-50%);overflow:hidden;--warm:#ffac77;--cool:#62dfff}
-.tide:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 50% 48% at var(--glint,50%) 50%,var(--warm),transparent),radial-gradient(ellipse 54% 36% at calc(100% - var(--glint,50%)) 50%,var(--cool),transparent);opacity:.29}
-.tide svg{position:absolute;width:130%;left:-15%;height:100%;transform:translate(var(--drift,0%),var(--rise,0%));opacity:var(--shine,.7)}
-.tide .spark{stroke-dasharray:12 88;stroke-dashoffset:var(--trail,-42)}
-.hero>.tide{z-index:1}
-.coast-header>.tide{top:100%;--cool:#3ccde8;--warm:#80f4ff;height:clamp(6rem,14vw,11rem)}
-#spiele>.tide{--warm:#ff8a9d;z-index:-1}
-footer>.tide{--warm:#fd906b;--cool:#68bdff;z-index:-1;opacity:.68}
-#spiele .card{transform:translateY(var(--lift,0px));border-color:var(--edge,#363a4d)}
-#spiele .card:focus-within{transform:none}
-@media(prefers-reduced-motion:reduce){.flow-toggle{display:none}}
-</style><style id="apps">
-.grouphead{font-size:clamp(1.35rem,3vw,1.9rem);line-height:1.1;letter-spacing:-.03em;margin:2.6rem 0 1rem}
-</style></head><body><header><span>JO ARCADE</span><button class="flow-toggle" hidden>Übergänge pausieren</button><a href="#spiele">Spiele &amp; Apps</a></header><main><section id="nachtzug" class="night-feature" aria-labelledby="night-title">
-<div class="night-visual" aria-hidden="true">
-<svg class="night-camera" viewBox="0 42 1500 690" preserveAspectRatio="xMaxYMin slice" xmlns="http://www.w3.org/2000/svg">
-<defs>
-  <linearGradient id="night-sky" gradientUnits="userSpaceOnUse" x2="0" y1="155" y2="355"><stop stop-color="#122451"/><stop offset="1" stop-color="#81cafa"/></linearGradient>
-  <radialGradient id="night-halo"><stop stop-color="#ddfaff"/><stop offset="1" stop-color="#87dfff" stop-opacity="0"/></radialGradient>
-  <radialGradient id="night-lamp"><stop stop-color="#ffbe58" stop-opacity=".85"/><stop offset="1" stop-color="#ff9e38" stop-opacity="0"/></radialGradient>
-  <linearGradient id="night-wall"><stop stop-color="#080918" stop-opacity="0"/><stop offset=".07" stop-color="#090b1c"/><stop offset=".93" stop-color="#090b1c"/><stop offset="1" stop-color="#080918" stop-opacity="0"/></linearGradient>
-  <linearGradient id="night-shaft" x1="1" x2=".35" y2="1"><stop stop-color="#a1dfff" stop-opacity=".38"/><stop offset="1" stop-color="#8ec4ff" stop-opacity="0"/></linearGradient>
-  <pattern id="night-hills" width="1024" height="120" y="267" patternUnits="userSpaceOnUse"><image href="cover/joseph-hills.webp" width="1024" height="120" preserveAspectRatio="none"/></pattern>
-  <pattern id="night-woods" width="1100" height="134" y="268" patternUnits="userSpaceOnUse"><image href="cover/joseph-forest.webp" width="1100" height="134"/></pattern>
-</defs>
-<rect width="1500" height="1000" fill="url(#night-sky)"/>
-<circle cx="1394" cy="237" r="115" fill="url(#night-halo)"/>
-<circle cx="1394" cy="237" r="33" fill="#ecfcff"/>
-<path stroke="#efffff" stroke-width="3" stroke-linecap="round" d="M1355 210h1m72 57h1m-190-40h1m-35 22h1m-79 13h1m301-70h1m-165 60h1"/>
-<rect class="night-distance" fill="url(#night-hills)" y="267" width="2524" height="120"/>
-<rect class="night-near" fill="url(#night-woods)" y="268" width="2600" height="134"/>
-<rect class="night-tunnel" y="145" width="3900" height="275" fill="url(#night-wall)"/>
-<g class="night-glass">
-  <image href="cover/joseph-character.webp" width="153" height="368" transform="translate(1465 213) scale(-1 1)"/>
-  <path fill="#aacfff" opacity=".3" d="M1400 145h14l-86 260h-14zm23 0h4l-86 260h-4zm-184 0h38l-86 260h-38z"/>
-</g>
-<image class="night-cabin" href="cover/joseph-cabin.webp" width="1500" height="1000"/>
-<g fill="url(#night-lamp)" style="mix-blend-mode:screen"><ellipse cx="751" cy="127" rx="118" ry="110"/><ellipse cx="890" cy="78" rx="142" ry="138"/></g>
-<g class="night-rays" fill="url(#night-shaft)" style="mix-blend-mode:screen">
-  <path d="M1340 196l110-25-334 518H673zM1190 225l79-16-395 406H568z"/>
-  <ellipse cx="1395" cy="265" rx="170" ry="240" fill="url(#night-halo)" opacity=".3"/>
-</g>
-</svg>
-<img class="night-joseph" src="cover/joseph-character.webp" alt="">
-</div>
-<div class="night-copy">
-<p class="night-kicker"><span></span> IM NACHTZUG</p>
-<h2 id="night-title">Detective<br>Joseph</h2>
-<p class="night-hook">Nicht einschlafen.</p>
-<p class="night-description">Ein Nachtzug, 24 Wagen und eine Zeitschleife. Jeder Wagen bringt dich näher an die Wahrheit.</p>
-<div class="night-actions"><a href="https://johannesmaletius-lgtm.github.io/detective-joseph/">Spielen</a><button type="button" class="night-toggle" hidden>Animation pausieren</button></div>
-</div></section><section class="hero"><div class="coast-header">
-<div class="arcade-world" aria-hidden="true"><div class="bay">
-<svg class="sundown" viewBox="0 0 100 100">
- <defs><radialGradient id="ember"><stop stop-color="#fffbb6"/><stop offset="1" stop-color="#ffc772" stop-opacity="0"/></radialGradient></defs>
- <circle r="50" cx="50" cy="50" fill="url(#ember)"/><circle r="34" cx="50" cy="50" fill="#fff1b9"/>
-</svg>
-<svg class="panorama" viewBox="0 0 1200 300" preserveAspectRatio="none">
- <g class="world-clouds" fill="#ffb899" opacity=".52">
-  <path d="M-100 65L98 45l75 11 58-5 143 14zM519 89l108-13 44 3 84-12 168 22zM815 42l231-24 38 9 69-7 128 22z"/>
-  <path d="M151 114l177-9 66 4 122 6zM619 115l139-8 62 8z" fill="#ffdfba"/>
- </g>
- <path fill="#985e80" d="M0 96l66 11 40 16 58-5 44 17 53-4 78 24 122 10H0zM1200 74l-121 25-48 25-54-16-97 26-44-3-48 13-39-6-142 27h593z"/>
- <path fill="#433e68" d="M0 106l78 26 37-4 43 15 54 5 96 17H0zM1200 99l-161 38-35-6-84 19-49-2-80 17h409z"/>
- <path fill="#ffc995" opacity=".78" d="M298 165h373l-203 6 94 4-153 6 111 5-141 2 70-6-113-4 84-6z"/>
- <path fill="#ffb68c" opacity=".55" d="M363 196l188-3-88 6 82 4-214 2 111-7zM327 215h158l-118 5z"/>
- <g class="world-ripples" fill="none" stroke="#91e6e9" opacity=".6" stroke-width="2">
-  <path id="swell-line" d="M0 183q29-5 68 0m34 9q54-10 109-1M25 208q56-12 124-2m47-2 38-2"/>
-  <use href="#swell-line" x="240"/><use href="#swell-line" x="480"/><use href="#swell-line" x="720"/><use href="#swell-line" x="960"/><use href="#swell-line" x="1200"/>
- </g>
-</svg>
-<svg class="headland" viewBox="0 0 300 200" style="overflow:visible">
- <defs><linearGradient id="lantern"><stop stop-color="#fff2bc" stop-opacity="0"/><stop offset="1" stop-color="#fff6c0" stop-opacity=".88"/></linearGradient></defs>
- <path fill="#242841" d="M31 183l35-15 27 3 25-26 23-4 26-26 44-6 18 10 26-6 45-33v107z"/>
- <path fill="#131c36" d="M52 188l45-12 10-17 36-10 16-18 36-8 45 13 60-29v81z"/>
- <path fill="#bf6c71" d="M83 174l38-29 20-4 27-28 44-5-37 11-24 29-28 3z"/>
- <path fill="#ffe1a5" d="M195 52h18l9 63h-36z"/>
- <path fill="#e55143" d="M193 65h22l2 14h-26zm-4 29h30l2 14h-34z"/>
- <path fill="#382647" opacity=".6" d="M204 52h9l9 63h-18z"/>
- <path fill="#171a37" d="M188 51h32v6h-32zm4-12 12-11 12 11v13h-24zm8 77v-11a4 4 0 018 0v11z"/>
- <path fill="#fff6bd" d="M196 41h16v10h-16z"/>
- <path class="world-beam" fill="url(#lantern)" d="M204 42v8l-610 109V8z"/>
- <g stroke="#28263c" stroke-width="3" fill="none"><path d="M110 82q10-6 19 2 5-11 17-11M66 65q8-5 14 2 3-7 12-9"/></g>
-</svg>
-<svg class="trawler" viewBox="0 0 220 150">
- <path fill="#9be9ec" d="M0 119l105-8 76 6-117 7 37-6z"/>
- <g class="world-boat" stroke="#151c37" stroke-width="3" stroke-linejoin="round">
-  <path fill="none" d="M54 96V58l37 31m11-6V20m0 14 66 56M89 41h26"/>
-  <path fill="#ff6349" d="M101 20l-34 5 10 6-13 8 37-6z"/>
-  <path fill="#ffbf76" d="M67 96V76h25V54h47l7 41z"/>
-  <path fill="#212643" d="M86 50h58v7H86zm12 12h10v13H98zm18 0h17l2 13h-19z"/>
-  <path fill="#fff4bd" stroke="none" d="M99 63h7v10h-7zm19 0h14l1 10h-15z"/>
-  <path fill="#ea493c" d="M39 92q77 5 152-12l-23 34-116 2z"/>
-  <path fill="#172641" d="M48 104q73 5 137-14l-20 28H57z"/>
-  <path fill="none" stroke="#ffda96" d="M41 93q78 6 148-11"/>
-  <circle cx="79" cy="99" r="9" fill="#fff0c7"/><circle cx="79" cy="99" r="4" fill="#ba413d"/>
- </g>
- <path fill="#b5f7ef" d="M31 121l33-8 35 5 54-4 28-10-7 8 22-2-25 10-52 4-41-4z"/>
-</svg>
-<svg class="panorama" viewBox="0 0 1200 300" preserveAspectRatio="none">
- <defs><linearGradient id="deep" x2="0" y2="1"><stop stop-color="#14738a"/><stop offset="1" stop-color="#0b0b0e"/></linearGradient></defs>
- <g class="world-ripples near">
-  <g id="breaker">
-   <path fill="url(#deep)" d="M0 232q60 11 120 0t120 0v52H0z"/>
-   <path fill="#68d8d8" d="M72 236q88-24 152-7l-52-4-54 11 8-5z"/>
-   <path fill="#0b233e" d="M0 255q56-16 123 0t117 0v29H0z"/>
-   <path fill="#448fac" d="M6 254q37-19 99-3l-40-2 9-3z"/>
-  </g>
-  <use href="#breaker" x="240"/><use href="#breaker" x="480"/><use href="#breaker" x="720"/><use href="#breaker" x="960"/><use href="#breaker" x="1200"/>
- </g>
- <defs><linearGradient id="shore-fade" x2="0" y2="1"><stop stop-color="#0b0b0e" stop-opacity="0"/><stop offset="1" stop-color="#0b0b0e"/></linearGradient></defs>
- <rect y="244" width="1200" height="40" fill="url(#shore-fade)"/>
- <rect y="283" width="1200" height="17" fill="#0b0b0e"/>
-</svg>
-</div></div><p class="label">Jos Spiele und Apps</p><h1><em>Jo</em> <em>Arcade</em></h1><p class="intro">Ein Spiel auswählen und direkt loslegen.</p></div><div class="fan" aria-label="Ausgewählte Spiele"><a class="cover " data-slot="0" draggable="false" aria-label="Volleyskull spielen" href="https://johannesmaletius-lgtm.github.io/Knochenhart/" style="--light:#ffc760;--dark:#a95020"><img width="512" height="512" src="cover/volley.webp" alt=""><b>Volleyskull</b><small>Pixel-Volleyball mit Skeletten.</small></a><a class="cover " data-slot="1" draggable="false" aria-label="Surfers Surf spielen" href="https://johannesmaletius-lgtm.github.io/Surferssurf/" style="--light:#6763fb;--dark:#233ca2"><img width="512" height="512" src="cover/surf.webp" alt=""><b>Surfers Surf</b><small>Spring über Wellen und Hindernisse.</small></a><a class="cover elfie" data-slot="2" draggable="false" aria-label="Elfie spielen" href="https://johannesmaletius-lgtm.github.io/Wichtler/" style="--light:#23c8f7;--dark:#135aab"><img width="1160" height="629" src="gameplay/scene-1.webp" alt=""><b>Elfie</b><small>Hilf Elfie in Santas Werkstatt.</small></a><a class="cover " data-slot="3" draggable="false" aria-label="Detective Joseph spielen" href="https://johannesmaletius-lgtm.github.io/detective-joseph/" style="--light:#f35367;--dark:#a11b49"><img width="512" height="512" src="cover/joseph.webp" alt=""><b>Detective Joseph</b><small>24 Wagen und eine Zeitschleife.</small></a><a class="cover" data-slot="4" draggable="false" aria-label="Elementos spielen" href="https://johannesmaletius-lgtm.github.io/Elemntos/" style="--light:#ffb65e;--dark:#994626"><img width="512" height="512" src="cover/elements.webp" alt=""><b>Elementos</b><small>Spring über schwebende Inseln.</small></a></div><div class="deck-controls" hidden aria-label="Coverfächer steuern"><button type="button" data-step="-1" aria-label="Vorheriges Cover"><span aria-hidden="true">‹</span></button><span class="deck-status" aria-live="polite">Elfie<span class="deck-counter">3 / 5</span></span><button type="button" data-step="1" aria-label="Nächstes Cover"><span aria-hidden="true">›</span></button></div><p class="deck-help">Zum Blättern wischen</p><button type="button" class="world-toggle" aria-pressed="false" hidden>Animation pausieren</button></section><section id="spiele" aria-labelledby="libhead"><h2 class="libhead" id="libhead">Alle Spiele und Apps</h2><div class="tools"><input type="search" id="search" aria-label="Spiel oder App suchen" placeholder="Suchen …"><div class="filters" aria-label="Nach Genre filtern"><button type="button" aria-pressed="true">Alle</button><button type="button" aria-pressed="false">Abenteuer</button><button type="button" aria-pressed="false">Action</button><button type="button" aria-pressed="false">Runde &amp; Karten</button><button type="button" aria-pressed="false">Aufbau</button><button type="button" aria-pressed="false">Apps</button></div></div><p id="count" aria-live="polite">11 Spiele, 3 Apps</p><div class="grid"><article class="card" data-category="Abenteuer"><div class="art"><img src="gameplay/scene-1.webp" alt="Point-and-Click in Santas Werkstatt: Elfie, die Sockenkiste und die anklickbare Umgebung." loading="lazy"><button class="shot-open" type="button" aria-label="Elfie: Spielansicht öffnen" hidden><span>Vergrößern</span></button></div><div class="info"><p class="label">Abenteuer</p><h2>Elfie</h2><p class="desc">Weihnachtsrätsel am Nordpol. Hilf Elfie, Santas Schlitten für den großen Abend startklar zu machen.</p><small class="shot-caption" data-kind="Gameplay">Gameplay: Point-and-Click in Santas Werkstatt: Elfie, die Sockenkiste und die anklickbare Umgebung.</small><a aria-label="Elfie spielen" href="https://johannesmaletius-lgtm.github.io/Wichtler/">Spielen</a></div></article>
-<article class="card" data-category="Abenteuer"><div class="art"><img src="gameplay/scene-2.webp" alt="Originalszene aus dem Nachtzug. Das Abteil wird im Spiel nach Hinweisen und Gegenständen abgesucht." loading="lazy"><button class="shot-open" type="button" aria-label="Detective Joseph: Spielansicht öffnen" hidden><span>Vergrößern</span></button></div><div class="info"><p class="label">Abenteuer</p><h2>Detective Joseph</h2><p class="desc">Ein Nachtzug, 24 Wagen und eine Zeitschleife. Finde heraus, warum Joseph nicht einschlafen darf.</p><small class="shot-caption" data-kind="Szene">Szene: Originalszene aus dem Nachtzug. Das Abteil wird im Spiel nach Hinweisen und Gegenständen abgesucht.</small><a aria-label="Detective Joseph spielen" href="https://johannesmaletius-lgtm.github.io/detective-joseph/">Spielen</a></div></article>
-<article class="card" data-category="Action"><div class="art"><img src="gameplay/scene-3.webp" alt="Die Figur springt auf der Welle. Strecke, Hindernisse und Münzen sind im Bild." loading="lazy"><button class="shot-open" type="button" aria-label="Surfers Surf: Spielansicht öffnen" hidden><span>Vergrößern</span></button></div><div class="info"><p class="label">Action</p><h2>Surfers Surf</h2><p class="desc">Spring über Hindernisse, tauch ab und sammle Münzen. Wechsel am Start zwischen 2D und 3D.</p><small class="shot-caption" data-kind="Gameplay">Gameplay: Die Figur springt auf der Welle. Strecke, Hindernisse und Münzen sind im Bild.</small><a aria-label="Surfers Surf in 3D spielen" href="https://johannesmaletius-lgtm.github.io/Surferssurf/3d/">3D spielen</a></div></article>
-<article class="card" data-category="Action"><div class="art"><img src="gameplay/scene-4.webp" alt="Ein Himmelsinsel-Level mit Spielfigur, Plattformen und Sammelkristallen." loading="lazy"><button class="shot-open" type="button" aria-label="Elementos: Spielansicht öffnen" hidden><span>Vergrößern</span></button></div><div class="info"><p class="label">Action</p><h2>Elementos</h2><p class="desc">Vier Elemente, zehn Level, bis zu vier Spieler. Erkunde die Himmelsinseln.</p><small class="shot-caption" data-kind="Gameplay">Gameplay: Ein Himmelsinsel-Level mit Spielfigur, Plattformen und Sammelkristallen.</small><a aria-label="Elementos spielen" href="https://johannesmaletius-lgtm.github.io/Elemntos/">Spielen</a></div></article>
-<article class="card" data-category="Action"><div class="art"><img src="gameplay/scene-5.webp" alt="Das ganze Volleyballfeld mit Netz, Skeletten und Spielstand." loading="lazy"><button class="shot-open" type="button" aria-label="Volleyskull: Spielansicht öffnen" hidden><span>Vergrößern</span></button></div><div class="info"><p class="label">Action</p><h2>Volleyskull</h2><p class="desc">Pixel-Volleyball mit Skeletten. Abwehren, schmettern und am Block vorbeispielen.</p><small class="shot-caption" data-kind="Gameplay">Gameplay: Das ganze Volleyballfeld mit Netz, Skeletten und Spielstand.</small><a aria-label="Volleyskull spielen" href="https://johannesmaletius-lgtm.github.io/Knochenhart/">Spielen</a></div></article>
-<article class="card" data-category="Action"><div class="art"><img src="gameplay/scene-6.webp" alt="Top-down-Horrorszene: Du bewegst dich durch dunkle Räume und suchst einen sicheren Weg." loading="lazy"><button class="shot-open" type="button" aria-label="Dead Mobile: Spielansicht öffnen" hidden><span>Vergrößern</span></button></div><div class="info"><p class="label">Action</p><h2>Dead Mobile</h2><p class="desc">Stealth-Horror: Aufgaben erledigen, unentdeckt bleiben und durchs Tor entkommen.</p><small class="shot-caption" data-kind="Gameplay">Gameplay: Top-down-Horrorszene: Du bewegst dich durch dunkle Räume und suchst einen sicheren Weg.</small><a aria-label="Dead Mobile spielen" href="https://johannesmaletius-lgtm.github.io/Dead-Mobile/">Spielen</a></div></article>
-<article class="card" data-category="Runde &amp; Karten"><div class="art"><img src="gameplay/scene-7.webp" alt="Eine echte Fragenkarte. Eine Person liest vor und die Runde antwortet." loading="lazy"><button class="shot-open" type="button" aria-label="Monna: Spielansicht öffnen" hidden><span>Vergrößern</span></button></div><div class="info"><p class="label">Runde &amp; Karten</p><h2>Monna</h2><p class="desc">Ein Kartenspiel für Freunde und Paare, bei dem das Gespräch zählt. Keine Punkte, keine Gewinner.</p><small class="shot-caption" data-kind="Gameplay">Gameplay: Eine echte Fragenkarte. Eine Person liest vor und die Runde antwortet.</small><a aria-label="Monna spielen" href="https://johannesmaletius-lgtm.github.io/Monna/">Spielen</a></div></article>
-<article class="card" data-category="Runde &amp; Karten"><div class="art"><img src="gameplay/scene-8.webp" alt="Das ganze runde Spielbrett mit Häfen und Flotten. Karten bestimmen die Züge." loading="lazy"><button class="shot-open" type="button" aria-label="Seefahrt: Spielansicht öffnen" hidden><span>Vergrößern</span></button></div><div class="info"><p class="label">Runde &amp; Karten</p><h2>Seefahrt</h2><p class="desc">Bring deine Schiffe heim und pass auf den Weißen Hai auf. Solo oder mit anderen.</p><small class="shot-caption" data-kind="Gameplay">Gameplay: Das ganze runde Spielbrett mit Häfen und Flotten. Karten bestimmen die Züge.</small><a aria-label="Seefahrt spielen" href="https://johannesmaletius-lgtm.github.io/Nautilus/">Spielen</a></div></article>
-<article class="card" data-category="Runde &amp; Karten"><div class="art"><img src="gameplay/scene-9.webp" alt="Die Spielfelder in der Schneckenspirale mit Würfel und Aufgaben." loading="lazy"><button class="shot-open" type="button" aria-label="Trink-Schnecke: Spielansicht öffnen" hidden><span>Vergrößern</span></button></div><div class="info"><p class="label">Runde &amp; Karten</p><h2>Trink-Schnecke</h2><p class="desc">Würfelspiel für bis zu acht Leute: Auf dem spiralförmigen Brett ist der Weg das Spiel.</p><small class="shot-caption" data-kind="Gameplay">Gameplay: Die Spielfelder in der Schneckenspirale mit Würfel und Aufgaben.</small><a aria-label="Trink-Schnecke spielen" href="https://johannesmaletius-lgtm.github.io/Trink-Schnecke/">Spielen</a></div></article>
-<article class="card" data-category="Aufbau"><div class="art"><img src="gameplay/scene-10.webp" alt="Vom Camping-Schild führt ein Weg zur Rezeption mit rotem Dach. Daneben stehen zwei orange Zelte und ein blaues Sanitärhaus." loading="lazy"><button class="shot-open" type="button" aria-label="Campingplatz-Simulator: Spielansicht öffnen" hidden><span>Vergrößern</span></button></div><div class="info"><p class="label">Aufbau</p><h2>Campingplatz-Simulator</h2><p class="desc">Baue deinen eigenen Campingplatz und erfülle die Wünsche deiner Gäste.</p><small class="shot-caption" data-kind="Gameplay">Gameplay: Vom Eingang zur Rezeption und den beiden Zeltplätzen.</small><a aria-label="Campingplatz-Simulator spielen" href="https://johannesmaletius-lgtm.github.io/Montalivet-venedays/">Spielen</a></div></article>
-<article class="card" data-category="Abenteuer"><div class="art"><img src="gameplay/scene-13.webp" alt="Speisewagen mit grünen Samtbänken, gedeckten Tischen und Sternenhimmel an der Decke. Draußen zieht ein verschneiter Wald vorbei." loading="lazy"><button class="shot-open" type="button" aria-label="The Midnight Express: Spielansicht öffnen" hidden><span>Vergrößern</span></button></div><div class="info"><p class="label">Abenteuer</p><h2>The Midnight Express</h2><p class="desc">Ein Speisewagen in 3D, nachts durch verschneite Berge. Lehn dich zurück oder geh selbst durch den Wagen.</p><small class="shot-caption" data-kind="Szene">Szene: Der Speisewagen in Echtzeit-3D. Am besten am Computer.</small><a aria-label="The Midnight Express einsteigen" href="https://johannesmaletius-lgtm.github.io/detective-joseph/midnight-express/">Einsteigen</a></div></article></div>
-<h3 class="grouphead">Apps</h3><div class="grid"><article class="card" data-category="Apps"><div class="art"><img src="gameplay/scene-11.webp" alt="Drei Ansichten von T-OVR: Rangliste im Squad, eigene Spielerkarte mit sechs Werten und Feed." loading="lazy"><button class="shot-open" type="button" aria-label="T-OVR: Ansicht öffnen" hidden><span>Vergrößern</span></button></div><div class="info"><p class="label">App</p><h2>T-OVR</h2><p class="desc">Deine Spielerkarte fürs echte Leben: Sport, Lernen oder Kochen eintragen, Werte steigern und dich mit Freunden messen.</p><small class="shot-caption" data-kind="Ansicht">Ansicht: Squad, Karte und Feed mit Beispieldaten.</small><a aria-label="T-OVR öffnen" href="https://t-ovr.vercel.app/">Öffnen</a></div></article>
-<article class="card" data-category="Apps"><div class="art"><img src="gameplay/scene-12.webp" alt="Drei Ansichten von T-Mental: Schlafklänge, Startseite mit Stimmungsabfrage und Box-Atmung." loading="lazy"><button class="shot-open" type="button" aria-label="T-Mental: Ansicht öffnen" hidden><span>Vergrößern</span></button></div><div class="info"><p class="label">App</p><h2>T-Mental</h2><p class="desc">Ein ruhiger Ort für deinen Tag: Stimmung, Tagebuch, Atemübungen, Meditationen und Schlafklänge. Alles bleibt auf deinem Gerät.</p><small class="shot-caption" data-kind="Ansicht">Ansicht: Schlafklänge, Startseite und Box-Atmung.</small><a aria-label="T-Mental öffnen" href="https://johannesmaletius-lgtm.github.io/T-Mental/">Öffnen</a></div></article>
-<article class="card" data-category="Apps"><div class="art"><img src="gameplay/scene-14.webp" alt="NFL Live-Ticker nach einem beendeten Spiel: großer Spielstand, darunter die Liste der Spielzüge." loading="lazy"><button class="shot-open" type="button" aria-label="NFL Live-Ticker: Ansicht öffnen" hidden><span>Vergrößern</span></button></div><div class="info"><p class="label">App</p><h2>NFL Live-Ticker</h2><p class="desc">Football live mitlesen, mit einer Spielerkarte zu jedem Spielzug.</p><small class="shot-caption" data-kind="Ansicht">Ansicht: Spielstand und Spielzüge eines beendeten Spiels.</small><a aria-label="NFL Live-Ticker öffnen" href="https://johannesmaletius-lgtm.github.io/nfl-live-ticker/">Öffnen</a></div></article></div></section></main><footer>Von Jo. Alles öffnet sich auf seiner eigenen Seite.</footer><script>
-const search=document.querySelector('#search'),count=document.querySelector('#count'),buttons=[...document.querySelectorAll('.filters button')], cards=[...document.querySelectorAll('.card')];let category='Alle';
-function update(){const q=search.value.trim().toLocaleLowerCase('de');let n=0,apps=0;for(const c of cards){c.hidden=!(category==='Alle'||c.dataset.category===category)||!c.querySelector('.info').textContent.toLocaleLowerCase('de').includes(q);if(!c.hidden)c.dataset.category==='Apps'?apps++:n++;}count.textContent=[n&&(n===1?'1 Spiel':n+' Spiele'),apps&&(apps===1?'1 App':apps+' Apps')].filter(Boolean).join(', ')||'Nichts gefunden.';for(const h of document.querySelectorAll('.grouphead'))h.hidden=!apps;}
-search.addEventListener('input',update);buttons.forEach(b=>b.addEventListener('click',()=>{category=b.textContent;buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update();}));
-</script><script id="motion-controls">
-(() => {
- const deck=document.querySelector('.fan'), cards=[...deck.querySelectorAll('.cover')], controls=document.querySelector('.deck-controls');
- const status=controls.querySelector('.deck-status'), n=cards.length;
- const next=controls.querySelector('[data-step="1"]'),prev=controls.querySelector('[data-step="-1"]');
- let center=2, start=null, blockUntil=0, reset;
- const mod=i=>(i+n)%n;
- function move(delta) {
-  deck.classList.add('has-moved');for(const c of cards)c.classList.remove('wrap');
-  cards[mod(center+(delta>0?-2:2))].classList.add('wrap');
-  center=mod(center+delta);
-  cards.forEach((card,i)=>{card.dataset.slot=String(mod(i-center+2));});
-  status.replaceChildren(document.createTextNode(cards[center].querySelector('b').textContent));
-  const counter=document.createElement('span');counter.className='deck-counter';counter.textContent=(center+1)+' / '+n;status.append(counter);
-  clearTimeout(reset);reset=setTimeout(()=>cards.forEach(c=>c.classList.remove('wrap')),330);
- }
- next.addEventListener('click',()=>move(1));prev.addEventListener('click',()=>move(-1));
- document.querySelector('.hero').addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const delta=e.key==='ArrowRight'?1:-1;move(delta);if(deck.contains(document.activeElement))(delta>0?next:prev).focus({preventScroll:true});});
- deck.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!e.isPrimary)return;start={id:e.pointerId,x:e.clientX,y:e.clientY};});
- deck.addEventListener('pointerup',e=>{if(!start||start.id!==e.pointerId)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.abs(dx)>=42&&Math.abs(dx)>Math.abs(dy)*1.3){blockUntil=performance.now()+400;move(dx<0?1:-1);}});
- deck.addEventListener('pointercancel',()=>{start=null;});
- deck.addEventListener('click',e=>{if(e.detail!==0&&performance.now()<blockUntil){e.preventDefault();e.stopPropagation();}},true);
- controls.hidden=false;
-})();
-</script><script>(()=>{const b=document.querySelector('.world-toggle'),hero=document.querySelector('.hero');b.hidden=false;b.addEventListener('click',()=>{const p=hero.classList.toggle('world-paused');b.setAttribute('aria-pressed',String(p));b.textContent=p?'Animation fortsetzen':'Animation pausieren';});})();</script><script>(()=>{const b=document.querySelector('.night-toggle'),section=document.querySelector('.night-feature');b.hidden=false;b.addEventListener('click',()=>b.textContent=section.classList.toggle('night-paused')?'Animation fortsetzen':'Animation pausieren');})();</script><dialog class="gameplay-dialog" aria-labelledby="shot-title"><header><h2 id="shot-title">Spielansicht</h2><form method="dialog"><button aria-label="Spielansicht schließen">Schließen</button></form></header><figure><img alt=""><figcaption></figcaption></figure></dialog><script>(()=>{const d=document.querySelector('.gameplay-dialog');if(!d||!d.showModal)return;const title=d.querySelector('h2'), image=d.querySelector('img'), cap=d.querySelector('figcaption');for(const b of document.querySelectorAll('.shot-open')){b.hidden=false;b.addEventListener('click',()=>{const c=b.closest('article'),i=c.querySelector('.art img');title.textContent=c.querySelector('h2').textContent;image.src=i.getAttribute('src');image.alt=i.alt;cap.textContent=c.querySelector('.shot-caption').textContent;d.showModal();});}d.addEventListener('click',e=>{if(e.target===d)d.close();});})();</script><script id="scroll-light">
-(() => {
- const select = q => document.querySelector(q);
- const toggle = select('.flow-toggle');
- const reduced = matchMedia('(prefers-reduced-motion: reduce)');
- const cards = [...document.querySelectorAll('#spiele .card')];
- const tides = ['.hero','.coast-header','#spiele','body > footer'].map((selector,i) => {
-   const band = document.createElement('div');
-   band.className = 'tide';
-   band.setAttribute('aria-hidden','true');
-   band.innerHTML = `<svg viewBox="0 0 1000 150" preserveAspectRatio="none">
-    <defs><linearGradient id="ray${i}">
-     <stop stop-color="var(--cool)" stop-opacity="0"/><stop offset=".28" stop-color="var(--cool)"/>
-     <stop offset=".72" stop-color="var(--warm)"/><stop offset="1" stop-color="var(--warm)" stop-opacity="0"/>
-    </linearGradient></defs>
-    <g fill="none" stroke="url(#ray${i})">
-     <path opacity=".32" d="M0 70 Q200 128 480 72 T1000 79"/>
-     <path opacity=".5" d="M0 88 C390 119 570 10 1000 91"/>
-     <path opacity=".22" d="M0 55 C380 134 540 27 1000 85"/>
-     <path class="spark" pathLength="100" stroke-width="2.5" stroke-linecap="round" d="M0 88 C390 119 570 10 1000 91"/>
-    </g></svg>`;
-   select(selector).append(band);
-   return band;
- });
- let paused=false, frame=0;
- const clamp = n => Math.min(1,Math.max(0,n));
- function draw(){
-   frame=0;
-   if(paused || reduced.matches) return;
-   const height=innerHeight;
-   const bounds=tides.map(el=>el.getBoundingClientRect());
-   const rows=cards.map(el=>el.getBoundingClientRect());
-   tides.forEach((el,i)=>{
-     const {top,height:h}=bounds[i];
-     const t=clamp((height-top)/(height+h));
-     const progress=i%2 ? 1-t : t;
-     const style=el.style;
-     style.setProperty('--glint', (12+76*progress)+'%');
-     style.setProperty('--drift', (progress-.5)*19+'%');
-     style.setProperty('--rise', (t-.5)*26+'%');
-     style.setProperty('--trail', -80*progress-4);
-     style.setProperty('--shine', .38+.6*Math.sin(Math.PI*t));
-   });
-   cards.forEach((el,i)=>{
-     if(!rows[i].height) return;
-     const t=clamp((height-rows[i].top)/(height*.43));
-     el.style.setProperty('--lift', (1-t)*10+'px');
-     el.style.setProperty('--edge', 'hsl(191 55% '+(22+20*Math.sin(Math.PI*t))+'%)');
-   });
- }
- function requestDraw(){
-   if(!paused && !reduced.matches && !frame) frame=requestAnimationFrame(draw);
- }
- function preference(){
-   if(reduced.matches) {
-     tides.forEach(el=>el.removeAttribute('style'));
-     cards.forEach(el=>['--lift','--edge'].forEach(k=>el.style.removeProperty(k)));
-   }
-   else requestDraw();
- }
- toggle.hidden=false;
- toggle.addEventListener('click',()=>{
-   paused=!paused;
-   toggle.textContent=paused?'Übergänge fortsetzen':'Übergänge pausieren';
-   requestDraw();
- });
- addEventListener('scroll',requestDraw,{passive:true});
- addEventListener('resize',requestDraw);
- addEventListener('pageshow',requestDraw);
- select('#search').addEventListener('input',requestDraw);
- select('.filters').addEventListener('click',requestDraw);
- if(reduced.addEventListener) reduced.addEventListener('change',preference);
- else reduced.addListener(preference);
- preference();
-})();
-</script></body></html>
+</script>
+</body>
+</html>

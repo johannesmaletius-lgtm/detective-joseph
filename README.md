@@ -48,7 +48,7 @@ Zum Testen mit allen 24 Wagen sofort auswählbar: `start-alle-wagen.command` dop
 
 **Ganz am Ende (Wagen 24):** Nach Abspann und Endkarte sagt Johannes persönlich Danke (Text oben in `src/ui/thanks.js`, der Name kommt aus dem Spielerkonto).
 Der Knopf führt zur Jo Arcade unter `arcade/`, einer Kopie aus einem anderen Repository: dort ändern, dann den Ordner hier ersetzen.
-Mit veröffentlicht wird auch der 3D-Speisewagen unter `midnight-express/`. Prüfen: `node --test tools/danke.test.mjs`.
+Prüfen: `node --test tools/danke.test.mjs`.
 
 Beenden: das Terminal-Fenster schließen (oder dort `ctrl + C`).
 
