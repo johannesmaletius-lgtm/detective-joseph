@@ -6,6 +6,15 @@
 <title>Jo Arcade</title>
 <meta name="description" content="Spiele und Apps von Jo. Figur aussuchen und direkt im Browser loslegen.">
 <meta name="theme-color" content="#f1ede2">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://johannesmaletius-lgtm.github.io/detective-joseph/arcade/">
+<meta property="og:title" content="Jo Arcade">
+<meta property="og:description" content="13 Spiele und 5 Apps. Figur aussuchen und direkt im Browser loslegen.">
+<meta property="og:image" content="https://johannesmaletius-lgtm.github.io/detective-joseph/arcade/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ffc91f'/%3E%3Cpath d='M13 9v14l11-7z' fill='%23171512'/%3E%3C/svg%3E">
 <link rel="preload" href="font/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -99,6 +108,17 @@ canvas{display:block}
 .train i+i{top:47%;height:20%;opacity:.28;transform-origin:top;-webkit-mask:linear-gradient(#000,#0000),radial-gradient(circle,#000 34%,#0000 38%) 0 0/9px 9px;mask:linear-gradient(#000,#0000),radial-gradient(circle,#000 34%,#0000 38%) 0 0/9px 9px;-webkit-mask-composite:source-in;mask-composite:intersect}
 @keyframes fahrt{from{background-position-x:0}to{background-position-x:-33.3333%}}
 
+/* T-Slay: breite Kachel mit gedruckter Sonne, am Handy eine normale */
+.tile.breit::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle,var(--sun) 58%,#0000 61%) 0 0/9px 9px;-webkit-mask:radial-gradient(circle at var(--sx,72%) 46%,#000 0 var(--sr,11.5rem),#0000 calc(var(--sr,11.5rem) + 1px));mask:radial-gradient(circle at var(--sx,72%) 46%,#000 0 var(--sr,11.5rem),#0000 calc(var(--sr,11.5rem) + 1px))}
+.tile.breit::before{z-index:0}.tile.breit>*{z-index:1}
+@media(min-width:1001px){
+ .tile.breit{grid-column:span 2}
+ .tile.breit>.steh{left:71%;width:auto;bottom:1.2rem;height:calc(100% + 1.4rem)}
+ .tile.breit h3{font-size:clamp(3.4rem,7vw,6.4rem);line-height:.8;white-space:nowrap}
+ .tile.breit p{max-width:30ch;min-height:0;margin-top:1.2rem}
+}
+@media(max-width:1000px){.tile.breit{--sx:50%;--sr:min(8.5rem,20vw)}}
+
 /* ---------- Apps ---------- */
 .apps{position:relative;isolation:isolate;overflow:hidden;background:var(--ink);color:var(--paper);padding:clamp(4.5rem,10vw,8rem) var(--pad) clamp(13rem,20vw,18rem)}
 .apps>canvas{position:absolute;z-index:-1;left:50%;top:0;width:max(100%,70rem);height:100%;translate:-50% 0}
@@ -182,6 +202,8 @@ const G='https://johannesmaletius-lgtm.github.io/';
 const SPIELE=[
  {f:'joseph',w:260,h:560,n:8,k:1.04,t:'Detective Joseph',d:'Ein Nachtzug, 24 Wagen, eine Zeitschleife. Nicht einschlafen.',u:G+'detective-joseph/',c:'dark zug'},
  {f:'elfie',w:268,h:520,n:4,k:.84,k2:.86,takt:.16,t:'Elfie',d:'Hilf Elfie durch Santas Werkstatt.',u:G+'Wichtler/'},
+ {f:'goetter',w:682,h:536,n:1,k:.72,k2:.8,t:'Götterhand',d:'Sieben Karten, viele Götter. Die stärkste Hand gewinnt.',u:'goetterhand/'},
+ {f:'nyra',w:581,h:560,n:2,k:.96,k2:1,takt:.55,eng:.86,t:'T-Slay',d:'Vier Helden, vier Energie, drei Welten. Bringt das Wasser zurück.',u:'t-slay/',c:'dark breit'},
  {f:'surfer',w:492,h:470,n:8,k:.86,k2:.86,takt:.14,t:'Surfers Surf',d:'Springen, tauchen, Münzen sammeln. In 2D oder 3D.',u:G+'Surferssurf/3d/'},
  {f:'elementos',w:357,h:520,n:8,k:.98,takt:.09,t:'Elementos',d:'Vier Elemente, zehn Level, bis zu vier Leute.',u:G+'Elemntos/'},
  {f:'skelett',w:424,h:640,n:5,k:1.08,k2:1.04,takt:.17,eng:.66,ab:.09,t:'Volleyskull',d:'Pixel-Volleyball mit Skeletten.',u:G+'Knochenhart/'},

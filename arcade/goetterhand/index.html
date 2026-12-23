@@ -1,0 +1,2496 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Götterhand: ein Kartenspiel der griechischen Mythologie für 2 bis 6 Plätze, allein gegen den Computer oder gemeinsam an einem Gerät.">
+<meta name="theme-color" content="#090d1c">
+<title>Götterhand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&family=Marcellus+SC&display=swap">
+<style>
+/* Götterhand – eine Datei, keine Build-Schritte. Bewusst nur ein (dunkles) Erscheinungsbild:
+   ein Spieltisch unter dem Nachthimmel des Olymp. */
+:root{
+  color-scheme:dark;
+  --night-0:#090d1c;--night-1:#0f1630;--night-2:#172042;--night-3:#223059;--night-4:#34467c;
+  --star:#efe7d3;--mist:#aab1cc;--mist-2:#8189ac;
+  --gold:#d6aa4f;--gold-hi:#f4d88f;--gold-lo:#8d6624;--gold-ink:#2a1c08;
+  --ivory:#f3ead5;--ivory-2:#e6d7b5;--ink:#2a1f17;--ink-2:#6d5a48;
+  --terra:#c8683a;--terra-lo:#9a4722;--glaze:#1b1310;--added-red:#8c2c1c;--added-white:#f2e7cd;--au:#e6bf5e;
+  --bonus-ink:#40691c;--pen-ink:#a3301e;--good:#9bd675;--bad:#ff907a;
+  --c-oly:#bf9530;--c-tit:#8f4a2a;--c-uw:#5b3a84;--c-held:#a62e29;--c-zau:#1d7c70;--c-mon:#55782a;--c-art:#b27034;--c-ort:#63788f;--c-nat:#2c6cb4;--c-sch:#9b4482;
+  --f-display:"Marcellus","Cinzel","Trajan Pro",Georgia,serif;
+  --f-sc:"Marcellus SC","Marcellus","Cinzel",Georgia,serif;
+  --f-text:"Alegreya","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --r-sm:6px;--r-md:10px;--r-lg:16px;
+  --line:rgba(214,170,79,.2);
+  --hw:120px;--dw:96px;--hg:10px;--dg:10px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%}
+body{margin:0;background:var(--night-0);background-image:radial-gradient(130% 90% at 50% -18%,#26377a 0%,#131b3c 44%,var(--night-0) 100%);color:var(--star);font-family:var(--f-text);font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow:hidden}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
+::selection{background:rgba(214,170,79,.35)}
+.muted{color:var(--mist-2)}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#app{position:relative;z-index:1;height:100%}
+.screen{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto}
+.eyebrow{margin:0;font-family:var(--f-sc);letter-spacing:.22em;font-size:.8rem;color:var(--gold);text-transform:uppercase}
+
+/* ── Knöpfe ─────────────────────────────────────────── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;padding:.5em 1.35em;border-radius:999px;border:1px solid var(--gold);background:linear-gradient(180deg,var(--gold-hi),var(--gold) 58%,#b88a36);color:var(--gold-ink);font-family:var(--f-sc);font-size:1rem;letter-spacing:.07em;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 6px 16px rgba(0,0,0,.35);transition:transform .15s,filter .15s,background .15s}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:rgba(255,255,255,.03);color:var(--gold-hi);border-color:rgba(214,170,79,.55);box-shadow:none}
+.btn.ghost:hover{background:rgba(214,170,79,.13)}
+.btn.small{min-height:36px;padding:.3em 1em;font-size:.9rem}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.ibtn{flex:none;width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;border:1px solid rgba(214,170,79,.35);background:rgba(10,14,30,.55);color:var(--gold-hi);padding:0}
+.ibtn:hover{background:rgba(214,170,79,.15)}
+.ibtn svg{width:20px;height:20px}
+.ibtn[aria-pressed=false]{color:var(--mist-2)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid rgba(214,170,79,.45);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:.38em .9em;font-size:.92rem;color:var(--mist);min-height:36px}
+.seg button+button{border-left:1px solid rgba(214,170,79,.25)}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:var(--gold-ink)}
+.coin{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:1.1rem;color:var(--gold-ink);background:radial-gradient(circle at 35% 30%,#fff1c2,var(--gold) 55%,#8f6424);box-shadow:0 0 0 2px rgba(0,0,0,.3),0 0 0 3px rgba(214,170,79,.45)}
+.coin.human{background:radial-gradient(circle at 35% 30%,#fbf8f0,#cfc7b5 55%,#7e7666)}
+
+/* ── Titelbild ──────────────────────────────────────── */
+#scr-title{display:grid;place-items:center;padding:28px 16px 40px}
+.title-wrap{position:relative;z-index:1;width:min(940px,100%);display:grid;justify-items:center;gap:18px;text-align:center}
+.logo{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(2.7rem,10vw,6rem);letter-spacing:.13em;line-height:1;padding-left:.13em;background:linear-gradient(180deg,#fff6d6 0%,var(--gold-hi) 34%,var(--gold) 62%,#8a5f22 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 22px rgba(214,170,79,.28))}
+.tagline{margin:0;color:var(--mist);font-size:1.12rem;max-width:36em;text-wrap:balance}
+.fan{position:relative;height:clamp(190px,33vw,300px);width:min(640px,100%);margin:6px 0 22px}
+.fan .card{position:absolute;left:50%;bottom:4%;width:clamp(100px,18vw,168px);transform-origin:50% 135%}
+.menu{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.stats{margin:0;color:var(--mist-2);font-size:.95rem;font-variant-numeric:tabular-nums}
+.temple{position:fixed;left:0;right:0;bottom:0;width:100%;height:clamp(70px,14vw,130px);z-index:0;pointer-events:none}
+
+/* ── Einrichtung ────────────────────────────────────── */
+#scr-setup{padding:28px 16px 40px}
+.panel{position:relative;z-index:1;width:min(780px,100%);margin:0 auto;background:linear-gradient(180deg,rgba(29,40,82,.94),rgba(14,20,44,.96));border:1px solid rgba(214,170,79,.35);border-radius:var(--r-lg);box-shadow:0 20px 60px rgba(0,0,0,.5);padding:24px clamp(16px,4vw,34px)}
+.panel h2{margin:4px 0 6px;font-family:var(--f-display);font-weight:400;letter-spacing:.06em;color:var(--gold-hi);font-size:1.8rem}
+.panel h3{margin:22px 0 10px;font-family:var(--f-sc);font-weight:400;letter-spacing:.1em;font-size:.95rem;color:var(--gold)}
+.seats{display:grid;gap:10px}
+.seat{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:10px;padding:10px;border-radius:var(--r-md);background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.06)}
+.seat .note{font-size:.9rem;color:var(--mist-2);white-space:nowrap}
+@media (max-width:640px){.seat{grid-template-columns:auto minmax(0,1fr) auto}.seat .kind{grid-column:2/-1}.seat .lvl,.seat .note{grid-column:2/-1}.seat .del{grid-row:1;grid-column:3}}
+input[type=text]{width:100%;min-width:0;background:rgba(0,0,0,.3);border:1px solid rgba(214,170,79,.3);border-radius:var(--r-sm);padding:.45em .7em;color:var(--star)}
+input[type=text]:focus{border-color:var(--gold)}
+.opts{display:grid;gap:14px}
+.opt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.opt .lbl{display:grid;gap:2px;min-width:0}
+.opt .lbl small{color:var(--mist-2);font-size:.88rem}
+.hint{margin:14px 0 0;padding:10px 14px;border-radius:var(--r-md);background:rgba(214,170,79,.08);border:1px solid rgba(214,170,79,.25);color:var(--mist);font-size:.95rem}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-top:24px}
+
+/* ── Spieltisch ─────────────────────────────────────── */
+#scr-game{overflow:hidden}
+.table{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"top top" "opp side" "mid side" "status side" "hand side"}
+@media (max-width:1099px){.table{grid-template-columns:minmax(0,1fr)}.side{display:none!important}}
+.topbar{grid-area:top;display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(8,12,26,.9),rgba(8,12,26,.55))}
+.brand{font-family:var(--f-display);letter-spacing:.16em;color:var(--gold-hi);font-size:1.15rem;white-space:nowrap}
+.track{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-width:0}
+.pips{display:flex;gap:3px}
+.pip{width:11px;height:16px;border-radius:2px;border:1px solid rgba(214,170,79,.45);background:rgba(0,0,0,.3)}
+.pip.on{background:linear-gradient(180deg,var(--gold-hi),var(--gold));border-color:var(--gold)}
+.pip.end{border-color:rgba(255,144,122,.7)}
+.track .lbl{font-size:.88rem;color:var(--mist);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tools{display:flex;gap:6px}
+.show-narrow{display:none}
+@media (max-width:1099px){.show-narrow{display:inline-grid}}
+@media (max-width:640px){.brand{display:none}.topbar{padding:6px 10px;gap:6px}.tools{gap:4px}.tools .ibtn{width:36px;height:36px}}
+.track .slim{display:none}
+@media (max-width:640px){.track{justify-content:flex-start}.track .pips,.track .wide{display:none}.track .slim{display:inline}.track .lbl{display:grid;font-size:.8rem;line-height:1.35}}
+
+.opps{grid-area:opp;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:10px 16px 4px}
+.opp{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 10px;min-width:0;max-width:340px;padding:8px 12px;border-radius:var(--r-md);background:rgba(9,14,32,.62);border:1px solid rgba(255,255,255,.08);transition:box-shadow .3s,border-color .3s}
+.opp.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 24px rgba(214,170,79,.32)}
+.opp .nm{font-family:var(--f-sc);letter-spacing:.04em;font-size:1rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opp .lv{font-size:.8rem;color:var(--mist-2);display:flex;align-items:center;gap:6px}
+.backs{display:inline-flex}
+.backs i{width:8px;height:12px;border-radius:2px;margin-right:-2px;background:linear-gradient(160deg,#30468e,#141d45);border:1px solid rgba(214,170,79,.65)}
+.opp .act{grid-column:1/-1;font-size:.84rem;color:var(--mist);line-height:1.3}
+.opp .act .cn{color:var(--star)}
+.known{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
+.kchip{--tc:var(--c-oly);border:0;font-size:.74rem;line-height:1.5;padding:0 8px;border-radius:999px;background:var(--tc);color:#fff9ea;cursor:pointer}
+.kbtn{display:none;grid-column:1/-1;justify-self:start;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(214,170,79,.5);background:none;color:var(--gold-hi);font:inherit;font-size:.8rem;cursor:pointer}
+.track .lbl b,.track .soon{color:var(--gold-hi);font-weight:500}
+.coach{max-width:52ch;text-align:left}.coach p{margin:0}
+.tut-at{animation:tutat 1.3s ease-in-out infinite alternate}
+@keyframes tutat{from{filter:drop-shadow(0 0 0 rgba(244,216,143,0))}to{filter:drop-shadow(0 0 14px rgba(244,216,143,.95))}}
+.darum ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}.darum li{display:grid;grid-template-columns:3.2em 1fr;gap:10px;align-items:baseline}
+.darum li b{text-align:right;font-family:var(--f-display);font-weight:400;font-size:1.25rem;font-variant-numeric:tabular-nums}.darum .eyebrow{margin:0}.darum p:last-child{margin:8px 0 0}
+.opp.me{border-style:dashed}
+@media (max-width:640px){.opps{gap:6px;padding:8px 10px 2px}.opp{padding:6px 9px;gap:2px 8px}.opp .coin{width:30px;height:30px;font-size:.95rem}.opp .act{font-size:.78rem}.known{display:none}.kbtn{display:inline-flex}}
+.kbtn.none{display:none}
+/* Handy: alle Gegner in eine Zeile, ab vier nur Name und Knopf, damit der Tisch frei bleibt */
+@media (max-width:640px),(max-height:480px) and (max-width:1099px){.opps{display:grid;grid-template-columns:repeat(var(--on,2),minmax(0,1fr))}.opps[data-n="1"]{justify-content:center;grid-template-columns:minmax(0,240px)}.opp{align-content:start}
+.opps[data-n="3"] .backs,.opps.many .lv,.opps.many .act{display:none}.opps[data-n="3"] .opp{padding:6px 7px}.opps[data-n="3"] .coin{width:24px;height:24px;font-size:.8rem}.opps[data-n="3"] .kbtn{padding:0 8px}
+.opps.many{gap:4px}.opps.many .opp{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:5px 2px;gap:3px}.opps.many .opp>div{max-width:100%}.opps.many .coin{width:26px;height:26px;font-size:.85rem}.opps.many .nm{font-size:.76rem;letter-spacing:0}
+.opps.many .kbtn{display:inline-flex;justify-self:stretch;justify-content:center;min-height:28px;margin:0 2px;padding:0;font-size:.68rem;border-color:rgba(214,170,79,.35)}.opps.many .kbtn.none{color:var(--mist)}}
+/* Handy quer: Gegner und Meldung links, Tisch rechts */
+@media (min-width:641px) and (max-width:1099px) and (max-height:480px){.table{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top top" "opp mid" "status mid" "hand hand"}.topbar{padding:4px 16px}.opps .known{display:none}.opps .kbtn{display:inline-flex}.status{align-content:center;font-size:.92rem}.handzone{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:360px){.topbar{gap:4px;padding:6px 8px}.tools{gap:2px}.tools .ibtn{width:33px;height:33px}.track .lbl{font-size:.74rem}.opp .backs{display:none}.seg{flex-wrap:nowrap}.seg button{padding-left:7px;padding-right:7px;font-size:.84rem}}
+.kbtn:hover{background:rgba(214,170,79,.14)}
+
+.mid{grid-area:mid;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.4vw,30px);padding:8px 16px;overflow:hidden}
+.deckbox{display:grid;justify-items:center;gap:6px}
+.deckbox .cnt{font-size:.8rem;color:var(--mist);font-variant-numeric:tabular-nums;white-space:nowrap}
+.card.deck{--cw:var(--dw)}
+.deck .face{box-shadow:0 0 0 1.4cqi #b88d3c inset,2px 2px 0 #0b1230,3px 3px 0 #9a7431,5px 5px 0 #0b1230,6px 6px 0 #9a7431,0 10px 22px rgba(0,0,0,.5)!important}
+.discard{display:grid;grid-template-columns:repeat(var(--dcols,5),var(--dw));gap:var(--dg)}
+.slot{position:relative;width:var(--dw);aspect-ratio:63/88;border-radius:7%/5%;border:1.5px dashed rgba(214,170,79,.25);display:grid;place-items:center;color:rgba(214,170,79,.32);font-family:var(--f-display);font-size:calc(var(--dw)*.24)}
+.slot.next{border-color:rgba(214,170,79,.55);color:rgba(214,170,79,.55)}
+.slot.end{border-color:rgba(255,144,122,.55);color:rgba(255,144,122,.6)}
+.slot.end::after{content:"Ende";position:absolute;bottom:6%;font-family:var(--f-sc);font-size:max(10px,calc(var(--dw)*.12));letter-spacing:.08em}
+.slot>.card{position:absolute;inset:0;--cw:100%}
+.status{grid-area:status;display:flex;align-items:center;justify-content:center;gap:10px 16px;flex-wrap:wrap;padding:6px 16px;min-height:44px;font-size:1.02rem;text-align:center}
+.status b{color:var(--gold-hi);font-weight:500}
+.scorepill{display:inline-flex;align-items:baseline;gap:8px;padding:4px 14px;border-radius:999px;border:1px solid rgba(214,170,79,.5);background:rgba(9,14,32,.7);color:var(--star);font-variant-numeric:tabular-nums}
+.scorepill strong{font-family:var(--f-display);font-weight:400;font-size:1.35rem;color:var(--gold-hi)}
+.scorepill small{color:var(--mist-2);font-size:.8rem}
+button.scorepill:hover{background:rgba(214,170,79,.12)}
+.dots::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.handzone{grid-area:hand;padding:4px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.hand{display:flex;justify-content:center;gap:var(--hg);min-height:calc(var(--hw)*1.397)}
+.hand .card{--cw:var(--hw)}
+@media (max-width:699px){.hand{display:grid;grid-template-columns:repeat(4,var(--hw));justify-content:center}}
+.hand.veiled{opacity:.9}
+
+/* ── Seitenleiste ───────────────────────────────────── */
+.side{grid-area:side;min-height:0;display:grid;grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);border-left:1px solid var(--line);background:linear-gradient(180deg,rgba(11,16,36,.86),rgba(8,12,26,.92))}
+.side section{min-height:0;display:flex;flex-direction:column}
+.side section+section{border-top:1px solid var(--line)}
+.side h2{margin:0;padding:12px 16px 8px;font-family:var(--f-sc);font-weight:400;font-size:.92rem;letter-spacing:.12em;color:var(--gold)}
+.side .body{flex:1;min-height:0;overflow:auto;padding:0 16px 14px}
+.brk{display:grid;gap:2px}
+.brk-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.brk-row .nm{display:flex;align-items:center;gap:7px;min-width:0}
+.brk-row .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brk-row .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--tc)}
+.brk-row .v{font-variant-numeric:tabular-nums;font-weight:500}
+.brk-row .why{grid-column:1/-1;font-size:.84rem;color:var(--mist);line-height:1.3;padding-left:16px}
+.brk-total{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 4px;font-family:var(--f-display);font-size:1.25rem;color:var(--gold-hi)}
+.neg{color:var(--bad)}.pos{color:var(--good)}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.9rem;color:var(--mist)}
+.log li{line-height:1.35}
+.log .rd{margin-top:6px;font-family:var(--f-sc);font-size:.78rem;letter-spacing:.1em;color:var(--gold-lo)}
+.log .cn{color:var(--star)}
+.log b{color:var(--star);font-weight:500}
+
+/* ── Karten ─────────────────────────────────────────── */
+.card{--tc:var(--c-oly);--cw:120px;container-type:inline-size;position:relative;display:block;flex:none;width:var(--cw);aspect-ratio:63/88;border-radius:7%/5%;padding:0;border:0;background:none;color:var(--ink);text-align:left;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline-offset:3px}
+.card .face{position:absolute;inset:0;border-radius:inherit;padding:3.4cqi;display:flex;flex-direction:column;gap:2cqi;overflow:hidden;background:linear-gradient(165deg,#fbf5e4,var(--ivory) 42%,var(--ivory-2));box-shadow:0 0 0 1.3cqi #b0853a inset,0 0 0 2cqi #f1d994 inset,0 1px 2px rgba(0,0,0,.45),0 6px 16px rgba(0,0,0,.38)}
+.c-top{position:relative;display:flex;align-items:center;justify-content:center;min-height:21cqi;padding:1cqi 2cqi 1cqi 22cqi}
+.c-base{position:absolute;left:-.6cqi;top:-.6cqi;width:22cqi;height:22cqi;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:11.5cqi;line-height:1;color:var(--gold-ink);background:radial-gradient(circle at 35% 28%,#fff6d2,#e4ba5c 48%,#94691f);box-shadow:0 0 0 .9cqi #6b4a14,0 1cqi 2.5cqi rgba(0,0,0,.35);z-index:2;font-variant-numeric:lining-nums}
+.c-base.doubled{background:radial-gradient(circle at 35% 28%,#fff,#bfe39a 48%,#4d7a22)}
+.c-name{font-family:var(--f-sc);font-size:10cqi;line-height:1.02;text-align:center;letter-spacing:.01em;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.c-art{position:relative;flex:1;min-height:0;border-radius:2cqi;overflow:hidden;background:var(--terra);box-shadow:0 0 0 .7cqi var(--glaze)}
+.c-art svg,.c-art img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.c-art img{object-fit:cover}
+.c-art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:max(5px,8%);border-top:1px solid var(--glaze);background:#b85a2e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M0 7.2H12M2 7.2V1H10V5.2H5V3H7.6' fill='none' stroke='%231b1310' stroke-width='1.2'/%3E%3C/svg%3E") repeat-x left center/auto 100%}
+.c-art.img::after{display:none}
+.c-type{--tc2:var(--tc);display:flex;align-items:center;justify-content:center;gap:1.8cqi;min-height:12.5cqi;padding:0 2cqi;border-radius:1.8cqi;background:linear-gradient(90deg,var(--tc) 50%,var(--tc2) 50%);color:#fff9ea;font-family:var(--f-sc);font-size:6.8cqi;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.c-type svg{flex:none;width:8.4cqi;height:8.4cqi}
+.c-type span{overflow:hidden;text-overflow:ellipsis}
+.c-text{display:none}
+@container (min-width:196px){
+  .card .face{padding:3.2cqi;gap:1.6cqi}
+  .c-top{min-height:14cqi;padding-left:16.5cqi}
+  .c-base{width:16cqi;height:16cqi;font-size:8.6cqi}
+  .c-name{font-size:7.6cqi;-webkit-line-clamp:1}
+  .c-art{flex:none;height:52cqi}
+  .c-type{min-height:8.4cqi;font-size:4.7cqi}
+  .c-type svg{width:5.6cqi;height:5.6cqi}
+  .c-text{display:flex;flex-direction:column;justify-content:center;gap:1.8cqi;flex:1;min-height:0;overflow:hidden;padding:0 1.2cqi;font-size:4.55cqi;line-height:1.26;color:var(--ink)}
+  .c-text p{margin:0}
+  .c-text b{font-family:var(--f-sc);font-weight:400;letter-spacing:.06em;margin-right:.3em}
+  .c-b b{color:var(--bonus-ink)}
+  .c-p b{color:var(--pen-ink)}
+  .c-text i{color:var(--ink-2)}
+}
+.card.back .face{padding:5cqi;background:radial-gradient(circle at 50% 42%,#2d4595,#172457 58%,#0c1333);box-shadow:0 0 0 1.3cqi #b0853a inset,0 0 0 2cqi #0c1333 inset,0 1px 2px rgba(0,0,0,.45),0 6px 16px rgba(0,0,0,.38)}
+.card.back .face svg{width:100%;height:100%}
+.card.can{cursor:pointer}
+.card::after{content:"";position:absolute;inset:-3px;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 2px var(--gold-hi),0 0 20px rgba(244,216,143,.55);opacity:0;transition:opacity .18s}
+.card.can:hover::after,.card.can:focus-visible::after,.card.sel::after{opacity:1}
+.card.can{transition:transform .18s}
+.card.can:hover{transform:translateY(-5px)}
+.card.locked .face{filter:saturate(.55) brightness(.82)}
+.badge{position:absolute;z-index:3;font-family:var(--f-text);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3;border-radius:999px;padding:0 .5em;font-size:max(11px,9cqi);white-space:nowrap;pointer-events:none}
+.b-pts{left:50%;bottom:-.55em;transform:translateX(-50%);background:#0d1430;color:var(--gold-hi);border:1px solid rgba(214,170,79,.7);box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.b-pts.neg{color:var(--bad);border-color:rgba(255,144,122,.7)}
+.b-pts.zero{color:var(--mist)}
+.b-delta{right:-.35em;top:-.5em;background:#27461a;color:#dff5cf;border:1px solid #6fa64a}
+.b-delta.neg{background:#4a1d17;color:#ffd9d0;border-color:#c0513e}
+.b-delta.zero{background:#262c44;color:var(--mist);border-color:#4b557b}
+.b-delta.best{box-shadow:0 0 0 2px var(--gold-hi),0 0 12px rgba(244,216,143,.7)}
+.b-new{right:-.3em;top:-.5em;background:var(--gold);color:var(--gold-ink);font-family:var(--f-sc);font-weight:400;letter-spacing:.06em}
+.b-lock{left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(13,20,48,.9);color:var(--gold-hi);border:1px solid rgba(214,170,79,.6);font-weight:500;font-size:max(10px,7.5cqi)}
+.b-blank{left:50%;top:44%;transform:translate(-50%,-50%) rotate(-12deg);background:rgba(120,30,20,.92);color:#ffe;border:1px solid #f0a090;font-family:var(--f-sc);font-weight:400;letter-spacing:.08em}
+
+/* ── Emblem-Stile (schwarzfigurige Vasenmalerei) ─────── */
+.g{fill:var(--glaze)}
+.i{fill:none;stroke:var(--terra);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.gs{fill:none;stroke:var(--glaze);stroke-linecap:round;stroke-linejoin:round}
+.t{fill:var(--terra)}
+.r{fill:var(--added-red)}
+.rs{fill:none;stroke:#a33320;stroke-linecap:round;stroke-linejoin:round}
+.w{fill:var(--added-white)}
+.au{fill:var(--au)}
+.aus{fill:none;stroke:var(--au);stroke-linecap:round}
+.gt{fill:var(--glaze);font-family:var(--f-display)}
+
+/* ── Vorschau (Maus) und Ebenen ─────────────────────── */
+.zoom{position:fixed;z-index:40;display:flex;gap:14px;align-items:flex-start;padding:12px;border-radius:var(--r-lg);background:rgba(9,13,30,.96);border:1px solid rgba(214,170,79,.4);box-shadow:0 24px 60px rgba(0,0,0,.6);pointer-events:none;width:max-content;max-width:calc(100vw - 24px)}
+.zoom .card{--cw:270px}
+.zoom .info{width:250px;font-size:.92rem}
+@media (max-height:640px){.zoom .card{--cw:220px}}
+.fx{position:fixed;inset:0;z-index:50;pointer-events:none}
+.fx .card{position:fixed;left:0;top:0;margin:0}
+.layer{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(4,6,16,.66);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.sheet{position:relative;width:min(980px,100%);max-height:calc(100% - 8px);overflow:auto;border-radius:var(--r-lg);background:linear-gradient(180deg,#1b2650,#0e1430);border:1px solid rgba(214,170,79,.4);box-shadow:0 30px 80px rgba(0,0,0,.6);padding:22px clamp(16px,3.5vw,32px) 26px}
+.sheet.narrow{width:min(640px,100%)}
+.sheet h2{margin:0 0 8px;font-family:var(--f-display);font-weight:400;letter-spacing:.05em;color:var(--gold-hi);font-size:1.7rem;text-wrap:balance}
+.sheet h3{margin:22px 0 8px;font-family:var(--f-sc);font-weight:400;letter-spacing:.1em;color:var(--gold);font-size:1rem}
+.sheet .x{position:sticky;top:0;float:right;margin:-6px -8px 0 12px;z-index:2}
+@media (max-width:699px){.layer{place-items:end center;padding:0}.sheet{width:100%;max-height:92%;border-radius:var(--r-lg) var(--r-lg) 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}}
+.detail{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:start}
+.detail .card{--cw:min(280px,72vw)}
+@media (max-width:699px){.detail{grid-template-columns:1fr;justify-items:center}.detail .info{width:100%}}
+.info{display:grid;gap:12px}
+.info .kicker{font-size:.9rem;color:var(--mist)}
+.box{padding:10px 12px;border-radius:var(--r-md);background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.07)}
+.box .big{font-family:var(--f-display);font-size:1.3rem;color:var(--gold-hi)}
+.lines{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px;font-size:.93rem}
+.lines li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:8px;align-items:baseline}
+.lines .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.lines .note{grid-template-columns:1fr;color:var(--mist);font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{--tc:var(--night-4);display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:2px 10px;font-size:.85rem;background:var(--tc);color:#fff9ea}
+.chip svg{width:14px;height:14px}
+button.chip:hover{filter:brightness(1.15)}
+.rowbtns{display:flex;flex-wrap:wrap;gap:10px}
+
+/* ── Regeln, Lexikon, Ende ──────────────────────────── */
+.prose{max-width:68ch;font-size:1.02rem}
+.prose p,.prose li{text-wrap:pretty}
+.prose ol,.prose ul{padding-left:1.3em}
+.prose li{margin:.25em 0}
+.prose dt{font-weight:700;color:var(--star)}
+.prose dd{margin:0 0 .6em 1em;color:var(--mist)}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:8px}
+.tbox{--tc:var(--c-oly);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;padding:10px 12px;border-radius:var(--r-md);background:rgba(0,0,0,.22);border-left:4px solid var(--tc)}
+.tbox svg{width:22px;height:22px;color:var(--tc);filter:brightness(1.5)}
+.tbox b{font-family:var(--f-sc);font-weight:400;letter-spacing:.05em}
+.tbox p{grid-column:1/-1;margin:0;font-size:.9rem;color:var(--mist)}
+.lex-tools{position:sticky;top:-22px;z-index:6;margin:0 -8px 12px;padding:8px;display:grid;gap:10px;background:linear-gradient(180deg,#19244c 80%,rgba(25,36,76,0))}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters button{--tc:var(--night-4);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:3px 11px;font-size:.88rem;background:transparent;color:var(--mist);display:inline-flex;align-items:center;gap:6px}
+.filters button svg{width:14px;height:14px;color:var(--tc);filter:brightness(1.6)}
+.filters button[aria-pressed=true]{background:var(--tc);color:#fff9ea;border-color:transparent}
+.filters button[aria-pressed=true] svg{color:#fff9ea;filter:none}
+.lex-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lex-row input{flex:1 1 200px}
+.lexgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px 14px;justify-items:center}
+.lexgrid .card{--cw:100%;max-width:250px;cursor:pointer}
+.lexgrid .card.picked::after{opacity:1}
+.calc{position:sticky;bottom:-26px;margin:16px -8px -10px;padding:12px;border-radius:var(--r-md);background:rgba(8,12,28,.97);border:1px solid rgba(214,170,79,.4);display:grid;gap:10px}
+.calc .tray{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.calc .tray .card{--cw:62px}
+.calc .sum{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.results{display:grid;gap:14px;margin-top:14px}
+.res{display:grid;gap:10px;padding:14px;border-radius:var(--r-md);background:rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.07);animation:rise .5s both}
+.res.win{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 30px rgba(214,170,79,.2)}
+.res-head{display:flex;align-items:center;gap:12px}
+.res-head .place{font-family:var(--f-display);font-size:1.4rem;color:var(--gold);width:1.6em;text-align:center}
+.res-head .nm{flex:1;min-width:0;font-family:var(--f-sc);letter-spacing:.04em;font-size:1.1rem}
+.res-head .tot{font-family:var(--f-display);font-size:1.8rem;color:var(--gold-hi);font-variant-numeric:tabular-nums}
+.res-cards{display:flex;flex-wrap:wrap;gap:10px 8px;padding-bottom:8px}
+.res-cards .card{--cw:clamp(70px,11vw,104px);cursor:pointer}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.curtain{text-align:center;display:grid;gap:14px;justify-items:center;padding:12px 0}
+.curtain .coin{width:64px;height:64px;font-size:1.8rem}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;padding:8px 16px;border-radius:999px;background:rgba(9,13,30,.95);border:1px solid rgba(214,170,79,.5);color:var(--star);font-size:.95rem;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs id="defs"></defs></svg>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<div id="app">
+  <!-- Titel -->
+  <section id="scr-title" class="screen" aria-label="Startseite">
+    <svg class="temple" viewBox="0 0 1200 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path fill="#0b1026" d="M0 130V112h1200v18z"/>
+      <path fill="#0d1330" d="M380 112h440v-8H380zM392 104h416v-7H392zM404 97h392v-8H404z"/>
+      <path fill="#0d1330" d="M410 89h380V52H410zM404 52h392v-9H404zM404 43l196-36 196 36z"/>
+      <path fill="#131c42" d="M424 89h18V56h-18zm44 0h18V56h-18zm44 0h18V56h-18zm44 0h18V56h-18zm44 0h18V56h-18zm44 0h18V56h-18zm44 0h18V56h-18zm44 0h18V56h-18z"/>
+      <path fill="#0b1026" d="M0 112c90-22 190-30 300-18 30 3 55 10 80 18zM820 112c40-10 110-24 190-22 80 2 140 12 190 22z"/>
+    </svg>
+    <div class="title-wrap">
+      <p class="eyebrow">Ein Kartenspiel der griechischen Mythologie</p>
+      <h1 class="logo">Götterhand</h1>
+      <p class="tagline">Sammle sieben Karten, die einander stärken: Götter, Helden, Ungeheuer und Orte. Wer am Ende die mächtigste Hand hält, gewinnt.</p>
+      <div class="fan" id="fan" aria-hidden="true"></div>
+      <div class="menu">
+        <button class="btn" type="button" data-act="resume" id="btn-resume" hidden>Partie fortsetzen</button>
+        <button class="btn" type="button" data-act="setup" id="btn-new">Neues Spiel</button>
+        <button class="btn ghost" type="button" data-act="daily" id="btn-daily">Partie des Tages</button>
+        <button class="btn ghost" type="button" data-act="tut" id="btn-tut">In 2 Zügen lernen</button>
+        <button class="btn ghost" type="button" data-act="rules">Regeln</button>
+        <button class="btn ghost" type="button" data-act="lexicon">Kartenlexikon</button>
+      </div>
+      <p class="hint" id="save-note" hidden>Die gespeicherte Partie ist beschädigt und lässt sich nicht fortsetzen. <button class="btn small ghost" type="button" data-act="drop-save">Verwerfen</button></p>
+      <p class="stats" id="stats"></p>
+      <button class="btn small ghost" type="button" data-act="last" id="btn-last" hidden>Letzte Partie ansehen</button>
+    </div>
+  </section>
+
+  <!-- Einrichtung -->
+  <section id="scr-setup" class="screen" aria-label="Neues Spiel" hidden>
+    <div class="panel" id="setup"></div>
+  </section>
+
+  <!-- Spieltisch -->
+  <section id="scr-game" class="screen" aria-label="Spieltisch" hidden>
+    <div class="table" id="table">
+      <header class="topbar">
+        <span class="brand">Götterhand</span>
+        <div class="track" id="track"></div>
+        <div class="tools">
+          <button class="ibtn show-narrow" type="button" data-act="log" aria-label="Chronik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg></button>
+          <button class="ibtn" type="button" data-act="rules" aria-label="Regeln"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 5.5v14C9.5 18 6.5 18 4 19.5zM20 5.5C17.5 4 14.5 4 12 5.5v14c2.5-1.5 5.5-1.5 8 0z"/></svg></button>
+          <button class="ibtn" type="button" data-act="lexicon" aria-label="Kartenlexikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="9" height="14" rx="1.5"/><path d="M14.5 6.2l5.3 1.6-3.6 11.8-3.2-1"/></svg></button>
+          <button class="ibtn" type="button" data-act="sound" id="btn-sound" aria-label="Ton" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h4l5-4v13l-5-4H4z"/><path class="wave" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+          <button class="ibtn" type="button" data-act="menu" aria-label="Menü"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+        </div>
+      </header>
+      <div class="opps" id="opps"></div>
+      <div class="mid" id="mid"></div>
+      <div class="status" id="status" aria-live="polite"></div>
+      <div class="handzone"><div class="hand" id="hand"></div></div>
+      <aside class="side" aria-label="Wertung und Chronik">
+        <section><h2 id="side-score-h">Deine Wertung</h2><div class="body" id="side-score"></div></section>
+        <section><h2>Chronik</h2><div class="body" id="side-log"></div></section>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<div id="zoom" class="zoom" hidden></div>
+<div id="fx" class="fx" aria-hidden="true"></div>
+<div id="layer" class="layer" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+/*RULES-START*/
+/* ═══════════════════════════════════════════════════════════════════════════
+   GÖTTERHAND – Regel-Engine (ohne DOM, per Node testbar)
+   Kartenset: »Griechische Mythologie – Kartenspiel« v3 (63 Karten),
+   Mechanik nach dem Vorbild von »Fantastische Reiche«.
+   ═══════════════════════════════════════════════════════════════════════════ */
+const OLY = 'Olympier', TIT = 'Titan', UW = 'Unterwelt', HELD = 'Held', ZAU = 'Zauberin',
+      MON = 'Monster', ART = 'Artefakt', ORT = 'Ort', NAT = 'Naturgewalt', SCH = 'Schicksal';
+const TYPES = [OLY, TIT, UW, HELD, ZAU, MON, ART, ORT, NAT, SCH];
+
+// Bausteine für Effekt-Teile: liefern {v, why, tag} oder null
+const sg = v => (v < 0 ? '−' : '+') + Math.abs(v);
+const je = (n, v, what, tag) => n > 0 ? { v: n * v, why: `${n} × ${what} (je ${sg(v)})`, tag } : null;
+const wenn = (c, v, why, tag) => c ? { v, why, tag } : null;
+const is = (s, t) => s.def.types.includes(t);
+
+/* Jede Karte: b = Bonus-Teile, p = Straf-Teile (h = Hand-Kontext, me = diese Karte).
+   Sonder-Effekte:
+   clear(t)      bereinigt Strafen (true = ganze Strafe, 'oly' = nur Olympier-Strafen)
+   blankOly      annulliert einen Olympier deiner Wahl (Kronos)
+   annulHero     annulliert die Boni eines Helden deiner Wahl (Thanatos)
+   doubles       verdoppelt einen Grundwert (Ambrosia)
+   annulPen(t)   Strafe, die Boni anderer Karten annulliert (Medusa, Trojanisches Pferd)
+   wild          Moiren (Typ wählen) und Proteus (Bonus kopieren)
+   Straf-Teile mit tag 'oly' sind „Olympier-Strafen“ (für Themis und Hades). */
+const CARDS = [
+  // ── Olympier ──────────────────────────────────────────────────────────────
+  { id: 'zeus', name: 'Zeus', types: [OLY], base: 30,
+    bonus: '+8 je Naturgewalt; bereinigt die Strafe aller Naturgewalten (Herr des Himmels)',
+    penalty: '−20, wenn kein Held in der Hand ist (König ohne Gefolge); annulliert Kronos (verschlingt den Titanen)',
+    b: (h, me) => [je(h.n(NAT, me), 8, 'Naturgewalt')],
+    p: (h, me) => [wenn(!h.n(HELD, me), -20, 'kein Held in der Hand')],
+    clear: t => is(t, NAT) },
+  { id: 'hera', name: 'Hera', types: [OLY], base: 20,
+    bonus: '+6 je anderer Olympier (Königin der Götter); +14, wenn Zeus in der Hand ist',
+    penalty: '−8 je Titan (kalte Urgewalten gegen die junge Götterordnung)',
+    b: (h, me) => [je(h.n(OLY, me), 6, 'Olympier'), wenn(h.has('zeus'), 14, 'mit Zeus')],
+    p: (h, me) => [je(h.n(TIT, me), -8, 'Titan')] },
+  { id: 'poseidon', name: 'Poseidon', types: [OLY], base: 24,
+    bonus: '+16, wenn »Das Meer« in der Hand ist; +6 je Naturgewalt',
+    penalty: '−18, wenn »Das Meer« NICHT in der Hand ist (Meeresgott ohne Meer)',
+    b: (h, me) => [wenn(h.has('meer'), 16, 'mit Das Meer'), je(h.n(NAT, me), 6, 'Naturgewalt')],
+    p: (h, me) => [wenn(!h.has('meer'), -18, 'ohne Das Meer')] },
+  { id: 'athene', name: 'Athene', types: [OLY], base: 22,
+    bonus: '+10 je Held (Schutzherrin der Helden); bereinigt die Strafe von Perseus und Odysseus',
+    penalty: '−16, wenn Ares in der Hand ist (Rivalität um den Krieg)',
+    b: (h, me) => [je(h.n(HELD, me), 10, 'Held')],
+    p: (h, me) => [wenn(h.has('ares'), -16, 'mit Ares')],
+    clear: t => t.id === 'perseus' || t.id === 'odysseus' },
+  { id: 'ares', name: 'Ares', types: [OLY], base: 16,
+    bonus: '+9 je Monster (führt sie in die Schlacht); +20, wenn zugleich ein Held UND ein Monster in der Hand sind',
+    penalty: '−10 je anderer Olympier (der ungeliebte Kriegsgott)',
+    b: (h, me) => [je(h.n(MON, me), 9, 'Monster'), wenn(h.n(HELD, me) > 0 && h.n(MON, me) > 0, 20, 'Held und Monster in der Hand')],
+    p: (h, me) => [je(h.n(OLY, me), -10, 'Olympier', 'oly')] },
+  { id: 'aphrodite', name: 'Aphrodite', types: [OLY], base: 18,
+    bonus: '+22, wenn ein Held UND ein Monster in der Hand sind (Liebe zähmt das Wilde); +16, wenn Ares in der Hand ist (die Affäre)',
+    penalty: '−8 je Titan (kalte Urgewalten)',
+    b: (h, me) => [wenn(h.n(HELD, me) > 0 && h.n(MON, me) > 0, 22, 'Held und Monster in der Hand'), wenn(h.has('ares'), 16, 'mit Ares')],
+    p: (h, me) => [je(h.n(TIT, me), -8, 'Titan')] },
+  { id: 'apollon', name: 'Apollon', types: [OLY], base: 20,
+    bonus: '+14, wenn »Delphisches Orakel« in der Hand ist; +16, wenn Artemis in der Hand ist (Zwillinge); +8 je Naturgewalt',
+    penalty: '−10, wenn keine Naturgewalt in der Hand ist (Sonnengott ohne Licht)',
+    b: (h, me) => [wenn(h.has('orakel'), 14, 'mit Delphisches Orakel'), wenn(h.has('artemis'), 16, 'mit Artemis'), je(h.n(NAT, me), 8, 'Naturgewalt')],
+    p: (h, me) => [wenn(!h.n(NAT, me), -10, 'keine Naturgewalt in der Hand')] },
+  { id: 'artemis', name: 'Artemis', types: [OLY], base: 18,
+    bonus: '+8 je Monster (Jägerin); +10 je Naturgewalt (Mondlicht & Wildnis)',
+    penalty: '−12 mit »Troja« oder »Labyrinth« (Wildnis gegen Zivilisation)',
+    b: (h, me) => [je(h.n(MON, me), 8, 'Monster'), je(h.n(NAT, me), 10, 'Naturgewalt')],
+    p: (h, me) => [wenn(h.has('troja') || h.has('labyrinth'), -12, 'mit Troja oder Labyrinth')] },
+  { id: 'hephaistos', name: 'Hephaistos', types: [OLY], base: 18,
+    bonus: '+10 je Artefakt (Schmied der Götter); bereinigt die Strafe aller Artefakte',
+    penalty: '−12, wenn kein Artefakt in der Hand ist (ein Schmied ohne Werk)',
+    b: (h, me) => [je(h.n(ART, me), 10, 'Artefakt')],
+    p: (h, me) => [wenn(!h.n(ART, me), -12, 'kein Artefakt in der Hand')],
+    clear: t => is(t, ART) },
+  // ── Titanen ───────────────────────────────────────────────────────────────
+  { id: 'kronos', name: 'Kronos', types: [TIT], base: 34,
+    bonus: '+12 je anderer Titan; annulliert einen Olympier deiner Wahl (verschlingt ein Kind)',
+    penalty: '−40 je Olympier (offene Feindschaft)',
+    b: (h, me) => [je(h.n(TIT, me), 12, 'Titan')],
+    p: (h, me) => [je(h.n(OLY, me), -40, 'Olympier', 'oly')],
+    blankOly: true },
+  { id: 'atlas', name: 'Atlas', types: [TIT], base: 22,
+    bonus: '+8 je Ort (er trägt das Himmelsgewölbe)',
+    penalty: '−25, wenn kein Ort in der Hand ist',
+    b: (h, me) => [je(h.n(ORT, me), 8, 'Ort')],
+    p: (h, me) => [wenn(!h.n(ORT, me), -25, 'kein Ort in der Hand')] },
+  { id: 'prometheus', name: 'Prometheus', types: [TIT], base: 18,
+    bonus: '+8 je Held (Wohltäter der Menschen); +20, wenn »Feuer« in der Hand ist (das gestohlene Feuer)',
+    penalty: '−20, wenn Zeus in der Hand ist (angekettet und bestraft)',
+    b: (h, me) => [je(h.n(HELD, me), 8, 'Held'), wenn(h.has('feuer'), 20, 'mit Feuer')],
+    p: (h, me) => [wenn(h.has('zeus'), -20, 'mit Zeus', 'oly')] },
+  { id: 'gaia', name: 'Gaia', types: [TIT], base: 20,
+    bonus: '+6 je Ort und je Naturgewalt; +8 je Monster (Mutter der Ungeheuer)',
+    penalty: '−15, wenn »Feuer« in der Hand ist (verbrannte Erde)',
+    b: (h, me) => [je(h.n(ORT, me), 6, 'Ort'), je(h.n(NAT, me), 6, 'Naturgewalt'), je(h.n(MON, me), 8, 'Monster')],
+    p: (h, me) => [wenn(h.has('feuer'), -15, 'mit Feuer')] },
+  { id: 'themis', name: 'Themis', types: [TIT], base: 16,
+    bonus: '+8 je anderer Titan; bereinigt die Olympier-Strafe aller anderen Titanen (Ordnung stiftet Frieden zwischen den Geschlechtern)',
+    penalty: '−10, wenn kein anderer Titan in der Hand ist',
+    b: (h, me) => [je(h.n(TIT, me), 8, 'Titan')],
+    p: (h, me) => [wenn(!h.n(TIT, me), -10, 'kein anderer Titan in der Hand')],
+    clear: t => is(t, TIT) && 'oly' },
+  // ── Unterwelt ─────────────────────────────────────────────────────────────
+  { id: 'hades', name: 'Hades', types: [UW], base: 24,
+    bonus: '+8 je andere Unterwelt-Karte; bereinigt die Olympier-Strafe aller anderen Unterwelt-Karten (sein Reich schützt sie)',
+    penalty: '−10 je Olympier (Außenseiter der Olymp-Familie)',
+    b: (h, me) => [je(h.n(UW, me), 8, 'Unterwelt-Karte')],
+    p: (h, me) => [je(h.n(OLY, me), -10, 'Olympier', 'oly')],
+    clear: t => is(t, UW) && 'oly' },
+  { id: 'persephone', name: 'Persephone', types: [UW], base: 16,
+    bonus: '+16, wenn Hades in der Hand ist; +8 je Naturgewalt (Rückkehr des Frühlings)',
+    penalty: '−10 je Titan',
+    b: (h, me) => [wenn(h.has('hades'), 16, 'mit Hades'), je(h.n(NAT, me), 8, 'Naturgewalt')],
+    p: (h, me) => [je(h.n(TIT, me), -10, 'Titan')] },
+  { id: 'charon', name: 'Charon', types: [UW], base: 8,
+    bonus: '+7 je andere Unterwelt-Karte (der Fährmann sammelt Seelen)',
+    penalty: '−8, wenn kein Held in der Hand ist (keine Seele zum Übersetzen)',
+    b: (h, me) => [je(h.n(UW, me), 7, 'Unterwelt-Karte')],
+    p: (h, me) => [wenn(!h.n(HELD, me), -8, 'kein Held in der Hand')] },
+  { id: 'kerberos', name: 'Kerberos', types: [MON, UW], base: 13,
+    bonus: '+6 je andere Unterwelt-Karte; +12, wenn Hades in der Hand ist',
+    penalty: '−12, wenn keine weitere Unterwelt-Karte in der Hand ist (ein Wächter ohne Tor)',
+    b: (h, me) => [je(h.n(UW, me), 6, 'Unterwelt-Karte'), wenn(h.has('hades'), 12, 'mit Hades')],
+    p: (h, me) => [wenn(!h.n(UW, me), -12, 'keine weitere Unterwelt-Karte')] },
+  { id: 'thanatos', name: 'Thanatos', types: [UW], base: 12,
+    bonus: '+6 je andere Unterwelt-Karte; annulliert die Boni eines Helden deiner Wahl (der Tod holt jeden Sterblichen)',
+    penalty: '−20, wenn Herakles in der Hand ist (der Held, der den Tod bezwang)',
+    b: (h, me) => [je(h.n(UW, me), 6, 'Unterwelt-Karte')],
+    p: (h, me) => [wenn(h.has('herakles'), -20, 'mit Herakles')],
+    annulHero: true },
+  { id: 'styx', name: 'Styx', types: [ORT, UW], base: 10,
+    bonus: '+7 je andere Unterwelt-Karte; +8 je Held (das Bad im Styx macht unverwundbar)',
+    penalty: '−10 je Olympier außer Hades',
+    b: (h, me) => [je(h.n(UW, me), 7, 'Unterwelt-Karte'), je(h.n(HELD, me), 8, 'Held')],
+    p: (h, me) => [je(h.n(OLY, me), -10, 'Olympier', 'oly')] },
+  // ── Helden ────────────────────────────────────────────────────────────────
+  { id: 'herakles', name: 'Herakles', types: [HELD], base: 20,
+    bonus: '+8 je Monster (er bezwingt sie)',
+    penalty: '−20, wenn Hera in der Hand ist (ihr Fluch)',
+    b: (h, me) => [je(h.n(MON, me), 8, 'Monster')],
+    p: (h, me) => [wenn(h.has('hera'), -20, 'mit Hera')] },
+  { id: 'perseus', name: 'Perseus', types: [HELD], base: 14,
+    bonus: '+30, wenn Medusa in der Hand ist (er enthauptet sie); +10, wenn ein Artefakt in der Hand ist',
+    penalty: '−15, wenn kein Artefakt in der Hand ist (braucht Ausrüstung)',
+    b: (h, me) => [wenn(h.has('medusa'), 30, 'mit Medusa'), wenn(h.n(ART, me) > 0, 10, 'Artefakt in der Hand')],
+    p: (h, me) => [wenn(!h.n(ART, me), -15, 'kein Artefakt in der Hand')] },
+  { id: 'odysseus', name: 'Odysseus', types: [HELD], base: 16,
+    bonus: '+8 je Ort (der Umherirrende); +14, wenn »Das Meer« in der Hand ist',
+    penalty: '−12, wenn Poseidon in der Hand ist (dessen Zorn)',
+    b: (h, me) => [je(h.n(ORT, me), 8, 'Ort'), wenn(h.has('meer'), 14, 'mit Das Meer')],
+    p: (h, me) => [wenn(h.has('poseidon'), -12, 'mit Poseidon')] },
+  { id: 'achilles', name: 'Achilles', types: [HELD], base: 24,
+    bonus: '+12, wenn »Troja« in der Hand ist; +12, wenn »Styx« in der Hand ist (unverwundbar)',
+    penalty: '−35, wenn »Pfeil des Paris« in der Hand ist (die Ferse)',
+    b: (h, me) => [wenn(h.has('troja'), 12, 'mit Troja'), wenn(h.has('styx'), 12, 'mit Styx')],
+    p: (h, me) => [wenn(h.has('pfeil'), -35, 'mit Pfeil des Paris')] },
+  { id: 'theseus', name: 'Theseus', types: [HELD], base: 16,
+    bonus: '+25, wenn »Labyrinth« UND Minotaurus in der Hand sind (er besteht das Labyrinth)',
+    penalty: '−15 mit »Labyrinth«, wenn »Ariadnes Faden« NICHT in der Hand ist (er verirrt sich)',
+    b: (h, me) => [wenn(h.has('labyrinth') && h.has('minotaurus'), 25, 'mit Labyrinth und Minotaurus')],
+    p: (h, me) => [wenn(h.has('labyrinth') && !h.has('faden'), -15, 'Labyrinth ohne Ariadnes Faden')] },
+  { id: 'jason', name: 'Jason', types: [HELD], base: 16,
+    bonus: '+8 je anderer Held (Anführer der Argonauten)',
+    penalty: '−25, wenn »Goldenes Vlies« NICHT in der Hand ist (die Fahrt war umsonst); −18, wenn Medea in der Hand ist (ihre Rache)',
+    b: (h, me) => [je(h.n(HELD, me), 8, 'Held')],
+    p: (h, me) => [wenn(!h.has('vlies'), -25, 'ohne Goldenes Vlies'), wenn(h.has('medea'), -18, 'mit Medea')] },
+  { id: 'orpheus', name: 'Orpheus', types: [HELD], base: 12,
+    bonus: '+22, wenn »Leier« UND eine Unterwelt-Karte in der Hand sind (Gang in die Unterwelt); +6 je Unterwelt-Karte',
+    penalty: '−10 je Monster (er kämpft nicht, er singt)',
+    b: (h, me) => [wenn(h.has('leier') && h.n(UW, me) > 0, 22, 'mit Leier und Unterwelt-Karte'), je(h.n(UW, me), 6, 'Unterwelt-Karte')],
+    p: (h, me) => [je(h.n(MON, me), -10, 'Monster')] },
+  { id: 'bellerophon', name: 'Bellerophon', types: [HELD], base: 14,
+    bonus: '+18, wenn »Pegasus« in der Hand ist; +12, wenn Chimära in der Hand ist (er bezwingt sie)',
+    penalty: '−30, wenn »Olymp« in der Hand ist (Hybris-Sturz)',
+    b: (h, me) => [wenn(h.has('pegasus'), 18, 'mit Pegasus'), wenn(h.has('chimaera'), 12, 'mit Chimära')],
+    p: (h, me) => [wenn(h.has('olymp'), -30, 'mit Olymp')] },
+  { id: 'ikarus', name: 'Ikarus', types: [HELD], base: 8,
+    bonus: '+25, wenn »Flügel« in der Hand ist',
+    penalty: '−20 mit »Sonnenwagen« oder »Feuer« (er fliegt zu hoch)',
+    b: (h, me) => [wenn(h.has('fluegel'), 25, 'mit Flügel')],
+    p: (h, me) => [wenn(h.has('sonnenwagen') || h.has('feuer'), -20, 'mit Sonnenwagen oder Feuer')] },
+  // ── Zauberinnen ───────────────────────────────────────────────────────────
+  { id: 'medea', name: 'Medea', types: [ZAU], base: 18,
+    bonus: '+18, wenn Jason in der Hand ist; +8 je Artefakt (Zaubermittel); +6 je andere Zauberin oder Unterwelt-Karte',
+    penalty: '−6 je Held außer Jason (rachsüchtig)',
+    b: (h, me) => [wenn(h.has('jason'), 18, 'mit Jason'), je(h.n(ART, me), 8, 'Artefakt'), je(h.nAny([ZAU, UW], me), 6, 'Zauberin/Unterwelt-Karte')],
+    p: (h, me) => [je(h.n(HELD, me) - (h.has('jason') ? 1 : 0), -6, 'Held außer Jason')] },
+  { id: 'circe', name: 'Circe', types: [ZAU], base: 16,
+    bonus: '+8 je Held (verwandelt sie in Schweine); +8 je Monster (Herrin der Verwandlung)',
+    penalty: '−18, wenn Odysseus in der Hand ist (widersteht ihr)',
+    b: (h, me) => [je(h.n(HELD, me), 8, 'Held'), je(h.n(MON, me), 8, 'Monster')],
+    p: (h, me) => [wenn(h.has('odysseus'), -18, 'mit Odysseus')] },
+  { id: 'hekate', name: 'Hekate', types: [ZAU], base: 14,
+    bonus: '+10 je andere Zauberin oder Unterwelt-Karte (Göttin der Hexerei & der Wegkreuzung); bereinigt die Strafe aller anderen Zauberinnen',
+    penalty: '−12, wenn keine Unterwelt-Karte in der Hand ist',
+    b: (h, me) => [je(h.nAny([ZAU, UW], me), 10, 'Zauberin/Unterwelt-Karte')],
+    p: (h, me) => [wenn(!h.n(UW, me), -12, 'keine Unterwelt-Karte in der Hand')],
+    clear: t => is(t, ZAU) },
+  // ── Monster ───────────────────────────────────────────────────────────────
+  { id: 'medusa', name: 'Medusa', types: [MON], base: 16,
+    bonus: '+6 je anderes Monster',
+    penalty: 'annulliert die Boni aller Helden außer Perseus (versteinert sie); −20, wenn Perseus in der Hand ist (enthauptet)',
+    b: (h, me) => [je(h.n(MON, me), 6, 'Monster')],
+    p: (h, me) => [wenn(h.has('perseus'), -20, 'mit Perseus')],
+    annulPen: t => is(t, HELD) && t.id !== 'perseus' },
+  { id: 'minotaurus', name: 'Minotaurus', types: [MON], base: 14,
+    bonus: '+20, wenn »Labyrinth« in der Hand ist',
+    penalty: '−18, wenn Theseus in der Hand ist',
+    b: (h, me) => [wenn(h.has('labyrinth'), 20, 'mit Labyrinth')],
+    p: (h, me) => [wenn(h.has('theseus'), -18, 'mit Theseus')] },
+  { id: 'hydra', name: 'Hydra', types: [MON], base: 16,
+    bonus: '+6 je anderes Monster (Köpfe wachsen nach)',
+    penalty: '−20, wenn Herakles in der Hand ist',
+    b: (h, me) => [je(h.n(MON, me), 6, 'Monster')],
+    p: (h, me) => [wenn(h.has('herakles'), -20, 'mit Herakles')] },
+  { id: 'chimaera', name: 'Chimära', types: [MON], base: 15,
+    bonus: '+12, wenn »Feuer« in der Hand ist (feuerspeiend); +6 je anderes Monster',
+    penalty: '−18, wenn Bellerophon in der Hand ist',
+    b: (h, me) => [wenn(h.has('feuer'), 12, 'mit Feuer'), je(h.n(MON, me), 6, 'Monster')],
+    p: (h, me) => [wenn(h.has('bellerophon'), -18, 'mit Bellerophon')] },
+  { id: 'skylla', name: 'Skylla', types: [MON], base: 14,
+    bonus: '+10, wenn »Das Meer« in der Hand ist; +6 je anderes Monster',
+    penalty: '−15, wenn Odysseus in der Hand ist',
+    b: (h, me) => [wenn(h.has('meer'), 10, 'mit Das Meer'), je(h.n(MON, me), 6, 'Monster')],
+    p: (h, me) => [wenn(h.has('odysseus'), -15, 'mit Odysseus')] },
+  { id: 'sphinx', name: 'Sphinx', types: [MON], base: 13,
+    bonus: '+20, wenn »Delphisches Orakel« in der Hand ist (das Rätsel); +8 je Ort',
+    penalty: '−12, wenn kein Ort in der Hand ist',
+    b: (h, me) => [wenn(h.has('orakel'), 20, 'mit Delphisches Orakel'), je(h.n(ORT, me), 8, 'Ort')],
+    p: (h, me) => [wenn(!h.n(ORT, me), -12, 'kein Ort in der Hand')] },
+  { id: 'zyklop', name: 'Zyklop', types: [MON], base: 12,
+    bonus: '+8 je Naturgewalt (Schmied der Blitze); +8, wenn »Feuer« in der Hand ist',
+    penalty: '−15, wenn Odysseus in der Hand ist (geblendet)',
+    b: (h, me) => [je(h.n(NAT, me), 8, 'Naturgewalt'), wenn(h.has('feuer'), 8, 'mit Feuer')],
+    p: (h, me) => [wenn(h.has('odysseus'), -15, 'mit Odysseus')] },
+  { id: 'pegasus', name: 'Pegasus', types: [MON], base: 12,
+    bonus: '+14, wenn »Flügel« in der Hand ist; +6 je Held (edles Reittier)',
+    penalty: '−15, wenn Medusa in der Hand ist (aus deren Blut geboren, doch entflohen)',
+    b: (h, me) => [wenn(h.has('fluegel'), 14, 'mit Flügel'), je(h.n(HELD, me), 6, 'Held')],
+    p: (h, me) => [wenn(h.has('medusa'), -15, 'mit Medusa')] },
+  // ── Artefakte ─────────────────────────────────────────────────────────────
+  { id: 'blitzbuendel', name: 'Blitzbündel', types: [ART], base: 4,
+    bonus: '+26, wenn Zeus in der Hand ist',
+    penalty: '−5, wenn Zeus NICHT in der Hand ist (nur mit ihm von Wert)',
+    b: (h, me) => [wenn(h.has('zeus'), 26, 'mit Zeus')],
+    p: (h, me) => [wenn(!h.has('zeus'), -5, 'ohne Zeus')] },
+  { id: 'vlies', name: 'Goldenes Vlies', types: [ART], base: 10,
+    bonus: '+20, wenn Jason in der Hand ist',
+    penalty: '−10 je Titan',
+    b: (h, me) => [wenn(h.has('jason'), 20, 'mit Jason')],
+    p: (h, me) => [je(h.n(TIT, me), -10, 'Titan')] },
+  { id: 'faden', name: 'Ariadnes Faden', types: [ART], base: 6,
+    bonus: '+18, wenn Theseus in der Hand ist; +10, wenn »Labyrinth« in der Hand ist; +4 je Held',
+    penalty: '',
+    b: (h, me) => [wenn(h.has('theseus'), 18, 'mit Theseus'), wenn(h.has('labyrinth'), 10, 'mit Labyrinth'), je(h.n(HELD, me), 4, 'Held')] },
+  { id: 'pfeil', name: 'Pfeil des Paris', types: [ART], base: 10,
+    bonus: '+25, wenn Achilles in der Hand ist (die Ferse); +8 je Held',
+    penalty: '',
+    b: (h, me) => [wenn(h.has('achilles'), 25, 'mit Achilles'), je(h.n(HELD, me), 8, 'Held')] },
+  { id: 'leier', name: 'Leier', types: [ART], base: 8,
+    bonus: '+6 je Monster (die Musik besänftigt Ungeheuer); +12, wenn eine Unterwelt-Karte in der Hand ist (Klang aus dem Totenreich)',
+    penalty: '',
+    b: (h, me) => [je(h.n(MON, me), 6, 'Monster'), wenn(h.n(UW, me) > 0, 12, 'Unterwelt-Karte in der Hand')] },
+  { id: 'fluegel', name: 'Flügel', types: [ART], base: 10,
+    bonus: '+18, wenn weder »Sonnenwagen« noch »Feuer« noch »Blitz« in der Hand ist (nur ruhige Lüfte tragen die Federn)',
+    penalty: '−15, wenn »Sonnenwagen« in der Hand ist (das Wachs schmilzt)',
+    b: (h, me) => [wenn(!h.has('sonnenwagen') && !h.has('feuer') && !h.has('blitz'), 18, 'ruhige Lüfte')],
+    p: (h, me) => [wenn(h.has('sonnenwagen'), -15, 'mit Sonnenwagen')] },
+  { id: 'loewenfell', name: 'Löwenfell', types: [ART], base: 8,
+    bonus: '+12, wenn Herakles in der Hand ist; +5 je Monster (Trophäen)',
+    penalty: '−8, wenn kein Held in der Hand ist (ein Fell ohne Träger)',
+    b: (h, me) => [wenn(h.has('herakles'), 12, 'mit Herakles'), je(h.n(MON, me), 5, 'Monster')],
+    p: (h, me) => [wenn(!h.n(HELD, me), -8, 'kein Held in der Hand')] },
+  { id: 'ambrosia', name: 'Ambrosia', types: [ART], base: 4,
+    bonus: 'VERDOPPELT den Grundwert EINER Olympier- oder Held-Karte deiner Wahl (Speise der Götter)',
+    penalty: '−15, wenn weder Olympier noch Held in der Hand ist',
+    p: (h, me) => [wenn(!h.n(OLY, me) && !h.n(HELD, me), -15, 'weder Olympier noch Held')],
+    doubles: true },
+  { id: 'pferd', name: 'Trojanisches Pferd', types: [ART], base: 8,
+    bonus: '+30, wenn »Troja« in der Hand ist (von innen erobert); +6 je Held',
+    penalty: 'annulliert den Bonus von »Troja«',
+    b: (h, me) => [wenn(h.has('troja'), 30, 'mit Troja'), je(h.n(HELD, me), 6, 'Held')],
+    annulPen: t => t.id === 'troja' },
+  // ── Orte ──────────────────────────────────────────────────────────────────
+  { id: 'olymp', name: 'Olymp', types: [ORT], base: 14,
+    bonus: '+8 je Olympier',
+    penalty: '−8 je Titan (Feindesland)',
+    b: (h, me) => [je(h.n(OLY, me), 8, 'Olympier')],
+    p: (h, me) => [je(h.n(TIT, me), -8, 'Titan')] },
+  { id: 'labyrinth', name: 'Labyrinth', types: [ORT], base: 10,
+    bonus: '+7 je Monster und je Held (verschlungene Gänge)',
+    penalty: '−10, wenn weder Monster noch Held in der Hand ist',
+    b: (h, me) => [je(h.n(MON, me), 7, 'Monster'), je(h.n(HELD, me), 7, 'Held')],
+    p: (h, me) => [wenn(!h.n(MON, me) && !h.n(HELD, me), -10, 'weder Monster noch Held')] },
+  { id: 'troja', name: 'Troja', types: [ORT], base: 12,
+    bonus: '+8 je Held (die belagerte Stadt zieht Helden an)',
+    penalty: '−20, wenn »Trojanisches Pferd« in der Hand ist',
+    b: (h, me) => [je(h.n(HELD, me), 8, 'Held')],
+    p: (h, me) => [wenn(h.has('pferd'), -20, 'mit Trojanisches Pferd')] },
+  { id: 'meer', name: 'Das Meer', types: [ORT], base: 12,
+    bonus: '+5 je Monster (Ungeheuer der Tiefe) und je Naturgewalt (Stürme)',
+    penalty: '−10, wenn »Feuer« in der Hand ist',
+    b: (h, me) => [je(h.n(MON, me), 5, 'Monster'), je(h.n(NAT, me), 5, 'Naturgewalt')],
+    p: (h, me) => [wenn(h.has('feuer'), -10, 'mit Feuer')] },
+  // ── Naturgewalten ─────────────────────────────────────────────────────────
+  { id: 'blitz', name: 'Blitz', types: [NAT], base: 8,
+    bonus: '+22, wenn Zeus in der Hand ist',
+    penalty: '−15, wenn Zeus NICHT in der Hand ist (unkontrolliert)',
+    b: (h, me) => [wenn(h.has('zeus'), 22, 'mit Zeus')],
+    p: (h, me) => [wenn(!h.has('zeus'), -15, 'ohne Zeus')] },
+  { id: 'sturm', name: 'Sturm', types: [NAT], base: 10,
+    bonus: '+12, wenn »Das Meer« in der Hand ist; +6 je Ort',
+    penalty: '−8 je Held (Schiffbruch)',
+    b: (h, me) => [wenn(h.has('meer'), 12, 'mit Das Meer'), je(h.n(ORT, me), 6, 'Ort')],
+    p: (h, me) => [je(h.n(HELD, me), -8, 'Held')] },
+  { id: 'feuer', name: 'Feuer', types: [NAT], base: 14,
+    bonus: '+8 je andere Naturgewalt (Flächenbrand)',
+    penalty: '−8 je Ort (verbrennt Land)',
+    b: (h, me) => [je(h.n(NAT, me), 8, 'Naturgewalt')],
+    p: (h, me) => [je(h.n(ORT, me), -8, 'Ort')] },
+  { id: 'sonnenwagen', name: 'Sonnenwagen', types: [NAT], base: 14,
+    bonus: '+15, wenn Apollon in der Hand ist; +6 je andere Naturgewalt',
+    penalty: '−10, wenn kein Olympier in der Hand ist (niemand lenkt ihn: Phaethons Sturz)',
+    b: (h, me) => [wenn(h.has('apollon'), 15, 'mit Apollon'), je(h.n(NAT, me), 6, 'Naturgewalt')],
+    p: (h, me) => [wenn(!h.n(OLY, me), -10, 'kein Olympier in der Hand')] },
+  { id: 'nyx', name: 'Nyx', types: [NAT], base: 12,
+    bonus: '+6 je Unterwelt-Karte; +10, wenn Hades in der Hand ist',
+    penalty: '−12, wenn »Sonnenwagen« in der Hand ist (der Tag vertreibt die Nacht)',
+    b: (h, me) => [je(h.n(UW, me), 6, 'Unterwelt-Karte'), wenn(h.has('hades'), 10, 'mit Hades')],
+    p: (h, me) => [wenn(h.has('sonnenwagen'), -12, 'mit Sonnenwagen')] },
+  // ── Schicksal ─────────────────────────────────────────────────────────────
+  { id: 'orakel', name: 'Delphisches Orakel', types: [SCH], base: 12,
+    bonus: '+10 je Held (es weissagt ihren Weg)',
+    penalty: '−12, wenn kein Held in der Hand ist',
+    b: (h, me) => [je(h.n(HELD, me), 10, 'Held')],
+    p: (h, me) => [wenn(!h.n(HELD, me), -12, 'kein Held in der Hand')] },
+  { id: 'hybris', name: 'Hybris', types: [SCH], base: 20,
+    bonus: '+7 je Karte mit Grundwert ≤ 10 (die schlanke Hand, Demut statt Hochmut)',
+    penalty: '−6 je ANDERE Karte mit Grundwert ≥ 24 (Stolz kommt vor dem Fall)',
+    b: (h, me) => [je(h.nBase(v => v <= 10, me), 7, 'Karte mit Grundwert ≤ 10')],
+    p: (h, me) => [je(h.nBase(v => v >= 24, me), -6, 'Karte mit Grundwert ≥ 24')] },
+  { id: 'moiren', name: 'Moiren', types: [SCH], wild: true, base: 14,
+    bonus: 'zählt für die Boni ANDERER Karten als Karte eines Typs deiner Wahl (z. B. Olympier, Monster, Unterwelt …); die Fäden weben jedes Schicksal',
+    penalty: '−10 je andere Schicksal-Karte (die Fäden verwirren sich)',
+    p: (h, me) => [je(h.n(SCH, me), -10, 'Schicksal-Karte')] },
+  { id: 'proteus', name: 'Proteus', types: [SCH], wild: true, base: 12,
+    bonus: 'KOPIERT den Bonus-Text einer beliebigen anderen Handkarte (Gestaltwandler); kann sich selbst und andere Wild-Karten nicht kopieren',
+    penalty: '−10, wenn »Das Meer« NICHT in der Hand ist (der Meergreis fern der See)',
+    p: (h, me) => [wenn(!h.has('meer'), -10, 'ohne Das Meer')] },
+  { id: 'pandora', name: 'Pandoras Büchse', types: [SCH], base: 0,
+    bonus: 'bereinigt die Strafen ALLER Monster in der Hand (die Übel wüten ungehindert); +7 je Monster',
+    penalty: '−25, wenn kein Monster in der Hand ist (eine leere Büchse, nur Hoffnung bleibt)',
+    b: (h, me) => [je(h.n(MON, me), 7, 'Monster')],
+    p: (h, me) => [wenn(!h.n(MON, me), -25, 'kein Monster in der Hand')],
+    clear: t => is(t, MON) },
+];
+const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
+const ALL_IDS = CARDS.map(c => c.id);
+
+/* Verweise jeder Karte per Sonde ermitteln: welche Typen/Karten ihr Bonus bzw. ihre
+   Strafe abfragt. Dient den Moiren-Optionen und den „Verbindungen“ im Lexikon. */
+(function probeRefs() {
+  const extra = { // Sonder-Effekte, die keine Zählung sind
+    zeus: { pC: ['kronos'] }, athene: { bC: ['perseus', 'odysseus'] }, kronos: { bT: [OLY] },
+    thanatos: { bT: [HELD] }, medusa: { pT: [HELD] }, pferd: { pC: ['troja'] }, ambrosia: { bT: [OLY, HELD] },
+  };
+  for (const c of CARDS) {
+    const r = { bT: new Set(), bC: new Set(), pT: new Set(), pC: new Set() };
+    for (const on of [true, false]) {
+      const mk = (T, Cs) => ({ n: t => (T.add(t), on ? 1 : 0), nAny: ts => (ts.forEach(t => T.add(t)), on ? 1 : 0),
+                               has: id => (Cs.add(id), on), nBase: () => on ? 1 : 0 });
+      if (c.b) c.b(mk(r.bT, r.bC), null);
+      if (c.p) c.p(mk(r.pT, r.pC), null);
+    }
+    c.moirenRefs = [...r.bT];
+    const x = extra[c.id] || {};
+    for (const k of Object.keys(x)) x[k].forEach(v => r[k].add(v));
+    c.refs = { bT: [...r.bT], bC: [...r.bC], pT: [...r.pT], pC: [...r.pC] };
+  }
+})();
+
+/* Hand-Kontext. forBonus: Moiren zählen nur bei Boni anderer Karten als gewählter Typ. */
+function ctx(S, mType, forBonus) {
+  return {
+    has(id) { for (const s of S) if (!s.blanked && s.id === id) return true; return false; },
+    n(type, me) {
+      let k = 0;
+      for (const s of S) {
+        if (s.blanked || s === me) continue;
+        if (s.def.types.includes(type)) k++;
+        else if (forBonus && s.id === 'moiren' && mType === type) k++;
+      }
+      return k;
+    },
+    nAny(types, me) {
+      let k = 0;
+      for (const s of S) {
+        if (s.blanked || s === me) continue;
+        if (s.def.types.some(t => types.includes(t)) || (forBonus && s.id === 'moiren' && types.includes(mType))) k++;
+      }
+      return k;
+    },
+    nBase(pred, me) { let k = 0; for (const s of S) if (!s.blanked && s !== me && pred(s.base)) k++; return k; },
+  };
+}
+
+/* Wertet eine Hand für eine feste Wahl aus.
+   ch = {moiren: Typ|null, copy: Karten-ID|null, oly: [..], hero: [..], dbl: [..]}
+   Auflösungsreihenfolge:
+   1. Wild-Karten (Moiren-Typ, Proteus-Kopie)
+   2. Annullierungen ganzer Karten: Zeus → Kronos, dann Kronos (auch kopiert) → ein Olympier
+   3. Bereinigungen (Strafen fallen weg)
+   4. Straf-Annullierungen von Medusa und Trojanischem Pferd – nur wenn ihre Strafe nicht bereinigt ist
+   5. Thanatos (auch kopiert) annulliert die Boni eines Helden
+   6. Ambrosia (auch kopiert) verdoppelt einen Grundwert – jede Karte höchstens einmal
+   7. Boni und Strafen zählen */
+function evaluate(ids, ch) {
+  const S = ids.map(id => {
+    const d = CARD[id];
+    return { id, def: d, fx: d, base: d.base, blanked: null, bonusOff: null, cleared: null, clearTags: [],
+             doubled: null, copy: null, as: null, bonusParts: [], lostParts: [], penParts: [], clearedParts: [],
+             bonus: 0, pen: 0, pts: 0 };
+  });
+  const get = id => { for (const s of S) if (s.id === id) return s; return null; };
+  const P = get('proteus');
+  if (P && ch.copy) { P.fx = CARD[ch.copy]; P.copy = ch.copy; }
+  const M = get('moiren');
+  const mType = M ? (ch.moiren || null) : null;
+  if (M) M.as = mType;
+  const by = s => (s === P && P.copy) ? `Proteus (als ${CARD[P.copy].name})` : s.def.name;
+
+  const Z = get('zeus'), K = get('kronos');
+  if (Z && K) K.blanked = 'Zeus';
+  let qi = 0;
+  for (const s of S) {
+    if (s.blanked || !s.fx.blankOly) continue;
+    const t = get(ch.oly[qi++]);
+    if (t && !t.blanked && is(t, OLY)) t.blanked = by(s);
+  }
+  for (const s of S) {
+    if (s.blanked || !s.fx.clear) continue;
+    for (const t of S) {
+      if (t === s || t.blanked) continue;
+      const r = s.fx.clear(t);
+      if (r === true) { if (!t.cleared) t.cleared = by(s); }
+      else if (r) t.clearTags.push({ tag: r, by: by(s) });
+    }
+  }
+  for (const s of S) {
+    if (s.blanked || s.cleared || !s.def.annulPen) continue;
+    for (const t of S) if (t !== s && !t.blanked && !t.bonusOff && s.def.annulPen(t)) t.bonusOff = s.def.name;
+  }
+  let hi = 0;
+  for (const s of S) {
+    if (s.blanked || !s.fx.annulHero) continue;
+    const t = get(ch.hero[hi++]);
+    if (t && !t.blanked && is(t, HELD) && !t.bonusOff) t.bonusOff = by(s);
+  }
+  let di = 0;
+  for (const s of S) {
+    if (s.blanked || !s.fx.doubles) continue;
+    const t = get(ch.dbl[di++]);
+    if (t && !t.blanked && !t.doubled && (is(t, OLY) || is(t, HELD))) { t.base *= 2; t.doubled = by(s); }
+  }
+  const hb = ctx(S, mType, true), hp = ctx(S, mType, false);
+  let total = 0;
+  for (const s of S) {
+    if (s.blanked) continue;
+    if (s.fx.b) {
+      const parts = s.fx.b(hb, s).filter(Boolean);
+      if (s.bonusOff) s.lostParts = parts; else s.bonusParts = parts;
+    }
+    if (s.def.p) for (const part of s.def.p(hp, s)) {
+      if (!part) continue;
+      const ct = s.cleared ? { by: s.cleared } : (part.tag && s.clearTags.find(c => c.tag === part.tag));
+      if (ct) s.clearedParts.push({ ...part, by: ct.by }); else s.penParts.push(part);
+    }
+    s.bonus = s.bonusParts.reduce((a, p) => a + p.v, 0);
+    s.pen = s.penParts.reduce((a, p) => a + p.v, 0);
+    s.pts = s.base + s.bonus + s.pen;
+    total += s.pts;
+  }
+  return { total, S, ch };
+}
+
+// Alle geordneten k-Tupel aus arr (distinct: ohne Wiederholung)
+function tuples(arr, k, distinct) {
+  if (k <= 0 || !arr.length) return [[]];
+  const out = [];
+  const rec = pre => {
+    if (pre.length === k || (distinct && pre.length === arr.length)) { out.push(pre); return; }
+    for (const a of arr) { if (distinct && pre.includes(a)) continue; rec([...pre, a]); }
+  };
+  rec([]);
+  return out;
+}
+
+// Alle sinnvollen Wahlmöglichkeiten einer Hand (Wahlen sind Pflicht, Proteus darf auf die Kopie verzichten)
+function choices(ids) {
+  const has = id => ids.includes(id);
+  const of = (...ts) => ids.filter(id => ts.some(t => CARD[id].types.includes(t)));
+  let mOpts = [null];
+  if (has('moiren')) {
+    const set = new Set();
+    for (const id of ids) if (id !== 'moiren') CARD[id].moirenRefs.forEach(t => set.add(t));
+    if (set.size) mOpts = [...set];
+  }
+  const cOpts = has('proteus') ? [null, ...ids.filter(id => id !== 'proteus' && !CARD[id].wild)] : [null];
+  const olys = of(OLY), heroes = of(HELD), dbls = of(OLY, HELD);
+  const out = [];
+  for (const m of mOpts) for (const c of cOpts) {
+    const k1 = (has('kronos') ? 1 : 0) + (c === 'kronos' ? 1 : 0);
+    const k2 = (has('thanatos') ? 1 : 0) + (c === 'thanatos' ? 1 : 0);
+    const k3 = (has('ambrosia') ? 1 : 0) + (c === 'ambrosia' ? 1 : 0);
+    for (const oly of tuples(olys, k1, true))
+      for (const hero of tuples(heroes, k2, false))
+        for (const dbl of tuples(dbls, k3, true)) out.push({ moiren: m, copy: c, oly, hero, dbl });
+  }
+  return out;
+}
+
+// Beste Wertung einer Hand (alle Wahlen optimal für die besitzende Person)
+function bestResult(ids) {
+  let best = null;
+  for (const ch of choices(ids)) {
+    const r = evaluate(ids, ch);
+    if (!best || r.total > best.total) best = r;
+  }
+  return best;
+}
+const MEMO = new Map();
+function score(ids) {
+  const k = ids.slice().sort().join(',');
+  let v = MEMO.get(k);
+  if (v === undefined) {
+    v = bestResult(ids).total;
+    if (MEMO.size > 250000) MEMO.clear();
+    MEMO.set(k, v);
+  }
+  return v;
+}
+
+/* ── Spielablauf ─────────────────────────────────────────────────────────── */
+const HAND_SIZE = 7;
+const MAX_ROUNDS = 30; // Sicherheitsnetz, falls alle nur noch aus der Ablage nehmen
+
+function rngFrom(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffle(arr, rnd) {
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  return arr;
+}
+
+/* cfg = {players: [{name, kind:'human'|'ai', level:'leicht'|'normal'|'schwer'}], endAt: 10} */
+function newGame(cfg, seed) {
+  const rnd = rngFrom(seed);
+  const deck = shuffle(ALL_IDS.slice(), rnd);
+  const n = cfg.players.length;
+  const hands = Array.from({ length: n }, () => []);
+  for (let r = 0; r < HAND_SIZE; r++) for (let p = 0; p < n; p++) hands[p].push(deck.pop());
+  const start = Math.floor(rnd() * n);
+  return { v: 1, cfg, seed, deck, discard: [], hands, known: hands.map(() => []), start, cur: start,
+           phase: 'draw', taken: null, drawn: null, turn: 1, log: [{ a: 'start', p: start }], over: null };
+}
+
+function roundOf(g) { return Math.floor((g.turn - 1) / g.hands.length) + 1; }
+
+// src: 'deck' oder die ID einer Karte in der Ablage
+function drawCard(g, src) {
+  if (g.phase !== 'draw') throw new Error('Nicht in der Ziehphase');
+  const p = g.cur;
+  let card;
+  if (src === 'deck') {
+    card = g.deck.pop();
+    g.taken = null;
+    g.log.push({ a: 'deck', p, c: card, t: g.turn });
+  } else {
+    const i = g.discard.indexOf(src);
+    if (i < 0) throw new Error('Karte liegt nicht in der Ablage');
+    card = g.discard.splice(i, 1)[0];
+    g.taken = card;
+    g.known[p].push(card);
+    g.log.push({ a: 'take', p, c: card, t: g.turn });
+  }
+  g.hands[p].push(card);
+  g.drawn = card;
+  g.phase = 'discard';
+  return card;
+}
+
+function discardCard(g, card) {
+  if (g.phase !== 'discard') throw new Error('Nicht in der Abwurfphase');
+  const p = g.cur, h = g.hands[p], i = h.indexOf(card);
+  if (i < 0) throw new Error('Karte nicht auf der Hand');
+  if (card === g.taken) throw new Error('Die gerade genommene Karte darf nicht zurück in die Ablage');
+  h.splice(i, 1);
+  g.discard.push(card);
+  const k = g.known[p].indexOf(card);
+  if (k >= 0) g.known[p].splice(k, 1);
+  g.log.push({ a: 'discard', p, c: card, t: g.turn });
+  g.taken = null; g.drawn = null;
+  // cfg.fair: die laufende Runde wird zu Ende gespielt, damit alle gleich viele Züge haben
+  if (g.discard.length >= g.cfg.endAt && (!g.cfg.fair || g.turn % g.hands.length === 0)) return endGame(g, 'ablage');
+  if (roundOf(g) >= MAX_ROUNDS && (g.turn % g.hands.length) === 0) return endGame(g, 'runden');
+  g.cur = (g.cur + 1) % g.hands.length;
+  g.phase = 'draw';
+  g.turn++;
+}
+
+// Züge, die nach Erreichen des Ablagelimits in der letzten Runde noch ausstehen (nur mit cfg.fair)
+function lastTurns(g) {
+  if (!g.cfg.fair || g.phase === 'end' || g.discard.length + (g.taken ? 1 : 0) < g.cfg.endAt) return 0;
+  return g.hands.length - (g.turn - 1) % g.hands.length;
+}
+
+// Prüft einen gespeicherten Spielstand: null = in Ordnung, sonst der Grund
+function checkState(g) {
+  if (!g || typeof g !== 'object' || g.v !== 1) return 'Version';
+  const c = g.cfg, n = c && Array.isArray(c.players) ? c.players.length : 0;
+  if (n < 2 || n > 6 || !c.players.every(p => p && typeof p.name === 'string' && (p.kind === 'human' || (p.kind === 'ai' && ['leicht', 'normal', 'schwer'].includes(p.level))))) return 'Plätze';
+  if (!Number.isInteger(c.endAt) || c.endAt < 8 || c.endAt > 12) return 'Spielende';
+  if (!['draw', 'discard', 'end'].includes(g.phase) || !Number.isInteger(g.turn) || g.turn < 1 || !Number.isInteger(g.cur) || g.cur < 0 || g.cur >= n) return 'Zug';
+  if (![g.deck, g.discard, g.hands, g.known, g.log].every(Array.isArray) || g.hands.length !== n || g.known.length !== n || !g.hands.every(Array.isArray) || !g.known.every(Array.isArray)) return 'Aufbau';
+  if (!g.hands.every((h, i) => h.length === HAND_SIZE + (g.phase === 'discard' && i === g.cur ? 1 : 0))) return 'Handgröße';
+  const all = [...g.deck, ...g.discard, ...g.hands.flat()];
+  if (all.length !== ALL_IDS.length || new Set(all).size !== all.length || !all.every(id => Object.hasOwn(CARD, id))) return 'Karten';
+  if (!g.known.every((k, i) => k.every(id => g.hands[i].includes(id)))) return 'Bekannte Karten';
+  if (g.phase === 'discard' ? !g.hands[g.cur].includes(g.drawn) || (g.taken != null && g.taken !== g.drawn) : g.taken != null) return 'Gezogene Karte';
+  if (!g.log.every(e => e && typeof e.a === 'string' && (e.p == null || (e.p >= 0 && e.p < n)) && (e.c == null || Object.hasOwn(CARD, e.c)))) return 'Chronik';
+  if (g.phase === 'end' && !(g.over && Array.isArray(g.over.scores))) return 'Ergebnis';
+  return null;
+}
+
+// Zufall der Computergegner hängt nur an Startwert, Zug und Phase: gleiche Partie, gleiche Gegner, auch nach dem Neuladen
+function aiRnd(g) { return rngFrom((Math.imul(g.seed ^ 0x9E3779B9, 31) + g.turn * 1013 + (g.phase === 'draw' ? 0 : 7)) >>> 0); }
+// Partie des Tages: aus dem Datum wird der Startwert (Version ändern, sobald sich Karten oder Regeln ändern)
+const DAILY_V = 1;
+function daySeed(day) { let h = 2166136261; for (const ch of `goetterhand-${DAILY_V}-${day}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
+
+function endGame(g, reason) {
+  g.phase = 'end';
+  const scores = g.hands.map(h => score(h));
+  const top = Math.max(...scores);
+  g.over = { reason, scores, winners: scores.map((s, i) => s === top ? i : -1).filter(i => i >= 0) };
+  g.log.push({ a: 'end', reason });
+}
+
+/* ── Computergegner ──────────────────────────────────────────────────────────
+   leicht: nimmt nur große Verbesserungen aus der Ablage, wirft oft suboptimal ab
+   normal: vergleicht die beste Ablage-Karte mit dem Erwartungswert des Stapels
+   schwer: wie normal, behält beim Abwerfen aber Karten mit Kombo-Potenzial
+   Simulation (je 400–600 Partien): leicht gewinnt gegen normal 31 % (2 Pers.) bzw.
+   20 % (3 Pers., fair 33 %); schwer gegen normal 54 % bzw. 34 %. Blockieren von
+   Karten für die nächste Person und Hinauszögern des Spielendes brachten nichts. */
+const AI_NAMES = ['Kassandra', 'Homer', 'Sappho', 'Diogenes', 'Pythia', 'Aspasia', 'Herodot', 'Hypatia'];
+
+function unknownPool(g, p) {
+  const seen = new Set(g.hands[p]);
+  for (const c of g.discard) seen.add(c);
+  g.known.forEach((k, i) => { if (i !== p) k.forEach(c => seen.add(c)); });
+  return ALL_IDS.filter(id => !seen.has(id));
+}
+// Alle Abwurf-Möglichkeiten einer 8-Karten-Hand, beste zuerst
+function discardOptions(h8, forbid) {
+  const res = [];
+  for (const d of h8) if (d !== forbid) res.push({ d, v: score(h8.filter(x => x !== d)) });
+  res.sort((a, b) => b.v - a.v);
+  return res;
+}
+function potential(h7, pool) {
+  if (!pool.length) return 0;
+  const cur = score(h7);
+  let s = 0;
+  for (const u of pool) s += Math.max(0, discardOptions([...h7, u], null)[0].v - cur);
+  return s / pool.length;
+}
+function futureTurns(g) { return Math.floor(Math.max(0, g.cfg.endAt - g.discard.length - 1) / g.hands.length); }
+
+function aiDraw(g, p, level, rnd = Math.random) {
+  const hand = g.hands[p], cur = score(hand);
+  let take = null;
+  for (const c of g.discard) {
+    const o = discardOptions([...hand, c], c)[0];
+    if (!take || o.v > take.v) take = { c, v: o.v };
+  }
+  if (level === 'leicht') return take && take.v - cur >= 15 && rnd() < 0.6 ? take.c : 'deck';
+  const pool = unknownPool(g, p);
+  let ev = 0;
+  for (const u of pool) ev += discardOptions([...hand, u], null)[0].v;
+  ev /= Math.max(1, pool.length);
+  return take && take.v > ev + 1 ? take.c : 'deck';
+}
+
+function aiDiscard(g, p, level, rnd = Math.random) {
+  const opts = discardOptions(g.hands[p], g.taken);
+  if (level === 'leicht') {
+    const r = rnd();
+    const o = opts[Math.min(r < 0.45 ? 0 : r < 0.75 ? 1 : r < 0.9 ? 2 : 3, opts.length - 1)];
+    return o.v >= opts[0].v - 20 ? o.d : opts[0].d;
+  }
+  if (level === 'normal') {
+    const ties = opts.filter(o => o.v === opts[0].v);
+    return ties[Math.floor(rnd() * ties.length)].d;
+  }
+  const ft = futureTurns(g), w = ft >= 1 ? (ft >= 2 ? 0.5 : 0.3) : 0;
+  if (!w) return opts[0].d;
+  const pool = unknownPool(g, p);
+  let best = null;
+  for (const o of opts.slice(0, 3)) {
+    const h7 = g.hands[p].filter(x => x !== o.d);
+    const v = o.v + w * potential(h7, pool);
+    if (!best || v > best.v) best = { d: o.d, v };
+  }
+  return best.d;
+}
+/*RULES-END*/
+
+/*ART-START*/
+/* ═══════════════════════════════════════════════════════════════════════════
+   Kartenmotive im Stil schwarzfiguriger Vasenmalerei. Zeichenfläche 120 × 90,
+   sichtbar ist je nach Kartengröße mindestens x 18–102 / y 9–81.
+   Klassen: g = Glanzton (schwarz), i = Ritzlinie, t = Tongrund, r = Deckrot,
+   w = Deckweiß, au = Gold, gs/rs/aus = Linien in Schwarz/Rot/Gold.
+   ═══════════════════════════════════════════════════════════════════════════ */
+const EMBLEMS = (() => {
+  const f = n => +(+n).toFixed(2);
+  const P = (cls, d) => `<path class="${cls}" d="${d}"/>`;
+  const g = d => P('g', d), i = d => P('i', d), t = d => P('t', d), r = d => P('r', d), w = d => P('w', d), au = d => P('au', d);
+  const gs = (d, sw = 2) => `<path class="gs" d="${d}" stroke-width="${sw}"/>`;
+  const rs = (d, sw = 1.5) => `<path class="rs" d="${d}" stroke-width="${sw}"/>`;
+  const aus = (d, sw = 1.4) => `<path class="aus" d="${d}" stroke-width="${sw}"/>`;
+  const C = (cls, cx, cy, rr) => `<circle class="${cls}" cx="${f(cx)}" cy="${f(cy)}" r="${rr}"/>`;
+  const E = (cls, cx, cy, rx, ry, rot = 0) => `<ellipse class="${cls}" cx="${f(cx)}" cy="${f(cy)}" rx="${rx}" ry="${ry}"${rot ? ` transform="rotate(${f(rot)} ${f(cx)} ${f(cy)})"` : ''}/>`;
+  const T = (x, y, s, rot, inner, sx = 1) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${f(s * sx)} ${s})">${inner}</g>`;
+  const star = (cx, cy, R, n = 5, cls = 'w', k = .45) => {
+    let d = '';
+    for (let j = 0; j < n * 2; j++) { const rr = j % 2 ? R * k : R, a = -Math.PI / 2 + j * Math.PI / n; d += (j ? 'L' : 'M') + f(cx + rr * Math.cos(a)) + ',' + f(cy + rr * Math.sin(a)); }
+    return P(cls, d + 'Z');
+  };
+  const rays = (cx, cy, r0, r1, n, wd = .15, cls = 'g') => {
+    let d = '';
+    const pt = (rr, a) => f(cx + rr * Math.cos(a)) + ',' + f(cy + rr * Math.sin(a));
+    for (let j = 0; j < n; j++) { const a = j * 2 * Math.PI / n; d += `M${pt(r0, a - wd)}L${pt(r1, a)}L${pt(r0, a + wd)}Z`; }
+    return P(cls, d);
+  };
+  // Laufender Hund (Wellenband) auf einer Grundlinie
+  const waves = (x0, x1, y, p = 13, sw = 2.1) => {
+    let d = `M${x0},${y}H${x1}`;
+    for (let x = x0; x + p * .72 <= x1; x += p)
+      d += `M${f(x)},${y}C${f(x + p * .42)},${y} ${f(x + p * .7)},${f(y - p * .3)} ${f(x + p * .7)},${f(y - p * .55)}C${f(x + p * .7)},${f(y - p * .85)} ${f(x + p * .28)},${f(y - p * .85)} ${f(x + p * .28)},${f(y - p * .55)}C${f(x + p * .28)},${f(y - p * .36)} ${f(x + p * .55)},${f(y - p * .36)} ${f(x + p * .55)},${f(y - p * .5)}`;
+    return gs(d, sw);
+  };
+  const crescent = (cx, cy, R, k = .55, cls = 'w') => P(cls, `M${cx},${cy - R}A${R},${R} 0 1 0 ${cx},${cy + R}A${f(R * k)},${R} 0 1 1 ${cx},${cy - R}Z`);
+  const laurel = (cx, cy, R, n = 6) => {
+    let s = '';
+    for (const m of [1, -1]) {
+      const pt = (deg, rr = R) => { const a = deg * Math.PI / 180; return [cx + m * rr * Math.cos(a), cy + rr * Math.sin(a)]; };
+      const [x0, y0] = pt(100), [x1, y1] = pt(235);
+      s += gs(`M${f(x0)},${f(y0)}A${R},${R} 0 0 ${m === 1 ? 1 : 0} ${f(x1)},${f(y1)}`, 1.3);
+      for (let j = 0; j < n; j++) {
+        const deg = 110 + j * (118 / (n - 1));
+        for (const o of [-3.3, 3.3]) {
+          const [x, y] = pt(deg, R + o);
+          const rot = deg + 90 + (o > 0 ? -28 : 28);
+          s += E('g', x, y, 4.6, 1.9, m === 1 ? rot : 180 - rot);
+        }
+      }
+    }
+    return s;
+  };
+
+  // ── wiederkehrende Formen (lokale Koordinaten) ──
+  const BOLT = () => g('M4,-30L-10,3L-1,3L-6,30L11,-6L2,-6L10,-30Z');
+  const KER = () =>
+    g('M-13,0C-7,-6.5 7,-6.5 13,0C7,6.5 -7,6.5 -13,0Z') +
+    g('M11,-2.6L23,-5.5L27,-1.8L37,-5.5L48,0L37,5.5L27,1.8L23,5.5L11,2.6Z') +
+    g('M-11,-2.6L-23,-5.5L-27,-1.8L-37,-5.5L-48,0L-37,5.5L-27,1.8L-23,5.5L-11,2.6Z') +
+    gs('M12,-3L20,-10L26,-8L33,-15L41,-14M12,3L20,10L26,8L33,15L41,14M-12,-3L-20,-10L-26,-8L-33,-15L-41,-14M-12,3L-20,10L-26,8L-33,15L-41,14', 1.9) +
+    i('M-9,0H9M-5,-3.2V3.2M0,-4.2V4.2M5,-3.2V3.2');
+  const spearHead = (x, y, rot, s = 1) => T(x, y, s, rot, g('M0,-11C3.8,-4.5 3.8,2 0,6C-3.8,2 -3.8,-4.5 0,-11Z') + i('M0,-8V4'));
+  const HELMET = () =>
+    g('M-13,-22C-8,-43 25,-43 31,-8C23,-31 -2,-33 -13,-22Z') + i('M-6,-31L-3,-27M1,-35L3,-30M9,-37L9,-32M17,-35L15,-30M24,-28L20,-25') +
+    g('M16,-16C16,-28 -4,-30 -14,-19L-19,-6L-12,-5L-18,0L-17,17C-12,22 -3,22 1,18L3,8C8,12 14,13 19,8C21,0 20,-9 16,-16Z') +
+    t('M-17.5,-7Q-12,-10.5 -6.5,-7.5Q-12,-4.5 -17.5,-7Z') + i('M-14,-17C-4,-25 10,-22 15,-12M-15,2L-14,15M4,9C9,12 13,12 17,8');
+  const DOVE = (x, y, dir) => T(x, y, 1, 0, g('M-9,1C-5,-2 0,-2 4,0L9,-4C10,-4 11,-3 10,-2L7,1C6,3 2,4 -2,4C-5,4 -8,3 -9,1Z') + g('M-3,0L-8,-9L3,-1Z') + g('M-9,1L-14,-1L-13,3Z'), dir);
+  const SHELL = (cx, cy, R) => {
+    const pts = [];
+    for (let k = 0; k <= 10; k++) { const a = (200 + k * 14) * Math.PI / 180; pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]); }
+    let d = `M${cx},${cy}L${f(pts[0][0])},${f(pts[0][1])}`;
+    for (let k = 1; k <= 10; k++) { const a = (200 + (k - .5) * 14) * Math.PI / 180; d += `Q${f(cx + (R + 5) * Math.cos(a))},${f(cy + (R + 5) * Math.sin(a))} ${f(pts[k][0])},${f(pts[k][1])}`; }
+    let ribs = '';
+    for (let k = 1; k < 10; k++) ribs += `M${cx},${cy - 2}L${f(pts[k][0])},${f(pts[k][1])}`;
+    return g(d + 'Z') + i(ribs) + g(`M${cx - 9},${cy - 3}H${cx + 9}L${cx + 7},${cy + 4}H${cx - 7}Z`);
+  };
+  const KITHARA = () =>
+    g('M-16,26L16,26L18,10C26,4 26,-18 20,-26L15,-26C19,-16 17,-6 12,-2L-12,-2C-17,-6 -19,-16 -15,-26L-20,-26C-26,-18 -26,4 -18,10Z') +
+    g('M-23,-27H23V-22.5H-23Z') + gs('M-8,-22V-2M-4,-22V-2M0,-22V-2M4,-22V-2M8,-22V-2', .8) + i('M-14,6H14M-15,14H15M-8,20H8') + C('w', 0, 10, 1.4);
+  const CHELYS = () =>
+    g('M-8,10C-16,0 -18,-16 -12,-27C-10,-31 -6,-31 -6,-27C-10,-16 -8,-4 -3,8Z') + g('M8,10C16,0 18,-16 12,-27C10,-31 6,-31 6,-27C10,-16 8,-4 3,8Z') +
+    g('M-17,-25H17V-21H-17Z') + E('g', 0, 18, 15, 11.5) + i('M-10,12L-4,9L4,9L10,12L10,22L4,26L-4,26L-10,22ZM-4,9L-4,26M4,9L4,26M-10,17H10') +
+    gs('M-6,-21V14M-3,-21V14M0,-21V14M3,-21V14M6,-21V14', .7) + g('M-7,20H7V22H-7Z');
+  const WING = () =>
+    g('M0,0C10,-10 26,-18 44,-20C40,-16 36,-13 32,-11C38,-11 42,-10 46,-8C40,-5 34,-3 28,-2C33,-1 37,0 40,2C30,4 20,5 12,5C8,4 4,3 0,0Z') +
+    i('M6,-1C14,-8 24,-13 36,-16M8,2C16,-2 26,-5 38,-8M10,4C18,2 26,0 34,-1');
+  // Überlappende Köpfe trennt – wie auf echten Vasen – eine eingeritzte Kontur
+  const DOG = 'M-11,16C-15,6 -15,-5 -9,-10L-11,-22L-3,-13C1,-14 6,-13 9,-10L21,-6C24,-5 24,-1 22,0L11,2L19,5C15,8 9,9 5,8C5,12 7,17 9,22L-11,22Z';
+  const DOGHEAD = () => g(DOG) + `<path class="i" d="${DOG}" stroke-width="1.6"/>` +
+    C('w', 4, -6, 1.8) + C('g', 4.4, -6, .8) + i('M11,2L4,3') + w('M13,3L14,5.5L15.5,3.3ZM17,3.6L17.6,5.3L18.8,3.9Z') +
+    i('M-10,12C-2,14 4,14 8,12') + w('M-8,13L-7,10L-5,13ZM-2,14L-1,11L1,14ZM4,13.5L5,10.5L6.5,13.4Z');
+  const HORSE = 'M-14,26C-17,10 -13,-4 -5,-12L-3,-23L2,-14C8,-12 14,-6 18,0C22,6 25,10 23,13.5C21,16 17,16 14,14C10,12 6,10 4,11C2,15 4,21 8,27Z';
+  const HORSEHEAD = () => g(HORSE) + `<path class="i" d="${HORSE}" stroke-width="1.4"/>` +
+    C('w', 5, -5, 1.4) + C('g', 5.3, -5, .6) + i('M19,10q1.5,1 2.5,0M14,14L10,11.5M-9,-6C-12,2 -13,10 -12,20M-6,-9C-9,0 -10,8 -9,18');
+  const DOLPHIN = () =>
+    g('M-20,2C-14,-6 0,-10 12,-6C16,-5 19,-3 22,-3C19,-1 17,0 15,1C10,4 2,6 -6,5L-10,9L-11,4C-14,4 -17,6 -22,10C-21,6 -21,4 -20,2Z') +
+    g('M0,-8L-4,-15L4,-8Z') + g('M4,3L0,9L8,3Z') + C('w', 13, -4.5, .9) + i('M-14,0C-4,2 6,1 14,-2');
+  const LIONHEAD = () =>
+    star(0, 0, 25, 16, 'g', .76) + C('g', 0, 0, 19) + C('i', 0, 1, 14.5) + E('w', -5.5, -3, 2.6, 1.8) + E('w', 5.5, -3, 2.6, 1.8) + C('g', -5.5, -3, 1) + C('g', 5.5, -3, 1) +
+    i('M0,-2L-3,5H3ZM-4,9Q0,12 4,9M0,5V9M-14,-10Q-9,-15 -4,-10M14,-10Q9,-15 4,-10');
+  const GORGON = () => {
+    let s = '';
+    for (let k = 0; k < 11; k++) {
+      const a = (-200 + k * 22) * Math.PI / 180;
+      const x0 = 19 * Math.cos(a), y0 = 19 * Math.sin(a), x1 = 30 * Math.cos(a), y1 = 30 * Math.sin(a), nx = -Math.sin(a) * 4, ny = Math.cos(a) * 4;
+      s += gs(`M${f(x0)},${f(y0)}Q${f((x0 + x1) / 2 + nx)},${f((y0 + y1) / 2 + ny)} ${f(x1)},${f(y1)}`, 2.6) + C('g', x1, y1, 2.6);
+    }
+    return s + C('g', 0, 0, 20) + E('w', -8.5, -5, 5.5, 4) + E('w', 8.5, -5, 5.5, 4) + C('g', -8.5, -5, 2.3) + C('g', 8.5, -5, 2.3) +
+      i('M-14,-12Q-8.5,-15 -3,-11M14,-12Q8.5,-15 3,-11M0,-6L-3,5H3') + t('M-14,8C-8,16 8,16 14,8C8,11 -8,11 -14,8Z') + r('M-4,11.5C-4,19 4,19 4,11.5Z') +
+      w('M-10,9.5L-9,14L-7,10.3ZM10,9.5L9,14L7,10.3Z');
+  };
+  const XIPHOS = () => C('g', 0, -35, 3.2) + g('M-2.2,-32H2.2V-21H-2.2Z') + g('M-10,-21H10V-17.5H-10Z') + g('M-3.4,-17.5C-6.5,0 -5.5,16 0,33C5.5,16 6.5,0 3.4,-17.5Z') + i('M0,-15V27');
+  const HARPE = () =>
+    g('M-2.2,10L-2.2,-26C-2.2,-33 5,-37 9,-32C4.5,-32 2.2,-28 2.2,-24L2.2,10Z') + g('M2.2,-12C9,-12 13,-19 11,-26C9,-22 6.5,-18 2.2,-18Z') +
+    g('M-7,10H7V13.5H-7Z') + g('M-1.8,13.5H1.8V25H-1.8Z') + C('g', 0, 27, 2.6) + i('M0,-22V8');
+  const TORCH = () =>
+    g('M-2.8,30H2.8L2.2,-14H-2.2Z') + g('M-6,-14H6L4.5,-19H-4.5Z') + g('M0,-44C-8,-36 -8,-26 -4,-19H4C8,-26 8,-36 0,-44Z') +
+    r('M0,-38C-4.5,-32 -4.5,-26 -2,-21H2C4.5,-26 4.5,-32 0,-38Z') + i('M-2,20H2M-2,8H2M-2,-4H2');
+  const CLUB = () =>
+    g('M-3.2,34L3.2,34L6.5,2C8.5,-9 10.5,-20 8.5,-30C6.5,-37 -6.5,-37 -8.5,-30C-10.5,-20 -8.5,-9 -6.5,2Z') +
+    C('g', 8.8, -18, 2.6) + C('g', -8.6, -8, 2.4) + C('g', 9.2, -4, 2.2) + C('g', -9.3, -23, 2.5) + C('g', 5, -31, 2.4) + i('M-2,28L-3,6M2,24L3,-4M0,-10L-2,-26M-4,-14L-5,-24');
+  const BOW = () => gs('M0,-34C12,-30 16,-22 11,-14C7,-8 7,8 11,14C16,22 12,30 0,34', 3.2) + gs('M0,-34V34', .9);
+  const FLAME = (x, y, s) => T(x, y, s, 0,
+    g('M0,0C-12,-2 -14,-14 -8,-22C-6,-16 -2,-15 -3,-20C-4,-28 0,-34 5,-38C4,-30 9,-26 10,-30C15,-22 15,-8 8,-2C6,0 3,0 0,0Z') +
+    r('M0,-2C-7,-4 -8,-12 -4,-17C-2,-13 1,-13 1,-17C2,-22 4,-25 6,-27C6,-21 9,-19 9,-22C12,-16 11,-6 6,-3Z'));
+  const PIG = () =>
+    g('M-26,8C-26,-4 -16,-10 2,-10C16,-10 28,-6 30,2C32,4 34,4 36,2C36,6 34,8 30,8L30,16H25L24,10H-12L-14,16H-19L-20,9C-24,10 -26,10 -26,8Z') +
+    g('M-26,8C-30,6 -34,4 -36,0L-40,0L-40,-4L-34,-5C-32,-8 -28,-8 -24,-6Z') + g('M-22,-8L-24,-16L-16,-10Z') + C('w', -28, -3, 1.1) +
+    gs('M31,0c3,-2 5,0 3,3c-2,2 -4,0 -2,-2', 1.2) + i('M-10,-2C0,2 10,2 20,-2');
+  const SHIP = () =>
+    gs('M0,12V-30', 2) + gs('M-20,-27H20', 1.8) + g('M-18,-25H18L16.5,2H-16.5Z') + i('M-9,-25V2M0,-25V2M9,-25V2M-17,-16H17M-16.8,-7H16.8') +
+    g('M-38,4C-38,10 -34,14 -28,15L32,15L42,19L31,21C16,23 -24,23 -32,20C-40,17 -42,9 -38,4Z') + g('M30,15C33,10 35,6 33,1L37,1C39,7 37,12 32,15Z') + C('w', 30, 13, 1.3) +
+    gs('M-24,18L-30,29M-12,19L-18,30M0,19L-6,30M12,19L6,30M24,18L18,29', 1.3);
+  const FLOWER = (x, y, s = 1) => {
+    let o = '';
+    for (let k = 0; k < 5; k++) { const a = k * 72 * Math.PI / 180 - Math.PI / 2; o += E('w', x + 3.2 * s * Math.cos(a), y + 3.2 * s * Math.sin(a), 2.2 * s, 1.4 * s, k * 72 + 90); }
+    return o + C('r', x, y, f(1.3 * s));
+  };
+  const FLOWERSTEM = (x, y, sd) => gs(`M${x},${y}C${x + 4 * sd},${y - 16} ${x - 2 * sd},${y - 30} ${x + 4 * sd},${y - 44}`, 1.4) + FLOWER(x + 4 * sd, y - 46) + FLOWER(x + sd, y - 28, .8) + E('g', x + 5 * sd, y - 12, 4.5, 1.8, -35 * sd);
+  const ASPHODEL = (x, y, sd) => gs(`M${x},${y}C${x + 2 * sd},${y - 14} ${x - 2 * sd},${y - 26} ${x + 3 * sd},${y - 38}`, 1.4) +
+    star(x + 3 * sd, y - 40, 3.2, 6, 'w', .4) + star(x + sd, y - 30, 2.6, 6, 'w', .4) + star(x + 4 * sd, y - 22, 2.4, 6, 'w', .4) + E('g', x - 3 * sd, y - 10, 4, 1.6, -30 * sd) + E('g', x + 4 * sd, y - 16, 4, 1.6, 30 * sd);
+  const LINK = (x, y, thin) => `<ellipse class="gs" cx="${x}" cy="${y}" rx="4.6" ry="${thin ? 1.2 : 2.6}" transform="rotate(-22 ${x} ${y})" stroke-width="1.7"/>`;
+
+  return {
+    _: () => star(60, 45, 22, 8, 'g'),
+    // Olympier
+    zeus: () => T(60, 45, .85, -25, KER()) + star(26, 20, 3.2) + star(96, 68, 3.4) + star(92, 18, 2.4) + star(24, 70, 2.4),
+    hera: () => {
+      let s = '';
+      for (let k = 0; k < 9; k++) {
+        const deg = -165 + k * 18.75, a = deg * Math.PI / 180, x = 60 + 30 * Math.cos(a), y = 70 + 30 * Math.sin(a);
+        s += gs(`M60,70L${f(x)},${f(y)}`, 1.3) + E('g', x, y, 5.2, 8.4, deg + 90) + E('w', x, y, 2.6, 4.2, deg + 90) + C('g', x, y, 1.4);
+      }
+      return s + g('M44,76L46,64L52,69L56,59L60,67L64,59L68,69L74,64L76,76Z') + C('w', 60, 71, 1.6) + C('r', 51, 72, 1) + C('r', 69, 72, 1);
+    },
+    poseidon: () => gs('M60,37V80', 3.2) + gs('M46,38Q60,46 74,38', 3) + gs('M46,39C44.5,32 44.5,26 46,20M74,39C75.5,32 75.5,26 74,20M60,38V21', 3) +
+      g('M42.2,23L46,11L49.8,23L46,20ZM70.2,23L74,11L77.8,23L74,20ZM55.8,23L60,9.5L64.2,23L60,20Z') + waves(18, 102, 80, 14),
+    athene: () => gs('M26,75Q54,70 90,75', 2.4) + E('g', 34, 71, 4.4, 1.8, -25) + E('g', 82, 71, 4.4, 1.8, 22) + E('g', 88, 73.5, 3.8, 1.6, -15) +
+      g('M52,20C64,20 70,30 70,43C70,58 62,70 52,70C42,70 34,58 34,43C34,30 40,20 52,20Z') + g('M38,28L35,16L44,24ZM66,28L69,16L60,24Z') +
+      C('w', 45, 34, 6) + C('w', 59, 34, 6) + C('g', 45, 34, 2.7) + C('g', 59, 34, 2.7) + C('w', 46, 33, .8) + C('w', 60, 33, .8) + t('M50.6,38L53.4,38L52,43.5Z') +
+      i('M44,50q2,2.2 4,0M50,50q2,2.2 4,0M56,50q2,2.2 4,0M47,56q2,2.2 4,0M53,56q2,2.2 4,0M50,62q2,2.2 4,0M37,46C38,56 42,64 47,68M67,46C66,56 62,64 57,68') +
+      gs('M47,70V74M50,70V74M54,70V74M57,70V74', 1.4) + '<text class="gt" x="74" y="47" font-size="11" letter-spacing="1">ΑΘΕ</text>',
+    ares: () => gs('M26,82L88,20', 2.6) + spearHead(92.2, 15.8, 45) + T(58, 54, 1, 0, HELMET()),
+    aphrodite: () => SHELL(60, 74, 36) + C('w', 60, 80.5, 1.6) + C('w', 51.5, 81, 1.1) + C('w', 68.5, 81, 1.2) + DOVE(86, 24, 1) + DOVE(33, 27, -1),
+    apollon: () => C('r', 60, 34, 16) + rays(60, 34, 18, 28, 16, .13) + T(60, 51, .95, 0, KITHARA()),
+    artemis: () => gs('M70,12C82,15 86,22 81,30C77,36 77,54 81,60C86,68 82,75 70,78', 3.4) + gs('M70,12L50,45L70,78', .9) + gs('M50,45H92', 1.8) +
+      g('M91,41.5L99,45L91,48.5Z') + g('M50,45L44,40.5L47.5,45L44,49.5Z') + crescent(36, 26, 11) + star(24, 56, 2.6) + star(33, 68, 2) + star(22, 38, 1.8),
+    hephaistos: () => g('M26,55H82C90,55 96,54 101,51C96,58 90,61 82,62H72L70,67C72,71 76,74 80,77H36C40,74 44,71 46,67L44,62H26Z') + i('M28,58.5H80') +
+      gs('M34,52L62,22', 3.2) + T(64, 20, 1, 43, g('M-11,-5.5H11V5.5H-11Z') + i('M-6,-5.5V5.5M6,-5.5V5.5')) +
+      star(58, 46, 2.6) + star(70, 42, 2) + star(50, 40, 1.8) + C('r', 76, 48, 1.3) + C('w', 64, 49, 1) + gs('M60,50L56,43M66,49L71,44M54,49L48,45', 1),
+    // Titanen
+    kronos: () => g('M44,62C36,44 42,20 62,14C76,10 90,16 94,30C86,22 74,20 64,24C52,30 50,46 52,62Z') + i('M48,56C44,40 50,27 63,21C73,17 83,19 89,25') +
+      g('M43,60H53L55,84H45Z') + i('M45,66H53.5M45.5,71H54M46,76H54.5') +
+      star(24, 22, 3) + star(30, 50, 2.2) + star(90, 60, 3) + star(80, 74, 2) + star(24, 72, 2.4) + star(99, 44, 1.8),
+    atlas: () => g('M8,84L40,56L48,62L60,50L72,62L80,56L112,84Z') + i('M60,50L55,60M60,50L65,59M40,56L36,64M80,56L85,64') +
+      C('g', 60, 30, 20) + E('i', 60, 30, 8, 20) + E('i', 60, 30, 15, 20) + i('M41,23Q60,28 79,23M40,36Q60,41 80,36') + E('i', 60, 30, 20, 6, -22) +
+      C('w', 52, 20, 1.2) + C('w', 69, 34, 1.2) + C('w', 57, 40, 1) + C('w', 71, 20, 1) + C('w', 46, 32, 1),
+    prometheus: () => g('M58,84L63,84L69,44L64,43Z') + i('M59.5,76L63.5,76.5M60.5,68L64.5,68.5M61.5,60L65.5,60.5M62.5,52L66.5,52.5') + g('M58,44L74,46L72,39L60,37Z') +
+      g('M66,38C54,30 57,19 64,10C63,19 70,21 69,13C77,21 78,32 68,38Z') + r('M66,36C60,30 62,23 65,18C65,24 69,26 69,21C73,27 72,33 67,36Z') +
+      LINK(22, 76, 0) + LINK(29.5, 73, 1) + LINK(37, 70, 0) + LINK(44.5, 67, 1) + LINK(52, 64, 0) + gs('M16,78.5L11,80.5', 1.7),
+    gaia: () => g('M8,84C22,66 98,66 112,84Z') + i('M22,80C42,72 78,72 98,80') + g('M56,72C57,60 57,50 54,42L60,46L66,40C63,50 63,60 64,72Z') +
+      [[46, 34, 12], [60, 26, 14], [74, 34, 12], [53, 42, 9], [67, 42, 9], [60, 36, 11], [38, 42, 7], [82, 42, 7]].map(([x, y, rr]) => C('g', x, y, rr)).join('') +
+      i('M60,72C55,76 47,77 40,80M60,72C65,76 73,77 80,80M60,72V81') +
+      [[44, 30], [56, 22], [66, 28], [76, 36], [50, 40], [62, 38], [40, 41], [80, 42], [70, 20]].map(([x, y]) => C('w', x, y, 1.3)).join(''),
+    themis: () => gs('M60,19V76', 2.6) + g('M47,80H73L69,74H51Z') + C('g', 60, 15, 3.4) + g('M28,23H92V26.5H28Z') +
+      gs('M31,26L22,52M31,26L40,52M89,26L80,52M89,26L98,52', 1) + g('M19,52H43C41,60 21,60 19,52ZM77,52H101C99,60 79,60 77,52Z'),
+    // Unterwelt
+    hades: () => gs('M60,34V82', 3) + gs('M49,35Q60,42 71,35', 3) + gs('M49,36V19M71,36V19', 3) + g('M45.4,21.5L49,10L52.6,21.5L49,18.5ZM67.4,21.5L71,10L74.6,21.5L71,18.5Z') +
+      g('M46,56L46,45L51,50L55,43L60,49L65,43L69,50L74,45L74,56Z') + C('w', 60, 51.5, 1.4) + C('w', 51, 52.5, 1) + C('w', 69, 52.5, 1) + ASPHODEL(28, 82, 1) + ASPHODEL(92, 82, -1),
+    persephone: () => C('g', 60, 52, 20) + g('M52,35L54.5,26L57.5,32L60,23L62.5,32L65.5,26L68,35Z') + t('M69,41C80,47 80,58 71,65C67,57 66,49 69,41Z') +
+      [[71, 47], [74, 52], [71, 56], [75, 58], [72, 61], [70, 51]].map(([x, y]) => C('r', x, y, 1.5)).join('') + i('M46,46C48,40 52,37 56,36') + FLOWERSTEM(24, 84, 1) + FLOWERSTEM(96, 84, -1),
+    charon: () => waves(18, 102, 81, 13) + g('M22,58C30,70 86,71 100,56L96,55C88,63 34,64 26,58Z') + g('M22,58L18,50L21,49L26,57ZM100,56L104,48L101,47L96,55Z') +
+      g('M76,60L80,32C81,28 87,28 89,32L94,60Z') + C('g', 84.5, 27, 5) + g('M79,28C80,20 90,20 91,28C88,24 82,24 79,28Z') + gs('M96,14L66,82', 2) +
+      C('w', 34, 26, 6) + C('i', 34, 26, 4.2) + star(34, 26, 2, 5, 'g'),
+    kerberos: () => g('M24,86C30,64 90,64 96,86Z') + i('M34,80C46,72 74,72 86,80') + T(37, 50, .88, 14, DOGHEAD(), -1) + T(83, 50, .88, -14, DOGHEAD()) + T(60, 36, .95, -6, DOGHEAD()) + star(22, 18, 1.8) + star(98, 18, 1.8),
+    thanatos: () => T(56, 36, .85, -8, WING(), -1) + T(64, 36, .85, 8, WING()) + g('M57,10H63L62,54H58Z') + i('M57.5,18H62.5M57.8,30H62.2M58,42H62') + g('M53,54H67L64.5,60H55.5Z') +
+      g('M56,60C51,67 57,72 60,78C63,72 69,67 64,60Z') + r('M57.8,61C55,66 58.5,69 60,73C61.5,69 65,66 62.2,61Z'),
+    styx: () => g('M14,90L14,34C28,38 40,44 50,54C42,62 36,74 34,90Z') + g('M106,90L106,30C92,36 80,42 70,52C78,62 84,74 86,90Z') +
+      gs('M50,57C56,59 64,59 70,55M44,65C54,68 66,68 76,64M40,73C52,77 68,77 80,72', 1.8) + i('M22,46L30,50M24,58L34,62M98,44L90,48M98,58L86,62') +
+      crescent(62, 22, 9) + star(40, 20, 1.8) + star(82, 18, 2.2) + star(92, 30, 1.5) + star(30, 28, 1.5),
+    // Helden
+    herakles: () => T(60, 46, 1, -38, BOW()) + T(60, 48, 1, 36, CLUB()),
+    perseus: () => T(82, 44, .9, 30, HARPE()) + C('g', 52, 48, 25) + C('i', 52, 48, 22) + C('w', 52, 48, 17) + T(52, 48, .5, 0, GORGON()),
+    odysseus: () => T(60, 48, 1, 0, SHIP()) + waves(18, 102, 81, 12),
+    achilles: () => gs('M22,84L92,14', 2.4) + spearHead(94.6, 11.4, 45, .9) + C('g', 58, 46, 27) + C('i', 58, 46, 24) + C('i', 58, 46, 17.5) + C('i', 58, 46, 11) + C('r', 58, 46, 6) + rays(58, 46, 6.8, 10, 12, .2, 'w') +
+      [0, 1, 2, 3, 4, 5, 6, 7].map(k => { const a = k * Math.PI / 4 + .39; return star(58 + 20.7 * Math.cos(a), 46 + 20.7 * Math.sin(a), 1.8); }).join(''),
+    theseus: () => T(60, 46, 1, 0, XIPHOS()) + rs('M22,22C40,24 50,31 60,31C72,31 82,37 76,45C70,53 48,47 44,57C40,67 62,67 70,63C80,58 94,64 98,72', 1.5) +
+      g('M38,72C42,79 50,81 56,79L64,79C70,81 78,79 82,72C78,76 72,77 66,75L54,75C48,77 42,76 38,72Z'),
+    jason: () => T(4, 0, 1, 0, g('M104,40H44C32,40 24,45 18,52L10,62L24,59C30,65 42,69 60,69H104Z') + g('M44,40C37,31 33,21 39,12C41,21 45,29 52,35Z') + E('w', 30, 53, 5, 3.2) + C('g', 30, 53, 1.8) +
+      [58, 72, 86, 100].map(x => C('g', x, 35, 5.4) + C('i', x, 35, 3.8) + C('w', x, 35, 1.2)).join('') + i('M24,59H104M40,64H104') + gs('M50,70L44,82M62,70L56,82M74,70L68,82M86,70L80,82M98,70L92,82', 1.4)),
+    orpheus: () => T(60, 47, .95, -6, CHELYS()) + laurel(60, 47, 33, 6) + star(22, 18, 1.6) + star(98, 18, 1.6) + star(20, 70, 1.4) + star(100, 70, 1.4),
+    bellerophon: () => T(58, 44, .9, -18, WING(), -1) + gs('M24,14L88,72', 2.6) + T(91.7, 75.4, .9, 132, g('M0,-11C3.8,-4.5 3.8,2 0,6C-3.8,2 -3.8,-4.5 0,-11Z')) + FLAME(94, 83, .5),
+    ikarus: () => C('r', 28, 22, 9) + rays(28, 22, 10.5, 16, 12, .2) + T(62, 44, .8, 22, WING()) + T(58, 48, .8, -40, WING(), -1) +
+      [[70, 64, 20], [80, 72, 50], [50, 72, -30], [90, 58, 80], [42, 80, 10]].map(([x, y, rot]) => T(x, y, .5, rot, g('M0,0C2,-4 6,-6 12,-6C8,-3 4,0 0,0Z') + i('M1,-.5L10,-5'))).join(''),
+    // Zauberinnen
+    medea: () => gs('M50,38C45,31 53,26 49,19C46,14 51,11 55,10', 1.8) + gs('M62,38C58,30 66,26 62,17', 1.8) + gs('M72,38C76,32 70,26 75,19', 1.8) +
+      g('M28,39H92V44H28Z') + g('M32,44H88C88,62 77,72 60,72C43,72 32,62 32,44Z') + i('M36,50H84M38,56H82') + [40, 48, 56, 64, 72, 80].map(x => C('t', x, 53, 1.3)).join('') +
+      gs('M40,70L35,81M80,70L85,81M60,72V81', 2.4) + FLAME(50, 84, .38) + FLAME(70, 84, .38),
+    circe: () => T(58, 64, .95, 0, PIG()) + gs('M92,14L64,46', 2.2) + star(93, 13, 5) + star(80, 26, 2, 4) + star(100, 32, 1.6, 4) + star(74, 14, 1.6, 4) + star(30, 22, 1.6, 4) + star(42, 34, 1.2, 4),
+    hekate: () => T(46, 50, .95, -24, TORCH()) + T(74, 50, .95, 24, TORCH()) + crescent(62, 58, 9) + star(60, 42, 2.4) + star(40, 74, 1.4) + star(80, 74, 1.4),
+    // Monster
+    medusa: () => T(60, 46, 1.05, 0, GORGON()),
+    minotaurus: () => g('M24,88C26,72 40,66 50,64L70,64C80,66 94,72 96,88Z') + g('M47,26C47,18 73,18 73,26C75,36 71,49 66,58C63,64 57,64 54,58C49,49 45,36 47,26Z') + E('g', 60, 57, 9.5, 7) +
+      g('M48,26C40,24 30,20 26,10C33,14 41,16 49,20ZM72,26C80,24 90,20 94,10C87,14 79,16 71,20Z') + g('M46,30L36,32L46,35ZM74,30L84,32L74,35Z') +
+      E('w', 53.5, 35, 2.6, 1.7) + E('w', 66.5, 35, 2.6, 1.7) + C('g', 53.5, 35, 1) + C('g', 66.5, 35, 1) + C('t', 57, 58, 1.5) + C('t', 63, 58, 1.5) +
+      i('M54,24q3,-3 6,0q3,-3 6,0M52,44C55,48 65,48 68,44M44,76C52,72 68,72 76,76'),
+    hydra: () => {
+      const N = [['M44,68C40,52 24,46 22,36', 22, 34], ['M50,66C46,46 32,32 33,20', 33, 18], ['M56,65C54,42 46,26 48,14', 48, 12], ['M64,65C66,42 62,26 67,15', 67, 13],
+                 ['M70,66C74,46 84,34 86,22', 86, 20], ['M76,68C80,52 96,46 98,38', 98, 36], ['M60,64C60,52 57,46 59,38', 59, 36]];
+      return N.map(([d]) => gs(d, 4.2)).join('') + N.map(([, x, y]) => E('g', x, y, 5, 3.6) + C('w', x + 1.6, y - 1, .9) + rs(`M${x + 4.6},${y + .6}l3,1.2m-3,-1.2l3,-1.2`, 1)).join('') +
+        g('M26,86C28,70 44,64 60,64C76,64 92,70 94,86Z') + i('M36,78q4,-4 8,0q4,-4 8,0q4,-4 8,0q4,-4 8,0q4,-4 8,0M42,71q4,-4 8,0q4,-4 8,0q4,-4 8,0q4,-4 8,0');
+    },
+    chimaera: () => gs('M82,64C98,60 102,46 94,38C90,34 96,28 101,30', 3.6) + E('g', 101, 30, 4.5, 3.2, -20) + C('w', 102, 29, .8) + T(56, 42, 1, 0, LIONHEAD()) + FLAME(40, 80, .6) + FLAME(56, 83, .75) + FLAME(72, 80, .6),
+    skylla: () => gs('M44,80C38,62 26,54 30,40', 4) + gs('M60,80C62,60 54,44 60,30', 4) + gs('M76,80C84,62 94,54 90,42', 4) +
+      T(30, 34, .6, -30, DOGHEAD(), -1) + T(61, 25, .6, -10, DOGHEAD()) + T(90, 36, .6, 20, DOGHEAD()) +
+      gs('M36,82C28,76 20,78 20,70C20,64 26,64 26,68M84,82C92,76 100,78 100,70C100,64 94,64 94,68', 2.4) + waves(18, 102, 81, 12),
+    sphinx: () => g('M56,48C60,30 76,14 98,11C92,17 88,21 86,25C91,25 95,25 98,25C91,31 85,35 79,37C83,39 87,41 90,43C80,47 68,49 56,49Z') + i('M62,44C70,34 80,26 92,17M66,46C74,40 82,36 90,31') +
+      g('M34,82L34,60C34,53 38,48 45,48L66,48C77,48 85,53 89,61C92,67 92,75 90,82Z') + g('M30,82H46V78H30Z') + gs('M89,70C97,72 99,62 95,58', 2) +
+      g('M36,53C34,45 36,37 42,33L50,35C46,41 44,47 46,51Z') + g('M37,27C37,16 53,14 55,24L55,38C51,36 47,36 44,38Z') + C('g', 44, 28, 8) + g('M36.5,27L33,30.5L36.5,32Z') + C('w', 40.5, 26.5, .9) +
+      i('M40,39H50M58,60C66,58 76,60 82,66M44,82V62'),
+    zyklop: () => g('M36,28C36,12 84,12 84,28L84,48C84,66 72,78 60,78C48,78 36,66 36,48Z') + E('g', 34, 44, 4, 7) + E('g', 86, 44, 4, 7) +
+      E('w', 60, 36, 11.5, 8) + C('g', 60, 36, 5.2) + C('w', 61.8, 34.2, 1.4) + i('M44,24Q60,15 76,24M60,42L56,54H64') + t('M50,62Q60,69 70,62Q60,65 50,62Z') +
+      i('M42,56q3,6 0,10M48,64q3,6 0,10M72,64q-3,6 0,10M78,56q-3,6 0,10M56,70q2,4 0,7M64,70q-2,4 0,7') + T(98, 22, .3, 0, BOLT()),
+    pegasus: () => T(56, 40, .8, -14, WING(), -1) + T(66, 46, 1.2, 0, HORSEHEAD()) + star(96, 16, 2) + star(92, 76, 1.6),
+    // Artefakte
+    blitzbuendel: () => T(60, 45, .9, -24, KER() + P('r', 'M-5,-6.5H-2V6.5H-5ZM2,-6.5H5V6.5H2Z')) + star(28, 20, 2.6) + star(94, 70, 2.8) + star(96, 26, 1.8) + star(24, 66, 1.8) + star(46, 72, 1.4) + star(74, 18, 1.4),
+    vlies: () => g('M24,86C26,70 28,56 26,40C24,30 26,22 32,16L36,18C32,26 32,34 34,40C44,34 64,30 96,24L97,28C72,33 50,38 36,46C38,60 36,74 34,86Z') +
+      E('g', 48, 30, 5, 2, -20) + E('g', 64, 26, 5, 2, 10) + E('g', 80, 22, 5, 2, -30) + E('g', 90, 30, 5, 2, 30) + E('g', 30, 12, 5, 2, 60) +
+      au('M58,35C62,31 78,31 82,35L86,47C88,55 84,63 80,67L78,59C76,65 72,69 68,69L66,61C64,65 60,67 56,65C56,57 54,49 58,35Z') +
+      gs('M62,43q3,-3 5,0M70,41q3,-3 5,0M64,51q3,-3 5,0M73,49q3,-3 5,0M66,59q3,-3 5,0M75,57q3,-3 5,0', .9) +
+      gs('M20,70C34,66 20,58 34,54C44,50 30,44 40,38', 3) + E('g', 42, 36, 4, 2.8, -40) + C('w', 43, 35, .7),
+    faden: () => {
+      let m = '';
+      for (let k = 0; k < 3; k++) {
+        const a = 6 * k, x0 = 62 + a, x1 = 100 - a, y0 = 12 + a, y1 = 50 - a, mx = (x0 + x1) / 2;
+        m += k % 2 ? `M${mx - 3},${y0}H${x0}V${y1}H${x1}V${y0}H${mx + 3}` : `M${mx - 3},${y1}H${x0}V${y0}H${x1}V${y1}H${mx + 3}`;
+      }
+      return gs(m, 2) + C('r', 40, 60, 15) + gs('M28,54C36,48 48,52 54,60M29,66C37,60 49,62 52,70M34,47C40,55 40,65 36,73M44,46C48,55 48,65 44,74', .9) + rs('M52,52C60,46 66,56 72,50C76,46 80,40 81,34', 1.6);
+    },
+    pfeil: () => g('M46,10L60,10L62,54C64,60 70,62 80,64L96,68C100,69 102,72 100,75L54,76C48,76 44,72 44,66Z') + i('M88,68V75M93,69V75M83,67V75M50,20H58M49,30H59') +
+      gs('M14,53L44,68', 2) + g('M14,53L7,47L11,54L5,56Z') + g('M19,55.5L12,49L16,56.5L10,58.5Z') + r('M44,72C41,77 45,80 46,75Z') + r('M47.5,77C46.5,80 49.5,81 49.5,78Z'),
+    leier: () => T(60, 46, 1.15, 0, CHELYS()) + rs('M40.5,20C37,31 43,37 38,48', 1.6) + rs('M79.5,20C83,31 77,37 82,48', 1.6),
+    fluegel: () => T(58, 44, .88, -6, WING(), -1) + T(62, 44, .88, 6, WING()) + g('M55,40H65V52H55Z') + i('M55,44H65M55,48H65') +
+      [[36, 56], [45, 60], [75, 58], [85, 54]].map(([x, y]) => w(`M${x},${y}c-1.4,2.4 -1,4 0,4c1,0 1.4,-1.6 0,-4Z`)).join('') + gs('M24,72q6,-3 12,0t12,0M70,76q6,-3 12,0t12,0', 1.1),
+    loewenfell: () => g('M40,46C30,52 24,60 22,68L14,74L20,76L26,72C30,80 42,84 60,84C78,84 90,80 94,72L100,76L106,74L98,68C96,60 90,52 80,46Z') +
+      g('M42,42L24,36L19,40L24,42L21,46L38,50ZM78,42L96,36L101,40L96,42L99,46L82,50Z') + i('M40,60C50,64 70,64 80,60M38,70C50,74 70,74 82,70M60,52V82') + T(60, 33, .8, 0, LIONHEAD()),
+    ambrosia: () => aus('M50,38C47,32 53,28 50,22C48,18 52,14 55,13M60,37C58,30 63,26 60,19M70,38C73,32 67,27 71,20', 1.5) + star(40, 24, 2.2, 4, 'au') + star(82, 22, 2.6, 4, 'au') + star(90, 34, 1.6, 4, 'au') + star(30, 34, 1.5, 4, 'au') +
+      gs('M28,46C19,43 17,52 26,52M92,46C101,43 103,52 94,52', 2.6) + g('M26,44C28,55 44,61 60,61C76,61 92,55 94,44Z') + E('au', 60, 44, 34, 4.2) +
+      g('M57,61H63L64.5,70H55.5Z') + g('M45,70H75C75,74 70,76 60,76C50,76 45,74 45,70Z') + i('M36,50V54M42,52V57M48,53V58M54,54V59M60,54V59M66,54V59M72,53V58M78,52V57M84,50V54'),
+    pferd: () => T(4, 3, 1, 0,
+      g('M24,68H96V73H24Z') + C('g', 34, 78, 6) + C('g', 86, 78, 6) + C('t', 34, 78, 1.6) + C('t', 86, 78, 1.6) + i('M34,72.5V83.5M28.5,78H39.5M86,72.5V83.5M80.5,78H91.5') +
+      g('M38,52H44V68H38ZM50,52H56V68H50ZM70,52H76V68H70ZM82,52H88V68H82Z') + g('M34,36H92C96,36 98,40 98,44V53H34Z') +
+      g('M34,38L25,16L29,13L40,44Z') + g('M30,16L15,13C11,13 9,17 11,20L19,23L31,24Z') + g('M27,13L28,6L31,13Z') + gs('M97,40C103,46 104,54 101,60', 2.4) +
+      i('M34,42H98M34,48H98M46,36V53M60,36V53M74,36V53M88,36V53M28,22L33,34M26,26L31,36') + t('M62,39H71V46H62Z') + w('M66,39L67,34L68,39Z')),
+    // Orte
+    olymp: () => g('M6,84L32,52L42,60L54,32H66L78,56L88,48L114,84Z') + w('M54,32L50,40L55,38L58,42L60,37L63,41L66,38L70,40L66,32Z') +
+      g('M49,32H71V29.5H49Z') + g('M51,21H53V29.5H51ZM56,21H58V29.5H56ZM62,21H64V29.5H62ZM67,21H69V29.5H67Z') + g('M49,19H71V21.5H49Z') + g('M48,19L60,12.5L72,19Z') +
+      w('M14,58C14,52 22,50 26,54C28,48 38,48 40,54C44,52 50,54 48,60Z') + w('M76,64C76,58 84,56 88,60C90,54 100,54 102,60C106,58 110,62 108,66Z') + i('M32,52L28,64M88,48L92,60'),
+    labyrinth: () => {
+      let d = '';
+      for (let k = 0; k < 4; k++) {
+        const a = 8 * k, x0 = 26 + a, x1 = 94 - a, y0 = 11 + a, y1 = 79 - a, mx = 60;
+        d += k % 2 === 0 ? `M${mx - 4},${y1}H${x0}V${y0}H${x1}V${y1}H${mx + 4}` : `M${mx - 4},${y0}H${x0}V${y1}H${x1}V${y0}H${mx + 4}`;
+        if (k < 3) d += k % 2 === 0 ? `M${x0},${(y0 + y1) / 2}H${x0 + 8}` : `M${x1},${(y0 + y1) / 2}H${x1 - 8}`;
+      }
+      return gs(d, 3) + g('M52,47C54,41 58,41 60,43C62,41 66,41 68,47C66,44 63,44 61,46H59C57,44 54,44 52,47Z') + C('g', 60, 47, 2.6);
+    },
+    troja: () => {
+      let merl = '', tm = '';
+      for (let x = 32; x < 88; x += 8) merl += `M${x},50V45H${x + 4.5}V50Z`;
+      for (const x0 of [16, 86]) for (let x = x0; x < x0 + 18; x += 6) tm += `M${x},30V25H${x + 3.5}V30Z`;
+      return g('M46,50L60,38L74,50Z') + g('M30,50H90V84H30Z') + g(merl) + g('M16,30H34V84H16ZM86,30H104V84H86Z') + g(tm) +
+        t('M52,84V66C52,58 68,58 68,66V84Z') + i('M30,60H52M68,60H90M30,70H52M68,70H90M40,50V60M44,60V70M82,50V60M78,60V70M16,42H34M16,56H34M16,70H34M86,42H104M86,56H104M86,70H104') +
+        t('M22,36H28V42H22ZM92,36H98V42H92Z');
+    },
+    meer: () => T(44, 36, 1.1, -12, DOLPHIN()) + T(78, 56, 1, 14, DOLPHIN(), -1) + waves(26, 94, 71, 11, 1.6) + waves(18, 102, 81, 13),
+    // Naturgewalten
+    blitz: () => g('M20,32C16,24 26,15 34,19C38,9 54,9 58,17C64,11 78,13 80,21C90,19 98,27 94,33Z') + i('M28,28C34,24 40,26 44,28M60,24C66,20 72,22 76,26') +
+      g('M58,31L46,56L55,56L44,84L68,50L58,50L66,31Z') + T(86, 54, .42, 12, BOLT()) + gs('M26,40L22,48M32,42L28,50M78,40L74,48M84,42L80,50M92,40L88,48', 1),
+    sturm: () => g('M16,36C12,26 24,16 34,21C38,10 56,9 62,18C70,10 86,13 88,23C98,22 106,30 101,38Z') + i('M40,27a5,5 0 1 1 8,2M68,25a5,5 0 1 1 8,2M26,31a4,4 0 1 1 6,1') +
+      gs('M24,46L18,58M34,46L28,58M44,46L38,58M84,46L78,58M94,46L88,58', 1.1) + gs('M20,63C34,57 44,61 56,57M64,51C76,47 88,51 100,47', 1.6) +
+      T(64, 70, .42, -20, SHIP()) + waves(18, 102, 81, 12),
+    feuer: () => T(46, 78, 1, 30, g('M-22,-3H22V3H-22Z')) + T(74, 78, 1, -30, g('M-22,-3H22V3H-22Z')) +
+      g('M60,80C40,76 32,60 40,44C44,54 50,56 50,48C48,34 56,20 66,10C64,24 72,32 76,26C84,38 88,60 78,74C74,78 68,80 60,80Z') +
+      r('M60,78C46,74 42,62 47,52C50,58 55,58 55,52C54,42 60,32 66,26C66,36 72,40 74,36C79,46 80,62 73,72C70,76 66,78 60,78Z') +
+      au('M61,76C53,73 51,66 54,60C56,63 59,63 59,59C59,53 62,48 66,45C66,51 69,54 70,52C73,58 72,68 68,73C66,75 64,76 61,76Z') +
+      star(30, 30, 1.6, 4) + star(90, 24, 1.8, 4) + star(86, 44, 1.2, 4) + star(34, 50, 1.2, 4),
+    sonnenwagen: () => C('r', 78, 28, 15) + rays(78, 28, 17, 25, 16, .14) + T(44, 48, .82, -8, HORSEHEAD()) + T(32, 52, .82, -8, HORSEHEAD()) +
+      C('g', 76, 68, 11) + C('t', 76, 68, 8.2) + gs('M76,57V79M65,68H87M68.2,60.2L83.8,75.8M83.8,60.2L68.2,75.8', 1.4) + C('g', 76, 68, 2.4) + gs('M50,72H64', 2) + gs('M94,60H104M92,68H102M94,76H104', 1.2),
+    nyx: () => g('M10,62C16,28 44,12 60,12C76,12 104,28 110,62C102,48 90,40 78,44C72,34 48,34 42,44C30,40 18,48 10,62Z') + i('M28,40C34,30 44,24 56,20M92,40C86,30 76,24 64,20M60,16V32') +
+      star(30, 38, 1.8) + star(44, 26, 2.2) + star(60, 22, 1.6) + star(76, 26, 2.2) + star(90, 38, 1.8) + star(52, 32, 1.2) + star(68, 32, 1.2) +
+      crescent(62, 64, 12) + star(80, 68, 2) + star(40, 72, 1.6),
+    // Schicksal
+    orakel: () => gs('M50,34C46,28 53,24 49,18C46,14 51,11 55,10', 1.6) + gs('M60,33C57,27 63,22 60,15', 1.6) + gs('M70,34C74,29 68,24 72,17', 1.6) +
+      gs('M44,36C41,26 51,26 49,36M76,36C79,26 69,26 71,36', 2) + g('M36,36H84C84,46 74,52 60,52C46,52 36,46 36,36Z') + i('M40,41H80') +
+      gs('M44,48L32,81M76,48L88,81M60,52V81', 2.6) + E('g', 96, 30, 4, 1.8, 30) + E('g', 98, 38, 4, 1.8, -20) + E('g', 94, 46, 4, 1.8, 40) + gs('M92,52C96,42 96,32 94,24', 1),
+    hybris: () => T(58, 44, 1.1, -18, g('M-24,12H24L28,-12L16,0L8,-18L0,-2L-8,-18L-16,0L-28,-12Z') + i('M-23,6H23') + C('w', -28, -12, 2) + C('w', 28, -12, 2) + C('w', -8, -18, 2) + C('w', 8, -18, 2) +
+      C('w', 0, 9, 1.8) + C('r', -12, 9, 1.4) + C('r', 12, 9, 1.4) + t('M1,13L-2,5L2,0L-1,-6L1.5,-6.5L4,0L0.5,5L3.5,13Z')) +
+      g('M40,74L44,70L47,75ZM66,78L71,76L70,81ZM52,81L55,78L57,82Z') + T(88, 18, .36, 20, BOLT()),
+    moiren: () => gs('M30,26V84', 2) + g('M22,22C18,14 26,8 30,12C34,6 42,12 38,20C44,22 40,30 34,28C32,32 26,32 24,28C18,28 18,22 22,22Z') + i('M24,18C28,16 32,20 36,18M23,24C28,22 33,26 38,24') + E('g', 30, 64, 9, 3) +
+      gs('M60,22V84', 2) + gs('M56,32H64M57,40H63M56,48H64M57,56H63M56,64H64M57,72H63', 1.2) +
+      rs('M32,30C44,36 50,30 60,36C70,42 76,36 86,44', 1.6) + rs('M89,47C92,55 90,63 94,73', 1.6) +
+      g('M79,33L99,57L96,59L77,36ZM99,33L79,57L76,55L96,31Z') + gs('M79,57C73,61 75,69 81,67C85,66 85,61 81,59M97,57C103,61 101,69 95,67C91,66 91,61 95,59', 1.8) + C('w', 88, 45, 1.5),
+    proteus: () => gs('M52,50C56,50 58,46 56,43C53,38 44,39 42,46C39,55 48,63 58,61C72,58 78,43 71,31C65,21 50,18 40,22', 5) +
+      g('M41,22L28,12L30,24L20,28L32,30Z') + i('M54,58q3,-2 6,0M62,55q3,-2 6,0M68,48q3,-2 6,0M70,40q3,-2 5,0') + C('w', 56, 46, .9) + waves(18, 102, 81, 12) + star(88, 20, 2) + star(96, 34, 1.4),
+    pandora: () => g('M44,30H76C78,34 76,36 74,38C90,46 94,62 84,74C80,80 72,84 60,84C48,84 40,80 36,74C26,62 30,46 46,38C44,36 42,34 44,30Z') +
+      i('M34,54H86M32,62H88M36,58l4,-4 4,4 4,-4 4,4 4,-4 4,4 4,-4 4,4 4,-4 4,4 4,-4') + T(80, 18, 1, 16, g('M-13,-2H13V2.5H-13Z') + C('g', 0, -4, 2.4)) +
+      gs('M50,30C44,24 50,18 44,12M60,29C62,22 56,18 60,10M68,30C74,26 70,20 76,16', 2) + C('w', 44.5, 12.5, .9) + C('w', 60, 11, .9) + C('w', 75.5, 16.5, .9) + star(60, 34, 2.2),
+  };
+})();
+
+// Symbole, Farbverläufe und Kartenrücken als wiederverwendbare SVG-Definitionen
+function buildDefs() {
+  const f = n => +(+n).toFixed(2);
+  let leaves = '';
+  for (const m of [1, -1]) for (let k = 0; k < 4; k++) {
+    const deg = 118 + k * 34, a = deg * Math.PI / 180, x = 12 + m * 7.6 * Math.cos(a), y = 12.5 + 7.6 * Math.sin(a);
+    const rot = deg + 90 - 24;
+    leaves += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="2.9" ry="1.25" transform="rotate(${f(m === 1 ? rot : 180 - rot)} ${f(x)} ${f(y)})"/>`;
+  }
+  let sun = '';
+  for (let k = 0; k < 16; k++) {
+    const a = -Math.PI / 2 + k * Math.PI / 8, L = k % 2 ? 23 : 31, w0 = k % 2 ? 2.2 : 3.1;
+    const bx = 50 + 8 * Math.cos(a), by = 70 + 8 * Math.sin(a), px = -Math.sin(a), py = Math.cos(a);
+    sun += `M${f(bx + px * w0)},${f(by + py * w0)}L${f(50 + L * Math.cos(a))},${f(70 + L * Math.sin(a))}L${f(bx - px * w0)},${f(by - py * w0)}Z`;
+  }
+  document.getElementById('defs').innerHTML = `
+    <radialGradient id="g-terra" cx="50%" cy="40%" r="78%"><stop offset="0" stop-color="#e59a62"/><stop offset=".55" stop-color="#c96a3b"/><stop offset="1" stop-color="#8e4120"/></radialGradient>
+    <pattern id="p-meander-gold" width="9" height="7" patternUnits="userSpaceOnUse"><path d="M0 6.4H9M1.5 6.4V.8H7.5V4.6H3.8V2.6H5.8" fill="none" stroke="#d6aa4f" stroke-width=".8"/></pattern>
+    <symbol id="ico-oly" viewBox="0 0 24 24"><g fill="currentColor">${leaves}</g><path d="M9.5 21.2c1.4-.5 3.6-.5 5 0" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></symbol>
+    <symbol id="ico-tit" viewBox="0 0 24 24"><path fill="currentColor" d="M1.5 20.5 8.5 7.5l4 6 3-4 7 11z"/></symbol>
+    <symbol id="ico-uw" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="14" r="7"/><path d="M8.6 7.8 9.4 4.6 11 6.6 12 3.8 13 6.6 14.6 4.6 15.4 7.8z"/></g></symbol>
+    <symbol id="ico-held" viewBox="0 0 24 24"><g fill="currentColor"><path d="M18 5.5C15 3 9 3.2 6.5 6.8L5 11l2.2.4L5.4 13l.2 5c1.6 1.3 4 1.4 5.2.2l.4-3.4c1.7 1 3.8 1 5.4-.4.9-2.6.8-6.2-1.6-8.9z"/><path d="M6 5.5C8 1.8 16 1.2 19.5 6.5 16.5 4 10 3.8 6 5.5z"/></g></symbol>
+    <symbol id="ico-zau" viewBox="0 0 24 24"><g fill="currentColor"><path d="M14 3.5a8.5 8.5 0 1 0 6.5 13.2A7 7 0 0 1 14 3.5z"/><path d="m18 3 .8 1.9 1.9.8-1.9.8L18 8.4l-.8-1.9-1.9-.8 1.9-.8z"/></g></symbol>
+    <symbol id="ico-mon" viewBox="0 0 24 24"><path d="M3.5 20.5c4 0 6.5-1.8 6.5-4.5s-3-3.2-3-6 2.5-4 5-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="14.5" cy="6" rx="3.2" ry="2.3" fill="currentColor"/></symbol>
+    <symbol id="ico-art" viewBox="0 0 24 24"><g fill="currentColor"><path d="M9 3h6v1.8c0 .8 3.5 2.4 3.5 6.7 0 4.8-3.3 8-6.5 9.5-3.2-1.5-6.5-4.7-6.5-9.5 0-4.3 3.5-5.9 3.5-6.7z"/><path d="M10 21h4v1.4h-4z"/></g><path d="M8.7 6.5C6 6.3 5 9 6.4 10.5M15.3 6.5c2.7-.2 3.7 2.5 2.3 4" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="ico-ort" viewBox="0 0 24 24"><path fill="currentColor" d="M2.5 8.5 12 3l9.5 5.5zM3 9.5h18V11H3zm1.5 2.5h2.2v6.5H4.5zm4.3 0H11v6.5H8.8zm4.2 0h2.2v6.5H13zm4.3 0h2.2v6.5h-2.2zM3 19.3h18v1.8H3z"/></symbol>
+    <symbol id="ico-nat" viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 2 5 13.5h5.5L8.5 22l9.5-12.5h-5.5L15.5 2z"/></symbol>
+    <symbol id="ico-sch" viewBox="0 0 24 24"><path d="M12 12a1.6 1.6 0 1 1 3.2 0 3.2 3.2 0 0 1-6.4 0 4.8 4.8 0 0 1 9.6 0 6.4 6.4 0 0 1-12.8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="card-back" viewBox="0 0 100 140">
+      <rect x="5" y="5" width="90" height="130" rx="5" fill="none" stroke="#d6aa4f" stroke-width="1.2"/>
+      <rect x="9" y="9" width="82" height="122" rx="3" fill="none" stroke="#d6aa4f" stroke-width=".5" opacity=".6"/>
+      <rect x="11" y="11" width="78" height="7" fill="url(#p-meander-gold)"/><rect x="11" y="122" width="78" height="7" fill="url(#p-meander-gold)"/>
+      <circle cx="50" cy="70" r="35" fill="none" stroke="#d6aa4f" stroke-width=".6" opacity=".45"/>
+      <path d="${sun}" fill="#e3bd66"/><circle cx="50" cy="70" r="6.5" fill="#e3bd66"/><circle cx="50" cy="70" r="3" fill="#172457"/>
+    </symbol>`;
+}
+/*ART-END*/
+
+/*UI-START*/
+(function () {
+  'use strict';
+  // #test im Link: nichts speichern (für Tests neben einer laufenden Partie)
+  const TEST = /(^|[#&])test\b/.test(location.hash);
+  const LS = 'goetterhand-v1';
+  // Kartenbilder: bilder/<Karten-ID>.webp erscheint von selbst, ohne Eintrag hier. Fehlt die Datei,
+  // bleibt das gezeichnete Motiv stehen. Die IDs stehen in CARDS oben, z. B. poseidon, medusa, pegasus.
+  // Große Karten zeigen nur einen Streifen des Bildes; IMG_POS verschiebt ihn bei Bedarf (Standard 50% 20%).
+  const artSrc = id => `bilder/${id}.webp`;
+  const IMG_POS = { zeus: '50% 10%', hera: '55% 12%' };
+  const TKEY = { [OLY]: 'oly', [TIT]: 'tit', [UW]: 'uw', [HELD]: 'held', [ZAU]: 'zau', [MON]: 'mon', [ART]: 'art', [ORT]: 'ort', [NAT]: 'nat', [SCH]: 'sch' };
+  const TORDER = Object.fromEntries(TYPES.map((t, k) => [t, k]));
+  const TYPE_PLURAL = { [OLY]: 'Olympier', [TIT]: 'Titanen', [UW]: 'Unterwelt', [HELD]: 'Helden', [ZAU]: 'Zauberinnen', [MON]: 'Monster', [ART]: 'Artefakte', [ORT]: 'Orte', [NAT]: 'Naturgewalten', [SCH]: 'Schicksal' };
+  const TYPE_DESC = {
+    [OLY]: 'Hohe Werte, verstärken Helden und ihre eigene Sphäre. Im Konflikt mit den Titanen.',
+    [TIT]: 'Sehr hohe Werte, aber schwere Strafen neben Olympiern.',
+    [UW]: 'Eine eigene kleine Sphäre um Hades, deren Karten sich gegenseitig stärken.',
+    [HELD]: 'Mittlere Werte; brauchen Götter, Artefakte oder ihr Monster.',
+    [ZAU]: 'Sonderfiguren mit Verrats- und Verwandlungs-Effekten.',
+    [MON]: 'Allein eher schwach, stark im Rudel und in Kombination.',
+    [ART]: 'Kleine Grundwerte, die gezielt einzelne Karten verstärken.',
+    [ORT]: 'Anker, die einen ganzen Kartentyp verstärken.',
+    [NAT]: 'Blitz, Sturm, Feuer, Sonne und Nacht: Sie verstärken oder schaden.',
+    [SCH]: 'Sonderkarten, die mit Werten und Regeln spielen.',
+  };
+  const LEVELS = { leicht: ['Leicht', 'übersieht manches'], normal: ['Normal', 'spielt solide'], schwer: ['Schwer', 'hält Kombo-Karten zurück'] };
+  const SPEED = { langsam: 1.5, normal: 1, schnell: .5, sofort: 0 };
+  const SPEEDS = [['langsam', 'gemächlich'], ['normal', 'normal'], ['schnell', 'schnell'], ['sofort', 'sofort']];
+  // Mittlere Züge je Platz für 2 bis 6 Plätze, gemessen mit tests/regeln.mjs --sim
+  const TURNS = { 8: [6, 5, 4, 4, 3], 10: [7, 6, 5, 5, 4], 12: [8, 7, 6, 6, 5] };
+  const HELP = { lern: ['Einführung', 'Punkte an jeder Karte und auf Wunsch ein erklärter Tipp'], normal: ['Standard', 'dein Handwert; die Vorschau öffnest du selbst'], experte: ['Experte', 'keine Zahlen zur Hand, die Wertung kommt erst am Ende'] };
+  const HELPS = Object.entries(HELP).map(([k, v]) => [k, v[0]]);
+  const FAN = ['poseidon', 'hera', 'zeus', 'athene', 'hades'];
+  const MENTIONS = Object.fromEntries(CARDS.map(c => [c.id, CARDS.filter(o => o.id !== c.id && (o.refs.bC.includes(c.id) || o.refs.pC.includes(c.id))).map(o => o.id)]));
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const wait = ms => new Promise(res => setTimeout(res, ms));
+  const noMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sgn = v => v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '±0';
+  const initial = n => (String(n).trim()[0] || '?').toUpperCase();
+  const listJoin = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1];
+  const loaded = new Set(), broken = new Set(); // Karten-IDs, deren Bild da ist bzw. fehlt
+
+  // ── Speicher ─────────────────────────────────────────────────────────────
+  const store = {
+    data: { settings: { speed: 'normal', help: 'normal', sound: true }, setup: null, daily: null, last: null, stats: { played: 0, won: 0, best: 0, sum: 0 }, save: null },
+    load() {
+      try {
+        const d = JSON.parse(localStorage.getItem(LS) || 'null');
+        if (d && typeof d === 'object') this.data = { ...this.data, ...d, settings: { ...this.data.settings, ...(d.settings || {}) }, stats: { ...this.data.stats, ...(d.stats || {}) } };
+        const st = this.data.settings; // früher gab es nur Punktevorschau an/aus
+        if (d && d.settings && !d.settings.help && 'assist' in d.settings) st.help = d.settings.assist ? 'lern' : 'normal'; // „aus“ zeigte den Handwert weiterhin
+        delete st.assist;
+        if (!HELP[st.help]) st.help = 'normal';
+      } catch (e) { /* ohne Speicher weiterspielen */ }
+    },
+    failed: false,
+    save() {
+      if (TEST) return;
+      try { localStorage.setItem(LS, JSON.stringify(this.data)); this.failed = false; }
+      catch (e) { if (!this.failed) toast('Speichern nicht möglich. Die Partie geht verloren, wenn du die Seite schließt.', 6000); this.failed = true; }
+    },
+  };
+  const assistOn = () => { const h = store.data.settings.help; return h === 'lern' || (h === 'normal' && !!ui.g && ui.peek === ui.g.turn); };
+  const valuesOn = () => store.data.settings.help !== 'experte' || !!ui.tut || (!!ui.g && ui.g.phase === 'end'); // Handwert und Punkte an den Karten
+  const markBest = () => store.data.settings.help === 'lern'; // Standard vergleicht, empfiehlt aber nichts
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const goodSave = () => { const sv = store.data.save; return !!sv && sv.phase !== 'end' && !checkState(sv); };
+  const speedK = () => SPEED[store.data.settings.speed] ?? 1;
+
+  // ── Zustand ──────────────────────────────────────────────────────────────
+  const ui = { screen: 'title', g: null, viewer: null, busy: false, curtain: false, token: 0, setup: null, layer: null, layerArgs: null, layerWide: true, stack: [], pointer: 'mouse', prevFocus: null,
+               lex: { type: 'alle', q: '', calc: false, hand: [] }, zoomFor: null, zoomT: 0, statsDone: false };
+  const humans = g => g.cfg.players.map((p, k) => p.kind === 'human' ? k : -1).filter(k => k >= 0);
+  const hotseat = g => humans(g).length > 1;
+  const selfIdx = g => { const h = humans(g); return h.length === 1 ? h[0] : null; };
+  const isYou = (g, k) => k === selfIdx(g);
+  const nameOf = (g, k) => isYou(g, k) ? 'Du' : g.cfg.players[k].name;
+  const vb = (g, k, du, er) => isYou(g, k) ? du : er;
+  const canAct = ph => { const g = ui.g; return !!g && !ui.busy && !ui.curtain && g.phase === ph && ui.viewer === g.cur && g.cfg.players[g.cur].kind === 'human'; };
+  const save = () => { if (ui.g && !ui.tut && ui.g.phase !== 'end') { store.data.save = ui.g; store.save(); } };
+
+  // ── Ton (Web Audio, alles synthetisch) ───────────────────────────────────
+  const sfx = (() => {
+    let ac = null;
+    const ctx = () => {
+      if (!store.data.settings.sound) return null;
+      try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { return null; }
+      return ac;
+    };
+    const noise = (dur, freq, q, gain, t0 = 0) => {
+      const a = ctx(); if (!a) return;
+      const n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+      for (let k = 0; k < n; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / n, 3);
+      const src = a.createBufferSource(), fl = a.createBiquadFilter(), gn = a.createGain();
+      src.buffer = buf; fl.type = 'bandpass'; fl.frequency.value = freq; fl.Q.value = q; gn.gain.value = gain;
+      src.connect(fl).connect(gn).connect(a.destination); src.start(a.currentTime + t0);
+    };
+    // gezupfte Saite (Karplus-Strong) – klingt nach Leier
+    const pluck = (freq, t0 = 0, gain = .2, dur = 1.5) => {
+      const a = ctx(); if (!a) return;
+      const sr = a.sampleRate, n = Math.floor(sr * dur), buf = a.createBuffer(1, n, sr), d = buf.getChannelData(0);
+      const p = Math.max(2, Math.round(sr / freq)), ring = new Float32Array(p);
+      for (let k = 0; k < p; k++) ring[k] = Math.random() * 2 - 1;
+      for (let k = 0, j = 0; k < n; k++) { const nx = (j + 1) % p, v = ring[j]; ring[j] = .996 * .5 * (v + ring[nx]); d[k] = v; j = nx; }
+      const src = a.createBufferSource(), gn = a.createGain();
+      src.buffer = buf; gn.gain.setValueAtTime(gain, a.currentTime + t0); gn.gain.exponentialRampToValueAtTime(.001, a.currentTime + t0 + dur);
+      src.connect(gn).connect(a.destination); src.start(a.currentTime + t0);
+    };
+    return {
+      unlock: () => { if (ac && ac.state === 'suspended') ac.resume(); },
+      flip: () => noise(.07, 3200, 1.2, .5),
+      place: () => noise(.09, 900, .9, .7),
+      shuffle: () => { for (let k = 0; k < 10; k++) noise(.05, 2600 + Math.random() * 1200, 1.4, .3, k * .055); },
+      turn: () => pluck(392, 0, .15, 1.1),
+      win: () => [293.66, 369.99, 440, 587.33].forEach((fq, k) => pluck(fq, k * .16, .2, 1.8)),
+      lose: () => [440, 392, 349.23, 293.66].forEach((fq, k) => pluck(fq, k * .2, .16, 1.6)),
+    };
+  })();
+
+  // ── Karten-HTML ──────────────────────────────────────────────────────────
+  const fmt = s => esc(s).replace(/\(([^)]+)\)/g, '<i>($1)</i>');
+  const ariaCard = c => `${c.name}, ${c.types.join(' und ')}, Grundwert ${c.base}. Bonus: ${c.bonus || 'keiner'}. Strafe: ${c.penalty || 'keine'}.`;
+  const embCache = {};
+  const emblem = id => embCache[id] || (embCache[id] = `<svg viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="120" height="90" fill="url(#g-terra)"/>${(EMBLEMS[id] || EMBLEMS._)()}</svg>`);
+  function artHTML(id, zone) {
+    if (broken.has(id)) return `<div class="c-art">${emblem(id)}</div>`;
+    const img = `<img src="${artSrc(id)}" alt="" draggable="false"${zone === 'lex' ? ' loading="lazy"' : ''} data-art="${id}" style="object-position:${IMG_POS[id] || '50% 20%'}">`;
+    return loaded.has(id) ? `<div class="c-art img">${img}</div>` : `<div class="c-art">${emblem(id)}${img}</div>`;
+  }
+  function typeLine(c) {
+    const [t1, t2] = c.types;
+    return `<div class="c-type" style="--tc:var(--c-${TKEY[t1]})${t2 ? `;--tc2:var(--c-${TKEY[t2]})` : ''}"><svg aria-hidden="true"><use href="#ico-${TKEY[t1]}"/></svg><span>${c.wild ? `${t1} · Wild` : c.types.join(' · ')}</span></div>`;
+  }
+  // o: zone, owner, interactive, cls, badges, base (veränderter Grundwert), attrs
+  function cardHTML(id, o = {}) {
+    const c = CARD[id];
+    const data = (o.zone ? ` data-cid="${id}" data-zone="${o.zone}"` : '') + (o.owner != null ? ` data-owner="${o.owner}"` : '') + (o.attrs || '');
+    const role = o.interactive ? ' role="button" tabindex="0"' : '';
+    const base = o.base != null && o.base !== c.base ? `<span class="c-base doubled" title="verdoppelt">${o.base}</span>` : `<span class="c-base">${c.base}</span>`;
+    return `<div class="card t-${TKEY[c.types[0]]}${o.cls ? ' ' + o.cls : ''}"${data}${role} aria-label="${esc(ariaCard(c))}"><div class="face"><div class="c-top">${base}<span class="c-name">${esc(c.name)}</span></div>${artHTML(id, o.zone)}${typeLine(c)}<div class="c-text">${c.bonus ? `<p class="c-b"><b>Bonus</b>${fmt(c.bonus)}</p>` : ''}${c.penalty ? `<p class="c-p"><b>Strafe</b>${fmt(c.penalty)}</p>` : ''}</div></div>${o.badges || ''}</div>`;
+  }
+  const backHTML = (o = {}) => `<div class="card back${o.cls ? ' ' + o.cls : ''}"${o.attrs || ''}><div class="face"><svg viewBox="0 0 100 140" aria-hidden="true"><use href="#card-back"/></svg></div>${o.badges || ''}</div>`;
+  const ptsBadge = s => s.blanked ? '<span class="badge b-blank">annulliert</span><span class="badge b-pts zero">0</span>' : `<span class="badge b-pts${s.pts < 0 ? ' neg' : s.pts === 0 ? ' zero' : ''}">${s.pts}</span>`;
+  const typeChip = t => `<span class="chip" style="--tc:var(--c-${TKEY[t]})"><svg aria-hidden="true"><use href="#ico-${TKEY[t]}"/></svg>${esc(t)}</span>`;
+  const cardChip = id => `<button type="button" class="chip" style="--tc:var(--c-${TKEY[CARD[id].types[0]]})" data-peek="${id}">${esc(CARD[id].name)}</button>`;
+  function sortHand(ids, last) {
+    const a = ids.filter(x => x !== last).sort((x, y) => TORDER[CARD[x].types[0]] - TORDER[CARD[y].types[0]] || CARD[y].base - CARD[x].base || CARD[x].name.localeCompare(CARD[y].name));
+    if (last && ids.includes(last)) a.push(last);
+    return a;
+  }
+
+  // ── Erklärungen zur Wertung ──────────────────────────────────────────────
+  function whyShort(s) {
+    if (s.blanked) return `annulliert durch ${esc(s.blanked)}`;
+    const bits = [`Grundwert ${s.base}${s.doubled ? ' (verdoppelt)' : ''}`];
+    for (const p of s.bonusParts) bits.push(`${sgn(p.v)} ${esc(p.why)}`);
+    for (const p of s.penParts) bits.push(`${sgn(p.v)} ${esc(p.why)}`);
+    if (s.bonusOff) bits.push(`Bonus annulliert (${esc(s.bonusOff)})`);
+    if (s.clearedParts.length) bits.push(`Strafe bereinigt (${esc(s.clearedParts[0].by)})`);
+    if (s.as) bits.push(`zählt als ${esc(s.as)}`);
+    if (s.copy) bits.push(`kopiert ${esc(CARD[s.copy].name)}`);
+    return bits.join(' · ');
+  }
+  function lines(s) {
+    const L = [];
+    const row = (v, txt) => `<li><span class="v ${v < 0 ? 'neg' : v > 0 ? 'pos' : ''}">${sgn(v)}</span><span>${txt}</span></li>`;
+    const note = txt => `<li class="note">${txt}</li>`;
+    if (s.blanked) return `<ul class="lines">${note(`Annulliert durch ${esc(s.blanked)}. Die Karte zählt, als läge sie nicht in der Hand.`)}</ul>`;
+    L.push(`<li><span class="v">${s.base}</span><span>Grundwert${s.doubled ? ` (verdoppelt durch ${esc(s.doubled)})` : ''}</span></li>`);
+    if (s.as) L.push(note(`Zählt für die Boni anderer Karten als ${esc(s.as)}.`));
+    if (s.copy) L.push(note(`Kopiert den Bonus von ${esc(CARD[s.copy].name)}.`));
+    for (const p of s.bonusParts) L.push(row(p.v, esc(p.why)));
+    if (s.bonusOff) L.push(note(`Bonus annulliert durch ${esc(s.bonusOff)}${s.lostParts.length ? ` (${s.lostParts.map(p => sgn(p.v)).join(', ')} entfallen)` : ''}.`));
+    for (const p of s.penParts) L.push(row(p.v, esc(p.why)));
+    for (const p of s.clearedParts) L.push(note(`Strafe ${sgn(p.v)} (${esc(p.why)}) bereinigt durch ${esc(p.by)}.`));
+    return `<ul class="lines">${L.join('')}</ul>`;
+  }
+  const box = html => `<div class="box">${html}</div>`;
+  function scoreBox(s, title) { return box(`<div>${title}: <span class="big">${s.pts}</span> <span class="muted">Punkte</span></div>${lines(s)}`); }
+  function handNotes(r) {
+    const n = [];
+    for (const s of r.S) {
+      if (s.as) n.push(`Moiren zählen als ${s.as}`);
+      if (s.copy) n.push(`Proteus kopiert ${CARD[s.copy].name}`);
+      if (s.blanked) n.push(`${s.def.name} annulliert (${s.blanked})`);
+      if (s.doubled) n.push(`${s.def.name} verdoppelt`);
+    }
+    return n.length ? `<p class="muted" style="margin:0;font-size:.9rem">${esc(n.join(' · '))}</p>` : '';
+  }
+
+  // Analyse einer Karte im aktuellen Zusammenhang (Vorschau und Detailansicht)
+  function analysis(id, zone, owner) {
+    const g = ui.g;
+    if (zone === 'calc' || (zone === 'lex' && ui.lex.calc && ui.lex.hand.includes(id))) {
+      const h = ui.lex.hand; if (!h.includes(id)) return '';
+      return scoreBox(bestResult(h).S.find(x => x.id === id), 'Im Handrechner');
+    }
+    if (!g || zone === 'lex') return '';
+    if ((zone === 'hand' || zone === 'end') && owner != null) {
+      const hand = g.hands[owner];
+      if (!hand.includes(id)) return '';
+      const whose = isYou(g, owner) ? 'In deiner Hand' : `In der Hand von ${esc(g.cfg.players[owner].name)}`;
+      if (hand.length === HAND_SIZE) return !valuesOn() ? '' : scoreBox(bestResult(hand).S.find(x => x.id === id), whose);
+      if (g.phase === 'discard' && g.cur === owner) {
+        if (id === g.taken) return box('Diese Karte hast du gerade aus der Ablage genommen. Sie bleibt bis zu deinem nächsten Zug auf der Hand.');
+        if (!assistOn()) return box('Wähle eine Karte zum Ablegen.');
+        const v = score(hand.filter(x => x !== id)), best = discardOptions(hand, g.taken)[0].v;
+        if (!markBest()) return box(`Handwert nach dem Ablegen: <span class="big">${v}</span>`);
+        return box(`Handwert nach dem Ablegen: <span class="big">${v}</span>${v === best ? ' <span class="pos">beste Wahl</span>' : ` <span class="muted">(${sgn(v - best)} zur besten Wahl)</span>`}`);
+      }
+    }
+    if (zone === 'discard' && canAct('draw') && assistOn()) {
+      const hand = g.hands[ui.viewer], cur = score(hand), o = discardOptions([...hand, id], id)[0];
+      return box(`Bestes Ergebnis nach dem Nehmen: <span class="big">${o.v}</span> <span class="${o.v > cur ? 'pos' : o.v < cur ? 'neg' : 'muted'}">(${sgn(o.v - cur)})</span><br><span class="muted">danach ${esc(CARD[o.d].name)} ablegen</span>`);
+    }
+    if (zone === 'known' && owner != null) return box(`Liegt bei ${esc(g.cfg.players[owner].name)}. Aus der Ablage genommen, darum für alle sichtbar.`);
+    return '';
+  }
+  function connectionsHTML(c) {
+    const b = [...c.refs.bT.map(typeChip), ...c.refs.bC.map(cardChip)];
+    const p = [...c.refs.pT.map(typeChip), ...c.refs.pC.map(cardChip)];
+    const by = MENTIONS[c.id].map(cardChip);
+    let s = '';
+    if (b.length) s += `<div><span class="muted">Bonus bezieht sich auf</span><div class="chips">${b.join('')}</div></div>`;
+    if (p.length) s += `<div><span class="muted">Strafe bezieht sich auf</span><div class="chips">${p.join('')}</div></div>`;
+    if (by.length) s += `<div><span class="muted">Namentlich erwähnt von</span><div class="chips">${by.join('')}</div></div>`;
+    return s ? `<div class="box" style="display:grid;gap:10px">${s}</div>` : '';
+  }
+  function detailHTML(id, zone, owner) {
+    const c = CARD[id];
+    let actions = '';
+    if (zone === 'discard' && canAct('draw')) actions = `<button type="button" class="btn" data-act="take" data-id="${id}">Aus der Ablage nehmen</button>`;
+    if (zone === 'hand' && canAct('discard') && id !== ui.g.taken) actions = `<button type="button" class="btn" data-act="drop" data-id="${id}">Diese Karte ablegen</button>`;
+    if (zone === 'lex' && ui.lex.calc) actions = `<button type="button" class="btn small" data-act="calc-toggle" data-id="${id}">${ui.lex.hand.includes(id) ? 'Aus dem Handrechner nehmen' : 'In den Handrechner legen'}</button>`;
+    return `<div class="detail"><div>${cardHTML(id)}</div><div class="info">
+      <div><p class="eyebrow">${esc(c.types.join(' · '))}${c.wild ? ' · Wild' : ''}</p><h2>${esc(c.name)}</h2><p class="kicker">Grundwert ${c.base}</p></div>
+      ${analysis(id, zone, owner)}${connectionsHTML(c)}${actions ? `<div class="rowbtns">${actions}</div>` : ''}</div></div>`;
+  }
+
+  // ── Bildschirme ──────────────────────────────────────────────────────────
+  function show(s) {
+    ui.screen = s;
+    for (const k of ['title', 'setup', 'game']) $('#scr-' + k).hidden = k !== s;
+    hideZoom();
+  }
+  function renderTitle() {
+    const n = FAN.length;
+    $('#fan').innerHTML = FAN.map((id, k) => {
+      const d = k - (n - 1) / 2;
+      return cardHTML(id, { attrs: ` style="transform:translateX(-50%) translateY(${Math.abs(d) * 9}px) rotate(${d * 11}deg);z-index:${10 - Math.abs(d)}"` });
+    }).join('');
+    const sv = store.data.save;
+    $('#btn-resume').hidden = !goodSave();
+    const bad = !!sv && checkState(sv);
+    $('#save-note').hidden = !bad;
+    const dl = store.data.daily, dt = dl && dl.day === today() ? dl : null;
+    $('#btn-daily').innerHTML = `Partie des Tages${dt ? ` <small>Bestwert ${dt.best}</small>` : ''}`;
+    const neu = !store.data.stats.played && !dl && !goodSave(); // wer noch nie gespielt hat, startet mit der Einführung
+    $('#btn-tut').className = 'btn' + (neu ? '' : ' ghost'); $('#btn-new').className = 'btn' + (neu || goodSave() ? ' ghost' : '');
+    const la = store.data.last; $('#btn-last').hidden = !(la && la.phase === 'end' && !checkState(la));
+    const st = store.data.stats;
+    $('#stats').textContent = st.played ? `${st.played} ${st.played === 1 ? 'Partie' : 'Partien'} · ${st.won} ${st.won === 1 ? 'Sieg' : 'Siege'} · Bestwert ${st.best} · Ø ${Math.round(st.sum / st.played)} Punkte` : '';
+  }
+  function goHome() {
+    ui.token++; ui.busy = false;
+    closeLayer(true);
+    if (ui.tut) { ui.tut = null; ui.g = null; }
+    if (ui.g && ui.g.phase !== 'end') save();
+    show('title'); renderTitle();
+  }
+
+  // ── Einrichtung ──────────────────────────────────────────────────────────
+  const defaultSetup = () => ({ players: [{ name: 'Du', kind: 'human', level: 'normal' }, { name: 'Kassandra', kind: 'ai', level: 'normal' }, { name: 'Homer', kind: 'ai', level: 'normal' }], endAt: 10 });
+  const seg = (k, opts, cur, act = 'set') => `<div class="seg" role="group">${opts.map(([v, l]) => `<button type="button" data-act="${act}" data-k="${k}" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join('')}</div>`;
+  function openSetup() {
+    ui.setup = JSON.parse(JSON.stringify(store.data.setup || defaultSetup()));
+    show('setup'); renderSetup();
+  }
+  function renderSetup() {
+    const s = ui.setup, st = store.data.settings;
+    const nh = s.players.filter(p => p.kind === 'human').length;
+    const seats = s.players.map((p, k) => `<div class="seat">
+        <span class="coin${p.kind === 'human' ? ' human' : ''}" id="coin-${k}">${esc(initial(p.name || '?'))}</span>
+        <input type="text" id="seat-${k}" data-seat="${k}" value="${esc(p.name)}" maxlength="18" autocomplete="off" aria-label="Name auf Platz ${k + 1}">
+        <div class="seg kind" role="group" aria-label="Art">${[['human', 'Mensch'], ['ai', 'KI']].map(([v, l]) => `<button type="button" data-act="kind" data-i="${k}" data-v="${v}" aria-pressed="${p.kind === v}">${l}</button>`).join('')}</div>
+        ${p.kind === 'ai' ? `<div class="seg lvl" role="group" aria-label="Stärke">${Object.entries(LEVELS).map(([v, [l, d]]) => `<button type="button" data-act="lvl" data-i="${k}" data-v="${v}" aria-pressed="${p.level === v}" title="${d}">${l}</button>`).join('')}</div>` : '<span class="note">am selben Gerät</span>'}
+        <button type="button" class="ibtn del" data-act="seat-del" data-i="${k}" aria-label="Platz ${k + 1} entfernen"${s.players.length <= 2 ? ' disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+      </div>`).join('');
+    $('#setup').innerHTML = `<p class="eyebrow">Neues Spiel</p><h2>Wer sitzt am Tisch?</h2>
+      <p class="muted">2 bis 6 Plätze. Die KI zieht sofort; mehrere Menschen spielen abwechselnd am selben Gerät.</p>
+      <div class="seats">${seats}</div>
+      <p class="muted" style="font-size:.9rem;margin:10px 0 0">${Object.values(LEVELS).map(([l, d]) => `${l}: ${d}`).join(' · ')}</p>
+      ${s.players.length < 6 ? '<p><button type="button" class="btn small ghost" data-act="seat-add">+ Platz hinzufügen</button></p>' : ''}
+      ${nh === 0 ? '<p class="hint">Mindestens ein Platz muss mit einem Menschen besetzt sein.</p>' : nh > 1 ? '<p class="hint">Mehrere Menschen: Vor jedem Zug werden die Karten verdeckt, damit ihr das Gerät weiterreichen könnt.</p>' : ''}
+      <h3>Regeln und Hilfen</h3>
+      <div class="opts">
+        <div class="opt"><span class="lbl">Spielende<small>sobald so viele Karten offen liegen; so kommt jede Person etwa ${TURNS[s.endAt || 10][s.players.length - 2]} Mal dran</small></span>${seg('endAt', [[8, '8'], [10, '10 · Standard'], [12, '12']], s.endAt, 'endat')}</div>
+        <div class="opt"><span class="lbl">Letzte Runde<small>„zu Ende“: alle bekommen gleich viele Züge${s.players.length > 3 ? ', wer spät sitzt, ist dabei leicht im Vorteil' : ''}</small></span>${seg('fair', [['0', 'sofort Schluss'], ['1', 'zu Ende']], s.fair ? '1' : '0', 'fair')}</div>
+        <div class="opt"><span class="lbl">Hilfe<small>${Object.values(HELP).map(([l, d]) => `${l}: ${d}`).join('<br>')}</small></span>${seg('help', HELPS, st.help)}</div>
+        <div class="opt"><span class="lbl">Tempo der Computerzüge</span>${seg('speed', SPEEDS, st.speed)}</div>
+      </div>
+      <div class="actions"><button type="button" class="btn ghost" data-act="home">Zurück</button><button type="button" class="btn" data-act="go"${nh === 0 ? ' disabled' : ''}>Karten mischen</button></div>`;
+  }
+  function setupAct(k, el) {
+    const s = ui.setup, i = +el.dataset.i;
+    if (k === 'kind') { s.players[i].kind = el.dataset.v; if (el.dataset.v === 'ai' && (!s.players[i].name || s.players[i].name === 'Du')) s.players[i].name = nextAiName(); }
+    if (k === 'lvl') s.players[i].level = el.dataset.v;
+    if (k === 'seat-del' && s.players.length > 2) s.players.splice(i, 1);
+    if (k === 'seat-add' && s.players.length < 6) s.players.push({ name: nextAiName(), kind: 'ai', level: 'normal' });
+    if (k === 'endat') s.endAt = +el.dataset.v;
+    if (k === 'fair') s.fair = el.dataset.v === '1';
+    renderSetup();
+    const again = $(`[data-act="${k}"][data-i="${i}"][data-v="${el.dataset.v}"]`) || $(`[data-act="${k}"]`);
+    again && again.focus({ preventScroll: true });
+  }
+  const nextAiName = () => AI_NAMES.find(n => !ui.setup.players.some(p => p.name === n)) || 'Gast';
+  function goFromSetup() {
+    const s = ui.setup;
+    const nh = s.players.filter(p => p.kind === 'human').length;
+    if (!nh) return;
+    let hn = 0;
+    s.players.forEach((p, k) => { p.name = (p.name || '').trim() || (p.kind === 'ai' ? nextAiName() : nh === 1 ? 'Du' : `Person ${++hn}`); });
+    store.data.setup = s; store.save();
+    replaceGame(() => startGame({ players: s.players.map(p => ({ name: p.name, kind: p.kind, level: p.level || 'normal' })), endAt: s.endAt || 10, fair: !!s.fair }));
+  }
+
+  // ── Spielablauf ──────────────────────────────────────────────────────────
+  // Eine laufende Partie nie ohne Nachfrage überschreiben
+  function replaceGame(go) {
+    if (!goodSave()) return go();
+    ui.pending = go;
+    openLayer(`<h2>Laufende Partie ersetzen?</h2><p class="muted">Du hast noch eine Partie in Runde ${roundOf(store.data.save)}. Mit einer neuen geht sie verloren.</p>
+      <div class="actions"><button type="button" class="btn ghost" data-act="replace">Neue Partie</button><button type="button" class="btn" data-act="resume">Alte fortsetzen</button></div>`, 'replace', false);
+  }
+  // Aus der angesehenen letzten Partie heraus kann noch eine andere laufen
+  function replay() { const g = ui.g, go = () => startGame(g.cfg); closeLayer(true); g.phase === 'end' ? replaceGame(go) : go(); }
+  function startDaily() {
+    const day = today();
+    startGame({ players: [{ name: 'Du', kind: 'human', level: 'normal' }, { name: 'Pythia', kind: 'ai', level: 'normal' }, { name: 'Homer', kind: 'ai', level: 'schwer' }], endAt: 10, fair: true, daily: day }, daySeed(day));
+  }
+  function startGame(cfg, seed = cfg.daily ? daySeed(cfg.daily) : (Math.random() * 2147483647) >>> 0) {
+    ui.token++;
+    const g = newGame(JSON.parse(JSON.stringify(cfg)), seed);
+    ui.tut = null; ui.peek = 0;
+    ui.g = g; ui.statsDone = false; ui.busy = false; ui.curtain = false;
+    ui.viewer = hotseat(g) ? null : selfIdx(g);
+    closeLayer(true); show('game'); save();
+    render(); dealIn(); sfx.shuffle();
+    const tok = ui.token;
+    setTimeout(() => { if (tok === ui.token) step(); }, noMotion() ? 50 : 900);
+  }
+  function resume() {
+    const sv = store.data.save; if (!goodSave()) return;
+    closeLayer(true); ui.tut = null; ui.peek = 0;
+    ui.token++; ui.g = sv; ui.busy = false; ui.curtain = false; ui.statsDone = false;
+    ui.viewer = hotseat(sv) ? null : selfIdx(sv);
+    show('game'); render(); step();
+  }
+  function step() {
+    const g = ui.g; if (!g || ui.screen !== 'game') return;
+    if (g.phase === 'end') return finish();
+    const p = g.cur, pl = g.cfg.players[p];
+    if (pl.kind === 'ai') { ui.busy = true; if (hotseat(g)) ui.viewer = null; render(); aiTurn(ui.token); return; }
+    ui.busy = false;
+    if (hotseat(g) && ui.viewer !== p) { ui.viewer = null; ui.curtain = true; render(); openLayer(curtainHTML(), 'curtain', false); return; }
+    ui.viewer = p; render(); sfx.turn();
+  }
+  function revealHand() { ui.curtain = false; ui.viewer = ui.g.cur; closeLayer(true); render(); dealIn(); sfx.turn(); }
+  async function aiTurn(tok) {
+    const g = ui.g, p = g.cur, pl = g.cfg.players[p], k = speedK();
+    await wait((ui.tut ? 900 : 650) * k); if (tok !== ui.token) return;
+    if (g.phase === 'draw') {
+      const src = ui.tut ? 'deck' : aiDraw(g, p, pl.level, aiRnd(g));
+      const coin = $(`[data-opp="${p}"] .coin`);
+      if (src === 'deck') await fly($('#deck'), coin, backHTML(), { toSize: 24 });
+      else { const el = $(`.card[data-cid="${src}"][data-zone="discard"]`); if (el) el.style.visibility = 'hidden'; await fly(el, coin, cardHTML(src), { toSize: 24 }); }
+      if (tok !== ui.token) return;
+      drawCard(g, src); src === 'deck' ? sfx.flip() : sfx.place(); render(); save();
+      await wait(500 * k); if (tok !== ui.token) return;
+    }
+    const d = ui.tut ? 'skylla' : aiDiscard(g, p, pl.level, aiRnd(g));
+    await fly($(`[data-opp="${p}"] .coin`), $(`.slot[data-slot="${g.discard.length}"]`), cardHTML(d), { fromSize: 24 });
+    if (tok !== ui.token) return;
+    discardCard(g, d); sfx.place(); save(); render();
+    await wait(380 * k); if (tok !== ui.token) return;
+    step();
+  }
+  function humanDraw(src) {
+    if (!canAct('draw')) return;
+    if (ui.tut && !tutAllows(src)) return;
+    const g = ui.g, before = rects(), deckR = $('#deck') && $('#deck').getBoundingClientRect();
+    hideZoom();
+    drawCard(g, src);
+    render();
+    flipFrom(before, src === 'deck' && deckR ? { [g.drawn]: deckR } : {});
+    src === 'deck' ? sfx.flip() : sfx.place();
+    save();
+    if (ui.tut) tutNext();
+  }
+  async function humanDiscard(id) {
+    const g = ui.g;
+    if (!canAct('discard') || id === g.taken) return;
+    const before = rects();
+    hideZoom();
+    discardCard(g, id);
+    if (ui.tut) tutNext();
+    if (ui.tut && ui.tut.step >= TUT.length) { render(); flipFrom(before); sfx.place(); return tutEnd(); }
+    ui.busy = true;
+    render(); flipFrom(before); sfx.place(); save();
+    const tok = ui.token;
+    await wait(noMotion() ? 0 : 380);
+    if (tok === ui.token) step();
+  }
+  // ── Einführung: zwei geführte Züge mit fester Musterhand, zählt nicht für die Statistik ──
+  const TUT = [
+    { say: 'Das ist deine Hand. Poseidon verliert 18 Punkte, weil ihm das Meer fehlt. <b>Zieh vom Stapel.</b>', at: '#deck' },
+    { say: '<b>Das Meer!</b> Poseidon bekommt jetzt einen Bonus statt der Strafe. Du hast acht Karten, <b>leg eine davon ab.</b> Das Löwenfell hilft dir hier am wenigsten.', at: '.card[data-cid="loewenfell"][data-zone="hand"]' },
+    { say: 'Kassandra hat Skylla offen abgelegt. Das Ungeheuer liebt das Meer. <b>Nimm Skylla aus der Ablage.</b>', at: '.card[data-cid="skylla"][data-zone="discard"]' },
+    { say: 'Skylla musst du diesen Zug behalten. Die Ablage wächst beim Tauschen nicht, so zögerst du das Ende hinaus. <b>Leg noch eine Karte ab.</b>', at: '.card[data-cid="vlies"][data-zone="hand"]' },
+  ];
+  function startTut() {
+    const g = newGame({ players: [{ name: 'Du', kind: 'human', level: 'normal' }, { name: 'Kassandra', kind: 'ai', level: 'normal' }], endAt: 10 }, 1);
+    const mine = ['poseidon', 'sturm', 'artemis', 'zyklop', 'leier', 'loewenfell', 'vlies'];
+    const hers = ['skylla', 'circe', 'medea', 'hekate', 'hades', 'charon', 'styx'];
+    g.hands = [mine, hers]; g.start = g.cur = 0; g.log = [{ a: 'start', p: 0 }];
+    g.deck = [...ALL_IDS.filter(id => id !== 'meer' && !mine.includes(id) && !hers.includes(id)), 'meer'];
+    ui.token++; ui.g = g; ui.tut = { step: 0, from: score(mine) }; ui.peek = 0; ui.statsDone = false; ui.busy = false; ui.curtain = false; ui.viewer = 0;
+    closeLayer(true); show('game'); render(); dealIn(); sfx.shuffle(); step();
+  }
+  const tutAllows = src => {
+    const want = ui.tut.step === 0 ? 'deck' : ui.tut.step === 2 ? 'skylla' : null;
+    if (want === src) return true;
+    toast(want === 'deck' ? 'Zieh für die Einführung erst einmal vom Stapel.' : 'Nimm für die Einführung Skylla aus der Ablage.');
+    return false;
+  };
+  function tutNext() { ui.tut.step++; $('#toast').classList.remove('on'); render(); }
+  function tutEnd() {
+    const now = score(ui.g.hands[0]);
+    openLayer(`<p class="eyebrow">Einführung geschafft</p><h2>Von ${ui.tut.from} auf ${now} Punkte</h2>
+      <p>Mehr ist es nicht: ziehen oder nehmen, dann ablegen. Sobald 10 Karten offen liegen, ist Schluss, und die stärkste Hand gewinnt.</p>
+      <p class="muted">Tippe im Spiel auf eine Karte, um ihre Verbindungen zu sehen.</p>
+      <div class="actions"><button type="button" class="btn ghost" data-act="home">Hauptmenü</button><button type="button" class="btn" data-act="tut-play">Richtige Partie spielen</button></div>`, 'tut', false);
+  }
+  // Erklärter Zugtipp (nur Hilfe „Einführung“, nur auf Knopfdruck)
+  function tipHTML() {
+    const g = ui.g, p = ui.viewer, hand = g.hands[p], nm = id => `<b>${esc(CARD[id].name)}</b>`;
+    const why = (h7, id) => { const s = bestResult(h7).S.find(x => x.id === id), b = s && [...s.bonusParts].sort((a, c) => c.v - a.v)[0]; return b ? ` ${nm(id)} bringt dort ${sgn(b.v)} (${esc(b.why)}).` : ''; };
+    if (g.phase === 'draw') {
+      const src = aiDraw(g, p, 'normal', () => 0), cur = score(hand);
+      if (src === 'deck') return `<p>Zieh vom <b>Stapel</b>. ${g.discard.length ? 'Keine offene Karte bringt dir mehr, als du vom Stapel im Schnitt erwarten kannst.' : 'In der Ablage liegt noch nichts.'}</p>`;
+      const o = discardOptions([...hand, src], src)[0];
+      return `<p>Nimm ${nm(src)} und leg danach ${nm(o.d)} ab. Dein Handwert geht von ${cur} auf ${o.v}.${why([...hand, src].filter(x => x !== o.d), src)}</p>`;
+    }
+    const o = discardOptions(hand, g.taken), rest = hand.filter(x => x !== o[0].d);
+    const top = [...bestResult(rest).S].sort((a, b) => b.pts - a.pts)[0];
+    return `<p>Leg ${nm(o[0].d)} ab. Damit kommst du auf ${o[0].v} Punkte, mit ${nm(o[1].d)} wären es ${o[1].v}. Deine stärkste Karte bleibt ${nm(top.id)} mit ${top.pts}.</p>`;
+  }
+
+  function finish() {
+    const g = ui.g;
+    ui.busy = false; ui.curtain = false;
+    ui.viewer = hotseat(g) ? null : selfIdx(g);
+    const me = selfIdx(g);
+    if (!ui.statsDone) {
+      ui.statsDone = true;
+      if (g.cfg.daily && me != null) { const d = store.data.daily, same = d && d.day === g.cfg.daily; if (!d || g.cfg.daily >= d.day) store.data.daily = { day: g.cfg.daily, best: Math.max(same ? d.best : -999, g.over.scores[me]), tries: (same ? d.tries : 0) + 1 }; }
+      else if (me != null) { const st = store.data.stats; st.played++; if (g.over.winners.includes(me)) st.won++; st.best = Math.max(st.best, g.over.scores[me]); st.sum += g.over.scores[me]; }
+      store.data.save = null; store.data.last = g; store.save();
+    }
+    render();
+    (me == null || g.over.winners.includes(me)) ? sfx.win() : sfx.lose();
+    const tok = ui.token;
+    setTimeout(() => { if (tok === ui.token && ui.g === g) openLayer(endHTML(), 'end'); }, noMotion() ? 0 : 750);
+  }
+
+  // ── Tisch zeichnen ───────────────────────────────────────────────────────
+  function render() {
+    if (ui.screen !== 'game' || !ui.g) return;
+    const g = ui.g;
+    sizeTable();
+    $('#track').innerHTML = trackHTML();
+    $('#opps').innerHTML = g.cfg.players.map((_, p) => p === ui.viewer || (ui.viewer == null && !hotseat(g) && p === selfIdx(g)) ? '' : oppHTML(p)).join('');
+    const no = $('#opps').childElementCount, op = $('#opps'); op.dataset.n = no; op.classList.toggle('many', no > 3); op.style.setProperty('--on', no);
+    $('#mid').innerHTML = midHTML();
+    $('#status').innerHTML = statusHTML();
+    const h = handHTML(), hand = $('#hand');
+    hand.className = h.cls; hand.innerHTML = h.html;
+    hand.setAttribute('aria-label', ui.viewer == null ? 'Verdeckte Hand' : isYou(g, ui.viewer) ? 'Deine Hand' : `Hand von ${g.cfg.players[ui.viewer].name}`);
+    $('#side-score-h').textContent = ui.viewer == null ? 'Wertung' : isYou(g, ui.viewer) ? 'Deine Wertung' : `Wertung: ${g.cfg.players[ui.viewer].name}`;
+    $('#side-score').innerHTML = scoreListHTML(ui.viewer == null ? null : g.hands[ui.viewer]);
+    sizeTable(); // die Höhe der Mitte steht erst jetzt fest
+    const log = $('#side-log'); log.innerHTML = logHTML(); log.scrollTop = log.scrollHeight;
+    if (ui.tut && ui.tut.step < TUT.length && g.cfg.players[g.cur].kind === 'human') { const t = $('#scr-game ' + TUT[ui.tut.step].at); if (t) t.classList.add('tut-at'); }
+  }
+  function trackHTML() {
+    const g = ui.g, n = g.cfg.endAt, k = Math.min(n, g.discard.length), last = lastTurns(g);
+    let pips = '';
+    for (let j = 0; j < n; j++) pips += `<i class="pip${j < k ? ' on' : ''}${j === n - 1 ? ' end' : ''}"></i>`;
+    const left = n - k;
+    const rest = last ? `<b>Letzte Runde</b>, noch ${last} ${last === 1 ? 'Zug' : 'Züge'}` : `noch ${left}<span class="wide"> ${left === 1 ? 'Karte' : 'Karten'}</span> bis zum Ende`;
+    return `<div class="pips" role="img" aria-label="${k} von ${n} Karten in der Ablage">${pips}</div><span class="lbl">${g.phase === 'end' ? 'Spielende' : `<span><span class="slim">${k}/${n} · </span>Runde ${roundOf(g)}</span><span class="wide"> · </span><span${left <= 2 && !last ? ' class="soon"' : ''}>${rest}</span>`}</span>`;
+  }
+  function lastActHTML(p) {
+    const g = ui.g;
+    if (g.cur === p && g.phase !== 'end') {
+      if (g.phase === 'discard') { const e = g.log[g.log.length - 1]; if (e && e.p === p) return e.a === 'deck' ? 'hat vom Stapel gezogen …' : `hat <span class="cn">${esc(CARD[e.c].name)}</span> genommen …`; }
+      return 'ist am Zug …';
+    }
+    const parts = []; let t = null;
+    for (let k = g.log.length - 1; k >= 0; k--) {
+      const e = g.log[k]; if (e.p !== p || e.t == null) continue;
+      if (t == null) t = e.t; if (e.t !== t) break;
+      parts.unshift(e);
+    }
+    if (!parts.length) return '<span class="muted">wartet</span>';
+    return parts.map(e => e.a === 'deck' ? 'zog vom Stapel' : e.a === 'take' ? `nahm <span class="cn">${esc(CARD[e.c].name)}</span>` : `legte <span class="cn">${esc(CARD[e.c].name)}</span> ab`).join(', ');
+  }
+  function oppHTML(p) {
+    const g = ui.g, pl = g.cfg.players[p], hum = pl.kind === 'human';
+    const known = g.known[p].map(id => `<button type="button" class="kchip" style="--tc:var(--c-${TKEY[CARD[id].types[0]]})" data-peek="${id}" data-owner="${p}">${esc(CARD[id].name)}</button>`).join('');
+    return `<div class="opp${g.cur === p && g.phase !== 'end' ? ' active' : ''}" data-opp="${p}">
+      <span class="coin${hum ? ' human' : ''}">${esc(initial(pl.name))}</span>
+      <div style="min-width:0"><div class="nm">${esc(pl.name)}</div><div class="lv">${hum ? 'Mensch' : 'KI · ' + LEVELS[pl.level][0]}<span class="backs" aria-label="${g.hands[p].length} Karten">${'<i></i>'.repeat(g.hands[p].length)}</span></div></div>
+      <div class="act">${lastActHTML(p)}</div><button type="button" class="kbtn${known ? '' : ' none'}" data-act="known" data-p="${p}" aria-label="Bekannte Karten von ${esc(pl.name)}: ${g.known[p].length}">Bekannt ${g.known[p].length}</button>${known ? `<div class="known" title="Aus der Ablage genommen, für alle sichtbar">${known}</div>` : ''}</div>`;
+  }
+  // In der letzten Runde kann die Ablage über das Limit hinauswachsen
+  const slotCount = g => Math.max(g.cfg.endAt, g.discard.length + (lastTurns(g) && g.phase !== 'end' ? 1 : 0));
+  function midHTML() {
+    const g = ui.g, n = slotCount(g), canDraw = canAct('draw'), assist = canDraw && assistOn();
+    const deltas = {}; let bestC = null, bestD = 0;
+    if (assist) {
+      const hand = g.hands[ui.viewer], cur = score(hand);
+      for (const c of g.discard) { const d = discardOptions([...hand, c], c)[0].v - cur; deltas[c] = d; if (d > bestD) { bestD = d; bestC = c; } }
+    }
+    let slots = '';
+    for (let j = 0; j < n; j++) {
+      const c = g.discard[j];
+      if (c) {
+        const badge = assist ? `<span class="badge b-delta${deltas[c] < 0 ? ' neg' : deltas[c] === 0 ? ' zero' : ''}${c === bestC && markBest() ? ' best' : ''}">${sgn(deltas[c])}</span>` : '';
+        slots += `<div class="slot" data-slot="${j}">${cardHTML(c, { zone: 'discard', interactive: true, cls: canDraw ? 'can' : '', badges: badge })}</div>`;
+      } else slots += `<div class="slot${j === g.discard.length ? ' next' : ''}${j === g.cfg.endAt - 1 ? ' end' : ''}" data-slot="${j}">${j === g.cfg.endAt - 1 ? '' : j + 1}</div>`;
+    }
+    const deck = backHTML({ cls: 'deck' + (canDraw ? ' can' : ''), attrs: ` id="deck" data-act="deck" role="button" tabindex="${canDraw ? 0 : -1}" aria-label="Nachziehstapel, ${g.deck.length} Karten${canDraw ? ', ziehen' : ''}"` });
+    return `<div class="deckbox">${deck}<span class="cnt">${g.deck.length} im Stapel</span></div><div class="discard" role="group" aria-label="Ablage, ${g.discard.length} von ${g.cfg.endAt}">${slots}</div>`;
+  }
+  function statusHTML() {
+    const g = ui.g;
+    let msg;
+    if (ui.tut && ui.tut.step < TUT.length) {
+      const t = TUT[ui.tut.step], ai = g.cfg.players[g.cur].kind === 'ai';
+      return `<div class="coach"><p class="eyebrow">Einführung · ${ui.tut.step + 1} von ${TUT.length}</p><p>${ai ? '<b>Kassandra</b> ist am Zug<span class="dots"></span>' : t.say}</p></div><span class="scorepill"><small>Handwert</small><strong>${g.hands[0].length === HAND_SIZE ? score(g.hands[0]) : '…'}</strong></span><button type="button" class="btn small ghost" data-act="home">Überspringen</button>`;
+    }
+    if (g.phase === 'end') msg = `<b>${esc(endHeadline())}</b>`;
+    else {
+      const p = g.cur, pl = g.cfg.players[p];
+      if (pl.kind === 'ai') msg = `<b>${esc(pl.name)}</b> ist am Zug<span class="dots"></span>`;
+      else if (ui.viewer !== p) msg = `<b>${esc(pl.name)}</b> ist am Zug`;
+      else if (g.phase === 'draw') msg = `<b>${hotseat(g) ? esc(pl.name) + ', du bist dran:' : 'Du bist dran:'}</b> Ziehe vom Stapel oder nimm eine Karte aus der Ablage.`;
+      else msg = `<b>Lege eine Karte ab.</b>${g.taken ? ` <span class="muted">${esc(CARD[g.taken].name)} bleibt diese Runde auf der Hand.</span>` : ''}`;
+    }
+    let pill = '';
+    const v = ui.viewer;
+    if (v != null) {
+      const hand = g.hands[v];
+      if (hand.length === HAND_SIZE) pill = !valuesOn() ? '' : `<button type="button" class="scorepill" data-act="breakdown" aria-label="Wertung anzeigen"><small>Handwert</small><strong>${score(hand)}</strong></button>`;
+      else if (assistOn()) pill = `<button type="button" class="scorepill" data-act="breakdown" aria-label="Wertung anzeigen"><small>nach bestem Ablegen</small><strong>${discardOptions(hand, g.taken)[0].v}</strong></button>`;
+    }
+    const help = store.data.settings.help, turn = canAct('draw') || canAct('discard');
+    const aid = !turn || (g.phase === 'draw' && !g.discard.length && help === 'normal') ? '' : help === 'lern' ? '<button type="button" class="btn small ghost" data-act="tip">Tipp</button>'
+      : help === 'normal' ? `<button type="button" class="btn small ghost" data-act="peek" aria-pressed="${ui.peek === g.turn}">Vorschau ${ui.peek === g.turn ? 'aus' : 'an'}</button>` : '';
+    return `<span>${msg}</span>${pill}${aid}`;
+  }
+  function handHTML() {
+    const g = ui.g, v = ui.viewer;
+    if (v == null) {
+      const k = hotseat(g) && g.phase !== 'end' ? g.hands[g.cur].length : HAND_SIZE;
+      return { cls: 'hand veiled', html: Array.from({ length: k }, () => backHTML()).join('') };
+    }
+    const own = g.hands[v], mine = g.cur === v && g.phase === 'discard';
+    const ids = sortHand(own, mine ? g.drawn : null);
+    const discarding = canAct('discard');
+    let res = null, opts = null;
+    if (own.length === HAND_SIZE) res = !valuesOn() ? null : bestResult(own);
+    else if (discarding && assistOn()) { const all = discardOptions(own, g.taken); opts = { _best: all[0].v }; all.forEach(o => { opts[o.d] = o.v; }); }
+    return {
+      cls: 'hand', html: ids.map(id => {
+        let badges = '', cls = '', base = null;
+        if (res) { const s = res.S.find(x => x.id === id); badges += ptsBadge(s); base = s.base; }
+        if (opts && opts[id] != null) badges += `<span class="badge b-delta zero${opts[id] === opts._best && markBest() ? ' best' : ''}">${opts[id]}</span>`;
+        if (mine && id === g.drawn && id !== g.taken) badges += '<span class="badge b-new" style="left:50%;right:auto;top:auto;bottom:-.55em;transform:translateX(-50%)">neu</span>';
+        if (mine && id === g.taken) { badges += '<span class="badge b-lock">bleibt</span>'; cls = 'locked'; }
+        else if (discarding) cls = 'can';
+        return cardHTML(id, { zone: 'hand', owner: v, interactive: true, cls, badges, base });
+      }).join('')
+    };
+  }
+  function scoreListHTML(hand) {
+    if (!hand) return '<p class="muted">Die Karten sind verdeckt.</p>';
+    if (!valuesOn()) return '<p class="muted">Hilfe „Experte“: Die Wertung siehst du nach der Partie.</p>';
+    if (hand.length !== HAND_SIZE) {
+      if (!assistOn()) return '<p class="muted">Lege eine Karte ab, danach steht hier die Wertung.</p>';
+      const opts = discardOptions(hand, ui.g.taken);
+      return `<p class="muted" style="margin:0 0 6px">Handwert, je nachdem was du ablegst:</p><div class="brk">${opts.map(o => `<div class="brk-row"><div class="nm"><i class="dot" style="--tc:var(--c-${TKEY[CARD[o.d].types[0]]})"></i><span>${esc(CARD[o.d].name)} ablegen</span></div><span class="v">${o.v}</span></div>`).join('')}</div>`;
+    }
+    const r = bestResult(hand);
+    const rows = [...r.S].sort((a, b) => b.pts - a.pts).map(s => `<div class="brk-row"><div class="nm"><i class="dot" style="--tc:var(--c-${TKEY[s.def.types[0]]})"></i><span>${esc(s.def.name)}</span></div><span class="v${s.pts < 0 ? ' neg' : ''}">${s.pts}</span><div class="why">${whyShort(s)}</div></div>`).join('');
+    return `<div class="brk">${rows}</div><div class="brk-total"><span>Handwert</span><span>${r.total}</span></div>${handNotes(r)}`;
+  }
+  function logHTML() {
+    const g = ui.g; let html = '', rd = 0;
+    for (const e of g.log) {
+      if (e.t != null) { const r = Math.floor((e.t - 1) / g.hands.length) + 1; if (r !== rd) { rd = r; html += `<li class="rd">Runde ${r}</li>`; } }
+      html += `<li>${logLine(e)}</li>`;
+    }
+    return `<ol class="log">${html}</ol>`;
+  }
+  function logLine(e) {
+    const g = ui.g, nm = k => `<b>${esc(nameOf(g, k))}</b>`, cn = c => `<span class="cn">${esc(CARD[c].name)}</span>`;
+    switch (e.a) {
+      case 'start': return `${nm(e.p)} ${vb(g, e.p, 'beginnst', 'beginnt')}.`;
+      case 'deck': return `${nm(e.p)} ${vb(g, e.p, 'ziehst', 'zieht')} vom Stapel${isYou(g, e.p) || g.phase === 'end' ? ': ' + cn(e.c) : ''}.`;
+      case 'take': return `${nm(e.p)} ${vb(g, e.p, 'nimmst', 'nimmt')} ${cn(e.c)} aus der Ablage.`;
+      case 'discard': return `${nm(e.p)} ${vb(g, e.p, 'legst', 'legt')} ${cn(e.c)} ab.`;
+      case 'end': return e.reason === 'ablage' ? `Die ${g.cfg.endAt}. Karte liegt in der Ablage, das Spiel endet.` : 'Rundenlimit erreicht, das Spiel endet.';
+    }
+    return '';
+  }
+  function endHeadline() {
+    const g = ui.g, o = g.over, top = Math.max(...o.scores), me = selfIdx(g);
+    if (o.winners.length > 1) return `Gleichstand: ${listJoin(o.winners.map(k => nameOf(g, k)))} teilen sich den Sieg mit ${top} Punkten.`;
+    if (o.winners[0] === me) return `Du gewinnst mit ${top} Punkten!`;
+    return `${g.cfg.players[o.winners[0]].name} gewinnt mit ${top} Punkten.`;
+  }
+  function knownHTML(p) {
+    const g = ui.g, cards = g.known[p].map(id => cardHTML(id, { zone: 'known', owner: p, interactive: true })).join('');
+    return `<h2>Bekannt von ${esc(g.cfg.players[p].name)}</h2><p class="muted">Zuletzt: ${lastActHTML(p)}</p>${cards ? `<p class="muted">Diese Karten wurden offen aus der Ablage genommen.</p><div class="res-cards">${cards}</div>` : '<p>Noch keine Karte offen aus der Ablage genommen.</p>'}`;
+  }
+  // Kurz erklärt, warum die Partie so ausging: für dich, am geteilten Gerät für die Siegerhand
+  function whyHTML() {
+    const g = ui.g, o = g.over, me = selfIdx(g), p = me != null ? me : o.winners[0], r = bestResult(g.hands[p]);
+    const parts = r.S.filter(s => !s.blanked).flatMap(s => s.bonusParts.map(b => ({ id: s.id, ...b }))).sort((a, b) => b.v - a.v);
+    const pens = r.S.filter(s => !s.blanked).flatMap(s => s.penParts.map(b => ({ id: s.id, ...b }))).sort((a, b) => a.v - b.v);
+    const saved = r.S.flatMap(s => s.clearedParts.map(b => ({ id: s.id, ...b }))).sort((a, b) => a.v - b.v);
+    const li = [], nm = id => esc(CARD[id].name);
+    if (parts[0]) li.push(`<li><b class="pos">${sgn(parts[0].v)}</b><span>Beste Verbindung: ${nm(parts[0].id)}, ${esc(parts[0].why)}</span></li>`);
+    if (saved[0]) li.push(`<li><b class="pos">${sgn(-saved[0].v)}</b><span>Strafe vermieden: ${nm(saved[0].id)}, dank ${esc(saved[0].by)}</span></li>`);
+    li.push(pens[0] ? `<li><b class="neg">${sgn(pens[0].v)}</b><span>Teuerste Strafe: ${nm(pens[0].id)}, ${esc(pens[0].why)}</span></li>` : '<li><b class="pos">0</b><span>Keine Strafe auf der Hand geblieben</span></li>');
+    const rest = o.scores.filter((_, k) => k !== p), top = Math.max(...rest), d = o.scores[p] - top;
+    li.push(`<li><b class="${d < 0 ? 'neg' : 'pos'}">${sgn(d)}</b><span>${d < 0 ? 'Rückstand auf Platz 1' : d ? 'Vorsprung auf die nächste Hand' : 'Gleichauf mit der besten anderen Hand'}</span></li>`);
+    const dl = g.cfg.daily && store.data.daily && store.data.daily.day === g.cfg.daily && store.data.daily;
+    return `<div class="box darum"><p class="eyebrow">${me != null ? 'Darum ging es bei dir so aus' : `Die Hand von ${esc(nameOf(g, p))}`}</p><ul>${li.join('')}</ul>${dl ? `<p class="muted">Partie des Tages, ${dl.tries}. Versuch · dein Bestwert ${dl.best}</p>` : ''}</div>`;
+  }
+  function endHTML(still) {
+    const g = ui.g, o = g.over;
+    const order = g.hands.map((_, p) => p).sort((a, b) => o.scores[b] - o.scores[a]);
+    let place = 0, prev = null;
+    const rows = order.map((p, k) => {
+      if (o.scores[p] !== prev) { place = k + 1; prev = o.scores[p]; }
+      const r = bestResult(g.hands[p]), pl = g.cfg.players[p];
+      const cards = sortHand(g.hands[p]).map(id => { const s = r.S.find(x => x.id === id); return cardHTML(id, { zone: 'end', owner: p, interactive: true, badges: ptsBadge(s), base: s.base }); }).join('');
+      return `<div class="res${o.winners.includes(p) ? ' win' : ''}" style="${still ? 'animation:none' : `animation-delay:${k * 140}ms`}"><div class="res-head"><span class="place">${place}.</span><span class="coin${pl.kind === 'human' ? ' human' : ''}">${esc(initial(pl.name))}</span><span class="nm">${esc(nameOf(g, p))}${pl.kind === 'ai' ? ` <span class="muted" style="font-size:.85rem">KI · ${LEVELS[pl.level][0]}</span>` : ''}</span><span class="tot">${o.scores[p]}</span></div><div class="res-cards">${cards}</div>${handNotes(r)}</div>`;
+    }).join('');
+    return `<p class="eyebrow">${o.reason === 'ablage' ? `Die ${g.cfg.endAt}. Karte liegt in der Ablage` : 'Rundenlimit erreicht'}</p><h2>${esc(endHeadline())}</h2>
+      <p class="muted">Tippe auf eine Karte, um zu sehen, wie ihre Punkte zustande kommen.</p>${whyHTML()}<div class="results">${rows}</div>
+      <div class="actions"><button type="button" class="btn ghost" data-act="home">Hauptmenü</button><span class="rowbtns"><button type="button" class="btn ghost" data-act="setup">Anders besetzen</button><button type="button" class="btn" data-act="again">${g.cfg.daily ? 'Gleiche Karten nochmal' : 'Revanche'}</button></span></div>`;
+  }
+  const curtainHTML = () => { const pl = ui.g.cfg.players[ui.g.cur]; return `<div class="curtain"><p class="eyebrow">Nächster Zug</p><span class="coin human">${esc(initial(pl.name))}</span><h2>${esc(pl.name)} ist dran</h2><p class="muted">Reiche das Gerät weiter. Die anderen schauen bitte weg, bis die Karten wieder verdeckt sind.</p><button type="button" class="btn" data-act="reveal">Ich bin ${esc(pl.name)} · Karten zeigen</button><button type="button" class="btn small ghost" data-act="home">Pause, zum Hauptmenü</button></div>`; };
+  function menuHTML() {
+    const s = store.data.settings;
+    return `<h2>Menü</h2><div class="opts" style="margin:14px 0 6px">
+      <div class="opt"><span class="lbl">Hilfe<small>${Object.values(HELP).map(([l, d]) => `${l}: ${d}`).join('<br>')}</small></span>${seg('help', HELPS, s.help)}</div>
+      <div class="opt"><span class="lbl">Tempo der Computerzüge</span>${seg('speed', SPEEDS, s.speed)}</div>
+      <div class="opt"><span class="lbl">Ton</span>${seg('sound', [['1', 'an'], ['0', 'aus']], s.sound ? '1' : '0')}</div></div>
+      <p class="muted" style="font-size:.92rem">Die Partie wird automatisch gespeichert. Im Hauptmenü kannst du sie später fortsetzen.</p>
+      <div class="actions"><button type="button" class="btn ghost" data-act="home">Hauptmenü</button><span class="rowbtns"><button type="button" class="btn ghost" data-act="restart">Neu mischen</button><button type="button" class="btn" data-act="close">Weiterspielen</button></span></div>`;
+  }
+  function rulesHTML() {
+    const types = TYPES.map(t => `<div class="tbox" style="--tc:var(--c-${TKEY[t]})"><svg aria-hidden="true"><use href="#ico-${TKEY[t]}"/></svg><b>${TYPE_PLURAL[t]} <span class="muted">· ${CARDS.filter(c => c.types.includes(t)).length}</span></b><p>${TYPE_DESC[t]}</p></div>`).join('');
+    return `<p class="eyebrow">So wird gespielt</p><h2>Regeln</h2><div class="prose">
+      <p>Am Ende hält jede Person genau sieben Karten. Wer die wertvollste Hand hat, gewinnt. Karten wirken nur innerhalb der eigenen Hand.</p>
+      <h3>Aufbau</h3><p>Alle 63 Karten werden gemischt, jede Person erhält sieben. Der Rest ist der verdeckte Stapel. Die Ablage ist zu Beginn leer.</p>
+      <h3>Ein Zug</h3><ol><li><b>Ziehen:</b> die oberste Karte vom Stapel <em>oder</em> eine beliebige offene Karte aus der Ablage.</li>
+      <li><b>Ablegen:</b> eine Karte offen in die Ablage. Eine gerade aus der Ablage genommene Karte darf nicht sofort zurück.</li></ol>
+      <h3>Spielende</h3><p>Sobald die 10. Karte in der Ablage liegt, endet das Spiel sofort (einstellbar: 8, 10 oder 12). Wer aus der Ablage nimmt, legt zwar eine Karte ab, die Ablage wächst aber nicht. Das zögert das Ende hinaus. Mit „Letzte Runde zu Ende“ spielen danach noch alle bis zum Ende der laufenden Runde, so hat jede Person gleich viele Züge.</p>
+      <h3>Wertung</h3><p>Jede Karte zählt <b>Grundwert + Bonus − Strafe</b>; die Summe ist der Handwert. Alle Wahlmöglichkeiten (Moiren, Proteus, Kronos, Thanatos, Ambrosia) trifft das Spiel automatisch so, dass die Hand den höchsten Wert erreicht. Bei Gleichstand teilen sich die Beteiligten den Sieg.</p>
+      <h3>Begriffe</h3><dl>
+      <dt>je X</dt><dd>für jede Karte des Typs X in deiner Hand; „andere“ heißt: die Karte selbst zählt nicht mit.</dd>
+      <dt>wenn / mit X</dt><dd>gilt einmal, sobald die genannte Karte in deiner Hand liegt.</dd>
+      <dt>annulliert</dt><dd>Die Karte zählt, als läge sie nicht in der Hand: kein Wert, kein Typ, keine Effekte.</dd>
+      <dt>Bonus annulliert</dt><dd>Nur der Bonus entfällt; Grundwert, Typ und Strafe bleiben.</dd>
+      <dt>bereinigt</dt><dd>Die Strafe der betroffenen Karte entfällt ganz.</dd>
+      <dt>Olympier-Strafe</dt><dd>eine Strafe, die durch Olympier ausgelöst wird, etwa bei Kronos, Prometheus, Hades und Styx.</dd>
+      <dt>Wild</dt><dd>Die Moiren zählen bei den <em>Boni</em> anderer Karten als ein Typ deiner Wahl (nicht bei Strafen). Proteus kopiert den Bonus einer anderen Handkarte.</dd></dl>
+      <h3>Auflösungsreihenfolge</h3><ol>
+      <li>Wild-Karten wählen: Moiren-Typ, Proteus-Kopie.</li>
+      <li>Annullieren: Zeus annulliert Kronos; danach verschlingt Kronos, falls noch im Spiel, einen Olympier.</li>
+      <li>Bereinigen: betroffene Strafen fallen weg.</li>
+      <li>Medusa und das Trojanische Pferd annullieren Boni, sofern ihre Strafe nicht bereinigt wurde.</li>
+      <li>Thanatos annulliert die Boni eines Helden.</li>
+      <li>Ambrosia verdoppelt einen Grundwert, dieselbe Karte höchstens einmal.</li>
+      <li>Alle Boni und Strafen zusammenzählen.</li></ol>
+      <h3>Kartentypen</h3></div><div class="types">${types}</div><div class="prose">
+      <h3>Tipps</h3><ul>
+      <li>Alles, was du ablegst, liegt offen. Achte darauf, was du den anderen anbietest.</li>
+      <li>Karten, die jemand aus der Ablage genommen hat, stehen unter dem Namen dieser Person. So siehst du, was gesammelt wird.</li>
+      <li>Im Menü wählst du die Hilfe: Einführung zeigt an jeder Karte, wie sich dein Handwert ändert, Standard erst auf Knopfdruck. Experte zeigt auch deinen Handwert erst am Ende.</li></ul>
+      <p class="muted">Mechanik nach dem Vorbild von „Fantastische Reiche“; Kartenset „Griechische Mythologie“ v3 mit eigenen Karten und Werten.</p></div>`;
+  }
+
+  // ── Lexikon und Handrechner ──────────────────────────────────────────────
+  function lexFilters() {
+    const L = ui.lex;
+    return ['alle', ...TYPES].map(t => {
+      const n = t === 'alle' ? CARDS.length : CARDS.filter(c => c.types.includes(t)).length;
+      return `<button type="button" data-act="lexf" data-v="${t}" aria-pressed="${L.type === t}"${t !== 'alle' ? ` style="--tc:var(--c-${TKEY[t]})"` : ''}>${t !== 'alle' ? `<svg aria-hidden="true"><use href="#ico-${TKEY[t]}"/></svg>` : ''}${t === 'alle' ? 'Alle' : TYPE_PLURAL[t]} <span class="muted">${n}</span></button>`;
+    }).join('');
+  }
+  function lexGrid() {
+    const L = ui.lex, q = L.q.trim().toLowerCase();
+    const list = CARDS.filter(c => (L.type === 'alle' || c.types.includes(L.type)) && (!q || `${c.name} ${c.bonus} ${c.penalty} ${c.types.join(' ')}`.toLowerCase().includes(q)));
+    return list.map(c => cardHTML(c.id, { zone: 'lex', interactive: true, cls: L.hand.includes(c.id) ? 'picked' : '' })).join('') || '<p class="muted">Keine Karte passt zur Suche.</p>';
+  }
+  function calcHTML() {
+    const h = ui.lex.hand;
+    const tray = h.map(id => cardHTML(id, { zone: 'calc', interactive: true })).join('');
+    const sum = h.length
+      ? `<span>Handwert <strong style="font-family:var(--f-display);font-weight:400;font-size:1.5rem;color:var(--gold-hi)">${bestResult(h).total}</strong> <span class="muted">· ${h.length} von 7 Karten</span></span><span class="rowbtns"><button type="button" class="btn small ghost" data-act="calc-why">Aufschlüsselung</button><button type="button" class="btn small ghost" data-act="calc-clear">Leeren</button></span>`
+      : '<span class="muted">Tippe bis zu sieben Karten an, zum Beispiel um eine echte Partie am Tisch auszuwerten.</span>';
+    return `<div class="calc" id="calc"><div class="tray">${tray}</div><div class="sum">${sum}</div></div>`;
+  }
+  function lexHTML() {
+    const L = ui.lex;
+    return `<p class="eyebrow">Alle 63 Karten</p><h2>Kartenlexikon</h2>
+      <div class="lex-tools"><div class="filters">${lexFilters()}</div>
+      <div class="lex-row"><input type="text" id="lex-q" placeholder="Suchen, z. B. Medusa oder Unterwelt" value="${esc(L.q)}" autocomplete="off" aria-label="Karten durchsuchen">
+      <button type="button" class="btn small${L.calc ? '' : ' ghost'}" data-act="calc" aria-pressed="${L.calc}">Handrechner ${L.calc ? 'an' : 'aus'}</button></div></div>
+      <div class="lexgrid" id="lexgrid">${lexGrid()}</div>${L.calc ? calcHTML() : ''}`;
+  }
+  function refreshLex(full) {
+    if (ui.layer !== 'lex') return;
+    const sheet = $('#layer .sheet'), top = sheet.scrollTop;
+    if (full) { openLayer(lexHTML(), 'lex', true, true); $('#layer .sheet').scrollTop = top; return; }
+    $('#lexgrid').innerHTML = lexGrid();
+    const c = $('#calc'); if (c) c.outerHTML = calcHTML();
+  }
+  function toggleCalc(id) {
+    const h = ui.lex.hand, k = h.indexOf(id);
+    if (k >= 0) h.splice(k, 1);
+    else if (h.length < HAND_SIZE) h.push(id);
+    else { toast('Eine Hand hat höchstens sieben Karten.'); return; }
+    refreshLex();
+  }
+
+  // ── Ebenen (Dialoge) ─────────────────────────────────────────────────────
+  // mode: 'replace' (Stapel leeren), 'push' (aktuelle Ebene merken), 'restore' (zurückkehren)
+  function openLayer(html, kind, wide = true, mode = 'replace', args = null) {
+    hideZoom();
+    const L = $('#layer');
+    if (mode === 'push' && ui.layer && ui.layer !== 'curtain') { const sh = $('#layer .sheet'); ui.stack.push({ kind: ui.layer, args: ui.layerArgs, wide: ui.layerWide, scroll: sh ? sh.scrollTop : 0 }); }
+    else if (mode === 'replace') ui.stack = [];
+    if (!ui.layer) ui.prevFocus = document.activeElement;
+    L.innerHTML = `<div class="sheet${wide ? '' : ' narrow'}" role="dialog" aria-modal="true">${kind !== 'curtain' ? '<button type="button" class="ibtn x" data-act="close" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' : ''}${html}</div>`;
+    L.hidden = false; $('#app').inert = true; ui.layer = kind; ui.layerArgs = args; ui.layerWide = wide;
+    if (mode !== 'restore') { const f = L.querySelector('.sheet [data-act]:not([data-act=close])') || L.querySelector('.sheet button'); f && f.focus({ preventScroll: true }); }
+  }
+  function closeLayer(force) {
+    if (!ui.layer || (ui.layer === 'curtain' && !force)) return;
+    if (ui.layer === 'tut' && !force) return goHome();
+    if (!force && ui.stack.length) {
+      const st = ui.stack.pop();
+      const html = st.kind === 'lex' ? lexHTML() : st.kind === 'end' ? endHTML(true) : st.kind === 'detail' ? detailHTML(...st.args) : st.kind === 'rules' ? rulesHTML() : st.kind === 'known' ? knownHTML(...st.args) : null;
+      if (html) { openLayer(html, st.kind, st.wide, 'restore', st.args); $('#layer .sheet').scrollTop = st.scroll; return; }
+    }
+    ui.stack = [];
+    const L = $('#layer'); L.hidden = true; L.innerHTML = ''; $('#app').inert = false; ui.layer = null;
+    if (ui.prevFocus && document.contains(ui.prevFocus)) ui.prevFocus.focus({ preventScroll: true });
+    ui.prevFocus = null;
+  }
+  function openDetail(id, zone, owner) { openLayer(detailHTML(id, zone, owner), 'detail', true, 'push', [id, zone, owner]); }
+  function openBreakdown() {
+    const g = ui.g; if (!g || ui.viewer == null) return;
+    openLayer(`<h2>${isYou(g, ui.viewer) ? 'Deine Wertung' : 'Wertung von ' + esc(g.cfg.players[ui.viewer].name)}</h2>${scoreListHTML(g.hands[ui.viewer])}`, 'score', false);
+  }
+  let toastT = 0;
+  function toast(msg, ms = 2200) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+
+  // ── Größen und Bewegung ──────────────────────────────────────────────────
+  function sizeTable() {
+    const tbl = $('#table'); if (!tbl || $('#scr-game').hidden) return;
+    const W = innerWidth >= 1100 ? tbl.clientWidth - 340 : tbl.clientWidth, H = tbl.clientHeight;
+    const narrow = W < 700, gap = narrow ? 6 : 10;
+    const hw = Math.max(52, Math.floor(narrow ? Math.min(108, (W - 32 - 3 * gap) / 4, (H * (H < 620 ? .32 : .36) - gap) / (2 * 1.397)) : Math.min(150, (W - 32 - 7 * gap) / 8, H * .27 / 1.397)));
+    tbl.style.setProperty('--hw', hw + 'px'); tbl.style.setProperty('--hg', gap + 'px'); tbl.style.setProperty('--dg', gap + 'px');
+    const n = ui.g ? slotCount(ui.g) : 10, cols = n > 10 ? 6 : 5, rows = Math.max(2, Math.ceil(n / cols));
+    const mid = $('#mid'), mh = mid.clientHeight - 16, mw = mid.clientWidth - 32;
+    const dw = Math.max(cols > 5 ? 33 : 38, Math.floor(Math.min(122, (mw - cols * gap - (narrow ? 10 : 30)) / (cols + 1), (mh - (rows - 1) * gap - 22) / (rows * 1.397))));
+    tbl.style.setProperty('--dcols', cols);
+    tbl.style.setProperty('--dw', dw + 'px');
+  }
+  function rects() { const m = new Map(); $$('#scr-game .card[data-cid]').forEach(el => m.set(el.dataset.cid, el.getBoundingClientRect())); return m; }
+  function flipFrom(before, extra = {}) {
+    if (noMotion()) return;
+    $$('#scr-game .card[data-cid]').forEach(el => {
+      const id = el.dataset.cid, b = before.get(id) || extra[id]; if (!b) return;
+      const a = el.getBoundingClientRect(); if (!a.width) return;
+      const dx = b.left - a.left, dy = b.top - a.top, s = b.width / a.width;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(s - 1) < .01) return;
+      el.animate([{ transform: `translate(${dx}px,${dy}px) scale(${s})`, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], { duration: 440, easing: 'cubic-bezier(.2,.75,.25,1)' });
+    });
+  }
+  function dealIn() {
+    if (noMotion()) return;
+    const deck = $('#deck'); if (!deck) return;
+    const d = deck.getBoundingClientRect();
+    $$('#hand .card').forEach((el, k) => {
+      const a = el.getBoundingClientRect(); if (!a.width) return;
+      el.animate([{ transform: `translate(${d.left - a.left}px,${d.top - a.top}px) scale(${d.width / a.width})`, transformOrigin: '0 0', opacity: .2 }, { transform: 'none', transformOrigin: '0 0', opacity: 1 }],
+        { duration: 460, delay: 60 + k * 70, easing: 'cubic-bezier(.2,.75,.25,1)', fill: 'backwards' });
+    });
+  }
+  // Eine Karte fliegt von einem Element zum anderen (für Computerzüge)
+  function fly(fromEl, toEl, html, o = {}) {
+    return new Promise(res => {
+      if (!fromEl || !toEl || noMotion() || !speedK()) return res();
+      const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+      const w0 = o.fromSize || a.width, w1 = o.toSize || b.width, wm = Math.max(w0, w1, 40);
+      const x0 = a.left + (a.width - w0) / 2, y0 = a.top + (a.height - w0 * 1.397) / 2;
+      const x1 = b.left + (b.width - w1) / 2, y1 = b.top + (b.height - w1 * 1.397) / 2;
+      const host = document.createElement('div'); host.innerHTML = html;
+      const el = host.firstElementChild; el.style.setProperty('--cw', wm + 'px'); el.style.transformOrigin = '0 0';
+      $('#fx').appendChild(el);
+      const dur = 480 * speedK();
+      const anim = el.animate([{ transform: `translate(${x0}px,${y0}px) scale(${w0 / wm})` }, { transform: `translate(${x1}px,${y1}px) scale(${w1 / wm})` }],
+        { duration: dur, easing: 'cubic-bezier(.3,.7,.25,1)', fill: 'forwards' });
+      // Rückfall-Timer: in verborgenen Tabs meldet sich die Animation evtl. nie fertig
+      let over = false;
+      const done = () => { if (over) return; over = true; el.remove(); res(); };
+      anim.onfinish = done; anim.oncancel = done; setTimeout(done, dur + 250);
+    });
+  }
+
+  // ── Vorschau beim Überfahren mit der Maus ────────────────────────────────
+  function showZoom(el) {
+    const id = el.dataset.cid || el.dataset.peek; if (!id || !CARD[id]) return;
+    const zone = el.dataset.zone || 'known', owner = el.dataset.owner != null ? +el.dataset.owner : null;
+    const Z = $('#zoom'), c = CARD[id];
+    Z.innerHTML = cardHTML(id) + `<div class="info"><p class="eyebrow">${esc(c.types.join(' · '))}${c.wild ? ' · Wild' : ''}</p>${analysis(id, zone, owner) || '<p class="muted" style="margin:0">Klicken für Details und Verbindungen.</p>'}</div>`;
+    Z.hidden = false; ui.zoomFor = el;
+    const r = el.getBoundingClientRect(), zw = Z.offsetWidth, zh = Z.offsetHeight;
+    let x = r.right + 14; if (x + zw > innerWidth - 8) x = r.left - zw - 14; if (x < 8) x = Math.max(8, (innerWidth - zw) / 2);
+    const y = Math.max(8, Math.min(innerHeight - zh - 8, r.top + r.height / 2 - zh / 2));
+    Z.style.left = x + 'px'; Z.style.top = y + 'px';
+  }
+  function hideZoom() { clearTimeout(ui.zoomT); ui.zoomFor = null; const Z = $('#zoom'); if (Z && !Z.hidden) { Z.hidden = true; Z.innerHTML = ''; } }
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || ui.layer || ui.screen !== 'game' || innerWidth < 700) return;
+    const el = e.target.closest && e.target.closest('#scr-game .card[data-cid], #scr-game [data-peek]');
+    if (el === ui.zoomFor) return;
+    hideZoom();
+    if (el) ui.zoomT = setTimeout(() => { if (el.isConnected) showZoom(el); }, 380);
+  });
+  document.addEventListener('pointerleave', hideZoom);
+
+  // ── Eingaben ─────────────────────────────────────────────────────────────
+  document.addEventListener('pointerdown', e => { ui.pointer = e.pointerType || 'mouse'; sfx.unlock(); }, true);
+  document.addEventListener('click', e => {
+    if (e.target === $('#layer')) { closeLayer(); return; }
+    const a = e.target.closest('[data-act]');
+    if (a) { if (!a.disabled) act(a.dataset.act, a); return; }
+    const card = e.target.closest('.card[data-zone], [data-peek]');
+    if (card) onCard(card);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Tab' && ui.layer) { // im Dialog bleiben
+      const f = $$('#layer button:not([disabled]),#layer input,#layer [tabindex="0"]').filter(x => x.offsetParent); if (!f.length) return;
+      const a = f[0], z = f[f.length - 1], at = document.activeElement;
+      if (e.shiftKey ? at === a || !$('#layer').contains(at) : at === z || !$('#layer').contains(at)) { e.preventDefault(); (e.shiftKey ? z : a).focus(); }
+      return;
+    }
+    if (e.key === 'Escape') { if (ui.layer) closeLayer(); else hideZoom(); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role=button]:not(button)')) { e.preventDefault(); ui.pointer = 'mouse'; e.target.click(); }
+  });
+  document.addEventListener('focusin', e => {
+    if (ui.pointer === 'mouse' && e.target.matches && e.target.matches('#scr-game .card[data-cid]') && innerWidth >= 700 && !ui.layer && e.target.matches(':focus-visible')) showZoom(e.target);
+  });
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if (el.dataset && el.dataset.seat != null && ui.setup) { const k = +el.dataset.seat; ui.setup.players[k].name = el.value; const c = $('#coin-' + k); if (c) c.textContent = initial(el.value || '?'); }
+    if (el.id === 'lex-q') { ui.lex.q = el.value; $('#lexgrid').innerHTML = lexGrid(); }
+  });
+  document.addEventListener('load', e => {
+    const img = e.target;
+    if (img && img.tagName === 'IMG' && img.dataset.art) { loaded.add(img.dataset.art); const b = img.parentElement, svg = b.querySelector('svg'); b.classList.add('img'); if (svg) svg.remove(); }
+  }, true);
+  document.addEventListener('error', e => {
+    const img = e.target;
+    if (img && img.tagName === 'IMG' && img.dataset.art) { broken.add(img.dataset.art); const b = img.parentElement; b.classList.remove('img'); b.innerHTML = emblem(img.dataset.art); }
+  }, true);
+  function onCard(el) {
+    const id = el.dataset.cid || el.dataset.peek, zone = el.dataset.zone || 'known', owner = el.dataset.owner != null ? +el.dataset.owner : null;
+    if (zone === 'lex') { if (ui.lex.calc) toggleCalc(id); else openDetail(id, 'lex'); return; }
+    if (zone === 'calc') { toggleCalc(id); return; }
+    if (ui.pointer === 'mouse') {
+      if (zone === 'discard' && canAct('draw')) return humanDraw(id);
+      if (zone === 'hand' && canAct('discard') && id !== ui.g.taken) return humanDiscard(id);
+    }
+    openDetail(id, zone, owner);
+  }
+  function setOpt(k, v) {
+    const s = store.data.settings;
+    if (k === 'help') s.help = v;
+    if (k === 'speed') s.speed = v;
+    if (k === 'sound') s.sound = v === '1';
+    store.save(); applySound();
+    $$(`[data-act="set"][data-k="${k}"]`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    if (ui.screen === 'game') render();
+  }
+  function applySound() {
+    const b = $('#btn-sound'), on = store.data.settings.sound;
+    b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Ton ausschalten' : 'Ton einschalten');
+    b.querySelector('.wave').style.opacity = on ? 1 : .15;
+  }
+  function act(k, el) {
+    switch (k) {
+      case 'setup': closeLayer(true); openSetup(); break;
+      case 'resume': resume(); break;
+      case 'home': goHome(); break;
+      case 'go': goFromSetup(); break;
+      case 'kind': case 'lvl': case 'seat-del': case 'seat-add': case 'endat': case 'fair': setupAct(k, el); break;
+      case 'last': ui.token++; ui.g = store.data.last; ui.tut = null; ui.busy = false; ui.curtain = false; ui.statsDone = true; ui.viewer = hotseat(ui.g) ? null : selfIdx(ui.g); show('game'); render(); openLayer(endHTML(true), 'end'); break;
+      case 'daily': replaceGame(startDaily); break;
+      case 'replace': { const go = ui.pending; ui.pending = null; closeLayer(true); if (go) go(); break; }
+      case 'tut': startTut(); break;
+      case 'tut-play': closeLayer(true); ui.tut = null; ui.g = null; openSetup(); break;
+      case 'drop-save': store.data.save = null; store.save(); renderTitle(); break;
+      case 'peek': ui.peek = ui.peek === ui.g.turn ? 0 : ui.g.turn; render(); break;
+      case 'tip': if (canAct('draw') || canAct('discard')) openLayer(`<p class="eyebrow">Tipp</p>${tipHTML()}<div class="actions"><span></span><button type="button" class="btn" data-act="close">Alles klar</button></div>`, 'tip', false); break;
+      case 'known': openLayer(knownHTML(+el.dataset.p), 'known', false, 'replace', [+el.dataset.p]); break;
+      case 'rules': openLayer(rulesHTML(), 'rules'); break;
+      case 'lexicon': openLayer(lexHTML(), 'lex'); break;
+      case 'close': closeLayer(); break;
+      case 'deck': if (canAct('draw')) humanDraw('deck'); break;
+      case 'take': closeLayer(true); humanDraw(el.dataset.id); break;
+      case 'drop': closeLayer(true); humanDiscard(el.dataset.id); break;
+      case 'reveal': revealHand(); break;
+      case 'menu': openLayer(menuHTML(), 'menu', false); break;
+      case 'set': setOpt(el.dataset.k, el.dataset.v); break;
+      case 'sound': setOpt('sound', store.data.settings.sound ? '0' : '1'); break;
+      case 'restart':
+        if (ui.tut) startTut();
+        else if (el.dataset.armed) replay();
+        else { el.dataset.armed = '1'; el.textContent = 'Wirklich neu mischen?'; }
+        break;
+      case 'again': replay(); break;
+      case 'log': if (ui.g) openLayer(`<h2>Chronik</h2>${logHTML()}`, 'log', false); break;
+      case 'breakdown': openBreakdown(); break;
+      case 'lexf': ui.lex.type = el.dataset.v; $$('#layer .filters button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === ui.lex.type))); refreshLex(); break;
+      case 'calc': ui.lex.calc = !ui.lex.calc; refreshLex(true); break;
+      case 'calc-clear': ui.lex.hand = []; refreshLex(); break;
+      case 'calc-toggle': toggleCalc(el.dataset.id); closeLayer(); break;
+      case 'calc-why': {
+        const r = bestResult(ui.lex.hand);
+        openLayer(`<h2>Handrechner</h2><div class="brk">${[...r.S].sort((a, b) => b.pts - a.pts).map(s => `<div class="brk-row"><div class="nm"><i class="dot" style="--tc:var(--c-${TKEY[s.def.types[0]]})"></i><span>${esc(s.def.name)}</span></div><span class="v${s.pts < 0 ? ' neg' : ''}">${s.pts}</span><div class="why">${whyShort(s)}</div></div>`).join('')}</div><div class="brk-total"><span>Handwert</span><span>${r.total}</span></div>${handNotes(r)}<div class="actions"><span></span><button type="button" class="btn" data-act="close">Zurück zum Lexikon</button></div>`, 'score', false, 'push');
+        break;
+      }
+    }
+  }
+
+  // ── Sternenhimmel ────────────────────────────────────────────────────────
+  function drawSky() {
+    const c = $('#sky'), dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+    const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const rnd = rngFrom(7);
+    for (let k = 0, n = Math.round(W * H / 5000); k < n; k++) {
+      const px = rnd() * W, py = rnd() * H * .92, big = rnd() < .07, rr = big ? 1.2 + rnd() * .8 : .35 + rnd() * .7, al = (.25 + rnd() * .6) * (1 - py / H * .55);
+      x.fillStyle = `rgba(255,244,214,${al})`; x.beginPath(); x.arc(px, py, rr, 0, 7); x.fill();
+      if (big) { x.fillStyle = `rgba(255,232,180,${al * .14})`; x.beginPath(); x.arc(px, py, rr * 4.5, 0, 7); x.fill(); }
+    }
+  }
+  let resizeT = 0;
+  addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { drawSky(); hideZoom(); if (ui.screen === 'game') render(); }, 120); });
+
+  // ── Start ────────────────────────────────────────────────────────────────
+  function boot(data) {
+    document.documentElement.lang = 'de';
+    store.load(); buildDefs(); drawSky(); applySound();
+    const g = data && data.g;
+    if (g && !checkState(g)) {
+      ui.g = g; ui.viewer = hotseat(g) ? null : selfIdx(g); ui.statsDone = g.phase === 'end';
+      show('game'); render(); step();
+    } else { show('title'); renderTitle(); }
+    if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ g: ui.screen === 'game' ? ui.g : null }));
+  }
+  if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot);
+  else boot((window.claude && window.claude.hot && window.claude.hot.data) || {});
+})();
+/*UI-END*/
+</script>
+</body>
+</html>
