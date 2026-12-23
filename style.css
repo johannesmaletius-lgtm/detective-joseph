@@ -219,3 +219,128 @@ body {
   opacity: 0.7;
   pointer-events: none;
 }
+
+/* Das Danke am Ende von Wagen 24 (src/ui/thanks.js) – liegt über dem ganzen Spielbild. cqw = Breite des Spielbilds. */
+.thanks {
+  container-type: inline-size;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 8%;
+  background: #070504;
+  color: #f7ead0;
+  outline: none;
+  z-index: 1;
+  touch-action: manipulation;
+  animation: thanks-in 1.6s ease-out both;
+}
+
+/* ein warmes Licht aus Rasterpunkten, wie gedruckt */
+.thanks-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 84% 26%, rgba(255, 190, 96, 0.34), rgba(217, 120, 40, 0.1) 26%, transparent 48%);
+  animation: thanks-glow 7s ease-in-out infinite alternate;
+}
+
+.thanks-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #ffc873 0 26%, transparent 32%) 0 0 / 0.85cqw 0.85cqw;
+  -webkit-mask-image: radial-gradient(circle at 84% 26%, #000, rgba(0, 0, 0, 0.35) 17%, transparent 40%);
+  mask-image: radial-gradient(circle at 84% 26%, #000, rgba(0, 0, 0, 0.35) 17%, transparent 40%);
+}
+
+.thanks-letter {
+  position: relative;
+  font: clamp(14px, 1.45cqw, 22px)/1.6 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+
+.thanks h2 {
+  margin: 0 0 0.3em -0.04em;
+  font: italic 600 min(11cqw, calc(158cqw / var(--letters, 10)))/1 Georgia, "Times New Roman", serif;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.thanks p {
+  max-width: 34em;
+  margin: 0 0 0.7em;
+  color: #cdbb9a;
+}
+
+.thanks .thanks-signature {
+  margin: 0.5em 0 1.1em;
+  color: #f7ead0;
+  font: 1.9em/1.2 "Noteworthy", "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+}
+
+.thanks-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6em 1.4em;
+  pointer-events: none; /* bis .ready: ein Doppelklick auf die Endkarte rutscht nicht durch */
+}
+
+.thanks.ready .thanks-actions {
+  pointer-events: auto;
+}
+
+.thanks-main,
+.thanks-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border: 0;
+  border-radius: 99px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.thanks-main {
+  padding: 0.35em 1.5em;
+  background: #ffc873;
+  color: #170d04;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.thanks-main:hover {
+  background: #ffdca3;
+}
+
+.thanks-back {
+  padding: 0.35em 0.4em;
+  background: transparent;
+  color: #cdbb9a;
+}
+
+.thanks-back:hover {
+  color: #f7ead0;
+}
+
+.thanks-main:focus-visible,
+.thanks-back:focus-visible {
+  outline: 2px solid #f7ead0;
+  outline-offset: 3px;
+}
+
+@keyframes thanks-in {
+  from { opacity: 0; }
+}
+
+@keyframes thanks-glow {
+  from { opacity: 0.72; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thanks,
+  .thanks-light {
+    animation: none;
+  }
+}

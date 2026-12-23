@@ -85,7 +85,7 @@ export function hintFor(story, goal) {
 }
 
 // Das Ende eines Wagens: abblenden, Endkarte, dann zurück zur Wagenübersicht von Detective Joseph (der Spielstand wird gespeichert)
-export async function finishWagon(story, { number, title, lines = [], nextTitle }) {
+export async function finishWagon(story, { number, title, lines = [], nextTitle, after }) {
   const playedMinutes = () => Math.max(1, Math.round((performance.now() - (story.flags.startedAt ?? performance.now())) / 60000));
   let minutes, finishedRank;
   if (number === 23 || number === 24) {
@@ -107,8 +107,9 @@ export async function finishWagon(story, { number, title, lines = [], nextTitle 
       : `Gelöst in Runde ${story.lap} – nach ${minutes} ${minutes === 1 ? 'Minute' : 'Minuten'}.`,
       ...(number < 24 && !preview ? [nextLine(number, nextTitle)] : [])],
     preview,
-    continueText: 'Klicken – zurück zu Detective Joseph',
+    continueText: after ? 'Klicken – eins noch' : 'Klicken – zurück zu Detective Joseph',
   });
+  await after?.(); // Wagen 24: das Danke (src/ui/thanks.js)
   story.finish();
 }
 

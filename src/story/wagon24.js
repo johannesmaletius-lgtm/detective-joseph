@@ -22,6 +22,7 @@ import { duoView, lanternView, stationView } from './wagon24Views.js';
 import { ROOMS, roomTips, visit, wagonOf, waiting } from './wagon24Rooms.js';
 import { playAusgang, preloadAusgang } from './ausgang3d.js';
 import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCommon.js';
+import { showThanks } from '../ui/thanks.js';
 
 // ============================================================================================
 //  TÜR 24 – Heiligabend (Finale): Schaffnerabteil, zu zweit mit dem anderen Joseph in der Lok
@@ -68,6 +69,7 @@ import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCom
 //   - Abspann (Lemo-Opuscar „Firefly Pointillism“, art/wagon24Credits.js): die Kerze wird zum führenden
 //     Licht, Schnee wird zum Ring mit 24 Wagen, die nacheinander aufleuchten, der Ring wird zur Bahnhofsuhr
 //     (23:47), der Zug fährt ein: „Alle sind angekommen.“ Klick überspringt.
+//   - Danke von Johannes (ui/thanks.js) mit Knopf zur Jo Arcade (arcade/), nach der Endkarte.
 
 const VOICE = '#a6f0b6';
 const SPEAKER = { x: 420, y: 120 };
@@ -865,7 +867,8 @@ async function finale(story) {
     await finishWagon(story, {
       number: 24,
       title: 'Frohe Weihnachten',
-      lines: ['Die Ringbahn ist angekommen – um 23:47 Uhr, am Heiligabend.', 'Danke fürs Mitspielen, 24 Tage lang.'],
+      lines: ['Die Ringbahn ist angekommen – um 23:47 Uhr, am Heiligabend.'],
+      after: () => showThanks({ name: story.game.account.name }), // Johannes sagt Danke, dann geht es zur Arcade
     });
   });
 }

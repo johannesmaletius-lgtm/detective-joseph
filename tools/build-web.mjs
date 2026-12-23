@@ -28,6 +28,10 @@ cpSync(join(root, 'assets'), join(out, 'assets'), {
 // Der 3D-Ausgang nach dem Entgleisen (Wagen 24): Seite, Worker, Programm und Beleuchtung aus midnight-express/ausgang/
 cpSync(join(root, 'midnight-express', 'ausgang'), join(out, 'ausgang'), { recursive: true });
 
+// Jo Arcade (alle Spiele und Apps, Ziel des Knopfs am Ende von Wagen 24) und der 3D-Speisewagen „The Midnight Express“
+cpSync(join(root, 'arcade'), join(out, 'arcade'), { recursive: true });
+cpSync(join(root, 'midnight-express', 'web'), join(out, 'midnight-express'), { recursive: true });
+
 // Seite: index.html wie im Projekt, nur ohne den Hinweis für lokal geöffnete Dateien
 const html = readFileSync(join(root, 'index.html'), 'utf8').replace(/\s*<script>[\s\S]*?<\/script>/, '');
 writeFileSync(join(out, 'index.html'), html);
