@@ -12,9 +12,12 @@ export const TRAILS = {
   other: { order: 'D', rows: ['DDFZFHDD', 'DZDDDDHF', 'DDDHZDDD', 'HHZDDDHD', 'FDDZDHDF'] },
 };
 
-// Was passiert beim Schritt auf Platte { r, c }? 'step', 'back' (einen Schritt zurück), 'wrong' (Platte kippt)
-// oder null (zu weit weg oder schon betreten)
-export function tryStep({ order, rows }, path, { r, c }) {
+export const SHORE = { shore: true }; // das Ufer unten, von der ersten Platte aus der Weg zurück
+
+// Was passiert beim Schritt auf Platte { r, c } oder ans Ufer? 'step', 'back' (einen Schritt zurück),
+// 'wrong' (Platte kippt) oder null (zu weit weg oder schon betreten)
+export function tryStep({ order, rows }, path, { r, c, shore }) {
+  if (shore) return path.length === 1 ? 'back' : null;
   const kind = rows[r]?.[c];
   if (!kind) return null;
   if (!path.length) {

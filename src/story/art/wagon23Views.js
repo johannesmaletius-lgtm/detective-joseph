@@ -3,7 +3,7 @@ import { OUTLINE, TAU, WARM, blurredBehind, drawButton, heading, ironPlate, lant
 import { loadImage } from '../../core/assets.js';
 import { touch } from '../../core/touch.js';
 import {
-  AXLES, BOLT_TEETH, BRIDGE_COLUMNS, BRIDGE_ROWS, CHAMBERS, CRANK_TEETH, FIGURES, FREE_AXLES, GEARS, TRACK_ROOM, TRAILS,
+  AXLES, BOLT_TEETH, BRIDGE_COLUMNS, BRIDGE_ROWS, CHAMBERS, CRANK_TEETH, FIGURES, FREE_AXLES, GEARS, SHORE, TRACK_ROOM, TRAILS,
   gearSpeeds, lookAround, rottenAround, usedGrooves, withPiece,
 } from '../wagon23Puzzles.js';
 
@@ -149,6 +149,8 @@ export const plateSpots = (key) => {
   const { x, y, w, h } = TRAIL_LAYOUT[key];
   return TRAILS[key].rows.flatMap((row, r) => [...row].map((_, c) => ({ id: r + '-' + c, cell: { r, c }, x: x + c * w + 4, y: y + r * h + 3, w: w - 8, h: h - 6, quiet: true })));
 };
+export const shoreSpot = { id: 'shore', cell: SHORE, x: 0, y: 612, w: 1280, h: 108, quiet: true };
+export const trailBack = { id: 'undo', x: 1010, y: 630, w: 190, h: 50, text: 'Schritt zurück' };
 
 function waterLayer(ctx) {
   const deep = ctx.createLinearGradient(0, 80, 0, 640);
@@ -305,6 +307,10 @@ export function drawTrail(ctx, state) {
     }
   }
   drawBoots(ctx, state.feet.x, state.feet.y - 2, { scale: 0.92 });
+  ctx.save();
+  if (!state.path.length) ctx.globalAlpha *= 0.48;
+  drawButton(ctx, trailBack);
+  ctx.restore();
 }
 
 // ============================================================================================

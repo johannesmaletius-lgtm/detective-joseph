@@ -91,6 +91,22 @@ test('23 – Spuren: genau ein Weg, der naheliegende führt nicht hinüber', () 
   assert.equal(w23.tryStep(tick, [], { r: 0, c: 0 }), null);
 });
 
+test('23 – Spuren: von jeder Platte geht es zurück ans Ufer, auch von der ersten', () => {
+  for (const trail of Object.values(w23.TRAILS)) {
+    const last = trail.rows.length - 1;
+    [...trail.rows[last]].forEach((_, c) => {
+      const path = [];
+      if (w23.tryStep(trail, path, { r: last, c }) !== 'step') return;
+      path.push({ r: last, c });
+      assert.equal(w23.tryStep(trail, path, w23.SHORE), 'back', `Anfang auf Platte ${c + 1}`);
+    });
+    const [way] = crossings(trail);
+    for (let n = way.length - 1; n > 0; n--) assert.equal(w23.tryStep(trail, way.slice(0, n), way[n - 2] ?? w23.SHORE), 'back');
+    assert.equal(w23.tryStep(trail, [], w23.SHORE), null);
+    assert.equal(w23.tryStep(trail, way.slice(0, 2), w23.SHORE), null); // vom Ufer aus nur die erste Platte
+  }
+});
+
 test('23 – Rillenschloss: jede Figur geht in einem Zug, aber nur von zwei Punkten aus', () => {
   const starts = w23.FIGURES.filter((figure) => !figure.gaps).map((figure) => {
     const solve = (trail) => w23.isTraced(figure, trail)

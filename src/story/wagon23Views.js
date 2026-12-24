@@ -5,8 +5,8 @@ import { drawButton } from './art/viewKit.js';
 import { rememberTurntable, undoTurntable } from './wagon23Progress.js';
 import {
   HAND_END, SHOE_SPOT, axlePoint, axleSpots, chalkSpot, chamberButtons, chamberSpots, crankSpot, drawBridge, drawChamber, drawGears, drawHand,
-  drawShoe, drawStroke, drawTrail, drawTurntable, gapPoint, hubTarget, plankSpots, platePoint, plateSpots, prepareHand, slotPoint, strokeAgain,
-  strokePoint, trackSpots, traySpots,
+  drawShoe, drawStroke, drawTrail, drawTurntable, gapPoint, hubTarget, plankSpots, platePoint, plateSpots, prepareHand, shoreSpot, slotPoint, strokeAgain,
+  strokePoint, trackSpots, trailBack, traySpots,
 } from './art/wagon23Views.js';
 import {
   BRIDGE, BRIDGE_START, CHAMBERS, FIGURES, FREE_AXLES, TRACK_START, TRAILS,
@@ -32,15 +32,17 @@ export function trailView(story, key) {
   const feet = path.length ? platePoint(key, path.at(-1)) : shore;
   const state = saved[key] = { key, path, time: 0, sink: null, feet: { ...feet }, drag: false, lastSpot: null };
 
+  // Auch von der ersten Platte geht es zurück: Wer falsch anfängt, steht sonst für immer dort.
+  const back = () => {
+    if (!state.path.length) return;
+    state.path.pop();
+    saveCheckpoint(story);
+    story.sound('footsteps');
+  };
   const step = ({ cell }, view) => {
     const result = tryStep(trail, state.path, cell);
     if (!result) return;
-    if (result === 'back') {
-      state.path.pop();
-      saveCheckpoint(story);
-      story.sound('footsteps');
-      return;
-    }
+    if (result === 'back') return back();
     if (result === 'step') {
       state.path.push(cell);
       story.sound('stomp');
@@ -68,7 +70,7 @@ export function trailView(story, key) {
 
   return story.view('picture', {
     ...FULL, state,
-    spots: plateSpots(key),
+    spots: () => [trailBack, ...plateSpots(key), ...(state.path.length === 1 ? [shoreSpot] : [])],
     draw: (ctx) => drawTrail(ctx, state),
     update: (dt, view) => {
       state.time += dt;
@@ -77,9 +79,10 @@ export function trailView(story, key) {
       const pull = 1 - Math.exp(-dt * 16);
       state.feet.x += (goal.x - state.feet.x) * pull;
       state.feet.y += (goal.y - state.feet.y) * pull;
-      dragOver(state, view, step);
+      dragOver(state, view, (spot) => (spot.id === 'undo' ? undefined : step(spot, view)));
     },
     onClick: (spot, view) => {
+      if (spot.id === 'undo') return back();
       state.drag = true;
       state.lastSpot = spot.id;
       return step(spot, view);
