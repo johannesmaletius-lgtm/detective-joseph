@@ -9,6 +9,8 @@ import * as w23 from '../src/story/wagon23Puzzles.js';
 import * as w24 from '../src/story/wagon24Puzzles.js';
 import { openSpots } from '../src/story/art/wagon23Map.js';
 import { createExit } from '../src/story/art/wagon23Exit.js';
+import { TICK_SPOT, floorFor, serviceTunnel } from '../src/scene/serviceTunnel.js';
+import { WalkArea } from '../src/navigation/walkArea.js';
 
 test('Vier Türchen, Datumsgrenzen und Übernahme eines Spielstands aus Wagen 20', () => {
   let data = { done: { 20: { items: ['paddle'], notes: ['Mira'], minutes: 12 } } };
@@ -366,4 +368,17 @@ test('Wagen 24, Weiche: In jeder Runde ein klarer Hebel, und wer nicht spiegelt,
   assert.deepEqual(DUO.map(({ mine, his }) => duoLever(mine, mirrored(his)).rule), [1, 2, 3]);
   for (const { mine, his } of DUO) assert.notEqual(duoLever(mine, mirrored(his)).lever, duoLever(mine, his).lever);
   assert.notDeepEqual(mirrored(LOCO.glasses), LOCO.glasses);
+});
+
+test('23 – Im Gang: Joseph und Herr Tick bleiben von Wasser und Schacht weg', () => {
+  for (const block of ['water', 'bridge']) {
+    const walk = new WalkArea({ outline: floorFor(block) });
+    const targets = [...serviceTunnel.hotspots, ...serviceTunnel.characters].filter((h) => h.walkTo).map((h) => h.walkTo);
+    for (const [x, y] of targets) {
+      const spot = walk.closestPoint({ x, y });
+      assert.ok(spot.y >= 650, `${block}: Ziel ${x},${y} führt nach ${spot.x},${spot.y}`); // die Kante liegt bei y 648
+    }
+  }
+  assert.ok(TICK_SPOT.water <= 480 && TICK_SPOT.bridge <= 470, 'Herr Tick steht auf der Kante drüben');
+  assert.ok(floorFor(null).some(([, y]) => y === 470), 'ohne Hindernis geht es bis nach hinten');
 });

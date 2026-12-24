@@ -19,9 +19,10 @@ import { preloadConductorCap } from '../player/conductorCap.js';
 import { finale as conductorRoom } from '../scene/finale.js';
 import { drawCandles, prepareStation } from './art/wagon24Tunnel.js';
 import { duoView, lanternView, stationView } from './wagon24Views.js';
+import { drawNoSeal, prepareRoomProps } from './art/wagon24RoomProps.js';
 import { ROOMS, roomTips, visit, wagonOf, waiting } from './wagon24Rooms.js';
 import { playAusgang, preloadAusgang } from './ausgang3d.js';
-import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCommon.js';
+import { finishWagon, hintFor, inTunnel, skipIntro, tunnels, wagonIntro } from './wagonCommon.js';
 import { showThanks } from '../ui/thanks.js';
 
 // ============================================================================================
@@ -117,6 +118,11 @@ function paintLever(story) {
     const dx = Math.sin(story.motion.time * 70) * 2.2 * a;
     const dy = Math.sin(story.motion.time * 53) * 0.8 * a;
     ctx.drawImage(source, (x - bg.x) * kx, (y - bg.y) * ky, w * kx, h * ky, x + dx, y + dy, w, h);
+    if (!story.flags.sealCut) return;
+    ctx.save();
+    ctx.translate(dx, dy);
+    drawNoSeal(ctx);
+    ctx.restore();
   };
 }
 
@@ -166,6 +172,7 @@ export const wagon24 = {
     ausgang = preloadAusgang(); // lädt und backt schon jetzt, während der Spieler die Rätsel löst
     prepareCab();
     prepareStation();
+    prepareRoomProps();
     prepareHands();
     prepareProcessionFilm();
     prepareCreditsFilm();
@@ -230,12 +237,12 @@ export const wagon24 = {
       items: { punch: (story) => cutSeal(story), paddle: (story) => pullRed(story) },
     },
     window: {
-      look: 'Draußen der Tunnel. Und Kilometersteine, einer nach dem anderen.',
+      look: (story) => story.say(inTunnel(story) ? 'Draußen der Tunnel. Und Kilometersteine, einer nach dem anderen.' : 'Draußen Schnee. Und Kilometersteine, einer nach dem anderen.'),
       use: (story) => watchStones(story),
       items: { paddle: (story) => watchStones(story) },
     },
     door: {
-      look: 'Die Tür nach hinten. Dort sitzen die anderen.',
+      look: (story) => story.say(story.flags.farewell ? 'Sie sind alle gegangen. Der Zug ist leer.' : 'Die Tür nach hinten. Dort sitzen die anderen.'),
       use: (story) => (touring(story) ? trainMap(story) : story.say('Ich bleibe hier. Hier werde ich gebraucht.')),
     },
     mira: { look: 'Mira.', use: (story) => story.speakAs('mira', 'Kommst du nach, Papa?') },
@@ -424,9 +431,9 @@ async function resume(story) {
 //  4. Eine Laterne für sechs, die Abschiede und der Bahnhof
 // ============================================================================================
 
-// Mira: in der Tür (hinten) und neben Joseph
+// Mira: in der Tür (hinten) und gleich davor
 const MIRA_DOOR = [648, 410];
-const MIRA_SPOT = [790, 520];
+const MIRA_SPOT = [700, 452];
 
 async function oneLantern(story) {
   const f = story.flags;
@@ -443,7 +450,7 @@ async function oneLantern(story) {
       passBy(story, 'bun', 0);
       await story.wait(0.6);
       await story.say('Oma Ilse mit ihrem Strickzeug. Im Vorbeigehen zupft sie mir den Schal zurecht: „Steht dir immer noch, Junge.“');
-      // Mira kommt durch die Tür herein und läuft zu Joseph
+      // Mira kommt durch die Tür herein und bleibt dort stehen
       const mira = story.character('mira');
       await story.walkTo(600, 610, 'right');
       mira.moveTo(...MIRA_DOOR, 0);
@@ -451,7 +458,7 @@ async function oneLantern(story) {
       f.miraHere = true;
       story.sound('door');
       mira.fade(1, 0.5);
-      await mira.moveTo(...MIRA_SPOT, 2.4);
+      await mira.moveTo(...MIRA_SPOT, 1);
       mira.pose = 'front';
       story.faceToward(mira);
       await story.say('Mira bleibt an der Tür stehen. Die anderen warten mit der Laterne.');
@@ -461,8 +468,8 @@ async function oneLantern(story) {
       await story.say('… Ja, Mira. Ich komme nach. Versprochen.');
       await story.speakAs('mira', 'Dann geh ich schon mal vor. Mama wartet.');
       // Sie geht zu den anderen zurück, bevor die gemeinsame Tunnelpassage beginnt.
-      const going = mira.moveTo(...MIRA_DOOR, 2.6);
-      await story.wait(1.9);
+      const going = mira.moveTo(...MIRA_DOOR, 1.2);
+      await story.wait(0.7);
       await mira.fade(0, 0.6);
       await going;
       f.miraHere = false;

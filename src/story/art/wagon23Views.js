@@ -1619,44 +1619,90 @@ const OBSTACLES = {
     ctx.restore();
   },
   barrier(ctx) {
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
-    ctx.fillRect(410, 566, 470, 12);
+    ctx.save();
+    ctx.translate(640, 574);
+    ctx.scale(1, 0.05);
+    const shadow = ctx.createRadialGradient(0, 0, 60, 0, 0, 270);
+    shadow.addColorStop(0, 'rgba(0, 0, 0, 0.6)');
+    shadow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = shadow;
+    ctx.fillRect(-270, -270, 540, 540);
+    ctx.restore();
+    // Eisenpfosten mit Fuß und Kappe
     for (const x of [414, 846]) {
-      ctx.fillStyle = '#4a433b';
-      ctx.fillRect(x, 420, 20, 150);
-      ctx.lineWidth = 4;
+      const iron = ctx.createLinearGradient(x, 0, x + 20, 0);
+      iron.addColorStop(0, '#2b1a11');
+      iron.addColorStop(0.35, '#8a5a38');
+      iron.addColorStop(1, '#23140c');
+      ctx.fillStyle = iron;
       ctx.strokeStyle = OUTLINE;
-      ctx.strokeRect(x, 420, 20, 150);
+      ctx.lineWidth = 3;
+      for (const [bx, by, bw, bh] of [[x, 424, 20, 148], [x - 4, 416, 28, 10], [x - 6, 564, 32, 12]]) {
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeRect(bx, by, bw, bh);
+      }
     }
-    for (const y of [438, 526]) {
+    // zwei Holzbalken, die Farbe ist abgeblättert
+    for (const [i, y] of [438, 526].entries()) {
       ctx.save();
       ctx.beginPath();
       ctx.rect(434, y, 412, 26);
-      ctx.fillStyle = '#d8cdb8';
-      ctx.fill();
       ctx.clip();
-      ctx.fillStyle = '#a5301f';
+      plank(ctx, 434, y, 412, 26, { tone: [150, 116, 78], seed: 61 + i, knots: 1 });
+      ctx.fillStyle = 'rgba(214, 190, 150, 0.62)';
+      ctx.fillRect(434, y, 412, 26);
+      ctx.fillStyle = 'rgba(134, 34, 20, 0.86)';
       for (let x = 420; x < 860; x += 72) {
         ctx.beginPath();
         ctx.moveTo(x, y + 26); ctx.lineTo(x + 24, y); ctx.lineTo(x + 58, y); ctx.lineTo(x + 34, y + 26);
         ctx.fill();
       }
+      const random = seeded(17 + i);
+      for (let n = 0; n < 90; n++) { // abgeplatzt und schmutzig
+        ctx.fillStyle = n % 3 ? 'rgba(40, 20, 10, 0.4)' : 'rgba(120, 82, 48, 0.75)';
+        ctx.beginPath();
+        ctx.ellipse(434 + random() * 412, y + random() * 26, 1 + random() * 5, 0.6 + random() * 1.6, random() - 0.5, 0, TAU);
+        ctx.fill();
+      }
+      const shade = ctx.createLinearGradient(0, y, 0, y + 26);
+      shade.addColorStop(0, 'rgba(255, 190, 110, 0.22)');
+      shade.addColorStop(0.35, 'rgba(60, 24, 8, 0.12)');
+      shade.addColorStop(1, 'rgba(20, 8, 4, 0.68)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(434, y, 412, 26);
       ctx.restore();
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3.4;
       ctx.strokeStyle = OUTLINE;
       ctx.strokeRect(434, y, 412, 26);
+      for (const x of [446, 834]) rivet(ctx, x, y + 13, 3.6, [150, 104, 66]);
     }
+    // das Schloss: Messing, angelaufen, die Rillen eingefräst
     roundedRect(ctx, 586, 420, 108, 146, 8);
     const brass = ctx.createLinearGradient(586, 420, 694, 566);
-    brass.addColorStop(0, '#f0c871');
-    brass.addColorStop(1, '#7c5521');
+    brass.addColorStop(0, '#c08a3e');
+    brass.addColorStop(0.45, '#8f5c24');
+    brass.addColorStop(1, '#4d2c11');
     ctx.fillStyle = brass;
     ctx.fill();
-    ctx.lineWidth = 4;
+    ctx.save();
+    ctx.clip();
+    fineGrain(ctx, 586, 420, 108, 146, { seed: 9, dark: 0.3, light: 0.14 });
+    ctx.restore();
+    ctx.lineWidth = 3.6;
+    ctx.strokeStyle = OUTLINE;
     ctx.stroke();
-    ctx.lineWidth = 5;
+    roundedRect(ctx, 592, 426, 96, 134, 5);
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(236, 184, 100, 0.55)';
+    ctx.stroke();
+    for (const [x, y] of [[600, 434], [680, 434], [600, 552], [680, 552]]) rivet(ctx, x, y, 3.4, [190, 138, 70]);
     const p = { A: [612, 540], B: [668, 540], C: [612, 482], D: [668, 482], E: [640, 446] };
-    for (const [a, b] of ['AB', 'AC', 'AD', 'BC', 'BD', 'CD', 'CE', 'DE']) line(ctx, ...p[a], ...p[b]);
+    ctx.lineCap = 'round';
+    for (const [w, color, off] of [[6, 'rgba(238, 190, 110, 0.5)', 1.4], [5, '#1d0f06', 0]]) {
+      ctx.lineWidth = w;
+      ctx.strokeStyle = color;
+      for (const [from, to] of ['AB', 'AC', 'AD', 'BC', 'BD', 'CD', 'CE', 'DE']) line(ctx, p[from][0] + off, p[from][1] + off, p[to][0] + off, p[to][1] + off);
+    }
   },
   box(ctx) {
     roundedRect(ctx, 922, 262, 122, 158, 8);

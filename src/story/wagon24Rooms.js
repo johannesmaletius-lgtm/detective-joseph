@@ -6,8 +6,10 @@ import { playroom } from '../scene/playroom.js';
 import { sleepingCar } from '../scene/sleepingCar.js';
 import { save24 } from './wagon24Progress.js';
 import { cachedLayer } from './art/common.js';
+import { ROOM_PROPS } from './art/wagon24RoomProps.js';
 import { darkAround } from './art/viewKit.js';
 import { clamp, ease } from './viewTools.js';
+import { inTunnel } from './wagonCommon.js';
 import { flagView, knitView, menuView, platformView, reportView, sheetsView, VOICES } from './wagon24Views.js';
 
 // Tür 24: der Rundgang. Joseph geht noch einmal in die sechs Wagen, in denen jemand geblieben ist.
@@ -19,20 +21,25 @@ const ILSE = { x: 380, y: 270 };
 
 let dark = null; // { at: Zugzeit, zu der das Licht ausging } – malt die Dunkelheit über den Raum
 
-const room = (base, keep) => ({
+// place: wo jemand heute steht, names: andere Namen für Stellen
+const room = (base, keep, { who, place, names = {} }) => ({
   ...base,
   id: base.id + '24',
   train: { ...base.train, lightsOutInTunnel: false },
-  characters: (base.characters ?? []).filter((c) => TOUR.includes(c.id)),
+  characters: (base.characters ?? []).filter((c) => TOUR.includes(c.id)).map((c) => ({ ...c, ...place })),
+  props: [...(base.props ?? []), ...(ROOM_PROPS[who] ?? [])],
   animations: [{ id: 'lightsOut', layer: 'over', x: 0, y: 0, width: 1280, height: 720 }],
-  hotspots: base.hotspots.filter((h) => keep.includes(h.id)).map((h) => (h.id === 'door' ? { ...h, name: 'Zum Wagenplan' } : h)),
+  hotspots: base.hotspots.filter((h) => keep.includes(h.id)).map((h) => ({ ...h, name: h.id === 'door' ? 'Zum Wagenplan' : names[h.id] ?? h.name })),
 });
+
+// Vor den Fenstern: Fährt der Zug gerade durch den Tunnel, sieht man keinen Schnee
+const SNOW = (story) => story.say(inTunnel(story) ? 'Draußen der Tunnel. Schwarz.' : 'Schnee.');
 
 // Was in den Wagen zu sagen ist. problem: beim ersten Ansprechen, again: jedes weitere Mal
 export const ROOMS = {
   bruno: {
     wagon: 4, name: 'Bruno', view: menuView, exit: [640, 424, 1.6],
-    scene: room(diningCar, ['kitchen', 'menu', 'register', 'tray', 'goggles', 'scarf', 'tableLV', 'tableRV', 'door', 'window']),
+    scene: room(diningCar, ['kitchen', 'register', 'tray', 'goggles', 'scarf', 'tableLV', 'tableRV', 'door', 'window'], { who: 'bruno' }),
     arrive: 'Es riecht nach Gans. Und nach Rotkohl. Und nach allem anderen auch.',
     problem: async (story) => {
       await story.speakAs('bruno', 'Herr Schaffner! Zehn Bestellungen, drei Flammen, eine Stunde. Es geht nie auf!');
@@ -51,12 +58,12 @@ export const ROOMS = {
       'Zählen hilft: Drei Flammen mit je zwölf Feldern sind 36 Felder. Alle zehn Zettel brauchen mehr. Wer hat bestellt, und wer sitzt gar nicht mehr im Zug?',
       'Die Zettel von Herrn K. und Herrn Tick auf den Spieß. Dann mit der Gans anfangen: Sie füllt mit der Soße genau eine Flamme. Der Pudding kommt ganz nach vorn.',
     ],
-    look: { kitchen: 'Drei Flammen. Jede brennt.', menu: 'Das Weihnachtsmenü. Für alle.', register: 'Die Kasse. Heute zahlt niemand mehr.', tray: 'Acht Gläser. Mehr braucht er nicht.', goggles: 'Die Fliegerbrille des jungen J. Meine.', scarf: 'Der grüne Schal. Liegen geblieben.', tableLV: 'Hier saß Herr K. Sein Stuhl ist leer.', tableRV: 'Tisch sechs. Eine Dame und ein kleines Mädchen.', window: 'Schnee.' },
+    look: { kitchen: 'Drei Flammen. Jede brennt.', register: 'Die Kasse. Heute zahlt niemand mehr.', tray: 'Acht Gläser. Mehr braucht er nicht.', goggles: 'Die Fliegerbrille des jungen J. Meine.', scarf: 'Der grüne Schal. Liegen geblieben.', tableLV: 'Hier saß Herr K. Sein Stuhl ist leer.', tableRV: 'Tisch sechs. Hier saßen eine Dame und ein kleines Mädchen.', window: SNOW },
   },
 
   ilse: {
     wagon: 5, name: 'Oma Ilse', view: knitView,
-    scene: room(sleepingCar, ['ilse', 'drawer', 'book', 'cup', 'lamp', 'door1', 'door2', 'door4', 'door', 'window']),
+    scene: room(sleepingCar, ['ilse', 'drawer', 'book', 'cup', 'lamp', 'door1', 'door2', 'door4', 'door', 'window'], { who: 'ilse' }),
     arrive: 'Hier ist es still. Nur zwei Nadeln klappern.',
     problem: async (story) => {
       await story.speak('… zwei rechts … zwei links … und dann … wie ging das Muster …', { at: ILSE, color: VOICES.ilse });
@@ -76,12 +83,12 @@ export const ROOMS = {
       'Mit den großen Zahlen anfangen. Die Reihe mit der 10 ist ganz rot. In einer Reihe mit der 8 sind die mittleren sechs Maschen sicher rot, egal wo sie beginnt.',
       'Die Spalte mit der 9 und die beiden Spalten mit der 8 in der Mitte verraten fast die ganze obere Hälfte. Was sicher hell ist, ankreuzen.',
     ],
-    look: { drawer: 'Ihre Wolle. Rote ist noch da, die grüne ist leer.', book: 'Das Fahrgastbuch. Abteil 3: „Bitte nicht wecken.“', cup: 'Kalter Tee.', lamp: 'Die Lampe summt leise.', door1: 'Abteil 1. Leer.', door2: 'Abteil 2. Leer.', door4: 'Abteil 4. Herr K. hat hier gewohnt. Das Bett ist gemacht.', window: 'Der Mond.' },
+    look: { drawer: 'Ihre Wolle. Rote ist noch da, die grüne ist leer.', book: 'Das Fahrgastbuch. Abteil 3: „Bitte nicht wecken.“', cup: 'Kalter Tee.', lamp: 'Die Lampe summt leise.', door1: 'Abteil 1. Leer.', door2: 'Abteil 2. Leer.', door4: 'Abteil 4. Herr K. hat hier gewohnt. Das Bett ist gemacht.', window: SNOW },
   },
 
   barkeeper: {
     wagon: 7, name: 'Barkeeper', view: reportView,
-    scene: room(barCar, ['coaster', 'glasses', 'bottles', 'jukebox', 'backTable', 'frontTable', 'door', 'window']),
+    scene: room(barCar, ['coaster', 'glasses', 'bottles', 'jukebox', 'backTable', 'frontTable', 'door', 'window'], { who: 'barkeeper', names: { glasses: 'Drei Gläser', coaster: 'Zwei Bierdeckel' } }),
     arrive: 'Die Bar ist leer. Nur einer steht noch da und poliert Gläser.',
     problem: async (story) => {
       await story.speakAs('barkeeper', 'Zwei Gläser sind noch voll. Auf dem einen Deckel steht „Joseph“. Auf dem anderen „ich“.');
@@ -100,12 +107,12 @@ export const ROOMS = {
       'Welche Veränderung hast du mit eigenen Augen gesehen? Damit fängt der Bericht an.',
       'Für die ersten vier Lücken gibt es je einen Deckel, auf dem es fast wörtlich steht. Der fünfte verbindet beide.',
     ],
-    look: { coaster: 'Ein Bierdeckel. Meine Schrift. Beide Male.', glasses: 'Zwei davon sind noch voll. Niemand hat sie angerührt.', bottles: 'Alle Flaschen stehen gerade. Er hat aufgeräumt.', jukebox: 'Sie ist aus.', backTable: 'Hier hat Herr K. gewartet. Jede Runde.', frontTable: 'Ein leerer Tisch, eine Laterne.', window: 'Schnee, und dahinter der Turm.' },
+    look: { coaster: 'Ein Bierdeckel. Meine Schrift. Beide Male.', glasses: 'Zwei davon sind noch voll. Niemand hat sie angerührt.', bottles: 'Alle Flaschen stehen gerade. Er hat aufgeräumt.', jukebox: 'Sie leuchtet noch. Aber sie spielt nichts mehr.', backTable: 'Hier hat Herr K. gewartet. Jede Runde.', frontTable: 'Ein leerer Tisch, eine Laterne.', window: SNOW },
   },
 
   moll: {
     wagon: 12, name: 'Herr Moll', view: sheetsView, exit: [650, 440, 2.6],
-    scene: room(musicSalon, ['stand', 'keys', 'flowers', 'gramophone', 'chandelier', 'sofa', 'door', 'window']),
+    scene: room(musicSalon, ['stand', 'keys', 'flowers', 'gramophone', 'chandelier', 'sofa', 'door', 'window'], { who: 'moll', place: { x: 486, y: 520, pose: 'left', walkTo: [600, 560], facing: 'left' } }), // am Klavier, nicht mehr am Sofa
     arrive: 'Er steht am Klavier und bewegt die Finger in der Luft.',
     problem: async (story) => {
       await story.speakAs('moll', 'Ich kann nicht aufhören, Junge. Auf dem letzten Blatt steht kein Schluss.');
@@ -117,6 +124,7 @@ export const ROOMS = {
       await story.speakAs('moll', 'Eine Kerze. Und sie brennt.');
       await story.speakAs('moll', 'Da steht kein Schluss. Da steht: Mach das Licht aus und geh nach Hause.');
       story.sound('thud');
+      story.flags.lidClosed = true;
       await story.say('Er klappt den Deckel zu.');
     },
     candle: 'Vom Klavier. Sie hat mir lange genug geleuchtet.',
@@ -125,12 +133,12 @@ export const ROOMS = {
       'Jedes Loch, das nicht zusammenpasst, schluckt Licht. Erst nur EIN Blatt auflegen und in allen acht Lagen schauen, wann am meisten Lichter durchkommen.',
       'Vier Drehungen, dann wenden, noch vier Drehungen. Die Lage mit den meisten Lichtern ist die richtige. Das Blatt wieder wegnehmen und mit den anderen beiden genauso.',
     ],
-    look: { stand: 'Vier dünne Blätter mit Löchern.', keys: 'Der Deckel ist offen. Noch.', flowers: 'Frische Blumen. Jede Runde dieselben.', gramophone: 'Die Platte ist zu Ende.', chandelier: 'Sechs Kerzen, die nie herunterbrennen.', sofa: 'Hier hat ihm nie jemand zugehört.', window: 'Schnee.' },
+    look: { stand: 'Vier dünne Blätter mit Löchern.', keys: 'Der Deckel ist offen. Noch.', flowers: 'Frische Blumen. Jede Runde dieselben.', gramophone: 'Die Platte ist zu Ende.', chandelier: 'Sechs Kerzen, die nie herunterbrennen.', sofa: 'Hier hat ihm nie jemand zugehört.', window: SNOW },
   },
 
   heizer: {
     wagon: 21, name: 'Heizer', view: flagView, exit: [646, 510, 2.2],
-    scene: room(boilerCar, ['switches', 'gauge', 'valves', 'firebox', 'coal', 'shovel', 'locker', 'door', 'window']),
+    scene: room(boilerCar, ['switches', 'gauge', 'valves', 'firebox', 'coal', 'shovel', 'locker', 'door', 'window'], { who: 'heizer', names: { switches: 'Kasten für die Warnfahne' } }),
     arrive: 'Heiß hier. Der Heizer steht da und hält mit beiden Händen eine Schnur fest.',
     problem: async (story) => {
       await story.speakAs('heizer', 'Weg kann ich hier nicht, Chef. Einer muss die Warnfahne halten!');
@@ -150,13 +158,13 @@ export const ROOMS = {
       'Drei Gläser auf einmal vergleicht kein Plättchen. Aber zwei Nachbarn schon: erst A mit B und B mit C.',
       'Platz X und Platz Y sollen melden, wenn ihre beiden Gläser verschieden sind. Für die Fahne reicht dann eine einzige Meldung.',
     ],
-    look: { switches: 'Der kleine Kasten für die Warnfahne. Drei Plätze, alle leer.', gauge: 'Der Druck steht ruhig bei fünfundzwanzig.', valves: 'Rot, Gelb, Blau. Alles zu.', firebox: 'Die Glut reicht noch für ein paar Kilometer.', coal: 'Fast leer.', shovel: 'Der Griff ist ganz blank.', locker: 'Innen hängt das Foto: er und ich vor der alten Lok.', window: 'Funken.' },
+    look: { switches: 'Der kleine Kasten für die Warnfahne. Drei Plätze, alle leer.', gauge: 'Der Druck steht ruhig bei fünfundzwanzig.', valves: 'Rot, Gelb, Blau. Alles zu.', firebox: 'Die Glut reicht noch für ein paar Kilometer.', coal: 'Ein Bunker voller Kohlen.', shovel: 'Der Griff ist ganz blank.', locker: 'Innen hängt das Foto: er und ich vor der alten Lok.', window: SNOW },
   },
 
   mira: {
     wagon: 15, name: 'Mira', view: platformView, exit: [650, 440, 2.4],
-    scene: room(playroom, ['dollhouse', 'railway', 'horse', 'dolls', 'teddy', 'desk', 'boxes', 'door', 'window']),
-    arrive: 'Mira sitzt vor dem Puppenhaus-Bahnhof und stellt Figuren um.',
+    scene: room(playroom, ['dollhouse', 'railway', 'horse', 'dolls', 'teddy', 'desk', 'boxes', 'door', 'window'], { who: 'mira' }),
+    arrive: 'Mira steht neben dem Puppenhaus-Bahnhof und wartet.',
     problem: async (story) => {
       await story.speakAs('mira', 'Ich kann noch nicht. Ich warte auf Papa.');
       await story.speakAs('mira', 'Wenn der Zug ankommt, stehen alle am Bahnsteig. Ich hab aufgeschrieben, wer wo steht.');
@@ -174,7 +182,7 @@ export const ROOMS = {
       'Mama steht auf dem Platz direkt am Zug, Herr K. daneben. Oma hat links und rechts jemanden: Mira und Bruno.',
       'Sechs Plätze, sieben Figuren. Der Zug auf dem Bild hat eine offene Tür. Wer kommt da an?',
     ],
-    look: { dollhouse: 'Der Puppenhaus-Bahnhof. Die Uhr steht auf 23:47.', railway: 'Die kleine Bahn. Sie ist im Bahnhof stehen geblieben.', horse: 'Das Schaukelpferd wippt noch ein bisschen.', dolls: 'Die Puppen sitzen in einer Reihe.', teddy: 'Der Bär passt auf.', desk: 'Buntstifte. Auf dem Papier: ein Zug.', boxes: 'Alles eingeräumt.', window: 'Schnee.' },
+    look: { dollhouse: 'Der Puppenhaus-Bahnhof. Die Uhr steht auf 23:47.', railway: 'Die kleine Bahn. Sie ist vor dem Tunnel stehen geblieben.', horse: 'Ein Schaukelpferd mit roter Satteldecke.', dolls: 'Die Puppen sitzen in einer Reihe.', teddy: 'Der Bär passt auf.', desk: 'Buntstifte. Auf dem Papier: ein Zug.', boxes: 'Fast alles eingeräumt.', window: SNOW },
   },
 };
 export const wagonOf = (who) => ROOMS[who].wagon;

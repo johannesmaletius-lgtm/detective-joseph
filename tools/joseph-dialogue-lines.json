@@ -680,12 +680,12 @@
   "kind": "say"
  },
  {
-  "text": "Licht! Bis ganz nach hinten. Und da steht er.",
+  "text": "Freie Fahrt. Die Draisine rollt von allein los.",
   "file": "wagon23.js",
   "kind": "say"
  },
  {
-  "text": "Freie Fahrt. Die Draisine rollt von allein los.",
+  "text": "Licht! Bis ganz nach hinten. Und da steht er.",
   "file": "wagon23.js",
   "kind": "say"
  },
@@ -3132,6 +3132,11 @@
  {
   "text": "Eine kleine Uhr im Führerstand. Es ist kurz nach elf.",
   "file": "wagon22.js",
+  "kind": "door"
+ },
+ {
+  "text": "Sie sind alle gegangen. Der Zug ist leer.",
+  "file": "wagon24.js",
   "kind": "door"
  },
  {
@@ -7365,6 +7370,26 @@
   "kind": "rest"
  },
  {
+  "text": "Ein Seitengang nach links. Weiter hinten brennen Lampen.",
+  "file": "wagon23.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Ein Seitengang nach rechts. Weiter hinten brennen Lampen.",
+  "file": "wagon23.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Hier ist das Tor. Weiter geht es nur hindurch.",
+  "file": "wagon23.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Der Hauptgang führt weiter geradeaus.",
+  "file": "wagon23.js",
+  "kind": "rest"
+ },
+ {
   "text": "Ein Gittertor. Dahinter – Schnee? Im Mechanismus fehlt ein Zahnrad.",
   "file": "wagon23.js",
   "kind": "rest"
@@ -7420,12 +7445,12 @@
   "kind": "rest"
  },
  {
-  "text": "Hier ist das Tor. Weiter geht es nur hindurch.",
+  "text": "Nein. Das Turmzeichen – hier ist das Ziel. Das Tor.",
   "file": "wagon23.js",
   "kind": "rest"
  },
  {
-  "text": "Nein. Das Turmzeichen – hier ist das Ziel. Das Tor.",
+  "text": "Herr Tick ist da drüben. Erst muss ich zu ihm.",
   "file": "wagon23.js",
   "kind": "rest"
  },
@@ -7491,21 +7516,6 @@
  },
  {
   "text": "Herr Tick. Er geht wie im Schlaf. Seine Augen sind offen, aber er sieht nichts.",
-  "file": "wagon23.js",
-  "kind": "rest"
- },
- {
-  "text": "Ein Seitengang nach links. Weiter hinten brennen Lampen.",
-  "file": "wagon23.js",
-  "kind": "rest"
- },
- {
-  "text": "Ein Seitengang nach rechts. Weiter hinten brennen Lampen.",
-  "file": "wagon23.js",
-  "kind": "rest"
- },
- {
-  "text": "Der Hauptgang führt weiter geradeaus.",
   "file": "wagon23.js",
   "kind": "rest"
  },
@@ -7700,6 +7710,16 @@
   "kind": "rest"
  },
  {
+  "text": "Draußen der Tunnel. Und Kilometersteine, einer nach dem anderen.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
+  "text": "Draußen Schnee. Und Kilometersteine, einer nach dem anderen.",
+  "file": "wagon24.js",
+  "kind": "rest"
+ },
+ {
   "text": "Ich bleibe hier. Hier werde ich gebraucht.",
   "file": "wagon24.js",
   "kind": "rest"
@@ -7711,11 +7731,6 @@
  },
  {
   "text": "Ich setze die Mütze des Schaffners auf. Sie passt. Natürlich passt sie.",
-  "file": "wagon24.js",
-  "kind": "rest"
- },
- {
-  "text": "Sie sind alle gegangen. Der Zug ist leer.",
   "file": "wagon24.js",
   "kind": "rest"
  },
@@ -7890,11 +7905,6 @@
   "kind": "rest"
  },
  {
-  "text": "Draußen der Tunnel. Und Kilometersteine, einer nach dem anderen.",
-  "file": "wagon24.js",
-  "kind": "rest"
- },
- {
   "text": "Bruno mit seiner Schürze. Der Barkeeper. Herr Moll. Der Heizer, der mir zuzwinkert.",
   "file": "wagon24.js",
   "kind": "rest"
@@ -7965,11 +7975,6 @@
   "kind": "rest"
  },
  {
-  "text": "Das Weihnachtsmenü. Für alle.",
-  "file": "wagon24Rooms.js",
-  "kind": "rest"
- },
- {
   "text": "Die Kasse. Heute zahlt niemand mehr.",
   "file": "wagon24Rooms.js",
   "kind": "rest"
@@ -7995,7 +8000,7 @@
   "kind": "rest"
  },
  {
-  "text": "Tisch sechs. Eine Dame und ein kleines Mädchen.",
+  "text": "Tisch sechs. Hier saßen eine Dame und ein kleines Mädchen.",
   "file": "wagon24Rooms.js",
   "kind": "rest"
  },
@@ -8035,11 +8040,6 @@
   "kind": "rest"
  },
  {
-  "text": "Der Mond.",
-  "file": "wagon24Rooms.js",
-  "kind": "rest"
- },
- {
   "text": "Die Bar ist leer. Nur einer steht noch da und poliert Gläser.",
   "file": "wagon24Rooms.js",
   "kind": "rest"
@@ -8060,7 +8060,7 @@
   "kind": "rest"
  },
  {
-  "text": "Sie ist aus.",
+  "text": "Sie leuchtet noch. Aber sie spielt nichts mehr.",
   "file": "wagon24Rooms.js",
   "kind": "rest"
  },
@@ -8071,11 +8071,6 @@
  },
  {
   "text": "Ein leerer Tisch, eine Laterne.",
-  "file": "wagon24Rooms.js",
-  "kind": "rest"
- },
- {
-  "text": "Schnee, und dahinter der Turm.",
   "file": "wagon24Rooms.js",
   "kind": "rest"
  },
@@ -8140,11 +8135,6 @@
   "kind": "rest"
  },
  {
-  "text": "Fast leer.",
-  "file": "wagon24Rooms.js",
-  "kind": "rest"
- },
- {
   "text": "Der Griff ist ganz blank.",
   "file": "wagon24Rooms.js",
   "kind": "rest"
@@ -8155,7 +8145,7 @@
   "kind": "rest"
  },
  {
-  "text": "Mira sitzt vor dem Puppenhaus-Bahnhof und stellt Figuren um.",
+  "text": "Mira steht neben dem Puppenhaus-Bahnhof und wartet.",
   "file": "wagon24Rooms.js",
   "kind": "rest"
  },
@@ -8165,12 +8155,7 @@
   "kind": "rest"
  },
  {
-  "text": "Die kleine Bahn. Sie ist im Bahnhof stehen geblieben.",
-  "file": "wagon24Rooms.js",
-  "kind": "rest"
- },
- {
-  "text": "Das Schaukelpferd wippt noch ein bisschen.",
+  "text": "Die kleine Bahn. Sie ist vor dem Tunnel stehen geblieben.",
   "file": "wagon24Rooms.js",
   "kind": "rest"
  },
@@ -8190,7 +8175,7 @@
   "kind": "rest"
  },
  {
-  "text": "Alles eingeräumt.",
+  "text": "Fast alles eingeräumt.",
   "file": "wagon24Rooms.js",
   "kind": "rest"
  },

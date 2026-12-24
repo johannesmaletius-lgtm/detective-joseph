@@ -4,7 +4,8 @@ import { prepareViews } from './art/wagon23Views.js';
 import { bridgeView, chamberView, gearView, handView, shoeView, strokeView, trailView, turntableView } from './wagon23Views.js';
 import { offerCheckpoint, saveCheckpoint } from '../advent/checkpoint.js';
 import { WalkArea } from '../navigation/walkArea.js';
-import { DARK_JUNCTION, SMUDGED } from '../scene/serviceTunnel.js';
+import { DARK_JUNCTION, SMUDGED, TICK_SPOT, floorFor } from '../scene/serviceTunnel.js';
+import { prepareTunnel } from './art/wagon23Tunnel.js';
 import { finishWagon, hintFor, skipIntro, tunnels, wagonIntro } from './wagonCommon.js';
 import { createExit, prepareExit } from './art/wagon23Exit.js';
 import * as radioStatic from '../effects/pixelfx/fx/detective/radio-static.js';
@@ -57,12 +58,6 @@ const PATH = ['archLeft', 'ahead', 'archRight', 'ahead', 'archLeft', 'archRight'
 const GATE = PATH.length; // nach der letzten Abzweigung steht man vor dem Tor
 const BLOCKS = ['water', 'barrier', 'box', null, 'bridge', 'turntable']; // was an der Abzweigung im Weg ist
 const AT = { water: 'atWater', barrier: 'atBarrier', box: 'atBox', bridge: 'atBridge', turntable: 'atTurntable' };
-const ON_FLOOR = { // so weit vorne ist Schluss (Loch im begehbaren Boden)
-  water: [[440, 496], [840, 496], [960, 612], [320, 612]],
-  barrier: [[330, 500], [950, 500], [980, 584], [300, 584]],
-  bridge: [[440, 496], [840, 496], [960, 612], [320, 612]],
-  turntable: [[420, 496], [860, 496], [960, 612], [320, 612]],
-};
 const VOICE = '#a6f0b6';
 const CALL = '… Fahrgast Tick … bitte zum Tunnel …';
 const CALL_FROM = { x: 640, y: 120 };
@@ -117,6 +112,7 @@ export const wagon23 = {
   setup(story) {
     prepareExit();
     prepareViews();
+    prepareTunnel();
     rings.age = 0;
     rings.until = 0;
     story.pieces = {}; // angefangene Rätsel bleiben stehen, wenn man die Nahansicht schließt
@@ -130,6 +126,8 @@ export const wagon23 = {
     if (story.flags.block !== 'box' && darkness > 0) darkness = Math.max(0, darkness - dt * 0.7);
     // Die vorhandene Durchsage wiederholt sich nur in Gesprächspausen.
     const { voices, speech } = story.game;
+    if (story.flags.barrierLift) story.flags.barrierLift = Math.min(1, story.flags.barrierLift + dt / 1.6);
+    if (story.flags.trolleyRoll) story.flags.trolleyRoll = Math.min(1, story.flags.trolleyRoll + dt / 5);
     if (!story.flags.headphonesOn && rings.age >= story.nextCall && !speech.line && !voices.playing) {
       voices.play(CALL);
       callRings(story, () => josephHead(story), 3.2);
@@ -150,9 +148,9 @@ export const wagon23 = {
       use: (story) => routeMap(story),
       items: { flashlight: (story) => lightChalk(story) },
     },
-    archLeft: { look: 'Ein Seitengang nach links. Weiter hinten brennen Lampen.', use: (story) => go(story, 'archLeft') },
-    archRight: { look: 'Ein Seitengang nach rechts. Weiter hinten brennen Lampen.', use: (story) => go(story, 'archRight') },
-    ahead: { look: 'Der Hauptgang führt weiter geradeaus.', use: (story) => go(story, 'ahead') },
+    archLeft: { look: (story) => story.say(archLine(story, 'Ein Seitengang nach links. Weiter hinten brennen Lampen.')), use: (story) => go(story, 'archLeft') },
+    archRight: { look: (story) => story.say(archLine(story, 'Ein Seitengang nach rechts. Weiter hinten brennen Lampen.')), use: (story) => go(story, 'archRight') },
+    ahead: { look: (story) => story.say(story.flags.junction >= GATE ? 'Hier ist das Tor. Weiter geht es nur hindurch.' : 'Der Hauptgang führt weiter geradeaus.'), use: (story) => go(story, 'ahead') },
     lamps: { look: 'Tunnellampen. Auf den Filmbildern im Kino hingen sie in festen Abständen.' },
     gate: {
       look: (story) => story.say(story.flags.junction >= GATE ? 'Ein Gittertor. Dahinter – Schnee? Im Mechanismus fehlt ein Zahnrad.' : 'Ganz hinten ein Gittertor. Aber dazwischen liegen noch Abzweigungen.'),
@@ -205,14 +203,17 @@ export const wagon23 = {
 
 async function theCall(story) {
   const f = story.flags;
-  // Herr Tick kommt von vorne rechts und geht wie im Schlaf an Joseph vorbei in den Gang
+  // Herr Tick ist schon drüben: Er kommt gerade von der letzten Steinplatte und geht am anderen Ufer weiter.
+  // (Seine Abdrücke auf den Platten sind das erste Rätsel.)
   const tick = story.character('tick');
-  const spot = [tick.data.x, tick.data.y];
-  tick.moveTo(1190, 716, 0);
+  const spot = [TICK_SPOT.x, TICK_SPOT.water];
+  tick.moveTo(622, TICK_SPOT.water, 0);
+  tick.alpha = 0;
   f.tickHere = true;
+  tick.fade(1, 0.8);
   await story.cutscene(async () => {
     story.sound('speaker');
-    const walking = tick.moveTo(...spot, 4.2);
+    const walking = tick.moveTo(...spot, 3);
     callRings(story, () => tickChest(story), 6);
     await story.speak(CALL, { at: { x: 640, y: 120 }, color: VOICE });
     await story.say('Nein! Herr Tick hat den Ruf gehört. Er geht einfach los – hier in den Wartungsgang.');
@@ -316,7 +317,7 @@ async function go(story, way) {
     if (way === 'ahead') return story.say('Hier ist das Tor. Weiter geht es nur hindurch.');
     return story.say('Nein. Das Turmzeichen – hier ist das Ziel. Das Tor.');
   }
-  if (f.block) return story.say(IN_THE_WAY[f.block]);
+  if (f.block) return story.say(way === 'ahead' || !BEHIND[f.block] ? IN_THE_WAY[f.block] : BEHIND_LINE);
   if ((f.route?.length ?? 0) <= Math.floor(f.junction / 2)) {
     return story.say('Mir fehlt das nächste Kartenstück. Ich sehe unter dem Kreidezeichen links nach.');
   }
@@ -367,6 +368,15 @@ const IN_THE_WAY = {
   bridge: 'Zwischen mir und dem Gang liegt ein Schacht. Ich muss über den Steg.',
   turntable: 'Die Loren versperren alles. Und Herrn Tick lasse ich hier nicht sitzen.',
 };
+// Die Seitengänge vorne sind trocken und frei. Joseph geht trotzdem nicht hinein, solange Herr Tick drüben steht.
+const BEHIND = { water: true, barrier: true, bridge: true };
+const BEHIND_LINE = 'Herr Tick ist da drüben. Erst muss ich zu ihm.';
+// Am Tor brennen in den Seitengängen keine Lampen mehr, im Dunkeln sieht man nichts
+function archLine(story, line) {
+  const f = story.flags;
+  if (f.junction >= GATE) return 'Nein. Das Turmzeichen – hier ist das Ziel. Das Tor.';
+  return f.block === 'box' ? IN_THE_WAY.box : line;
+}
 const ARRIVAL = {
   box: 'Hier ist alles dunkel. Nur rechts an der Wand glimmt ein Kasten.',
   bridge: 'Ein Schacht. Der Steg darüber sieht nicht gut aus. Herr Tick ist trotzdem schon drüben.',
@@ -382,10 +392,13 @@ function setBlock(story) {
   // Die drei neuen Kammern zeigen kein Zahnradtor; im vertrauten Gang bleibt es anklickbar.
   f.gateVisible = !['water', 'bridge', 'turntable'].includes(name);
   for (const [key, flag] of Object.entries(AT)) f[flag] = key === name;
-  f.tickHere = Boolean(f.headphonesOn || f.tickHere) && name !== 'turntable' && name !== 'box';
+  f.puddles = name !== 'bridge'; // über dem Schacht gibt es keine Pfützen
+  f.barrierLift = f.trolleyRoll = 0;
+  // An der Drehscheibe sitzt er auf der Draisine (gemalt) und rollt danach voraus zum Tor
+  f.tickHere = Boolean(f.headphonesOn || f.tickHere) && f.junction !== BLOCKS.indexOf('turntable') && name !== 'box';
+  story.character('tick').moveTo(TICK_SPOT.x, TICK_SPOT[name] ?? TICK_SPOT.y, 0);
   if (name === 'box') darkness = 1;
-  const { outline } = story.scene.data.walkArea;
-  story.scene.walkArea = new WalkArea({ outline, holes: ON_FLOOR[name] ? [ON_FLOOR[name]] : [] });
+  story.scene.walkArea = new WalkArea({ outline: floorFor(name) });
 }
 
 // Ein Hindernis angehen: erst die Kopfhörer, dann das Rätsel. solve() liefert true, wenn der Weg frei ist.
@@ -396,8 +409,10 @@ async function clear(story, solve) {
   const crossed = f.block === 'water' || f.block === 'bridge';
   const transition = crossed || f.block === 'turntable';
   await story.cutscene(async () => {
-    if (transition) await story.fadeOut(0.6);
     f.cleared = f.junction;
+    saveCheckpoint(story);
+    await LEAVING[f.block]?.(story);
+    if (transition) await story.fadeOut(0.6);
     setBlock(story);
     saveCheckpoint(story);
     if (crossed) {
@@ -406,19 +421,31 @@ async function clear(story, solve) {
       story.player.facing = 'back';
     }
     if (transition) story.fadeIn(0.8);
-    await AFTER[BLOCKS[f.junction]](story);
+    await AFTER[BLOCKS[f.junction]]?.(story);
   });
 }
+
+// Was man noch am Hindernis selbst sieht, bevor der Weg frei ist
+const LEAVING = {
+  barrier: async (story) => {
+    story.sound('creak');
+    story.flags.barrierLift = 0.01;
+    await Promise.all([story.say('Die Schranke geht hoch. Weiter.'), story.wait(1.7)]);
+  },
+  turntable: async (story) => {
+    story.sound('chain');
+    story.flags.trolleyRoll = 0.01;
+    await story.say('Freie Fahrt. Die Draisine rollt von allein los.');
+    await story.speakAs('tick', '… und einen hat sie mitgezählt, der noch gar nicht da war … meinen …');
+    story.note('Herr Tick murmelt: „Einen Zug hat sie mitgezählt, der noch gar nicht da war. Meinen.“');
+  },
+};
 
 // Herr Tick murmelt im Schlaf – drei Stücke von derselben Erinnerung
 const AFTER = {
   water: async (story) => {
     await story.speakAs('tick', '… rote Schuhe … sie wollte immer nur die roten …');
     story.note('Herr Tick murmelt im Schlaf: „Rote Schuhe. Sie wollte immer nur die roten.“');
-  },
-  barrier: async (story) => {
-    story.sound('creak');
-    await story.say('Die Schranke geht hoch. Weiter.');
   },
   box: async (story) => {
     story.sound('power');
@@ -429,12 +456,6 @@ const AFTER = {
   },
   bridge: async (story) => {
     await story.say('Drüben. Nicht nach unten sehen.');
-  },
-  turntable: async (story) => {
-    story.sound('chain');
-    await story.say('Freie Fahrt. Die Draisine rollt von allein los.');
-    await story.speakAs('tick', '… und einen hat sie mitgezählt, der noch gar nicht da war … meinen …');
-    story.note('Herr Tick murmelt: „Einen Zug hat sie mitgezählt, der noch gar nicht da war. Meinen.“');
   },
 };
 

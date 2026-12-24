@@ -2,6 +2,7 @@ import { background, box, perspective, train } from './wagonKit.js';
 import { drawSymbol } from '../ui/symbols.js';
 import { cachedLayer, picture } from '../story/art/common.js';
 import { drawObstacle } from '../story/art/wagon23Views.js';
+import { drawAxle, drawBarrier, drawDeadLamp, drawSideCarts, drawTrolley } from '../story/art/wagon23Tunnel.js';
 import * as waterDrip from '../effects/pixelfx/fx/detective/water-drip.js';
 
 // Wagen 23 (Tür 23): der Wartungsgang im Tunnel. Nur DATEN – was passiert, steht in src/story/wagon23.js.
@@ -16,7 +17,20 @@ export const DARK_JUNCTION = 3; // hier ist die Lampe kaputt: das Zeichen sieht 
 // Dann zeigen nur noch die Lampen den Weg: Im richtigen Gang hängen sie in festen Abständen.
 export const SMUDGED = { 1: 'all', 4: 'arrow' };
 const WAY = { lanternLeft: 'left', tunnel: 'ahead', lanternRight: 'right' };
+const NEAR_LAMP = { x: 236, y: 143, r: 36, spread: 118 }, FAR_LAMP = { x: 849, y: 254, r: 23, spread: 74 }; // Laternen, die ausgehen können
+export const TICK_SPOT = { x: 730, y: 490, water: 474, bridge: 466 }; // y je nach Gang: Am Wasser und am Schacht steht er auf der Kante drüben
 
+const FLOOR = [[500, 470], [780, 470], [1060, 640], [1100, 712], [180, 712], [220, 640]];
+// So weit nach hinten kann Joseph gehen, solange etwas im Weg ist (an den Bildern abgemessen: Wasser und Schacht
+// reichen bis y 648). Der begehbare Boden endet dort, sonst läuft er übers Wasser.
+const FRONT = { water: 654, bridge: 654, turntable: 644, barrier: 588 };
+export function floorFor(block) {
+  const y = FRONT[block];
+  if (!y) return FLOOR;
+  const side = y < 640 ? 220 + ((640 - y) * 280) / 170 : 220 - ((y - 640) * 40) / 72;
+  const shore = [[side, y], [1280 - side, y]];
+  return y < 640 ? [...shore, [1060, 640], [1100, 712], [180, 712], [220, 640]] : [...shore, [1100, 712], [180, 712]];
+}
 
 // Drei gemalte Wartungskammern ersetzen die flachen Hindernis-Overlays. Kamera, Besuchsweg
 // und alle anklickbaren Stellen bleiben unverändert. Die Kreide und die Hinweis-Lampen
@@ -66,7 +80,7 @@ export const serviceTunnel = {
   characters: [
     {
       id: 'tick', name: 'Herr Tick', poses: 'assets/characters/tick',
-      x: 730, y: 490, pose: 'front', size: 0.8, when: 'tickHere',
+      x: TICK_SPOT.x, y: TICK_SPOT.y, pose: 'front', size: 0.8, when: 'tickHere',
       walkTo: [640, 560], facing: 'back', color: '#f3d9a0', idle: ['blink', 'busy'],
     },
   ],
@@ -78,11 +92,11 @@ export const serviceTunnel = {
   ],
 
   // Wasser tropft von der Gewölbedecke in die Pfützen – an jeder Abzweigung gleich und weit weg von den
-  // Lampen (die sind ein Hinweis). fall = Höhe bis zum Boden in Effekt-Pixeln (scale 2).
+  // Lampen (die sind ein Hinweis). fall = Höhe bis zum Boden in Effekt-Pixeln (scale 2). Nicht über dem Schacht.
   ambience: [
-    { kind: 'pixelfx', fx: waterDrip, x: 548, y: 172, scale: 2, every: [2.5, 5.5], options: { fall: 158 } },
-    { kind: 'pixelfx', fx: waterDrip, x: 736, y: 176, scale: 2, every: [3, 6.5], options: { fall: 182 } },
-    { kind: 'pixelfx', fx: waterDrip, x: 712, y: 122, scale: 2, every: [4, 8], options: { fall: 240 } },
+    { kind: 'pixelfx', fx: waterDrip, x: 548, y: 172, when: 'puddles', scale: 2, every: [2.5, 5.5], options: { fall: 158 } },
+    { kind: 'pixelfx', fx: waterDrip, x: 736, y: 176, when: 'puddles', scale: 2, every: [3, 6.5], options: { fall: 182 } },
+    { kind: 'pixelfx', fx: waterDrip, x: 712, y: 122, when: 'puddles', scale: 2, every: [4, 8], options: { fall: 240 } },
   ],
 
   props: [
@@ -97,18 +111,14 @@ export const serviceTunnel = {
         const dark = junction === DARK_JUNCTION;
         ctx.save();
         if (dark) {
-          // kaputte Lampe: die linke Wand liegt im Dunkeln
+          // kaputte Lampe: Sie ist aus, und die linke Wand liegt im Dunkeln
+          drawDeadLamp(ctx, sectionImage(scene) ?? scene.background, scene.data.background, NEAR_LAMP);
           const shadow = ctx.createRadialGradient(280, 300, 60, 280, 300, 460);
           shadow.addColorStop(0, 'rgba(4, 3, 2, 0.94)');
           shadow.addColorStop(0.6, 'rgba(4, 3, 2, 0.7)');
           shadow.addColorStop(1, 'rgba(4, 3, 2, 0)');
           ctx.fillStyle = shadow;
           ctx.fillRect(0, 0, 760, 720);
-          // die kaputte Wandlampe: Glas schwarz
-          ctx.fillStyle = 'rgba(20, 18, 16, 0.95)';
-          ctx.beginPath();
-          ctx.ellipse(236, 140, 26, 34, 0, 0, Math.PI * 2);
-          ctx.fill();
         }
         if (!dark || scene.flags.chalkLit === junction) {
           // Zeichen und Verwischtes ändern sich nicht – einmal gemalt (die Weichzeichner kosten sonst jedes Bild)
@@ -138,13 +148,27 @@ export const serviceTunnel = {
         const way = WAY[sign];
         sideLamps(ctx, 'left', way === 'left');
         sideLamps(ctx, 'right', way === 'right');
-        if (way !== 'ahead') brokenCorridorLamps(ctx);
+        // Geht es nicht geradeaus, ist im Hauptgang rechts eine Laterne ausgegangen – die übrigen hängen unregelmäßig.
+        if (way !== 'ahead') drawDeadLamp(ctx, sectionImage(scene) ?? scene.background, scene.data.background, FAR_LAMP);
       },
     },
     {
       // Hindernis im Gang
       paint: (ctx, scene) => {
-        if (!sectionImage(scene)) drawObstacle(ctx, scene.flags.block);
+        if (scene.flags.block !== 'barrier' && !sectionImage(scene)) drawObstacle(ctx, scene.flags.block);
+      },
+    },
+    {
+      // Die Schranke steht vor Herrn Tick und hinter Joseph (depth). barrierLift 0 … 1: Sie geht hoch.
+      when: 'atBarrier', depth: 572,
+      paint: (ctx, scene) => drawBarrier(ctx, scene.flags.barrierLift),
+    },
+    {
+      // Drehscheibe: Loren in den Seitengängen, Herr Tick schläft auf der Draisine
+      when: 'atTurntable',
+      paint: (ctx, scene) => {
+        drawSideCarts(ctx);
+        drawTrolley(ctx, scene.flags.trolleyRoll);
       },
     },
     {
@@ -152,32 +176,7 @@ export const serviceTunnel = {
       paint: (ctx, scene) => {
         // Die gemalten Kammern haben vor dem eigentlichen Ausgang kein Zahnradtor.
         if (sectionImage(scene)) return;
-        const x = 580, y = 300;
-        ctx.save();
-        if (scene.flags.gearIn) {
-          ctx.fillStyle = '#c9a24a';
-          ctx.strokeStyle = '#6e5420';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          for (let i = 0; i < 24; i++) {
-            const a = (i / 24) * Math.PI * 2 + (scene.flags.gearTurn ?? 0);
-            const r = i % 2 ? 22 : 30;
-            ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-          }
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        } else {
-          ctx.fillStyle = 'rgba(10, 8, 6, 0.85)';
-          ctx.beginPath();
-          ctx.arc(x, y, 28, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#8a7a5a';
-          ctx.beginPath();
-          ctx.arc(x, y, 6, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
+        drawAxle(ctx, 580, 300, scene.flags.gearIn ? scene.flags.gearTurn ?? 0 : null);
       },
     },
   ],
@@ -189,6 +188,7 @@ export const serviceTunnel = {
     { id: 'box', name: 'Verteilerkasten', when: 'atBox', area: box(918, 256, 1050, 424), walkTo: [900, 600], facing: 'right' },
     { id: 'bridge', name: 'Morscher Steg', when: 'atBridge', area: box(370, 496, 910, 612), walkTo: [480, 664], facing: 'back' },
     { id: 'turntable', name: 'Drehscheibe', when: 'atTurntable', area: box(390, 440, 890, 612), walkTo: [480, 664], facing: 'back' },
+    { id: 'turntable', name: 'Herr Tick auf der Draisine', when: 'atTurntable', area: box(232, 384, 376, 562), walkTo: [480, 664], facing: 'left' },
     { id: 'gearGap', name: 'Leere Achse', when: 'gateVisible', area: box(546, 266, 614, 334), walkTo: [500, 540], facing: 'back' },
     { id: 'gate', name: 'Gittertor', when: 'gateVisible', area: box(500, 180, 770, 462), walkTo: [640, 500], facing: 'back' },
     { id: 'chalk', name: 'Kreidezeichen', area: box(240, 260, 360, 380), walkTo: [400, 560], facing: 'left' },
@@ -204,14 +204,7 @@ export const serviceTunnel = {
   perspective: perspective(),
 
   walkArea: {
-    outline: [
-      [500, 470],
-      [780, 470],
-      [1060, 640],
-      [1100, 712],
-      [180, 712],
-      [220, 640],
-    ],
+    outline: FLOOR,
     holes: [],
   },
 };
@@ -278,30 +271,6 @@ function sideLamps(ctx, side, regular) {
     ctx.beginPath();
     ctx.ellipse(x, y, 3.6 * size + 0.8, 4.6 * size + 0.8, 0, 0, Math.PI * 2);
     ctx.fill();
-  }
-  ctx.restore();
-}
-
-// Geht es nicht geradeaus, sind im Hauptgang zwei Lampen kaputt – die übrigen hängen unregelmäßig.
-function brokenCorridorLamps(ctx) {
-  ctx.save();
-  for (const [x, y, rx, ry] of [[360, 212, 15, 22], [850, 252, 12, 17]]) {
-    const shade = ctx.createRadialGradient(x, y, 4, x, y, rx * 3.4);
-    shade.addColorStop(0, 'rgba(20, 10, 4, 0.55)');
-    shade.addColorStop(1, 'rgba(20, 10, 4, 0)');
-    ctx.fillStyle = shade;
-    ctx.fillRect(x - rx * 3.4, y - rx * 3.4, rx * 6.8, rx * 6.8);
-    ctx.fillStyle = 'rgba(28, 24, 20, 0.92)';
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(200, 190, 170, 0.35)'; // Sprung im Glas
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x - rx * 0.5, y - ry * 0.6);
-    ctx.lineTo(x + rx * 0.1, y);
-    ctx.lineTo(x - rx * 0.2, y + ry * 0.5);
-    ctx.stroke();
   }
   ctx.restore();
 }
