@@ -136,14 +136,28 @@ input[type=text]:focus{border-color:var(--gold)}
 .opps[data-n="3"] .backs,.opps.many .lv,.opps.many .act{display:none}.opps[data-n="3"] .opp{padding:6px 7px}.opps[data-n="3"] .coin{width:24px;height:24px;font-size:.8rem}.opps[data-n="3"] .kbtn{padding:0 8px}
 .opps.many{gap:4px}.opps.many .opp{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:5px 2px;gap:3px}.opps.many .opp>div{max-width:100%}.opps.many .coin{width:26px;height:26px;font-size:.85rem}.opps.many .nm{font-size:.76rem;letter-spacing:0}
 .opps.many .kbtn{display:inline-flex;justify-self:stretch;justify-content:center;min-height:28px;margin:0 2px;padding:0;font-size:.68rem;border-color:rgba(214,170,79,.35)}.opps.many .kbtn.none{color:var(--mist)}}
+/* Handy: „Bekannt“ nimmt den Platz der Stufe ein und Meldungen bleiben zweizeilig, damit der Tisch nicht springt */
+.kurz{display:none}
+@media (max-width:640px){.opps:not(.many) .lv{min-height:30px}.opps:not(.many) .hat .lv{display:none}.opps:not(.many) .hat .coin{grid-row:1/3}.opps:not(.many) .kbtn{grid-area:2/2;min-height:30px;padding:0 10px}.opps:not(.many) .hat .act{grid-row:3}.opps:not(.many) .act{min-height:2.6em}}
+@media (max-width:640px) and (max-height:620px){.opps:not(.many) .act{display:none}}
+@media (max-width:640px),(max-height:480px) and (max-width:1099px){.kurz{display:inline}.lang{display:none}.status{gap:4px 12px;padding:4px 12px}.status .msg{flex-basis:100%}}
 /* Handy quer: Gegner und Meldung links, Tisch rechts */
-@media (min-width:641px) and (max-width:1099px) and (max-height:480px){.table{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top top" "opp mid" "status mid" "hand hand"}.topbar{padding:4px 16px}.opps .known{display:none}.opps .kbtn{display:inline-flex}.status{align-content:center;font-size:.92rem}.handzone{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
+@media (min-width:540px) and (max-width:1099px) and (max-height:480px){.table{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"top top" "opp mid" "status mid" "hand hand"}.topbar{padding:4px 16px}.tools .ibtn{width:36px;height:36px}.opps .known,.opps .coin{display:none}.opps .kbtn{display:inline-flex}.status{align-content:center;font-size:.92rem}.handzone{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:760px) and (max-height:480px){.brand{display:none}}
+@media (max-height:380px) and (max-width:1099px){.status{gap:2px 8px;padding:2px 12px}.status .msg{font-size:.84rem}.status .scorepill,.status .btn.small{min-height:32px;padding:1px 9px;font-size:.8rem;gap:6px}.status .scorepill strong{font-size:1.05rem}}
+/* Einführung am Handy: Platz für den Erklärtext */
+@media (max-width:640px),(max-height:480px) and (max-width:1099px){.tut .opps .act,.tut .opps .lv{display:none}.tut .coach{font-size:.92rem;line-height:1.35}.tut .coach .eyebrow{font-size:.68rem}.tut .status .btn.small,.tut .status .scorepill{min-height:32px;padding:1px 12px;font-size:.84rem}.tut .status .scorepill strong{font-size:1.05rem}}
+@media (max-height:480px) and (max-width:1099px),(max-width:640px) and (max-height:600px){.tut .opps,.tut .coach .eyebrow{display:none!important}}
+@media (max-height:340px) and (max-width:1099px){.tut .coach{font-size:.8rem;line-height:1.3}}
 @media (max-width:360px){.topbar{gap:4px;padding:6px 8px}.tools{gap:2px}.tools .ibtn{width:33px;height:33px}.track .lbl{font-size:.74rem}.opp .backs{display:none}.seg{flex-wrap:nowrap}.seg button{padding-left:7px;padding-right:7px;font-size:.84rem}}
 .kbtn:hover{background:rgba(214,170,79,.14)}
 
 .mid{grid-area:mid;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2.4vw,30px);padding:8px 16px;overflow:hidden}
 .deckbox{display:grid;justify-items:center;gap:6px}
 .deckbox .cnt{font-size:.8rem;color:var(--mist);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mid.above{flex-direction:column;gap:14px}
+.above .deckbox{position:relative}
+.above .cnt{position:absolute;left:calc(100% + 18px);top:50%;transform:translateY(-50%)}
 .card.deck{--cw:var(--dw)}
 .deck .face{box-shadow:0 0 0 1.4cqi #b88d3c inset,2px 2px 0 #0b1230,3px 3px 0 #9a7431,5px 5px 0 #0b1230,6px 6px 0 #9a7431,0 10px 22px rgba(0,0,0,.5)!important}
 .discard{display:grid;grid-template-columns:repeat(var(--dcols,5),var(--dw));gap:var(--dg)}
@@ -163,7 +177,7 @@ button.scorepill:hover{background:rgba(214,170,79,.12)}
 .handzone{grid-area:hand;padding:4px 16px calc(20px + env(safe-area-inset-bottom,0px))}
 .hand{display:flex;justify-content:center;gap:var(--hg);min-height:calc(var(--hw)*1.397)}
 .hand .card{--cw:var(--hw)}
-@media (max-width:699px){.hand{display:grid;grid-template-columns:repeat(4,var(--hw));justify-content:center}}
+@media (max-width:699px) and (min-height:481px),(max-width:539px){.hand{display:grid;grid-template-columns:repeat(4,var(--hw));justify-content:center}}
 .hand.veiled{opacity:.9}
 
 /* ── Seitenleiste ───────────────────────────────────── */
@@ -664,9 +678,9 @@ const CARDS = [
     b: (h, me) => [wenn(!h.has('sonnenwagen') && !h.has('feuer') && !h.has('blitz'), 18, 'ruhige Lüfte')],
     p: (h, me) => [wenn(h.has('sonnenwagen'), -15, 'mit Sonnenwagen')] },
   { id: 'loewenfell', name: 'Löwenfell', types: [ART], base: 8,
-    bonus: '+12, wenn Herakles in der Hand ist; +5 je Monster (Trophäen)',
+    bonus: '+20, wenn Herakles in der Hand ist; +8 je Monster (Trophäen)',
     penalty: '−8, wenn kein Held in der Hand ist (ein Fell ohne Träger)',
-    b: (h, me) => [wenn(h.has('herakles'), 12, 'mit Herakles'), je(h.n(MON, me), 5, 'Monster')],
+    b: (h, me) => [wenn(h.has('herakles'), 20, 'mit Herakles'), je(h.n(MON, me), 8, 'Monster')],
     p: (h, me) => [wenn(!h.n(HELD, me), -8, 'kein Held in der Hand')] },
   { id: 'ambrosia', name: 'Ambrosia', types: [ART], base: 4,
     bonus: 'VERDOPPELT den Grundwert EINER Olympier- oder Held-Karte deiner Wahl (Speise der Götter)',
@@ -744,11 +758,11 @@ const CARDS = [
     bonus: 'KOPIERT den Bonus-Text einer beliebigen anderen Handkarte (Gestaltwandler); kann sich selbst und andere Wild-Karten nicht kopieren',
     penalty: '−10, wenn »Das Meer« NICHT in der Hand ist (der Meergreis fern der See)',
     p: (h, me) => [wenn(!h.has('meer'), -10, 'ohne Das Meer')] },
-  { id: 'pandora', name: 'Pandoras Büchse', types: [SCH], base: 0,
-    bonus: 'bereinigt die Strafen ALLER Monster in der Hand (die Übel wüten ungehindert); +7 je Monster',
-    penalty: '−25, wenn kein Monster in der Hand ist (eine leere Büchse, nur Hoffnung bleibt)',
-    b: (h, me) => [je(h.n(MON, me), 7, 'Monster')],
-    p: (h, me) => [wenn(!h.n(MON, me), -25, 'kein Monster in der Hand')],
+  { id: 'pandora', name: 'Pandoras Büchse', types: [SCH], base: 5,
+    bonus: 'bereinigt die Strafen ALLER Monster in der Hand (die Übel wüten ungehindert); +10 je Monster',
+    penalty: '−15, wenn kein Monster in der Hand ist (eine leere Büchse, nur Hoffnung bleibt)',
+    b: (h, me) => [je(h.n(MON, me), 10, 'Monster')],
+    p: (h, me) => [wenn(!h.n(MON, me), -15, 'kein Monster in der Hand')],
     clear: t => is(t, MON) },
 ];
 const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
@@ -1972,10 +1986,11 @@ function buildDefs() {
   function render() {
     if (ui.screen !== 'game' || !ui.g) return;
     const g = ui.g;
+    $('#table').classList.toggle('tut', !!ui.tut);
     sizeTable();
     $('#track').innerHTML = trackHTML();
     $('#opps').innerHTML = g.cfg.players.map((_, p) => p === ui.viewer || (ui.viewer == null && !hotseat(g) && p === selfIdx(g)) ? '' : oppHTML(p)).join('');
-    const no = $('#opps').childElementCount, op = $('#opps'); op.dataset.n = no; op.classList.toggle('many', no > 3); op.style.setProperty('--on', no);
+    const no = $('#opps').childElementCount, op = $('#opps'); op.dataset.n = no; op.classList.toggle('many', no > 3 || quer()); op.style.setProperty('--on', no);
     $('#mid').innerHTML = midHTML();
     $('#status').innerHTML = statusHTML();
     const h = handHTML(), hand = $('#hand');
@@ -2013,7 +2028,7 @@ function buildDefs() {
   function oppHTML(p) {
     const g = ui.g, pl = g.cfg.players[p], hum = pl.kind === 'human';
     const known = g.known[p].map(id => `<button type="button" class="kchip" style="--tc:var(--c-${TKEY[CARD[id].types[0]]})" data-peek="${id}" data-owner="${p}">${esc(CARD[id].name)}</button>`).join('');
-    return `<div class="opp${g.cur === p && g.phase !== 'end' ? ' active' : ''}" data-opp="${p}">
+    return `<div class="opp${g.cur === p && g.phase !== 'end' ? ' active' : ''}${known ? ' hat' : ''}" data-opp="${p}">
       <span class="coin${hum ? ' human' : ''}">${esc(initial(pl.name))}</span>
       <div style="min-width:0"><div class="nm">${esc(pl.name)}</div><div class="lv">${hum ? 'Mensch' : 'KI · ' + LEVELS[pl.level][0]}<span class="backs" aria-label="${g.hands[p].length} Karten">${'<i></i>'.repeat(g.hands[p].length)}</span></div></div>
       <div class="act">${lastActHTML(p)}</div><button type="button" class="kbtn${known ? '' : ' none'}" data-act="known" data-p="${p}" aria-label="Bekannte Karten von ${esc(pl.name)}: ${g.known[p].length}">Bekannt ${g.known[p].length}</button>${known ? `<div class="known" title="Aus der Ablage genommen, für alle sichtbar">${known}</div>` : ''}</div>`;
@@ -2050,20 +2065,20 @@ function buildDefs() {
       const p = g.cur, pl = g.cfg.players[p];
       if (pl.kind === 'ai') msg = `<b>${esc(pl.name)}</b> ist am Zug<span class="dots"></span>`;
       else if (ui.viewer !== p) msg = `<b>${esc(pl.name)}</b> ist am Zug`;
-      else if (g.phase === 'draw') msg = `<b>${hotseat(g) ? esc(pl.name) + ', du bist dran:' : 'Du bist dran:'}</b> Ziehe vom Stapel oder nimm eine Karte aus der Ablage.`;
-      else msg = `<b>Lege eine Karte ab.</b>${g.taken ? ` <span class="muted">${esc(CARD[g.taken].name)} bleibt diese Runde auf der Hand.</span>` : ''}`;
+      else if (g.phase === 'draw') msg = `<b>${hotseat(g) ? esc(pl.name) + ', du bist dran:' : 'Du bist dran:'}</b> <span class="lang">Ziehe vom Stapel oder nimm eine Karte aus der Ablage.</span><span class="kurz">ziehen oder nehmen</span>`;
+      else msg = `<b>Lege eine Karte ab.</b>${g.taken ? ` <span class="muted lang">${esc(CARD[g.taken].name)} bleibt diese Runde auf der Hand.</span>` : ''}`;
     }
     let pill = '';
     const v = ui.viewer;
     if (v != null) {
       const hand = g.hands[v];
       if (hand.length === HAND_SIZE) pill = !valuesOn() ? '' : `<button type="button" class="scorepill" data-act="breakdown" aria-label="Wertung anzeigen"><small>Handwert</small><strong>${score(hand)}</strong></button>`;
-      else if (assistOn()) pill = `<button type="button" class="scorepill" data-act="breakdown" aria-label="Wertung anzeigen"><small>nach bestem Ablegen</small><strong>${discardOptions(hand, g.taken)[0].v}</strong></button>`;
+      else if (assistOn()) pill = `<button type="button" class="scorepill" data-act="breakdown" aria-label="Wertung anzeigen"><small><span class="lang">nach bestem Ablegen</span><span class="kurz">bestenfalls</span></small><strong>${discardOptions(hand, g.taken)[0].v}</strong></button>`;
     }
     const help = store.data.settings.help, turn = canAct('draw') || canAct('discard');
     const aid = !turn || (g.phase === 'draw' && !g.discard.length && help === 'normal') ? '' : help === 'lern' ? '<button type="button" class="btn small ghost" data-act="tip">Tipp</button>'
       : help === 'normal' ? `<button type="button" class="btn small ghost" data-act="peek" aria-pressed="${ui.peek === g.turn}">Vorschau ${ui.peek === g.turn ? 'aus' : 'an'}</button>` : '';
-    return `<span>${msg}</span>${pill}${aid}`;
+    return `<span class="msg">${msg}</span>${pill}${aid}`;
   }
   function handHTML() {
     const g = ui.g, v = ui.viewer;
@@ -2280,16 +2295,25 @@ function buildDefs() {
   function toast(msg, ms = 2200) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 
   // ── Größen und Bewegung ──────────────────────────────────────────────────
+  const quer = () => matchMedia('(min-width:540px) and (max-width:1099px) and (max-height:480px)').matches; // Handy im Querformat, wie im CSS
   function sizeTable() {
     const tbl = $('#table'); if (!tbl || $('#scr-game').hidden) return;
     const W = innerWidth >= 1100 ? tbl.clientWidth - 340 : tbl.clientWidth, H = tbl.clientHeight;
-    const narrow = W < 700, gap = narrow ? 6 : 10;
+    const narrow = W < 700 && !quer(), gap = narrow ? 6 : 10;
     const hw = Math.max(52, Math.floor(narrow ? Math.min(108, (W - 32 - 3 * gap) / 4, (H * (H < 620 ? .32 : .36) - gap) / (2 * 1.397)) : Math.min(150, (W - 32 - 7 * gap) / 8, H * .27 / 1.397)));
     tbl.style.setProperty('--hw', hw + 'px'); tbl.style.setProperty('--hg', gap + 'px'); tbl.style.setProperty('--dg', gap + 'px');
-    const n = ui.g ? slotCount(ui.g) : 10, cols = n > 10 ? 6 : 5, rows = Math.max(2, Math.ceil(n / cols));
-    const mid = $('#mid'), mh = mid.clientHeight - 16, mw = mid.clientWidth - 32;
-    const dw = Math.max(cols > 5 ? 33 : 38, Math.floor(Math.min(122, (mw - cols * gap - (narrow ? 10 : 30)) / (cols + 1), (mh - (rows - 1) * gap - 22) / (rows * 1.397))));
-    tbl.style.setProperty('--dcols', cols);
+    // Ablage: die Aufteilung mit den größten Karten nehmen, Stapel daneben oder darüber
+    const n = ui.g ? slotCount(ui.g) : 10, mid = $('#mid'), mh = mid.clientHeight - 16, mw = mid.clientWidth - 32;
+    let best = null;
+    for (const cols of n > 10 ? [6, 5, 4] : [5, 4]) for (const above of [false, true]) {
+      const rows = Math.ceil(n / cols);
+      const w = above ? Math.min((mw - (cols - 1) * gap) / cols, (mh - 14 - (rows - 1) * gap) / ((rows + 1) * 1.397))
+        : Math.min((mw - cols * gap - (narrow ? 10 : 30)) / (cols + 1), (mh - (rows - 1) * gap) / (rows * 1.397), (mh - 26) / 1.397);
+      if (!best || w > best.w * 1.06) best = { above, cols, w };
+    }
+    const dw = Math.max(33, Math.floor(Math.min(122, best.w)));
+    mid.classList.toggle('above', best.above);
+    tbl.style.setProperty('--dcols', best.cols);
     tbl.style.setProperty('--dw', dw + 'px');
   }
   function rects() { const m = new Map(); $$('#scr-game .card[data-cid]').forEach(el => m.set(el.dataset.cid, el.getBoundingClientRect())); return m; }
