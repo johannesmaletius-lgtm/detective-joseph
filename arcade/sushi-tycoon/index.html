@@ -259,11 +259,14 @@ DATA.GESTEN = {
 
 // Abwasch: Wischer pro Teller (bei Qualität 1), Spülmaschine, Auto-Sprüher, Krisen-Grenze
 DATA.ABWASCH = {
-  weg_pro_teller: 2600,    // Schrubb-Weg in Pixeln (logisch) für einen sauberen Teller
+  weg_pro_teller: 1150,    // Schrubb-Weg in Pixeln (logisch) für einen sauberen Teller
   maschineKapazitaet: 6,
   maschineZeit: 3,         // Sekunden pro Teller
   sprueherZeit: 1.5,       // Sekunden pro Teller
   krisenStapel: 12,        // ab dieser Stapelhöhe Krise
+  hygieneAbLevel: 4,       // frühe Level bleiben frei von zusätzlichem Druck
+  hygieneWarnung: 7,
+  hygieneMalusMax: 0.25,  // maximal 25 % höherer Geduldsverbrauch, nie Servicesperre
 };
 
 // Getränke-Theke
@@ -1494,6 +1497,13 @@ G.abwasch._gereinigt = function (n) {
 };
 
 // Für die Krisen-Anzeige (Brief 12)
+G.abwasch.hygiene = function () {
+  const aktiv = !!(G.levels && (G.levels.aktuell >= DATA.ABWASCH.hygieneAbLevel || (G.endless && G.endless.aktiv)));
+  const stapel = G.abwasch.stapel();
+  const warn = DATA.ABWASCH.hygieneWarnung, grenze = DATA.ABWASCH.krisenStapel;
+  const druck = aktiv ? Math.max(0, Math.min(1, (stapel - warn + 1) / (grenze - warn + 1))) : 0;
+  return { aktiv, stapel, warn, grenze, faktor: 1 + druck * DATA.ABWASCH.hygieneMalusMax };
+};
 G.abwasch.krise = function () {
   return G.abwasch.stapel() >= G.abwasch._w('krisenStapel');
 };
@@ -1519,7 +1529,10 @@ G.abwasch._ziehQuelle = function (p) {
   a.schwamm = { x: p.x, y: p.y };
   return {
     move: q => {
-      const d = Math.hypot(q.x - letzt.x, q.y - letzt.y);
+      if (!G.drin(q, z) || !G.drin(letzt, z)) {
+        letzt = { x: q.x, y: q.y }; a.schwamm = null; return;
+      }
+      const d = Math.min(180, Math.hypot(q.x - letzt.x, q.y - letzt.y));
       if (d < 1) return;
       const r = Math.sign(q.x - letzt.x);
       wegTon += d;
@@ -2674,7 +2687,7 @@ G.endless = (function () {
       const leer = tk.ingwer <= 0 || tk.wasabi <= 0;
       if (gs.status === 'wartet') {
         // im Tutorial (Level 1) läuft keine Geduld ab
-        if (!lernen()) gs.geduld -= gs.rate * dt;
+        if (!lernen()) gs.geduld -= gs.rate * dt * G.abwasch.hygiene().faktor;
         if (leer) gs.zuf = Math.max(0, gs.zuf - CFG.bedarf_malus * dt);
         if (gs.geduld <= 0) {
           g.zufriedenheit = Math.max(0, g.zufriedenheit - CFG.gehen_malus);
