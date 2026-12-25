@@ -127,10 +127,10 @@ DATA.SUSHI = [
   { id: 'gurken_maki',      name: 'Gurken-Maki',        preis: 100, schritte: ['schneiden_gurke', 'reis_schieben', 'rollen', 'rolle_schneiden'],                   zutaten: ['reis', 'nori', 'gurke'], frei: 1 },
   { id: 'garnelen_nigiri',  name: 'Garnelen-Nigiri',    preis: 180, schritte: ['reis_schieben', 'reis_formen', 'schaelen_garnele', 'braten_garnele', 'auflegen'],  zutaten: ['reis', 'garnele'],   frei: 4 },
   { id: 'sashimi',          name: 'Sashimi',            preis: 200, schritte: ['schneiden_lachs', 'anrichten'],                                 zutaten: ['lachs'],             frei: 7 },
-  { id: 'thun_maki',        name: 'Thunfisch-Maki',     preis: 160, schritte: ['schneiden_thun', 'reis_schieben', 'rollen', 'rolle_schneiden'],                    zutaten: ['reis', 'nori', 'thunfisch'], frei: 10 },
+  { id: 'thun_maki',        name: 'Thunfisch-Maki',     preis: 160, schritte: ['schneiden_thun', 'nori_roesten', 'reis_schieben', 'rollen', 'rolle_schneiden'],    zutaten: ['reis', 'nori', 'thunfisch'], frei: 10 },
   { id: 'temaki',           name: 'Temaki',             preis: 170, schritte: ['schneiden_avocado', 'reis_schieben', 'rollen_kegel', 'fuellen'],                     zutaten: ['reis', 'nori', 'avocado'], frei: 11 },
   { id: 'tempura_rolle',    name: 'Tempura-Rolle',      preis: 230, schritte: ['schaelen_garnele', 'frittieren_garnele', 'reis_schieben', 'rollen', 'rolle_schneiden'],                zutaten: ['reis', 'nori', 'garnele'], frei: 12 },
-  { id: 'drachen_rolle',    name: 'Drachen-Rolle',      preis: 260, schritte: ['schneiden_avocado', 'reis_schieben', 'rollen', 'rolle_schneiden', 'anrichten'],   zutaten: ['reis', 'nori', 'avocado', 'lachs'], frei: 13 },
+  { id: 'drachen_rolle',    name: 'Drachen-Rolle',      preis: 260, schritte: ['schneiden_avocado', 'reis_schieben', 'rollen', 'anrichten', 'glasieren'],   zutaten: ['reis', 'nori', 'avocado', 'lachs'], frei: 13 },
   { id: 'mochi',            name: 'Mochi-Dessert',      preis: 150, schritte: ['formen_mochi', 'puder'],                                        zutaten: ['mochi'],             frei: 14 },
 ];
 
@@ -174,7 +174,7 @@ DATA.SCHWIERIGKEIT = {
   ankunft_faktor: [1.8, 1],   // Faktor auf den Abstand zwischen zwei Gästen (DATA.GUESTS.ankunft_min/max)
   max_wartend: [2, 6],        // höchstens so viele Gäste warten gleichzeitig auf ihr Essen
   frische: [75, 45],          // Sekunden, bis ein Teller auf dem Band verdirbt (vor Kühlung)
-  gaeste: [8, 40],            // Gäste pro Level
+  gaeste: [8, 28],            // Gäste pro Level (viele bestellen zwei Positionen, die Schicht bleibt so lang wie früher mit 40)
   zielzeit: [290, 480],       // Zeit-Ziel in Sekunden (kurze Schichten: 5 bis 8 Minuten)
 };
 
@@ -192,7 +192,7 @@ for (let nr = 1; nr <= 20; nr++) {
     frische: Math.round(mix(S.frische)),
     sorten_neu: SORTEN_NEU_PRO_LEVEL[nr] ? [SORTEN_NEU_PRO_LEVEL[nr]] : [],
     getraenke_neu: DATA.DRINKS.filter(d => d.frei === nr).map(d => d.id),
-    events: nr >= 15 ? ['rush_hour', 'vip_gast', 'band_stau', 'kuehlung_ausfall'] : [],
+    events: nr >= 15 ? ['vip_gast', 'band_stau', 'kuehlung_ausfall'] : [], // Rush-Hour nur im Endless: Schichten haben ihren angesagten Andrang
     verdienst: nr <= 5 ? 1500 + (nr - 1) * 375 : nr <= 12 ? 3000 + (nr - 6) * 500 : 6000 + (nr - 13) * 571,
   });
 }
@@ -215,7 +215,7 @@ DATA.STILE = [
 ];
 
 // Ereignisse ab Level 15
-DATA.EVENT_VORLAUF = 5;     // Sekunden Ansage vor jedem Ereignis
+DATA.EVENT_VORLAUF = 8;     // Sekunden Ansage vor jedem Ereignis
 DATA.VIP_BONUS = 1;         // VIP beim Ereignis: perfekter Teller bringt diesen Anteil vom Preis obendrauf
 DATA.EVENTS = {
   rush_hour:       { name: 'Rush-Hour',        dauer: 60, effekt: 'gaeste_x2' },
@@ -237,7 +237,6 @@ DATA.GUESTS = {
   bedarf_rate: 0.08,
   krise_warte: 0.35,       // Geduld-Anteil, ab dem eine Krise gemeldet wird
   kommen: 0.45,            // Sekunden für Hinsetzen / Aufstehen
-  getraenk_anteil: 0.25,   // Anteil der Gäste, die ein (freigeschaltetes) Getränk wollen
   // Gästetypen: anteil (Wahrscheinlichkeit), geduld (Faktor auf die Wartezeit), trinkgeld (Faktor), ab_level
   typen: [
     { id: 'normal',    anteil: 0.6,  geduld: 1,   trinkgeld: 1,   ab_level: 1 },
@@ -259,6 +258,7 @@ DATA.GESTEN = {
 
 // Abwasch: Wischer pro Teller (bei Qualität 1), Spülmaschine, Auto-Sprüher, Krisen-Grenze
 DATA.ABWASCH = {
+  halten_tempo: 1100,      // Schrubb-Weg pro Sekunde beim Halten (einfache Bedienung)
   weg_pro_teller: 1150,    // Schrubb-Weg in Pixeln (logisch) für einen sauberen Teller
   maschineKapazitaet: 6,
   maschineZeit: 3,         // Sekunden pro Teller
@@ -274,6 +274,7 @@ DATA.GETRAENKE_CFG = {
   teeZeit: 6, teeToleranz: 1.5,   // Ziehzeit und Spielraum in Sekunden
   kochZeit: 4,                    // Sekunden, bis das Wasser auf dem Herd kocht
   schaumMax: 3,                   // Kreise für vollen Matcha-Schaum
+  ruehrTempo: 9,                  // Bogenmaß pro Sekunde beim Rühren durch Halten
   fuellTempo: 0.45,               // Füllstand pro Sekunde beim Eingießen (1 = voll)
   fuellZiel: 0.7,                 // richtiger Füllstand
   fuellToleranz: 0.12,            // darüber/darunter sinkt die Qualität bis 0
@@ -305,7 +306,57 @@ DATA.ZUBEREITUNG = {
   ablegen: { voll: 14, null: 110 },                    // px Abstand zum Ziel: bis voll = perfekt, ab null = daneben
   schnitt: { standard: { schnitte: 3, toleranz: 40 } },
   vorrat: { reis: 4, schnitt: 3 },
+  chargen: 2,                                          // höchstens so viele Chargen je Zutat vorbereiten
+  altern: { frisch: 120, alt: 360, verlust: 0.2 },     // Sekunden im Service bis zum ersten / vollen Qualitätsverlust
+  roesten: { dauer: 1.1, toleranz: 0.35 },             // Nori über der Flamme halten
+  glasieren: { wischen: 2 },
+  halten: { dauer: 0.7, toleranz: 0.3, ruhig: 300 },   // einfache Bedienung: Halten statt Wischen, Kreisen, Schneiden
 };
+
+// Kurze Namen für schmale Bestellzettel
+DATA.KURZ = { lachs_nigiri: 'Lachs', thun_nigiri: 'Thun', gurken_maki: 'Gurke', garnelen_nigiri: 'Garnele', sashimi: 'Sashimi', thun_maki: 'Thun-Maki', temaki: 'Temaki', tempura_rolle: 'Tempura', drachen_rolle: 'Drache', mochi: 'Mochi', matcha: 'Matcha', ramune: 'Ramune', yuzu_limo: 'Yuzu', tee: 'Tee', pfirsich_soda: 'Pfirsich', melonen_soda: 'Melone' };
+
+// Übliche Sekunden je Handgriff, für die Angabe auf der Tageskarte (und den Balancing-Bot)
+DATA.HANDZEIT = { schieben: 4, formen: 1.6, schneiden: 3.5, rollen: 4.5, schaelen: 3, braten: 6, frittieren: 2.5, auflegen: 2, anrichten: 4, fuellen: 3, kneten: 3, puder: 2, roesten: 2, glasieren: 2 };
+
+// Tageskarte: vor jeder Schicht wählen, was es gibt. Nur Gerichte auf der Karte werden bestellt.
+DATA.KARTE = {
+  min: 3,
+  plaetze: [[1, 3], [8, 4], [14, 5]],   // [ab Level, höchstens so viele Gerichte]
+  empfehlung: { preis: 1.1, wunsch: 1.4 },
+};
+
+// Geschmack der Gäste. Die Prognose nennt je Schicht zwei bis drei davon. Wer Passendes findet, bleibt länger und gibt mehr Trinkgeld.
+DATA.VORLIEBEN = [
+  { id: 'lachs',   name: 'Lachsfans',          sorten: ['lachs_nigiri', 'sashimi', 'temaki'] },
+  { id: 'thun',    name: 'Thunfischfans',      sorten: ['thun_nigiri', 'thun_maki'] },
+  { id: 'leicht',  name: 'Leicht und grün',    sorten: ['gurken_maki', 'temaki', 'drachen_rolle'] },
+  { id: 'nigiri',  name: 'Nigiri-Klassiker',   sorten: ['lachs_nigiri', 'thun_nigiri', 'garnelen_nigiri'] },
+  { id: 'rollen',  name: 'Rollen für alle',    sorten: ['gurken_maki', 'thun_maki', 'tempura_rolle', 'drachen_rolle'] },
+  { id: 'warm',    name: 'Warm und knusprig',  sorten: ['garnelen_nigiri', 'tempura_rolle'] },
+  { id: 'suess',   name: 'Süßer Abschluss',    sorten: ['mochi'] },
+];
+DATA.NACHFRAGE = { hoch: 0.36, mittel: 0.22, niedrig: 0.12 };  // Anteil der Gäste mit diesem Geschmack
+DATA.PASST = { geduld: 1.15, trinkgeld: 2 };
+
+// Bestellungen mit zwei Positionen: ab Tag 2 ein Getränk dazu, ab Tag 3 auch ein zweites Gericht
+DATA.AUFTRAG = {
+  getraenk_ab: 2, getraenk: 0.3,
+  zweites_ab: 3, zweites: [0.12, 0.38],   // Anteil in Level 3 und Level 20
+  doppelt: 0.4,            // davon zweimal dasselbe
+  geduld: 1.6,             // zwei Positionen: so viel mehr Zeit
+  geduld_zurueck: 0.35,    // nach der ersten Position kommt dieser Anteil Geduld zurück
+};
+
+// Andrang: angesagte Gästewelle mit kurzer Ruhe danach. Zeiten in Sekunden.
+DATA.ANDRANG = {
+  ab: 2, zwei_ab: 8, ansage: 10, pause: 12,
+  abstand: 0.45, mehr_wartend: 1, anteil: 0.25, min: 3,
+  namen: ['Mittagspause', 'Feierabend', 'Kinopublikum', 'Schulschluss'],
+};
+
+// Überzähliges auf dem Band: ein essender Gast nimmt einmal einen freien Teller, der schon länger kreist, zum halben Preis
+DATA.RESTE = { ab: 12, preis: 0.5 };
 
 // Förderband. speed in px/s (logische Breite ca. 1385 px, eine Runde also gut 10 s).
 // frische: Sekunden, bis ein Teller auf dem Band verdirbt; jede Kühlungs-Stufe verlängert um kuehlung_bonus.
@@ -343,6 +394,7 @@ DATA.FEHLER = {
   schlecht_zufriedenheit: 25,
   verdorben_kosten: 0.3,    // verdorbener Teller kostet diesen Anteil vom Preis (Ware weggeworfen)
   gast_verloren_kosten: 40, // ¥, wenn ein Gast verärgert geht (schlechter Ruf)
+  teilweise: 0.5,           // hat er schon etwas bekommen, kostet es nur diesen Anteil
 };
 
 // Tellerfarbe nach Preis (wie im echten Kaiten): erste Stufe, deren "bis" den Preis erreicht.
@@ -481,7 +533,8 @@ G.layoutBerechnen = function () {
 };
 
 // Ton-Schalter im Pausenbildschirm
-G.tonKnopf = function () { return { x: G.W / 2 - 100, y: G.H / 2 + 90, w: 200, h: 60 }; };
+G.tonKnopf = function () { const h = Math.max(56, 44 / G.scale); return { x: G.W / 2 - 150, y: G.H / 2 + 62, w: 300, h }; };
+G.einfachKnopf = function () { const k = G.tonKnopf(); return { x: k.x, y: k.y + k.h + 10, w: k.w, h: k.h }; };
 
 G.drin = function (p, r) {
   return !!(p && r && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h);
@@ -505,9 +558,25 @@ G.resize = function () {
   G.layoutBerechnen();
 };
 
-// Eine Spieluhr für alles: bei Pause, Shop, Restaurantansicht und Endless-Ergebnis steht die ganze Schicht.
+// Gesäter Zufall für alles, was den Verlauf bestimmt: Prognose, Gäste, Bestellungen, Ereignisse.
+// Der Stand s wird mit der Schicht gespeichert, Neuladen würfelt also nichts neu. Reine Optik nutzt weiter Math.random.
+G.wuerfel = function () {
+  let t = G.wuerfel.s = (G.wuerfel.s + 0x6D2B79F5) | 0;
+  t = Math.imul(t ^ t >>> 15, t | 1);
+  t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+};
+G.wuerfel.s = 1;
+G.wuerfel.saat = n => { G.wuerfel.s = n | 0; };
+G.wuerfel.aus = (liste, gewicht) => {
+  const w = gewicht || (() => 1);
+  let x = G.wuerfel() * liste.reduce((s, e) => s + w(e), 0);
+  return liste.find(e => (x -= w(e)) < 0) || liste[liste.length - 1];
+};
+
+// Eine Spieluhr für alles: bei Tageskarte, Pause, Shop, Restaurantansicht und Endless-Ergebnis steht die ganze Schicht.
 G.steht = function () {
-  return G.state.szene !== 'spiel' || !!(G.shop && G.shop.offen) || !!(G.map && G.map.offen) || !!(G.endless && G.endless.vorbei);
+  return G.state.szene !== 'spiel' || G.service.phase === 'karte' || !!(G.shop && G.shop.offen) || !!(G.map && G.map.offen) || !!(G.endless && G.endless.vorbei);
 };
 
 // Später auf der Spieluhr (statt setTimeout, das auch in der Pause weiterliefe)
@@ -520,23 +589,25 @@ G.pausieren = function () {
   const z = G.eingabe.zeiger;
   G.eingabe.zeiger = null;
   if (z && z.empf.abbruch) z.empf.abbruch();
+  G.halten.auf();
   G.state.szene = 'pause';
   if (G.save) G.save.speichern();
 };
 
 G.update = function (dt) {
   if (!G.steht()) {
-    G.state.zeit += dt;
+    const offen = G.service.phase === 'service'; // Vorbereitung: nur die Handgriffe laufen, noch keine Schicht
+    if (offen) G.state.zeit += dt;
     const faellig = [];
     G._spaeter = G._spaeter.filter(e => (e.rest -= dt) > 0 || !faellig.push(e));
     faellig.forEach(e => e.fn());
-    if (G.band) G.band.update(dt);
+    if (offen) { G.auftrag.pruefen(); G.band.update(dt); G.theke.altern(dt); }
     if (G.stationen) G.stationen.update(dt);
-    if (G.gaeste) G.gaeste.update(dt);
+    if (offen) { G.service.update(dt); G.gaeste.update(dt); }
     if (G.zubereitung && G.zubereitung.aktiv) G.zubereitung.update(dt);
-    if (G.krise) G.krise.update(dt);
+    if (offen) G.krise.update(dt);
     if (G.automaten) G.automaten.update(dt);
-    if (G.levels) G.levels.update(dt);
+    if (offen) G.levels.update(dt);
     if (G.endless && G.endless.aktiv) G.endless.update(dt);
   }
 };
@@ -576,20 +647,21 @@ G.kasse = {
 };
 
 G.schicht = {
-  neueStat: () => ({ einnahmen: 0, trinkgeld: 0, zutaten: 0, verluste: 0, perfekt: 0, verdorben: 0, verkauft: {} }),
+  // teller = einzeln servierte Positionen, teilweise = Gäste, die mit offenem Rest gingen, warte = Sekunden bis zur letzten Position
+  neueStat: () => ({ einnahmen: 0, trinkgeld: 0, zutaten: 0, verluste: 0, perfekt: 0, verdorben: 0, verkauft: {}, teller: 0, teilweise: 0, extra: 0, abfall: 0, warte: 0, verlorenAuf: {} }),
   // Angefangenes zurückgeben: Zutaten laufender Zubereitungen sind noch nicht verbraucht
   aufraeumen() {
     if (G.zubereitung.aktiv) G.theke.abbrechen();
     G.getraenke.abbrechen();
   },
-  // Sauberer Anfang. Geld, Käufe und Vorrat bleiben; Gäste, Band, Ereignisse, Geschirr und Serie nicht.
-  leeren(ohneVorrat) {
+  // Sauberer Anfang. Geld und Käufe bleiben; Gäste, Band, Vorrat, Ereignisse, Geschirr und Serie nicht.
+  leeren() {
     G.schicht.aufraeumen();
     G._spaeter = [];
     G.gesten.slots = {};
     G.eingabe.zeiger = null;
     G.theke.fertig = null; G.theke.serie = 0;
-    if (ohneVorrat) G.theke.vorrat = { reis: { n: 0, q: 1 }, schnitt: {} };
+    G.theke.vorrat = { reis: [], schnitt: {} };
     G.getraenke.bereit = null; G.getraenke.modus = 'wahl'; G.getraenke.r = null;
     G.band.teller = []; G.band.drag = null;
     G.gaeste.leeren();
@@ -601,12 +673,13 @@ G.schicht = {
   },
   // Momentaufnahme der laufenden Schicht (nur Daten). Eine offene Zubereitung zählt als nicht begonnen.
   sichern() {
-    const L = G.levels, k = G.krise, ab = G.abwasch, b = G.getraenke.bereit;
+    const L = G.levels, k = G.krise, ab = G.abwasch, b = G.getraenke.bereit, S = G.service;
     return JSON.parse(JSON.stringify({
       level: L.aktuell, stil: L.stil, zeit: G.state.zeit, verlorenStart: L.verlorenStart, tutorialSchritt: L.tutorialSchritt,
+      phase: S.phase, karte: G.karte.aktiv, prognose: S.prognose, welle: S.welle, wuerfel: G.wuerfel.s,
       stat: Object.assign({}, G.schicht.stat, { zutaten: G.schicht.stat.zutaten - G.schicht.offen() }),
       gaeste: G.gaeste.sichern(),
-      band: G.band.teller.map(t => ({ inhalt: t.inhalt, x: t.x, lane: t.lane, qualitaet: t.qualitaet, bonus: t.bonus, alter: t.alter })), bandOffset: G.band.offset,
+      band: G.band.teller.map(t => ({ inhalt: t.inhalt, x: t.x, lane: t.lane, qualitaet: t.qualitaet, bonus: t.bonus, alter: t.alter, fuer: t.fuer })), bandOffset: G.band.offset,
       vorrat: G.theke._vorher || G.theke.vorrat, fertig: G.theke.fertig, serie: G.theke.serie,
       getraenk: b, maschine: ab.maschine, abwasch: ab.fortschritt,
       krise: { ereignis: k.eventAktiv, ansage: k.ansage, naechstes: k._naechstes },
@@ -616,17 +689,25 @@ G.schicht = {
   offen: () => (G.theke._bezahlt || 0) + ((G.getraenke.r && !G.getraenke.bereit && G.getraenke.r.bezahlt) || 0),
   // Schicht dort fortsetzen, wo sie gesichert wurde. false = Aufnahme unbrauchbar (dann beginnt das Level neu).
   laden(o) {
-    const heil = o && o.gaeste && Array.isArray(o.gaeste.tische) && Array.isArray(o.band) && o.vorrat && o.vorrat.reis && o.stat && o.krise;
+    const S = G.service, kennt = id => !!G.karte.sorte(id);
+    const vorrat = o && G.theke.vorratLesen(o.vorrat); // auch das alte Format { n, q }
+    const gastHeil = g => !g || (/^(wartet|isst|geht)$/.test(g.status) && (g.posten === undefined ? kennt(g.wunsch) : G.auftrag.heil(g.posten)));
+    const heil = o && vorrat && o.gaeste && Array.isArray(o.gaeste.tische) && o.gaeste.tische.every(t => t && gastHeil(t.gast)) && Array.isArray(o.band) && o.band.every(t => t && kennt(t.inhalt))
+      && o.stat && o.krise && /^(karte|prep|service)$/.test(o.phase || 'service');
     if (!heil) return false;
     try {
-      const L = G.levels, k = G.krise;
-      L.starten(o.level, o.stil || null);
+      const L = G.levels, k = G.krise, saat = S.naechsteSaat;
+      L.starten(o.level, o.stil || null, o.karte);
+      S.naechsteSaat = saat; // Fortsetzen verbraucht keine neue Saat
+      if (o.phase === 'karte' && o.karte && Array.isArray(o.karte.sushi)) G.karte.aktiv.sushi = o.karte.sushi.filter(id => G.karte.aktiv.sushi.includes(id));
+      if (o.prognose && Array.isArray(o.prognose.gruppen) && Array.isArray(o.prognose.wellen)) S.prognose = o.prognose;
+      if (o.welle && /^(ruhig|ansage|laeuft|pause)$/.test(o.welle.stand)) S.welle = o.welle;
       G.state.zeit = o.zeit || 0;
       L.verlorenStart = o.verlorenStart || 0; L.tutorialSchritt = o.tutorialSchritt || 0;
       G.schicht.stat = Object.assign(G.schicht.neueStat(), o.stat);
       G.gaeste.laden(o.gaeste);
       G.band.teller = o.band.map(t => Object.assign({ id: G.band._id++, neu: 1 }, t)); G.band.offset = o.bandOffset || 0;
-      G.theke.vorrat = o.vorrat; G.theke.serie = o.serie || 0;
+      G.theke.vorrat = vorrat; G.theke.serie = o.serie || 0;
       if (o.fertig) {
         G.theke.fertig = Object.assign(o.fertig, { gezogen: false });
         if (G.automaten.aktiv('teller_automat')) G.spaeter(0.35, G.theke.autoServieren);
@@ -637,11 +718,285 @@ G.schicht = {
       if (o.krise.ereignis) { k.event(o.krise.ereignis.id); Object.assign(k.eventAktiv, o.krise.ereignis); }
       k.ansage = o.krise.ansage || null;
       if (o.krise.naechstes > 0) k._naechstes = o.krise.naechstes;
+      S.phase = o.phase || 'service';
+      if (typeof o.wuerfel === 'number') G.wuerfel.saat(o.wuerfel);
       return true;
     } catch (e) { console.warn('Schicht nicht fortsetzbar', e); return false; }
   },
 };
 G.schicht.stat = G.schicht.neueStat();
+
+// ---- service.js ----
+// Ablauf eines Tages: Tageskarte → Vorbereitung → Service → Bon. Regeln ohne Zeichnen (das steht in serviceui.js).
+//   G.karte     Welche Gerichte gibt es heute? { sushi: [ids], getraenk: 'matcha'|'soft'|'tee'|null, empfehlung: id|null }
+//   G.auftrag   Was will ein Gast, was hat er schon, welcher Teller ist für ihn reserviert?
+//   G.service   Phase, Prognose, angesagter Andrang
+//   G.bon       Hinweise und Vergleich für den Abschluss
+//   G.serviceView()  Lesestand für die Darstellung
+(function () {
+  const K = G.karte = { aktiv: { sushi: [], getraenk: null, empfehlung: null }, letzte: null };
+  const lv = () => G.levels.aktuell;
+  const kopie = k => ({ sushi: k.sushi.slice(), getraenk: k.getraenk, empfehlung: k.empfehlung });
+
+  // ---- Tageskarte ----
+  K.sorte = id => DATA.SUSHI.find(s => s.id === id) || DATA.DRINKS.find(s => s.id === id) || null;
+  K.frei = nr => DATA.SUSHI.filter(s => s.frei <= nr).map(s => s.id);
+  K.arten = nr => ['matcha', 'soft', 'tee'].filter(a => DATA.DRINKS.some(d => d.art === a && d.frei <= nr));
+  K.plaetze = nr => DATA.KARTE.plaetze.reduce((n, [ab, p]) => nr >= ab ? p : n, DATA.KARTE.min);
+  // Aus allem eine gültige Karte machen: Gesperrtes, Doppeltes und Unbekanntes raus, mindestens drei Gerichte
+  K.pruefen = function (k, nr) {
+    k = k && typeof k === 'object' ? k : {};
+    const frei = K.frei(nr);
+    const sushi = [...new Set(Array.isArray(k.sushi) ? k.sushi : [])].filter(id => frei.includes(id)).slice(0, K.plaetze(nr));
+    for (const id of frei) if (sushi.length < DATA.KARTE.min && !sushi.includes(id)) sushi.push(id);
+    return { sushi, getraenk: K.arten(nr).includes(k.getraenk) ? k.getraenk : null, empfehlung: sushi.includes(k.empfehlung) ? k.empfehlung : null };
+  };
+  // Vorschlag: das neue Rezept, dann je Geschmack der Prognose das wertvollste Gericht, dann der Rest nach Preis
+  K.vorschlag = function (nr) {
+    const frei = DATA.SUSHI.filter(s => s.frei <= nr).sort((a, b) => b.preis - a.preis), wahl = DATA.LEVELS[nr - 1].sorten_neu.slice();
+    const mehr = s => { if (s && !wahl.includes(s.id)) wahl.push(s.id); };
+    G.service.prognose.gruppen.forEach(g => { const v = vorliebe(g.id); if (!wahl.some(id => v.sorten.includes(id))) mehr(frei.find(s => v.sorten.includes(s.id))); });
+    frei.forEach(mehr);
+    const neu = DATA.DRINKS.find(d => d.frei === nr), arten = K.arten(nr);
+    const sushi = DATA.SUSHI.map(s => s.id).filter(id => wahl.slice(0, K.plaetze(nr)).includes(id));
+    return { sushi, getraenk: neu ? neu.art : K.letzte && arten.includes(K.letzte.getraenk) ? K.letzte.getraenk : arten[0] || null, empfehlung: wahl[0] };
+  };
+  // Ändern geht, bis die Karte bestätigt ist
+  const offen = () => G.service.phase === 'karte';
+  K.umschalten = function (id) {
+    const s = K.aktiv.sushi, i = s.indexOf(id);
+    if (!offen()) return false;
+    if (i >= 0) { s.splice(i, 1); if (K.aktiv.empfehlung === id) K.aktiv.empfehlung = null; return true; }
+    if (s.length >= K.plaetze(lv()) || !K.frei(lv()).includes(id)) return false;
+    s.push(id);
+    return true;
+  };
+  K.empfehlen = function (id) {
+    if (!offen() || (id && !K.aktiv.sushi.includes(id))) return false;
+    K.aktiv.empfehlung = id || null;
+    return true;
+  };
+  K.trinken = function (art) {
+    if (!offen() || (art && !K.arten(lv()).includes(art))) return false;
+    K.aktiv.getraenk = art || null;
+    return true;
+  };
+  K.uebernehmen = function () {
+    if (!offen() || !K.letzte) return false;
+    K.aktiv = K.pruefen(K.letzte, lv());
+    return true;
+  };
+  // Preis heute: Küchenstil und Tagesempfehlung eingerechnet
+  K.preis = id => { const s = K.sorte(id); return s ? Math.round(s.preis * (((G.levels.stilDaten() || {}).preis) || 1) * (id === K.aktiv.empfehlung ? DATA.KARTE.empfehlung.preis : 1)) : 0; };
+  // Kann die Küche das heute? Auf der Karte, oder ein Gast (z. B. aus einem alten Spielstand) wartet darauf
+  K.hat = id => { const d = DATA.DRINKS.find(x => x.id === id); return K.aktiv.sushi.includes(id) || !!(d && d.art === K.aktiv.getraenk && d.frei <= lv()) || G.auftrag.gewollt(id) > 0; };
+
+  const vorliebe = id => DATA.VORLIEBEN.find(v => v.id === id) || { sorten: [] };
+
+  // ---- Aufträge: Positionen und Reservierungen ----
+  // posten: [{ id, was, n, da }] – Sorte, bestellte und schon servierte Portionen. gs.wunsch ist die erste offene Position.
+  const A = G.auftrag = { _nr: 0 };
+  A.heil = p => Array.isArray(p) && p.length > 0 && p.every(x => x && K.sorte(x.was) && x.n > 0 && x.da >= 0);
+  A.posten = function (gs) {
+    if (!gs.nr) gs.nr = ++A._nr;
+    if (!gs.posten) gs.posten = [{ id: 1, was: gs.wunsch, n: 1, da: 0 }]; // Gast aus einem alten Stand
+    return gs.posten;
+  };
+  A.braucht = (gs, id) => gs && gs.status === 'wartet' ? A.posten(gs).reduce((s, p) => s + (p.was === id ? p.n - p.da : 0), 0) : 0;
+  A.gewollt = id => G.gaeste.tische.reduce((s, t) => s + A.braucht(t.gast, id), 0);
+  // Was ein neuer Gast bestellt. Er hat vielleicht einen Geschmack aus der Prognose und schaut, ob die Karte dazu passt.
+  A.bestellen = function (einzeln) {
+    const w = G.wuerfel, k = K.aktiv, D = DATA.AUFTRAG, nr = lv(), posten = [];
+    const mehr = was => { const p = posten.find(x => x.was === was); if (p) p.n++; else posten.push({ id: posten.length + 1, was, n: 1, da: 0 }); };
+    let x = w();
+    const gruppe = G.service.prognose.gruppen.find(g => (x -= DATA.NACHFRAGE[g.nachfrage]) < 0);
+    const passend = gruppe ? k.sushi.filter(id => vorliebe(gruppe.id).sorten.includes(id)) : [];
+    const wahl = liste => w.aus(liste, id => id === k.empfehlung ? DATA.KARTE.empfehlung.wunsch : 1);
+    mehr(wahl(passend.length ? passend : k.sushi));
+    const y = w(), z = D.zweites, trinkt = nr >= D.getraenk_ab && k.getraenk ? D.getraenk : 0;
+    const zweites = nr >= D.zweites_ab ? z[0] + (z[1] - z[0]) * (nr - D.zweites_ab) / (DATA.LEVELS.length - D.zweites_ab) : 0;
+    if (!einzeln && y < trinkt) mehr(w.aus(DATA.DRINKS.filter(d => d.art === k.getraenk && d.frei <= nr)).id);
+    else if (!einzeln && y < trinkt + zweites) mehr(w() < D.doppelt ? posten[0].was : wahl(k.sushi.filter(id => id !== posten[0].was)));
+    return { posten, passt: passend.length > 0 };
+  };
+
+  // Reservieren: teller.fuer = gs.nr. Ein reservierter Teller fährt an allen anderen vorbei, ein freier geht an den ersten, der ihn braucht.
+  const was = t => t.inhalt || t.sushiId || t.id;
+  const alle = () => [G.theke.fertig, G.getraenke.bereit].filter(Boolean).concat(G.band.teller);
+  const gast = sitz => { const t = G.gaeste.tische[sitz]; return t && t.gast && t.gast.status === 'wartet' ? t.gast : null; };
+  A.reserviert = (gs, id, ohne) => alle().filter(t => t !== ohne && t.fuer != null && t.fuer === gs.nr && was(t) === id).length;
+  A.sitz = nr => nr == null ? -1 : G.gaeste.tische.findIndex(t => t.gast && t.gast.nr === nr);
+  A.will = function (gs, t) {
+    const n = A.braucht(gs, was(t));
+    return n > 0 && (t.fuer != null ? t.fuer === gs.nr : n > A.reserviert(gs, was(t), t));
+  };
+  A.reservieren = function (t, sitz) {
+    const gs = gast(sitz);
+    if (!gs || A.braucht(gs, was(t)) <= A.reserviert(gs, was(t), t)) return false;
+    t.fuer = gs.nr;
+    return true;
+  };
+  A.freigeben = t => { t.fuer = null; };
+  // Gast weg oder schon versorgt: Teller wird wieder frei und bleibt, wo er ist
+  A.pruefen = function () {
+    const zahl = {};
+    alle().forEach(t => {
+      if (t.fuer == null) return;
+      const gs = gast(A.sitz(t.fuer)), key = t.fuer + was(t);
+      zahl[key] = (zahl[key] || 0) + 1;
+      if (!gs || zahl[key] > A.braucht(gs, was(t))) t.fuer = null;
+    });
+  };
+  // Tipp auf den Bestellzettel eines Gasts: fertigen Teller reservieren, sonst den nächsten freien vom Band. Ist alles reserviert: lösen.
+  A.chip = function (sitz) {
+    const gs = gast(sitz);
+    if (!gs) return false;
+    A.posten(gs);
+    const hier = [G.theke.fertig, G.getraenke.bereit].filter(t => t && t.fuer !== gs.nr);
+    const band = G.band.teller.filter(t => t.fuer == null).sort((a, b) => G.band.ankunft(a, sitz) - G.band.ankunft(b, sitz));
+    if (hier.concat(band).some(t => A.reservieren(t, sitz))) return true;
+    const meine = alle().filter(t => t.fuer === gs.nr);
+    meine.forEach(A.freigeben);
+    return meine.length > 0;
+  };
+  // Erwartete Positionen je Gast und ihr Durchschnittswert (für die Tagesziele)
+  A.erwartet = function (nr) {
+    const D = DATA.AUFTRAG, k = K.aktiv, schnitt = l => l.length ? l.reduce((s, id) => s + K.preis(id), 0) / l.length : 0;
+    const t = nr >= D.getraenk_ab && k.getraenk ? D.getraenk : 0, z = nr >= D.zweites_ab ? D.zweites[0] + (D.zweites[1] - D.zweites[0]) * (nr - D.zweites_ab) / (DATA.LEVELS.length - D.zweites_ab) : 0;
+    return { teller: 1 + t + z, umsatz: schnitt(k.sushi) * (1 + z) + t * schnitt(DATA.DRINKS.filter(d => d.art === k.getraenk && d.frei <= nr).map(d => d.id)) };
+  };
+
+  // ---- Phase, Prognose, Andrang ----
+  const S = G.service = { phase: 'service', prognose: { gruppen: [], wellen: [] }, welle: null, naechsteSaat: null };
+  const ruhig = i => ({ i, stand: 'ruhig', rest: 0, noch: 0 });
+  S.welle = ruhig(0);
+  // Neuer Tag: Saat setzen. Die nächste steht schon fest und wird gespeichert, Neuladen ändert also auch morgen nichts.
+  S.saeen = function () {
+    if (S.naechsteSaat == null) S.naechsteSaat = 1 + Math.floor(Math.random() * 2147483645);
+    G.wuerfel.saat(S.naechsteSaat);
+    S.naechsteSaat = (Math.imul(S.naechsteSaat, 48271) >>> 0) % 2147483647 || 1;
+  };
+  S.vorhersagen = function (nr, gaeste) {
+    const w = G.wuerfel, frei = K.frei(nr), neu = DATA.LEVELS[nr - 1].sorten_neu, D = DATA.ANDRANG;
+    const topf = DATA.VORLIEBEN.filter(v => v.sorten.some(id => frei.includes(id))), gruppen = [];
+    // Ein neues Rezept hat am ersten Tag sein Publikum
+    const zieh = (liste, nachfrage) => { const v = w.aus(liste); topf.splice(topf.indexOf(v), 1); gruppen.push({ id: v.id, name: v.name, nachfrage }); };
+    zieh(neu.length ? topf.filter(v => v.sorten.includes(neu[0])) : topf, 'hoch');
+    zieh(topf, 'mittel');
+    if (topf.length && nr > 1 && w() < 0.7) zieh(topf, 'niedrig');
+    const zahl = nr < D.ab ? 0 : nr < D.zwei_ab ? 1 : 2, wellen = [], namen = D.namen.slice();
+    for (let i = 0; i < zahl; i++) {
+      const n = Math.max(D.min, Math.round(gaeste * D.anteil / zahl)), name = w.aus(namen);
+      namen.splice(namen.indexOf(name), 1);
+      wellen.push({ name, gaeste: n, ab: Math.max(1, Math.round(gaeste * (zahl === 1 ? 0.35 : [0.2, 0.6][i]) + w())) });
+    }
+    return { gruppen, wellen };
+  };
+  S.update = function (dt) {
+    const D = DATA.ANDRANG, w = S.welle, p = S.prognose.wellen[w.i];
+    if (!p) return;
+    if (w.stand === 'ruhig') { if (G.gaeste.gekommen >= p.ab) { w.stand = 'ansage'; w.rest = D.ansage; G.ton.spielen('krise'); } return; }
+    if (w.stand === 'laeuft') { if (w.noch <= 0 || G.gaeste.gekommen >= G.gaeste.limit) { w.stand = 'pause'; w.rest = D.pause; } return; }
+    if ((w.rest -= dt) > 0) return;
+    if (w.stand === 'ansage') { w.stand = 'laeuft'; w.rest = 0; w.noch = p.gaeste; }
+    else S.welle = ruhig(w.i + 1);
+  };
+  S.karteFest = function () {
+    if (S.phase !== 'karte' || K.aktiv.sushi.length < DATA.KARTE.min) return false;
+    K.aktiv = K.pruefen(K.aktiv, lv());
+    K.letzte = kopie(K.aktiv);
+    S.phase = 'prep';
+    G.stationen.aktiv = 'mitte';
+    G.save.speichern();
+    return true;
+  };
+  S.oeffnen = function () {
+    if (S.phase !== 'prep') return false;
+    G.schicht.aufraeumen(); // Angefangenes kostet nichts
+    S.phase = 'service';
+    G.ton.spielen('ankunft');
+    G.save.speichern();
+    return true;
+  };
+  S.zurueckZurKarte = function () {
+    if (S.phase !== 'prep') return false;
+    S.zuruecksetzen();
+    S.phase = 'karte';
+    G.save.speichern();
+    return true;
+  };
+  // Alles Vorbereitete zurück, das Geld genauso
+  S.zuruecksetzen = function () {
+    if (S.phase !== 'prep') return false;
+    G.schicht.aufraeumen();
+    G.theke.zutaten().forEach(id => { while (G.theke.chargeZurueck(id)); });
+    return true;
+  };
+
+  // ---- Bon ----
+  G.bon = {
+    // Höchstens zwei Hinweise für morgen, das Teuerste zuerst
+    tipps(r) {
+      const out = [], st = r.stat, name = id => K.sorte(id).name, meist = o => Object.keys(o).sort((a, b) => o[b] - o[a])[0];
+      const weg = meist(st.verlorenAuf), rest = meist(r.reste.teller), zutat = Object.keys(r.reste.vorrat).sort((a, b) => r.reste.vorrat[b] - r.reste.vorrat[a])[0];
+      if (weg) out.push(st.verlorenAuf[weg] === 1 ? 'Ein Gast ging ohne ' + name(weg) + '. Koch es morgen früher.' : st.verlorenAuf[weg] + ' Gäste gingen ohne ' + name(weg) + '. Bereite mehr vor oder nimm es von der Karte.');
+      if (rest) out.push(r.reste.teller[rest] === 1 ? 'Ein Teller ' + name(rest) + ' blieb übrig. Koch gegen Ende nur noch auf Bestellung.' : r.reste.teller[rest] + ' Teller ' + name(rest) + ' blieben übrig. Koch erst, wenn jemand bestellt.');
+      if (st.verdorben > 1) out.push(st.verdorben + ' Teller sind verdorben. Reserviere fertige Teller für einen Gast.');
+      if (zutat && r.reste.vorrat[zutat] >= 3) out.push(G.theke.ZUTAT[zutat] + ': ' + r.reste.vorrat[zutat] + ' Portionen übrig. Morgen reicht eine Charge weniger.');
+      if (st.teller && st.perfekt / st.teller < 0.4) out.push('Erst ' + st.perfekt + ' von ' + st.teller + ' Tellern waren perfekt. Lieber ruhiger arbeiten als schneller.');
+      if (!out.length) {
+        const lob = r.sterne && !r.verloren ? 'Sauber gearbeitet. ' : '', teuer = K.aktiv.sushi.slice().sort((a, b) => K.sorte(b).preis - K.sorte(a).preis)[0];
+        out.push(!lob ? 'Nimm morgen Gerichte mit weniger Schritten auf die Karte und bereite mehr vor.'
+          : K.aktiv.sushi.length < K.plaetze(r.level) ? lob + 'Morgen passt noch ein Gericht mehr auf die Karte.'
+          : teuer !== K.aktiv.empfehlung ? lob + 'Empfiehl morgen ' + name(teuer) + ', das bringt am meisten.' : lob + 'Nichts verschwendet, weiter so.');
+      }
+      return out.slice(0, 2);
+    },
+    // Was am Ende übrig ist: Teller und Portionen je Sorte, dazu der Zutatenwert
+    reste() {
+      const teller = {}, vorrat = {};
+      let wert = 0;
+      alle().forEach(t => { teller[was(t)] = (teller[was(t)] || 0) + 1; wert += G.theke.tellerwert(was(t)); });
+      G.theke.zutaten().forEach(id => G.theke.chargen(id).forEach(c => { vorrat[id] = (vorrat[id] || 0) + c.n; wert += c.n * G.theke.portionswert(id); }));
+      return { teller, vorrat, wert };
+    },
+    // Vergleichbar ist nur dieselbe Schicht mit gleichem Stil und gleich großer Karte
+    vergleichen(r) {
+      const alt = G.bon.alle[r.level], neu = { stil: G.levels.stil || null, karte: K.aktiv.sushi.length, gewinn: r.gewinn - r.bonus, bedient: r.bedient };
+      G.bon.alle[r.level] = neu;
+      return alt && alt.stil === neu.stil && alt.karte === neu.karte && typeof alt.gewinn === 'number' ? { gewinn: neu.gewinn - alt.gewinn, bedient: neu.bedient - alt.bedient } : null;
+    },
+    alle: {},
+  };
+
+  // ---- Lesestand für die Darstellung: nur echte Werte, jedes Mal frisch kopiert ----
+  G.serviceView = function () {
+    const L = G.levels, st = G.schicht.stat, th = G.theke, w = S.welle, p = S.prognose.wellen[w.i], ev = G.krise.ansage || G.krise.eventAktiv, rund = x => Math.round(x * 1000) / 1000;
+    const andrang = p && (w.stand === 'ansage' ? { kind: 'andrang_ansage', label: p.name + ': ' + p.gaeste + ' Gäste', seconds: Math.ceil(w.rest) } : w.stand === 'laeuft' ? { kind: 'andrang', label: p.name, seconds: 0 } : null);
+    return {
+      phase: G.state.szene === 'levelende' ? 'closing' : S.phase === 'service' ? 'service' : 'prep',
+      shift: { day: L.aktuell, title: 'Level ' + L.aktuell, timeLeftSeconds: Math.max(0, L.daten(L.aktuell).zielzeit - G.state.zeit), forecast: JSON.parse(JSON.stringify(S.prognose)), served: G.gaeste.bedient, goal: L.limit },
+      menu: K.aktiv.sushi.map(id => {
+        const s = K.sorte(id), arten = s.schritte.filter(x => th.zutaten().includes(x)), ch = arten.map(th.chargen), q = ch.filter(c => c.length).map(c => th.guete(c[0]));
+        return { id, name: s.name, price: K.preis(id), steps: s.schritte.slice(), active: true, available: true, stock: arten.length ? Math.min(...ch.map(c => c.reduce((n, x) => n + x.n, 0))) : 0, quality: q.length ? rund(Math.min(...q)) : null };
+      }).concat(DATA.DRINKS.filter(d => d.art === K.aktiv.getraenk && d.frei <= L.aktuell).map(d => ({ id: d.id, name: d.name, price: K.preis(d.id), steps: [d.art], active: true, available: true, stock: 0, quality: null }))),
+      orders: G.gaeste.tische.map((t, i) => {
+        const g = t.gast;
+        if (!g || g.status !== 'wartet') return null;
+        const vergeben = {};
+        return { id: g.nr, seatId: i, guestName: G.gaeste.typName(g.typ), patience01: rund(Math.max(0, g.geduld / g.geduldMax)), items: A.posten(g).map(p => {
+          const r = Math.min(p.n - p.da, A.reserviert(g, p.was) - (vergeben[p.was] || 0));
+          vergeben[p.was] = (vergeben[p.was] || 0) + r;
+          return { id: p.was, qty: p.n, served: p.da, reserved: r };
+        }), priority: g.sonder ? 2 : g.geduld / g.geduldMax < DATA.GUESTS.krise_warte ? 1 : 0 };
+      }).filter(Boolean),
+      belt: G.band.teller.map(t => ({ id: t.id, recipeId: t.inhalt, freshness01: rund(Math.max(0, 1 - (t.alter || 0) / G.band.frische())), quality01: rund(t.qualitaet), reservedSeatId: t.fuer == null ? null : A.sitz(t.fuer) })),
+      staff: [], // kommt mit P1
+      finances: { balance: G.gaeste.geld, revenue: st.einnahmen, foodCost: st.zutaten, waste: Math.round(st.abfall), tips: st.trinkgeld },
+      alert: ev ? { kind: ev.id, label: DATA.EVENTS[ev.id].name, seconds: Math.ceil(ev.rest) } : andrang || null,
+    };
+  };
+})();
 
 // ---- ui.js ----
 // Gemeinsame Bausteine für Knöpfe, Tafeln und Texte: Verlauf, Lichtkante, weiche Schatten.
@@ -871,7 +1226,8 @@ G.hudZeichnen = function (c) {
 
   // Fortschritt im Level: bedient / Ziel als Balken mit wanderndem Glanz
   const gae = G.gaeste, lim = G.levels && G.levels.limit;
-  if (gae && lim && !(G.endless && G.endless.aktiv)) {
+  if (!(G.endless && G.endless.aktiv) && G.service.hud(c, L.levelText.x + 108, L.levelText.y)) { /* Tagesablauf oder Andrang statt Balken */ }
+  else if (gae && lim && !(G.endless && G.endless.aktiv)) {
     const fertig = gae.bedient + Math.max(0, gae.verloren - (G.levels.verlorenStart || 0));
     const bx = L.levelText.x + 96, by = L.levelText.y - 8, bw = 150, bh = 16;
     G.hudBalken = G.hudBalken == null ? 0 : G.hudBalken;
@@ -962,7 +1318,7 @@ G.draw = function () {
     if (G._pauseSeit == null) G._pauseSeit = ui.uhr();
     const k = Math.min(1, (ui.uhr() - G._pauseSeit) / 0.3), e = 1 - Math.pow(1 - k, 3);
     ui.schleier(c, 0.72 * e);
-    const tk = G.tonKnopf(), tw = 440, th = 330;
+    const tk = G.tonKnopf(), ek = G.einfachKnopf(), tw = 440, th = ek.y + ek.h + 24 - (G.H / 2 - 150);
     c.save();
     c.globalAlpha = e;
     c.translate(G.W / 2, G.H / 2 + 20 * (1 - e)); c.scale(0.92 + 0.08 * e, 0.92 + 0.08 * e); c.translate(-G.W / 2, -G.H / 2);
@@ -986,6 +1342,7 @@ G.draw = function () {
         else { cc.beginPath(); cc.moveTo(x + s * 0.28, y - s * 0.2); cc.lineTo(x + s * 0.6, y + s * 0.2); cc.moveTo(x + s * 0.6, y - s * 0.2); cc.lineTo(x + s * 0.28, y + s * 0.2); cc.stroke(); }
       },
     });
+    ui.knopf(c, ek, { farbe: '#e6d3b3', text: 'Bedienung: ' + (G.save.einstellungen.einfach ? 'Halten' : 'Gesten'), px: 21, radius: 18, textFarbe: P.nori });
     c.restore();
   } else if (G.map && G.map.offen) {
     G.map.zeichnen(c);
@@ -1001,13 +1358,15 @@ G.draw = function () {
 // Spielszene: Station, Gäste, Band, Kopfleiste, Overlays
 G.spielZeichnen = function (c) {
     const L = G.layout;
+    if (G.service.phase === 'karte') { G.karte.zeichnen(c); G.hudZeichnen(c); G.fx.zeichnen(c); return; }
     if (G.stationen) G.stationen.zeichnen(c);
     if (G.zubereitung && G.zubereitung.aktiv && G.stationen.aktiv === 'mitte' && G.stationen.slide.t >= 1) {
       G.zubereitung.zeichnen(c);
       if (G.theke) G.theke.ueberZeichnen(c);
     }
     if (G.gaeste && G.gaeste.zeichnen) G.gaeste.zeichnen(c, L.gaeste);
-    if (G.band) G.band.draw(c);
+    if (G.band) { G.band.draw(c); G.band.markenZeichnen(c); }
+    if (G.service.phase === 'prep') G.service.vorschauZeichnen(c);
     G.hudZeichnen(c);
     if (G.automaten && G.automaten.zeichnen) G.automaten.zeichnen(c, L.automaten);
     if (G.krise) G.krise.zeichnen(c);
@@ -1125,7 +1484,7 @@ G.tippen = function (endless) {
     const s = G.save && G.save.laden ? G.save.laden() : null;
     if (endless && G.endless.starten()) return;
     if (s && s.schicht && G.schicht.laden(s.schicht)) return;
-    if (G.levels && G.levels.starten) G.levels.starten(G.levels.aktuell || 1);
+    G.levels.vorbereiten(G.levels.aktuell || 1);
   }
   else if (G.state.szene === 'pause') G.state.szene = 'spiel';
 };
@@ -1192,6 +1551,13 @@ G.eingabe.zuteilen = function (p) {
     return G.gesten.aktiv ? G.eingabe._geste(p) : null;
   }
   if (sz === 'pause' && G.drin(p, G.tonKnopf())) { G.eingabe.knopf(G.tonKnopf()); G.ton.umschalten(); return null; }
+  if (sz === 'pause' && G.drin(p, G.einfachKnopf())) {
+    G.eingabe.knopf(G.einfachKnopf());
+    G.save.einstellungen.einfach = !G.save.einstellungen.einfach;
+    G.gesten.umstellen();
+    G.save.speichern();
+    return null;
+  }
   if (sz === 'start') { G.tippen(G.save.blick().endlessFrei && G.drin(p, G.endlessKnopf())); return null; }
   if (sz === 'pause') { G.tippen(); return null; }
   if (sz === 'levelende' && G.shop && G.shop.offen) { G.shop.klick(p); return null; }
@@ -1206,12 +1572,14 @@ G.eingabe.zuteilen = function (p) {
 
   if (G.drin(p, L.pauseTreffer)) { G.eingabe.knopf(L.pause); G.pausieren(); return null; }
   if (G.shop && G.drin(p, L.shopTreffer)) { G.eingabe.knopf(L.shopKnopf); G.shop.oeffnen(); return null; }
+  if (G.service.phase === 'karte') { G.karte.klick(p); return null; }
   if (G.krise && G.krise.klick && G.krise.klick(p)) return null;
-  for (const n of G.stationen.reihenfolge) {
+  if (G.service.phase === 'service') for (const n of G.stationen.reihenfolge) {
     if (G.drin(p, L.tabs[n])) { G.eingabe.knopf(L.tabs[n]); G.stationen.wechselnZu(n); return null; }
   }
   if (G.map && G.drin(p, L.mapKnopf)) { G.eingabe.knopf(L.mapKnopf); G.map.oeffnen(); return null; }
   if (G.drin(p, L.gaeste)) { if (G.gaeste) G.gaeste.klick(p); return null; }
+  if (G.drin(p, L.band)) { G.band.klick(p); return null; }
   if (!G.drin(p, L.flaeche) || p.x >= L.werkzeuge.x - 6) return null;
 
   for (const quelle of G.eingabe.ziehQuellen) {
@@ -1298,6 +1666,51 @@ G.canvas.addEventListener('pointercancel', ev => {
   if (z.empf.abbruch) z.empf.abbruch();
 });
 
+// Halten: Leertaste, oder Finger bei einfacher Bedienung. Jede Station sagt selbst, was Halten dort tut.
+G.halten = {
+  griff: null, // läuft gerade: Funktion fürs Loslassen
+  ab() {
+    if (G.halten.griff || G.steht()) return false;
+    const m = { links: G.abwasch, mitte: G.handgriffe, rechts: G.getraenke }[G.stationen.aktiv];
+    G.halten.griff = m.halten();
+    return !!G.halten.griff;
+  },
+  auf() { const f = G.halten.griff; G.halten.griff = null; if (f) f(); },
+};
+
+// Tastatur: 1–9, 0 Karte oder Charge · Umschalt + Platz Bestellzettel · Leertaste halten oder servieren
+//   ← → Station · Enter Hauptknopf · Esc abbrechen/schließen · P Pause · M Restaurant · S Shop
+G.eingabe.taste = function (e) {
+  const sz = G.state.szene, S = G.service, k = e.key.length === 1 ? e.key.toLowerCase() : e.key, zahl = /^Digit\d$/.test(e.code) ? (+e.code[5] + 9) % 10 : -1;
+  const weiter = k === 'Enter' || k === ' ';
+  if (G.shop.offen) { if (k === 'Escape' || k === 's') G.shop.schliessen(); return; }
+  if (sz === 'start' || sz === 'pause') { if (weiter || k === 'p' || k === 'Escape') G.tippen(); return; }
+  if (sz === 'levelende') { if (weiter) G.levels.weiter(); return; }
+  if (sz !== 'spiel' || G.endless.vorbei) return;
+  if (G.map.offen) { if (k === 'Escape' || k === 'm') G.map.schliessen(); return; }
+  if (k === 'p') return G.pausieren();
+  if (k === 'm') return G.map.oeffnen();
+  if (k === 's') return G.shop.oeffnen();
+  if (S.phase === 'karte') { if (zahl >= 0) G.karte.umschalten(G.karte.frei(G.levels.aktuell)[zahl]); else if (weiter) S.karteFest(); return; }
+  if (S.phase === 'prep' && k === 'Enter') return S.oeffnen();
+  if (S.phase === 'prep' && zahl >= 0) { const id = G.theke.vorbereitbar()[zahl]; if (id) G.theke.vorbereiten(id); return; }
+  const st = G.stationen.aktiv, m = st === 'rechts' ? G.getraenke : G.theke;
+  if (k === 'Escape') { if (st === 'mitte' ? G.zubereitung.aktiv : st === 'rechts' && G.getraenke.r) { G.halten.griff = null; m.abbrechen(); } return; }
+  if (k === ' ') { if (!(st !== 'links' && m.servieren())) G.halten.ab(); return; }
+  if (S.phase !== 'service') return;
+  if (k === 'ArrowLeft' || k === 'ArrowRight') { G.halten.auf(); G.stationen.wechseln(k === 'ArrowLeft' ? 'links' : 'rechts'); return; }
+  if (zahl >= 0 && e.shiftKey) { if (G.gaeste.tische[zahl]) G.auftrag.chip(zahl); return; }
+  if (zahl >= 0 && st === 'mitte') { const t = G.theke.karten()[zahl]; if (t) G.theke.starten(t.id); }
+  if (zahl >= 0 && st === 'rechts' && G.getraenke.modus === 'wahl') { const t = G.getraenke.karten()[zahl]; if (t) G.getraenke.klick({ x: t.x + 1, y: t.y + 1 }); }
+};
+window.addEventListener('keydown', e => {
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === ' ' || /^Arrow/.test(e.key)) e.preventDefault(); // sonst scrollt die Seite
+  G.ton.entsperren();
+  G.eingabe.taste(e);
+});
+window.addEventListener('keyup', e => { if (e.key === ' ') G.halten.auf(); });
+
 window.addEventListener('resize', G.resize);
 // App verlassen oder Handy hochkant: Schicht pausieren und Stand sichern
 document.addEventListener('visibilitychange', () => { if (document.hidden) { G.pausieren(); if (G.save) G.save.speichern(); } });
@@ -1327,7 +1740,7 @@ G.stationen = {
 
 G.stationen.wechselnZu = function (name) {
   const s = G.stationen;
-  if (name === s.aktiv || !s.namen[name]) return false;
+  if (name === s.aktiv || !s.namen[name] || (G.service.phase === 'prep' && name !== 'mitte')) return false;
   const d = s.reihenfolge.indexOf(name) - s.reihenfolge.indexOf(s.aktiv);
   s.slide = { von: s.aktiv, t: 0, dir: d < 0 ? 1 : -1 };
   s.aktiv = name;
@@ -1431,7 +1844,9 @@ G.stationen.werkzeugeZeichnen = function (c) {
     ui.passend(c, text, rr.w - 12, 800, 16);
     c.fillText(text, rr.x + rr.w / 2, mitIcon ? cy + k * 0.75 : cy);
   };
+  c.save(); if (G.service.phase === 'prep') c.globalAlpha = 0.35; // andere Stationen erst, wenn geöffnet ist
   s.reihenfolge.forEach(n => knopf(L.tabs[n], s.namen[n], n === s.aktiv, icons[n]));
+  c.restore();
   knopf(L.mapKnopf, 'Map', false, icons.map);
   c.restore();
 };
@@ -1525,6 +1940,7 @@ G.abwasch._ziehQuelle = function (p) {
   if (G.stationen.aktiv !== 'links' || !a.bereich || a.autoSprueher || a.stapel() < 1) return null;
   const z = a._zonen(a.bereich).stapel;
   if (!G.drin(p, z)) return null;
+  if (G.save.einstellungen.einfach) return G.halten.ab() ? { ende: G.halten.auf, abbruch: G.halten.auf } : null;
   let letzt = { x: p.x, y: p.y }, richtung = 0, wegTon = 0;
   a.schwamm = { x: p.x, y: p.y };
   return {
@@ -1544,22 +1960,34 @@ G.abwasch._ziehQuelle = function (p) {
       }
       letzt = { x: q.x, y: q.y };
       a.schwamm = { x: q.x, y: q.y };
-      if (a.stapel() < 1) return;
-      a.fortschritt += d / a._w('weg_pro_teller');
-      a.schaum = 1;
-      while (a.fortschritt >= 1 && a.stapel() >= 1) {
-        a.fortschritt -= 1;
-        a._nimm(1);
-        a._gereinigt(1);
-        G.ton.spielen('landen');
-        G.fx.partikel(q.x, q.y - 20, { n: 8, farben: ['gold', 'w'], form: 'stern', v: 160, grav: 120, groesse: 5 });
-        G.fx.text(q.x, q.y - 50, 'Sauber!', { farbe: 'wasabi', groesse: 24 });
-      }
-      if (a.stapel() < 1) a.fortschritt = 0;
+      a._putzen(d, q);
     },
     ende: () => { a.schwamm = null; },
     abbruch: () => { a.schwamm = null; },
   };
+};
+// d Pixel Weg am Punkt q geschrubbt
+G.abwasch._putzen = function (d, q) {
+  const a = G.abwasch;
+  if (a.stapel() < 1) return;
+  a.fortschritt += d / a._w('weg_pro_teller');
+  a.schaum = 1;
+  while (a.fortschritt >= 1 && a.stapel() >= 1) {
+    a.fortschritt -= 1;
+    a._nimm(1);
+    a._gereinigt(1);
+    G.ton.spielen('landen');
+    G.fx.partikel(q.x, q.y - 20, { n: 8, farben: ['gold', 'w'], form: 'stern', v: 160, grav: 120, groesse: 5 });
+    G.fx.text(q.x, q.y - 50, 'Sauber!', { farbe: 'wasabi', groesse: 24 });
+  }
+  if (a.stapel() < 1) a.fortschritt = 0;
+};
+// Halten statt Schrubben: der Schwamm fährt von selbst hin und her
+G.abwasch.halten = function () {
+  const a = G.abwasch;
+  if (!a.bereich || a.autoSprueher || a.stapel() < 1) return null;
+  a.haelt = true;
+  return () => { a.haelt = false; a.schwamm = null; };
 };
 G.eingabe.ziehQuellen.push(G.abwasch._ziehQuelle);
 
@@ -1567,6 +1995,12 @@ G.abwasch.update = function (dt) {
   const a = G.abwasch;
   if (G.state && G.state.kaeufe && G.state.kaeufe.auto_sprueher) a.autoSprueher = true;
   a.schaum = Math.max(0, a.schaum - dt * 2);
+  if (a.haelt && a.stapel() < 1) { a.haelt = false; a.schwamm = null; }
+  if (a.haelt) {
+    const z = a._zonen(a.bereich).stapel, x = z.x + z.w / 2 - (a.hatMaschine() ? 0 : 60) + Math.sin(performance.now() / 90) * 70;
+    a.schwamm = { x, y: z.y + z.h / 2 };
+    a._putzen(a._w('halten_tempo') * dt, a.schwamm);
+  }
 
   if (a.hatMaschine() && a.maschine.drin > 0) {
     a.maschine.t += dt;
@@ -1906,18 +2340,18 @@ G.automaten = {
   }
 
   // Teller direkt auf eine Lane legen. Gibt den Teller oder null zurück.
-  band.platziere = function (inhalt, lane, x, qualitaet, bonus) {
+  band.platziere = function (inhalt, lane, x, qualitaet, bonus, fuer) {
     lane = Math.max(0, Math.min(band.lanes - 1, lane | 0));
     const sx = freierSlot(lane, x == null ? x0() + 60 : x);
     if (sx == null) return null;
-    const t = { id: band._id++, inhalt: inhalt, x: sx, lane: lane, qualitaet: qualitaet == null ? 1 : qualitaet, bonus: bonus || 1, neu: 0, alter: 0 };
+    const t = { id: band._id++, inhalt: inhalt, x: sx, lane: lane, qualitaet: qualitaet == null ? 1 : qualitaet, bonus: bonus || 1, neu: 0, alter: 0, fuer: fuer == null ? null : fuer };
     band.teller.push(t);
     return t;
   };
 
   // Drag starten (von der Zubereitung aufgerufen). x,y in logischen Koordinaten.
-  band.startDrag = function (inhalt, x, y, qualitaet, bonus) {
-    band.drag = { inhalt: inhalt, qualitaet: qualitaet, bonus: bonus, px: x, py: y, lane: 0, slotX: null, ok: false };
+  band.startDrag = function (inhalt, x, y, qualitaet, bonus, fuer) {
+    band.drag = { inhalt: inhalt, qualitaet: qualitaet, bonus: bonus, fuer: fuer, px: x, py: y, lane: 0, slotX: null, ok: false };
     zielBerechnen();
   };
   band.dragMove = function (x, y) {
@@ -1930,7 +2364,7 @@ G.automaten = {
     const d = band.drag;
     band.drag = null;
     if (!d || !d.ok) return false;
-    return !!band.platziere(d.inhalt, d.lane, d.slotX, d.qualitaet, d.bonus);
+    return !!band.platziere(d.inhalt, d.lane, d.slotX, d.qualitaet, d.bonus, d.fuer);
   };
   band.dragAbbruch = function () { band.drag = null; };
 
@@ -1948,6 +2382,18 @@ G.automaten = {
     d.lane = best; d.slotX = sx; d.ok = true;
   }
 
+  // Sekunden, bis Teller t an Platz i vorbeikommt
+  const runde = () => Math.ceil((x1() - x0() + 2 * tR()) / CFG.abstand) * CFG.abstand;
+  band.ankunft = (t, i) => { const weg = G.gaeste.platzX(i) - tR() - t.x, u = runde(); return (weg < -2 * tR() ? weg + u : Math.max(0, weg)) / CFG.speed; };
+  // Tipp auf einen reservierten Teller gibt ihn wieder frei
+  band.klick = function (p) {
+    const t = band.teller.find(x => x.fuer != null && Math.hypot(p.x - x.x, p.y - band.tellerY(x.lane)) < Math.max(tR(), 30 / G.scale));
+    if (!t) return false;
+    G.auftrag.freigeben(t);
+    G.ton.spielen('klick');
+    return true;
+  };
+
   band.update = function (dt) {
     if (dt > 0.1) dt = 0.1;
     band.stopp = !!(G.krise && G.krise.effekte.band_stopp); // Band-Stau
@@ -1959,7 +2405,7 @@ G.automaten = {
     }
     // Gäste greifen zu, wenn ihr Wunsch an ihrem Platz vorbeifährt.
     // Am Ende läuft das Band im Kreis: der Teller kommt links wieder herein.
-    const runde = Math.ceil((x1() - x0() + 2 * tR()) / CFG.abstand) * CFG.abstand;
+    const u = runde();
     for (let i = band.teller.length - 1; i >= 0; i--) {
       const t = band.teller[i];
       t.neu = Math.min(1, (t.neu || 0) + dt * 4);
@@ -1973,16 +2419,26 @@ G.automaten = {
         const s = DATA.SUSHI.find(x => x.id === t.inhalt) || DATA.DRINKS.find(x => x.id === t.inhalt);
         const kosten = G.kasse.strafe(Math.round((s ? s.preis : 0) * DATA.FEHLER.verdorben_kosten));
         G.schicht.stat.verdorben++;
+        G.schicht.stat.abfall += G.theke.tellerwert(t.inhalt);
         G.fx.text(t.x, y - 30, 'verdorben −' + kosten + ' ¥', { farbe: 'lachs', groesse: 20, le: 1 });
         G.ton.spielen('gehen');
         continue;
       }
       if (!t.versteckt && G.gaeste && G.gaeste.greifen && G.gaeste.greifen(t, tR())) { band.teller.splice(i, 1); continue; }
       if (t.x > x1() + tR()) {
-        const nx = t.x - runde;
-        if (frei(t.lane, nx, t)) t.x = nx;
-        else band.teller.splice(i, 1);
+        // Ist der Platz links besetzt (etwa nach einer Größenänderung), reiht sich der Teller dahinter ein. Keiner verschwindet.
+        let nx = t.x - u;
+        while (!frei(t.lane, nx, t)) nx -= CFG.abstand;
+        t.x = nx;
       }
+    }
+  };
+
+  // Marke mit der Platznummer auf reservierten Tellern
+  band.markenZeichnen = function (c) {
+    for (const t of band.teller) {
+      const i = t.versteckt ? -1 : G.auftrag.sitz(t.fuer);
+      if (i >= 0) G.service.marke(c, t.x + tR() * 0.72, band.tellerY(t.lane) - tR() * 0.62, i, true, 12);
     }
   };
 
@@ -2111,7 +2567,11 @@ G.automaten = {
   const zufall = (a, b) => a + Math.random() * (b - a);
 
   // Partikel. o: { n, farben, v, winkel, streu, grav, groesse, form: 'punkt'|'korn'|'stern', le }
+  // „Bewegung reduzieren“ im Betriebssystem: keine Partikel, kein Wackeln, Texte schweben nicht
+  const wenig = window.matchMedia('(prefers-reduced-motion: reduce)');
+  F.ruhig = () => wenig.matches;
   F.partikel = function (x, y, o = {}) {
+    if (F.ruhig()) return;
     const n = o.n || 10;
     for (let i = 0; i < n; i++) {
       const w = (o.winkel != null ? o.winkel : -Math.PI / 2) + zufall(-1, 1) * (o.streu != null ? o.streu : Math.PI);
@@ -2133,11 +2593,11 @@ G.automaten = {
 
   // Text, der aufploppt und nach oben schwebt
   F.text = function (x, y, text, o = {}) {
-    F.texte.push({ x, y, text, t: 0, le: o.le || 0.9, farbe: o.farbe || 'gold', groesse: o.groesse || 30, steigen: o.steigen != null ? o.steigen : 40 });
+    F.texte.push({ x, y, text, t: 0, le: o.le || 0.9, farbe: o.farbe || 'gold', groesse: o.groesse || 30, steigen: F.ruhig() ? 0 : o.steigen != null ? o.steigen : 40 });
   };
 
   // Bewertung einer Geste mit Text, Partikeln und leichter Vibration
-  F.bewertung = function (x, y, q) {
+  F.bewertung = function (x, y, q, grund) {
     if (q >= 0.85) {
       F.text(x, y, 'Perfekt!', { farbe: 'gold', groesse: 34 });
       if (G.ton) G.ton.spielen('perfekt');
@@ -2146,15 +2606,16 @@ G.automaten = {
       F.vibrieren(12);
     } else if (q >= 0.6) {
       F.text(x, y, 'Gut', { farbe: 'wasabi', groesse: 30 });
+      if (grund) F.text(x, y + 28, 'Etwas ' + grund.toLowerCase(), { farbe: 'w', groesse: 17 });
       if (G.ton) G.ton.spielen('gut');
       F.partikel(x, y, { n: 6, farben: ['wasabi', 'w'], form: 'stern', v: 150, grav: 150, groesse: 5 });
     } else if (q >= 0.3) {
-      F.text(x, y, 'Okay', { farbe: 'w', groesse: 26 });
+      F.text(x, y, grund || 'Okay', { farbe: 'w', groesse: 26 });
       if (G.ton) G.ton.spielen('okay');
     } else {
-      F.text(x, y, 'Daneben', { farbe: 'lachs', groesse: 26 });
+      F.text(x, y, grund || 'Daneben', { farbe: 'lachs', groesse: 26 });
       if (G.ton) G.ton.spielen('daneben');
-      F.wackeln = 0.25;
+      F.wackeln = F.ruhig() ? 0 : 0.25;
     }
   };
 
@@ -2362,8 +2823,8 @@ G.endless = (function () {
     laden();
     // Jeder Versuch beginnt gleich: leeres Restaurant, leerer Vorrat, keine Ereignisse. Das Geld bleibt deins.
     G.levels.starten(DATA.LEVELS.length);
-    G.schicht.leeren(true);
     G.krise._zufall = 0; // Endless hat seinen eigenen Ereignis-Takt
+    G.service.prognose.wellen = [];
     E.aktiv = true; E.vorbei = false; E.neuerRekord = false;
     E.zeit = 0; E.gaeste = 0; E.verloren = 0;
     E.geld_start = geld();
@@ -2378,7 +2839,7 @@ G.endless = (function () {
     if (E._eventTimer <= 0) {
       const ids = (typeof DATA !== 'undefined' && DATA.EVENTS) ? Object.keys(DATA.EVENTS) : [];
       if (ids.length && G.krise && typeof G.krise.event === 'function') {
-        try { G.krise.ansagen(ids[Math.floor(Math.random() * ids.length)]); } catch (e) { console.error(e); }
+        try { G.krise.ansagen(G.wuerfel.aus(ids)); } catch (e) { console.error(e); }
       }
       E._eventTimer = Math.max(CFG.event_min, CFG.event_start - CFG.event_abnahme_pro_minute * E.minuten() * 1);
     }
@@ -2482,16 +2943,17 @@ G.endless = (function () {
   g.leeren = function () {
     g.tische.forEach(tk => { tk.gast = null; tk.ingwer = T.ingwer_max; tk.wasabi = T.wasabi_max; });
     g.bedient = 0; g.gekommen = 0; g.stapel = 0; g.zufriedenheit = CFG.zuf_start;
-    spawnT = 2; popups = [];
+    spawnT = 2; popups = []; G.auftrag._nr = 0;
   };
   g.sichern = () => ({
-    spawnT, bedient: g.bedient, verloren: g.verloren, gekommen: g.gekommen, zufriedenheit: g.zufriedenheit, stapel: g.stapel,
+    spawnT, nr: G.auftrag._nr, bedient: g.bedient, verloren: g.verloren, gekommen: g.gekommen, zufriedenheit: g.zufriedenheit, stapel: g.stapel,
     tische: g.tische.map(tk => ({ ingwer: tk.ingwer, wasabi: tk.wasabi, gast: tk.gast && Object.assign({}, tk.gast, { flug: false }) })),
   });
   g.laden = function (o) {
     ['bedient', 'verloren', 'gekommen', 'zufriedenheit', 'stapel'].forEach(k => { if (typeof o[k] === 'number') g[k] = o[k]; });
     spawnT = typeof o.spawnT === 'number' ? o.spawnT : 2;
     o.tische.slice(0, g.tische.length).forEach((tk, i) => { g.tische[i] = Object.assign(neuerTisch(), tk); });
+    G.auftrag._nr = Math.max(o.nr || 0, ...g.tische.map(tk => (tk.gast && tk.gast.nr) || 0));
   };
 
   // Einführung in Level 1: bis zum ersten Verkauf
@@ -2503,49 +2965,44 @@ G.endless = (function () {
     while (g.tische.length < n) g.tische.push(neuerTisch());
   };
 
-  function sortenFrei() {
-    const lv = (G.state && G.state.level) || 1;
-    const nr = typeof lv === 'object' ? (lv.nr || 1) : lv;
-    return DATA.SUSHI.filter(s => s.frei <= nr);
-  }
   function levelDaten() {
     const lv = (G.state && G.state.level) || 1;
     const nr = typeof lv === 'object' ? (lv.nr || 1) : lv;
     return DATA.LEVELS[Math.max(0, Math.min(DATA.LEVELS.length - 1, nr - 1))];
   }
-  function sorte(id) { return DATA.SUSHI.find(s => s.id === id) || (DATA.DRINKS || []).find(s => s.id === id); }
+  const sorte = G.karte.sorte;
+  g.typName = id => ({ normal: 'Gast', kind: 'Kind', geschaeft: 'Geschäftsgast', vip: 'VIP' })[id] || 'Gast';
 
   // Gästetyp nach Anteil, nur Typen, die im Level schon dran sind
   function typWaehlen() {
     const lv = (G.levels && G.levels.aktuell) || 1;
     const liste = (D.typen || [{ id: 'normal', anteil: 1, geduld: 1, trinkgeld: 1, ab_level: 1 }]).filter(t => t.ab_level <= lv);
-    let r = Math.random() * liste.reduce((s, t) => s + t.anteil, 0);
-    for (const t of liste) { r -= t.anteil; if (r <= 0) return t; }
-    return liste[0];
+    return G.wuerfel.aus(liste, t => t.anteil);
   }
 
   function gastSetzen(tisch, sonder) {
-    const liste = sortenFrei();
-    const lv = (G.levels && G.levels.aktuell) || 1;
-    const getraenke = (DATA.DRINKS || []).filter(d => d.frei <= lv);
     // Zum Lernen kommt zuerst jemand, der genau das möchte, was die Einführung erklärt
-    const s = lernen() ? liste[0] : !sonder && getraenke.length && Math.random() < (D.getraenk_anteil || 0)
-      ? getraenke[Math.floor(Math.random() * getraenke.length)]
-      : liste[Math.floor(Math.random() * liste.length)];
+    const b = lernen() ? { posten: [{ id: 1, was: DATA.SUSHI[0].id, n: 1, da: 0 }], passt: false } : G.auftrag.bestellen(sonder);
+    const zwei = b.posten.reduce((s, p) => s + p.n, 0) > 1;
     const typ = sonder ? D.typen.find(t => t.id === 'vip') : typWaehlen();
     const schoen = 1 + ((G.shop && G.shop.schoenheit()) || 0) * DATA.WIRTSCHAFT.schoenheit_geduld;
-    const warte = levelDaten().wartezeit * typ.geduld * schoen * (stil().geduld || 1) * ((G.endless && G.endless.aktiv) && G.endless.wartezeitFaktor ? G.endless.wartezeitFaktor() : 1);
+    const warte = levelDaten().wartezeit * typ.geduld * (zwei ? DATA.AUFTRAG.geduld : 1) * (b.passt ? DATA.PASST.geduld : 1) * schoen * (stil().geduld || 1) * ((G.endless && G.endless.aktiv) && G.endless.wartezeitFaktor ? G.endless.wartezeitFaktor() : 1);
     tisch.gast = {
-      wunsch: s.id, status: 'wartet', typ: typ.id, trinkgeld: typ.trinkgeld,
+      nr: ++G.auftrag._nr, posten: b.posten, passt: b.passt,
+      wunsch: b.posten[0].was, status: 'wartet', typ: typ.id, trinkgeld: typ.trinkgeld * (b.passt ? DATA.PASST.trinkgeld : 1),
       geduld: CFG.geduld_start, geduldMax: CFG.geduld_start,
       rate: CFG.geduld_start / warte, // Geduld-Verlust pro Sekunde
-      zuf: CFG.zuf_start, essT: 0, farbe: Math.floor(Math.random() * 6),
+      zuf: CFG.zuf_start, essT: 0, farbe: Math.floor(G.wuerfel() * 6),
       kommt: 0,                       // 0..1 Hinsetzen
+      warteT: 0, tip: 0,              // gewartete Sekunden, gesammeltes Trinkgeld (kommt mit der letzten Position)
     };
     if (sonder) tisch.gast.sonder = true;
     g.gekommen++;
     if (G.ton) G.ton.spielen('ankunft');
   }
+
+  g.setzen = i => gastSetzen(g.tische[i]);
+  g.platzX = i => { const b = g.bereich || G.layout.gaeste; return platz(b, raster(b), i).cx; };
 
   // Gast steht auf: zufrieden (verbeugt sich) oder verärgert (Wolke)
   function gehen(i, wut) {
@@ -2562,19 +3019,19 @@ G.endless = (function () {
 
   g.tellerAnkommen = function (teller) {
     if (!teller) return;
-    const id = teller.inhalt;
     // Gast mit niedrigster Geduld bevorzugen
     let besterI = -1;
     g.tische.forEach((tk, i) => {
       const gs = tk.gast;
-      if (gs && gs.status === 'wartet' && gs.wunsch === id && (besterI < 0 || gs.geduld < g.tische[besterI].gast.geduld)) besterI = i;
+      if (gs && G.auftrag.will(gs, teller) && (besterI < 0 || gs.geduld < g.tische[besterI].gast.geduld)) besterI = i;
     });
     if (besterI < 0) return false;
     bedienen(besterI, teller);
     return true;
   };
 
-  // Teller fährt an Platz i vorbei: Gast nimmt ihn, wenn es sein Wunsch ist.
+  // Teller fährt an Platz i vorbei: Gast nimmt ihn, wenn er ihn bestellt hat und der Teller frei oder für ihn reserviert ist.
+  // Überzähliges, das schon länger kreist, nimmt ein essender Gast einmal zum halben Preis.
   // x-Position des Platzes wie in g.zeichnen (Gäste-Reihe über dem Band).
   g.greifen = function (teller, radius) {
     const b = g.bereich || G.layout.gaeste; // ohne gezeichnetes Bild: Layout
@@ -2582,19 +3039,29 @@ G.endless = (function () {
     const R = raster(b);
     for (let i = 0; i < g.tische.length; i++) {
       const gs = g.tische[i].gast;
-      if (!gs || gs.status !== 'wartet' || gs.wunsch !== teller.inhalt) continue;
-      const cx = platz(b, R, i).cx;
-      if (Math.abs(teller.x - cx) <= radius) { bedienen(i, teller); return true; }
+      if (!gs || Math.abs(teller.x - platz(b, R, i).cx) > radius) continue;
+      if (G.auftrag.will(gs, teller)) { bedienen(i, teller); return true; }
+      if (gs.status === 'isst' && !gs.extra && teller.fuer == null && teller.alter > DATA.RESTE.ab && !G.auftrag.gewollt(teller.inhalt)) { nachschlag(i, teller); return true; }
     }
     return false;
   };
+  function nachschlag(i, teller) {
+    const gs = g.tische[i].gast, betrag = Math.round(G.karte.preis(teller.inhalt) * DATA.RESTE.preis * (0.5 + teller.qualitaet * 0.5));
+    gs.extra = true;
+    G.schicht.stat.extra++;
+    G.schicht.stat.einnahmen += betrag;
+    g.geld += betrag;
+    uebergabe(i, teller, betrag, 'Nachschlag ');
+  }
 
   function bedienen(besterI, teller) {
     const id = teller.inhalt;
-    const tk = g.tische[besterI], gs = tk.gast, s = sorte(id);
+    const tk = g.tische[besterI], gs = tk.gast, posten = G.auftrag.posten(gs), p = posten.find(x => x.was === id && x.da < x.n);
+    p.da++;
+    const offen = posten.find(x => x.da < x.n), stat = G.schicht.stat;
     const q = teller.qualitaet != null ? Math.max(0, Math.min(1, teller.qualitaet)) : 1;
     gs.zuf = Math.max(0, Math.min(100, gs.zuf + (q - 0.5) * 40 + (gs.geduld / gs.geduldMax) * 10));
-    const st = stil(), preis = Math.round((s ? s.preis : 100) * (st.preis || 1));
+    const st = stil(), preis = G.karte.preis(id);
     const qf = 0.5 + q * 0.5;
     const zf = 0.5 + gs.zuf / 200;
     // Schlechter Teller: Gast zahlt weniger, kein Trinkgeld, wird unzufrieden
@@ -2608,34 +3075,43 @@ G.endless = (function () {
       if (perfekt) trink += Math.round(preis * DATA.VIP_BONUS);
       gs.urteil = perfekt ? 'VIP begeistert! ' : 'VIP: nicht perfekt ';
     }
-    const stat = G.schicht.stat;
-    stat.einnahmen += bezahlt + trink; stat.trinkgeld += trink;
+    // Jede Position wird einzeln bezahlt. Trinkgeld gibt es einmal, wenn alles da ist.
+    gs.tip = (gs.tip || 0) + trink;
+    const betrag = bezahlt + (offen ? 0 : gs.tip);
+    stat.einnahmen += betrag; stat.teller++;
     if (perfekt) stat.perfekt++;
     gs.schlecht = schlecht;
-    g.bedient++;
     stat.verkauft[id] = (stat.verkauft[id] || 0) + 1;
+    g.geld += betrag;
+    g.stapel += 1;
+    uebergabe(besterI, teller, betrag);
+    if (offen) {
+      gs.wunsch = offen.was;
+      gs.geduld = Math.min(gs.geduldMax, gs.geduld + gs.geduldMax * DATA.AUFTRAG.geduld_zurueck);
+      return;
+    }
+    stat.trinkgeld += gs.tip;
+    stat.warte += gs.warteT || 0;
+    g.bedient++;
     if (lernen()) G.levels.tutorialFertig = true;
-    g.geld += bezahlt + trink;
     gs.status = 'isst';
     gs.teller = id;
-    uebergabe(besterI, teller, bezahlt + trink);
     gs.essT = CFG.essen;
     if (G.endless && G.endless.gastBedient) G.endless.gastBedient();
     // Verbrauch Ingwer/Wasabi
     tk.ingwer = Math.max(0, tk.ingwer - T.verbrauch_pro_gast);
     tk.wasabi = Math.max(0, tk.wasabi - T.verbrauch_pro_gast);
-    g.stapel += 1;
     mitteln();
   }
 
   // Optik der Übergabe: Teller fliegt vom Band auf die Theke, dann Münzen zur Geldanzeige
-  function uebergabe(i, teller, betrag) {
+  function uebergabe(i, teller, betrag, vorweg) {
     const gs = g.tische[i].gast, b = g.bereich || G.layout.gaeste;
     const fertig = () => {
       gs.flug = false;
       if (!b) return;
       const p = platz(b, raster(b), i);
-      popup(i, (gs.schlecht ? 'Schlecht! ' : gs.urteil || '') + '+' + betrag + ' ¥', gs.schlecht ? 'lachs' : 'gold');
+      popup(i, (vorweg || (gs.schlecht ? 'Schlecht! ' : gs.urteil || '')) + '+' + betrag + ' ¥', gs.schlecht ? 'lachs' : 'gold');
       if (G.ton) G.ton.spielen(gs.schlecht ? 'daneben' : 'landen');
       if (G.fx) {
         G.fx.partikel(p.cx, p.ty, { n: 6, farben: ['gold', 'w'], form: 'stern', v: 140, grav: 200, groesse: 4 });
@@ -2666,7 +3142,10 @@ G.endless = (function () {
     const endlos = G.endless && G.endless.aktiv;
     const ld = levelDaten();
     const wartend = g.tische.filter(t => t.gast && t.gast.status === 'wartet').length;
-    if (spawnT <= 0 && wartend >= (lernen() ? 1 : ld.max_wartend || 99)) spawnT = 0.5; // erst wieder, wenn jemand bedient ist
+    const W = G.service.welle, A = DATA.ANDRANG, andrang = W.stand === 'laeuft';
+    if (andrang && spawnT > 1) spawnT = 0.2;
+    if (W.stand === 'pause') spawnT = Math.max(spawnT, 0.1); // nach dem Andrang kommt kurz niemand
+    if (spawnT <= 0 && wartend >= (lernen() ? 1 : (ld.max_wartend || 99) + (andrang ? A.mehr_wartend : 0))) spawnT = 0.5; // erst wieder, wenn jemand bedient ist
     // VIP-Ereignis: genau ein VIP setzt sich auf den nächsten freien Platz
     const ev = G.krise && G.krise.eventAktiv;
     if (ev && ev.id === 'vip_gast' && !ev.da && (endlos || g.gekommen < g.limit)) {
@@ -2675,8 +3154,8 @@ G.endless = (function () {
     }
     if (spawnT <= 0 && (endlos || g.limit == null || g.gekommen < g.limit)) {
       const frei = g.tische.map((t, i) => (!t.gast ? i : -1)).filter(i => i >= 0);
-      if (frei.length) gastSetzen(g.tische[frei[Math.floor(Math.random() * frei.length)]]);
-      spawnT = (CFG.ankunft_min + Math.random() * (CFG.ankunft_max - CFG.ankunft_min)) * (ld.ankunft_faktor || 1) * (stil().ankunft || 1) / ((G.endless && G.endless.aktiv) && G.endless.gaesteFaktor ? G.endless.gaesteFaktor() : 1);
+      if (frei.length) { gastSetzen(g.tische[G.wuerfel.aus(frei)]); if (andrang) W.noch--; }
+      spawnT = (andrang ? A.abstand : 1) * (CFG.ankunft_min + G.wuerfel() * (CFG.ankunft_max - CFG.ankunft_min)) * (ld.ankunft_faktor || 1) * (stil().ankunft || 1) / ((G.endless && G.endless.aktiv) && G.endless.gaesteFaktor ? G.endless.gaesteFaktor() : 1);
       if (G.krise && G.krise.effekte.gaeste_x2) spawnT /= 2; // Rush-Hour
     }
     const nachfueller = G.automaten && G.automaten.aktiv('auto_nachfueller');
@@ -2688,11 +3167,16 @@ G.endless = (function () {
       if (gs.status === 'wartet') {
         // im Tutorial (Level 1) läuft keine Geduld ab
         if (!lernen()) gs.geduld -= gs.rate * dt * G.abwasch.hygiene().faktor;
+        gs.warteT = (gs.warteT || 0) + dt;
         if (leer) gs.zuf = Math.max(0, gs.zuf - CFG.bedarf_malus * dt);
         if (gs.geduld <= 0) {
           g.zufriedenheit = Math.max(0, g.zufriedenheit - CFG.gehen_malus);
           g.verloren++;
-          const kosten = G.kasse.strafe(DATA.FEHLER.gast_verloren_kosten);
+          // Schon Bezahltes bleibt. Trinkgeld gibt es dann keins, der Ärger ist dafür kleiner.
+          const posten = G.auftrag.posten(gs), teils = posten.some(p => p.da > 0), fehlt = posten.find(p => p.da < p.n).was, st = G.schicht.stat;
+          if (teils) st.teilweise++;
+          st.verlorenAuf[fehlt] = (st.verlorenAuf[fehlt] || 0) + 1;
+          const kosten = G.kasse.strafe(DATA.FEHLER.gast_verloren_kosten * (teils ? DATA.FEHLER.teilweise : 1));
           popup(i, 'Zu lange! −' + kosten + ' ¥', 'lachs');
           if (G.endless && G.endless.gastVerloren) G.endless.gastVerloren();
           gehen(i, true);
@@ -2752,8 +3236,19 @@ G.endless = (function () {
     const z = zelle(b, R, i);
     const planke = Math.max(18, R.zh * 0.24);
     const s = Math.min(R.zw * 0.3, (R.zh - planke - 2) / 1.9); // Kopf samt Dutt passt in die Reihe
-    return { z, cx: z.x + R.zw * 0.42, ty: z.y + R.zh - planke, planke, s };
+    return { z, cx: z.x + R.zw * (b.tisch == null ? 0.3 : 0.42), ty: z.y + R.zh - planke, planke, s };
   }
+
+  // Bestellzettel neben dem Kopf und seine Trefferfläche (bis zum Ende des Platzes, damit der Daumen reicht)
+  g.zettel = function (i) {
+    const b = g.bereich || G.layout.gaeste, R = raster(b), p = platz(b, R, i), gs = g.tische[i].gast, n = gs ? G.auftrag.posten(gs).length : 1;
+    const x = p.cx + p.s * 0.74, frei = p.ty - p.z.y - 8, h = Math.min(frei, 8 + n * Math.min(44, (frei - 8) / Math.min(2, n)));
+    return { x, y: p.z.y + 5 + (frei - h) / 2, w: Math.min(188, p.z.x + R.zw - x - 5), h };
+  };
+  g.treffer = function (i) {
+    const b = g.bereich || G.layout.gaeste, R = raster(b), p = platz(b, R, i), x = p.cx + p.s * 0.5;
+    return { x, y: p.z.y, w: p.z.x + R.zw - x, h: R.zh };
+  };
 
   // Kleine Gefühlszeichen über dem Kopf: Herzen beim Essen, Ärger-Zeichen und Dampf bei wenig Geduld.
   // Rein aus der Zeit berechnet, damit kein Zustand nötig ist.
@@ -2860,18 +3355,12 @@ G.endless = (function () {
         c.restore();
       }
       if (gs && gs.status === 'wartet') {
-        const ir = Math.max(18, p.s * 0.6);
-        const ix = p.cx + p.s * 0.7 + ir, iy = Math.max(p.z.y + ir + 6, p.ty - p.s * 1.25);
-        // Blase ploppt nach dem Hinsetzen auf (mit Überschwingen)
+        const r = R.nur == null ? g.zettel(i) : { x: p.cx + p.s * 0.8, y: p.z.y + 4, w: p.z.w - p.s, h: 40 }, ix = r.x, iy = r.y + r.h / 2;
+        // Zettel ploppt nach dem Hinsetzen auf (mit Überschwingen)
         const k = Math.min(1, Math.max(0, (gs.kommt - 0.5) * 2)), b = k - 1, pop = k >= 1 ? 1 : b * b * (3.2 * b + 2.2) + 1;
         if (pop > 0.01) {
           c.save(); c.translate(ix, iy); c.scale(pop, pop); c.translate(-ix, -iy);
-          gr.wunsch(c, ix, iy + Math.sin(t * 2 + i) * 1.5, ir, gs.wunsch, Math.max(0, gs.geduld / gs.geduldMax), t, p.cx, p.ty - p.s * 1.3);
-          if (gs.sonder) {
-            // Goldenes Schild: dieser Gast will einen perfekten Teller
-            c.fillStyle = gr.P.gold; c.beginPath(); c.roundRect(ix - 23, iy + ir - 8, 46, 20, 10); c.fill();
-            c.fillStyle = gr.P.nori; c.font = G.ui.font(900, 14); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('VIP', ix, iy + ir + 3);
-          }
+          G.service.zettel(c, r, gs, i, t);
           c.restore();
         }
       }
@@ -2879,11 +3368,12 @@ G.endless = (function () {
     if (R.nur == null) {
       for (const pp of popups) {
         const p = platz(b, R, pp.tisch);
-        // an der Stelle der Wunschblase, rechts neben dem Kopf
-        const y = Math.max(p.z.y + 16, p.ty - p.s * 1.2 - (1.4 - pp.t) * 14);
+        // rechts neben dem Kopf. Wartet der Gast noch auf etwas, hängt dort sein Zettel: dann vor der Brust
+        const gs = g.tische[pp.tisch].gast, zettel = gs && gs.status === 'wartet';
+        const y = zettel ? p.ty - 2 - (1.4 - pp.t) * 8 : Math.max(p.z.y + 16, p.ty - p.s * 1.2 - (1.4 - pp.t) * 14);
         c.globalAlpha = Math.min(1, pp.t);
         c.font = '800 22px "M PLUS Rounded 1c", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-        const x = p.cx + p.s * 0.7 + 40;
+        const x = p.cx + (zettel ? 0 : p.s * 0.7 + 40);
         c.lineWidth = 5; c.strokeStyle = gr.P.nori; c.strokeText(pp.text, x, y);
         c.fillStyle = gr.P[pp.farbe] || gr.P.gold; c.fillText(pp.text, x, y);
         c.globalAlpha = 1;
@@ -2893,7 +3383,7 @@ G.endless = (function () {
   };
 
 
-  // Tipp auf einen Tisch füllt Ingwer und Wasabi nach
+  // Tipp auf den Bestellzettel reserviert (oder löst), Tipp auf den Platz füllt Ingwer und Wasabi nach
   g.klick = function (p) {
     const b = g.bereich || G.layout.gaeste;
     if (!b || !g.tische.length) return false;
@@ -2902,6 +3392,17 @@ G.endless = (function () {
     if (sx < 0 || sy < 0 || sx >= R.spalten) return false;
     const i = sy * R.spalten + sx;
     if (i < 0 || i >= R.n) return false;
+    const gs = g.tische[i].gast;
+    if (gs && gs.status === 'wartet' && !lernen() && G.drin(p, g.treffer(i))) {
+      const z = g.zettel(i);
+      if (G.auftrag.chip(i)) {
+        G.eingabe.knopf(z);
+        // Liegt der reservierte Teller noch auf Brett oder Tresen, fährt er gleich los
+        if (G.theke.fertig && G.theke.fertig.fuer === gs.nr) G.theke.servieren();
+        if (G.getraenke.bereit && G.getraenke.bereit.fuer === gs.nr) G.getraenke.servieren();
+      } else G.fx.text(z.x + z.w / 2, z.y + z.h / 2, 'Noch nichts fertig', { farbe: 'w', groesse: 18 });
+      return true;
+    }
     g.tischNachfuellen(i);
     return true;
   };
@@ -2953,7 +3454,7 @@ G.gesten.start = function (zone, typ, opts = {}) {
   const o = Object.assign({ rand: s.rand }, s[typ], daten[typ]);
   for (const k in opts) if (opts[k] != null) o[k] = opts[k];
   const slot = opts.station || G.gesten._slot();
-  G.gesten.slots[slot] = {
+  const g = G.gesten.slots[slot] = {
     zone,
     typ,
     opts: o,
@@ -2961,6 +3462,23 @@ G.gesten.start = function (zone, typ, opts = {}) {
     pfad: [],
     id: null,
   };
+  if (G.save.einstellungen.einfach && slot !== 'test') G.gesten.halten(g);
+};
+
+// Einfache Bedienung: jede Geste geht auch durch Halten und Loslassen, mit derselben Bewertung.
+G.gesten.halten = function (g) {
+  if (g.typ === 'druecken') return;
+  g.echt = { typ: g.typ, opts: g.opts };
+  g.typ = 'druecken';
+  g.opts = Object.assign({ rand: 9999 }, DATA.ZUBEREITUNG.halten);
+};
+// Einstellung mitten im Handgriff geändert: wartende Gesten umstellen
+G.gesten.umstellen = function () {
+  Object.values(G.gesten.slots).forEach(g => {
+    g.pfad = [];
+    if (G.save.einstellungen.einfach) G.gesten.halten(g);
+    else if (g.echt) { g.typ = g.echt.typ; g.opts = g.echt.opts; g.echt = null; }
+  });
 };
 
 G.gesten.abbrechen = function () {
@@ -3265,12 +3783,15 @@ G.gesten._schnitt = function (p, o) {
   const tol = o.toleranz;
 
   let summe = 0;
+  let seite = 0; // mit Vorzeichen: > 0 heißt rechts der Linie, das Stück wird dicker
+  const a = m[0], e = m[m.length - 1], len = s._dist(a, e) || 1;
   let n = 0;
   let max = 0;
   for (const q of s._abtasten(p, 48)) {
     const d = s._abstandSchnitt(q, m, o.ueberstand);
     if (d == null) continue;
     summe += d;
+    seite += ((q.x - a.x) * (e.y - a.y) - (q.y - a.y) * (e.x - a.x)) / len;
     n++;
     max = Math.max(max, d);
   }
@@ -3283,7 +3804,7 @@ G.gesten._schnitt = function (p, o) {
   const abdeckung = s._anteil(abgedeckt, 0.4, 0.9);
 
   const q = genau * abdeckung;
-  return { q, grund: q < 0.01 ? 'daneben' : '', info: { mittel, max, abgedeckt } };
+  return { q, grund: q < 0.01 ? 'daneben' : '', info: { mittel, max, abgedeckt, seite: seite / n } };
 };
 
 // Pointer-Events kommen nur über G.eingabe (core.js), hier gibt es keine eigenen Listener.
@@ -3413,7 +3934,8 @@ if (location.search.includes('gestentest=1')) {
   const liste = () => DATA.DRINKS || [];
   const zeit = () => (G.state && G.state.zeit) || 0;
   T.offen = id => { const d = liste().find(x => x.id === id); return !!d && lvl() >= d.frei; };
-  const artOffen = art => liste().some(d => d.art === art && d.frei <= lvl());
+  const artFrei = art => liste().some(d => d.art === art && d.frei <= lvl());
+  const artOffen = art => liste().some(d => d.art === art && d.frei <= lvl() && G.karte.hat(d.id)); // frei und heute auf der Karte
   function msg(t) { T.meldung = t; T.meldungT = 1.8; }
 
   // Wünsche der wartenden Gäste (optional nur einer Getränke-Art)
@@ -3422,8 +3944,10 @@ if (location.search.includes('gestentest=1')) {
     if (G.gaeste) G.gaeste.tische.forEach(tk => {
       const gs = tk.gast;
       if (!gs || gs.status !== 'wartet') return;
-      const d = liste().find(x => x.id === gs.wunsch);
-      if (d && (!art || d.art === art)) out.push(d);
+      G.auftrag.posten(gs).forEach(p => {
+        const d = p.da < p.n && liste().find(x => x.id === p.was);
+        if (d && (!art || d.art === art)) out.push(d);
+      });
     });
     return out;
   }
@@ -3488,7 +4012,8 @@ if (location.search.includes('gestentest=1')) {
   // Zutatenkosten je Getränke-Art
   const KOSTEN = { matcha: () => DATA.KOSTEN.matcha + DATA.KOSTEN.milch, tee: () => DATA.KOSTEN.tee, soft: () => DATA.KOSTEN.soft };
   function starten(art) {
-    if (!artOffen(art)) { msg('Noch gesperrt'); return; }
+    if (G.service.phase !== 'service') { msg('Getränke gibt es, sobald geöffnet ist'); return; }
+    if (!artOffen(art)) { msg(artFrei(art) ? 'Heute nicht auf der Karte' : 'Noch gesperrt'); return; }
     const kosten = KOSTEN[art]();
     const gebucht = G.kasse.zahlen(kosten);
     T.modus = art;
@@ -3503,6 +4028,7 @@ if (location.search.includes('gestentest=1')) {
     T.modus = 'wahl'; T.r = null;
   }
   T.abbrechen = abbrechen;
+  T.kosten = art => KOSTEN[art]();
   // Fertiges Getränk nach dem Laden wieder auf die Theke stellen
   T.wiederholen = function (b) {
     const d = liste().find(x => x.id === b.id);
@@ -3512,7 +4038,7 @@ if (location.search.includes('gestentest=1')) {
     T.bereit = b;
     if (G.automaten.aktiv('teller_automat')) G.spaeter(0.35, autoServieren);
   };
-  function falsch(text) { msg(text); T.wackel = 0.3; G.ton.spielen('daneben'); }
+  function falsch(text) { msg(text); T.wackel = G.fx.ruhig() ? 0 : 0.3; G.ton.spielen('daneben'); }
 
   function bereitMachen() {
     const r = T.r;
@@ -3530,7 +4056,7 @@ if (location.search.includes('gestentest=1')) {
     const f = T.bereit;
     if (!f || f.gezogen) return;
     const pl = dinge().platz;
-    const t = G.band.platziere(f.id, 0, pl.x + pl.w / 2, f.q, f.bonus);
+    const t = G.band.platziere(f.id, 0, pl.x + pl.w / 2, f.q, f.bonus, f.fuer);
     if (!t) { G.spaeter(0.8, autoServieren); return; }
     t.versteckt = true;
     T.bereit = null; T.modus = 'wahl'; T.r = null;
@@ -3539,9 +4065,9 @@ if (location.search.includes('gestentest=1')) {
       fertig: () => { t.versteckt = false; t.neu = 0; G.ton.spielen('plopp'); },
     });
   }
-  function bewerten(x, y, q) {
+  function bewerten(x, y, q, grund) {
     T.r.qs.push(q);
-    G.fx.bewertung(x, y, q);
+    G.fx.bewertung(x, y, q, q < 0.85 ? grund : '');
     if (G.theke && G.theke.serieMelden) G.theke.serieMelden(q, x, y);
   }
 
@@ -3574,7 +4100,7 @@ if (location.search.includes('gestentest=1')) {
     else if (name === 'platz') {
       // Beutel raus: Qualität nach Ziehzeit
       const z = zeit() - T.r.ziehStart;
-      bewerten(pl.x + pl.w / 2, pl.y - 20, Math.max(0, 1 - Math.abs(z - cfg.teeZeit) / (cfg.teeZeit * 0.5 + cfg.teeToleranz)));
+      bewerten(pl.x + pl.w / 2, pl.y - 20, Math.max(0, 1 - Math.abs(z - cfg.teeZeit) / (cfg.teeZeit * 0.5 + cfg.teeToleranz)), z < cfg.teeZeit ? 'Zu früh' : 'Zu lange');
     }
     weiter();
   }
@@ -3614,7 +4140,7 @@ if (location.search.includes('gestentest=1')) {
       const f = r.fuell, pl = o.platz;
       let q = Math.max(0, 1 - Math.abs(f - cfg.fuellZiel) / cfg.fuellToleranz);
       if (f >= 1) { q = 0; G.fx.text(pl.x + pl.w / 2, pl.y - 50, 'Übergelaufen!', { farbe: 'lachs', groesse: 26 }); }
-      bewerten(pl.x + pl.w / 2, pl.y - 20, q);
+      bewerten(pl.x + pl.w / 2, pl.y - 20, q, f < cfg.fuellZiel ? 'Zu wenig' : 'Zu viel');
       if (s === 'giessen') r.ziehStart = zeit();
       weiter();
     };
@@ -3631,6 +4157,7 @@ if (location.search.includes('gestentest=1')) {
     if (G.stationen.aktiv !== 'rechts' || schritt() !== 'ruehren') return null;
     const S = schaleOben(), R = T.r;
     if (Math.hypot(p.x - S.x, p.y - S.y) > S.r * 1.4) return null;
+    if (G.save.einstellungen.einfach) return G.halten.ab() ? { ende: G.halten.auf, abbruch: G.halten.auf } : null;
     let alt = { x: p.x, y: p.y, w: Math.atan2(p.y - S.y, p.x - S.x) };
     R.finger = { x: p.x, y: p.y };
     const voll = Math.PI * 2 * cfg.schaumMax;
@@ -3655,7 +4182,7 @@ if (location.search.includes('gestentest=1')) {
         R.finger = { x: q.x, y: q.y };
         if (R.winkel >= voll) {
           R.finger = null;
-          bewerten(S.x, S.y - 40, Math.max(0, Math.min(1, (R.kreis / Math.max(1, R.weg)) / 0.85)));
+          bewerten(S.x, S.y - 40, Math.max(0, Math.min(1, (R.kreis / Math.max(1, R.weg)) / 0.85)), 'Eckig');
           weiter();
         }
       },
@@ -3671,7 +4198,7 @@ if (location.search.includes('gestentest=1')) {
     const pl = dinge().platz;
     if (!G.drin(p, { x: pl.x - 20, y: pl.y - 40, w: pl.w + 40, h: pl.h + 60 })) return null;
     f.gezogen = true;
-    G.band.startDrag(f.id, p.x, p.y, f.q, f.bonus);
+    G.band.startDrag(f.id, p.x, p.y, f.q, f.bonus, f.fuer);
     const fertig = t => {
       T.bereit = null; T.modus = 'wahl'; T.r = null;
       if (t) {
@@ -3686,7 +4213,7 @@ if (location.search.includes('gestentest=1')) {
         if (tipp) {
           G.band.dragAbbruch();
           let t = null;
-          for (let l = 0; l < G.band.lanes && !t; l++) t = G.band.platziere(f.id, l, pl.x + pl.w / 2, f.q, f.bonus);
+          for (let l = 0; l < G.band.lanes && !t; l++) t = G.band.platziere(f.id, l, pl.x + pl.w / 2, f.q, f.bonus, f.fuer);
           if (!t) { f.gezogen = false; msg('Band ist voll'); return; }
           t.versteckt = true;
           T.bereit = null; T.modus = 'wahl'; T.r = null;
@@ -3708,6 +4235,20 @@ if (location.search.includes('gestentest=1')) {
   }
 
   G.eingabe.ziehQuellen.push(servierQuelle, giessQuelle, ruehrQuelle);
+  // Halten statt Rühren, Gießen und Tippen (einfache Bedienung und Leertaste). Liefert, was beim Loslassen passiert.
+  T.halten = function () {
+    const s = schritt(), o = dinge(), R = T.r;
+    if (!R || T.bereit) return null;
+    if (s === 'milch' || s === 'giessen') { const d = s === 'milch' ? o.milch : o.kessel, h = giessQuelle({ x: d.x + d.w / 2, y: d.y + d.h / 2 }); return h && h.ende; }
+    if (s === 'ruehren') { R.ruehrt = true; return () => { R.ruehrt = false; R.finger = null; }; }
+    const name = { schale: 'schale', pulver: 'dose', kuehlschrank: 'kuehl', wasser: 'kessel', beutel: 'teedose', ziehen: 'platz' }[s];
+    if (name) return () => { if (T.r === R && schritt() === s) tippe(name); };
+    if (s !== 'flasche') return null;
+    const will = wuensche('soft')[0] || o.flaschen[0];
+    return () => { if (T.r === R && schritt() === s) tippe('flasche', will.id); };
+  };
+  T.servieren = function () { const pl = dinge().platz, p = { x: pl.x + pl.w / 2, y: pl.y + pl.h / 2 }, h = servierQuelle(p); if (h) h.ende(p, true); return !!h; };
+  T.schritt = schritt;
   T.dinge = dinge;   // Lage der Dinge (auch für Tests)
   T.karten = karten;
   T.schaleOben = schaleOben;
@@ -3720,6 +4261,12 @@ if (location.search.includes('gestentest=1')) {
     if (r && r.giesst) {
       r.fuell = Math.min(1, r.fuell + cfg.fuellTempo * dt);
       if (r.fuell >= 1 && r.giessEnde) r.giessEnde();
+    }
+    if (r && r.ruehrt && schritt() === 'ruehren') {
+      const S = schaleOben();
+      r.winkel += cfg.ruehrTempo * dt;
+      r.finger = { x: S.x + Math.cos(r.winkel) * S.r * 0.6, y: S.y + Math.sin(r.winkel) * S.r * 0.6 };
+      if (r.winkel >= Math.PI * 2 * cfg.schaumMax) { r.ruehrt = false; r.finger = null; bewerten(S.x, S.y - 40, 1); weiter(); }
     }
   };
 
@@ -4995,7 +5542,7 @@ if (location.search.includes('gestentest=1')) {
   H.TYP = {
     schaelen_garnele: 'schaelen', braten_garnele: 'braten', frittieren_garnele: 'frittieren',
     auflegen: 'auflegen', anrichten: 'anrichten', fuellen: 'fuellen',
-    formen_mochi: 'kneten', puder: 'puder',
+    formen_mochi: 'kneten', puder: 'puder', nori_roesten: 'roesten', glasieren: 'glasieren',
   };
   const mitte = a => ({ x: a.zone.x + a.zone.w / 2, y: a.zone.y + a.zone.h / 2 + 8 });
   const P = () => G.grafik.P, ton = (f, t, al) => G.grafik.ton(f, t, al);
@@ -5112,7 +5659,7 @@ if (location.search.includes('gestentest=1')) {
             const m = mitte(a), p = Z()._endePunkt(r, a);
             G.fx.partikel(m.x - 40 + a.hg.qs.length * 30, m.y - 20, { n: 8, farben: ['w', 'holz'], v: 160, grav: 600, groesse: 7, form: 'korn' });
             G.ton.spielen('schnitt');
-            Z()._melde(p.x, p.y - 30, r.qualitaet);
+            Z()._melde(p.x, p.y - 30, r.qualitaet, Z()._grund(r));
             if (a.hg.schale > 0) runde();
             else Z()._schrittFertig(Z().qualitaetMitteln(a.hg.qs));
           },
@@ -5139,18 +5686,18 @@ if (location.search.includes('gestentest=1')) {
       a.hinweis = 'Antippen zum Wenden, wenn der Ring golden ist';
     },
     k(a) { return (a.zeit - a.hg.start) / K().braten.garzeit; },
-    wenden(a, q) {
+    wenden(a, q, grund) {
       const m = mitte(a);
       a.hg.qs.push(q); a.hg.seite++; a.hg.start = a.zeit; a.hg.flip = 1;
       G.ton.spielen('wisch');
       G.fx.partikel(m.x, m.y - 20, { n: 10, farben: ['gold', 'w'], v: 150, grav: 300, groesse: 4 });
-      Z()._melde(m.x, m.y - 90, q);
+      Z()._melde(m.x, m.y - 90, q, q < 0.85 ? grund : '');
       if (a.hg.seite >= 2) G.spaeter(0.25, () => { if (Z().aktiv === a) Z()._schrittFertig(Z().qualitaetMitteln(a.hg.qs)); });
     },
     tipp(a) {
       if (!a.hg || a.hg.seite >= 2) return;
       const b = K().braten, k = this.k(a);
-      this.wenden(a, Math.max(0, 1 - Math.abs(k - 1) / (b.toleranz * 2)));
+      this.wenden(a, Math.max(0, 1 - Math.abs(k - 1) / (b.toleranz * 2)), k < 1 ? 'Zu früh' : 'Zu lange');
     },
     update(a, dt) {
       if (!a.hg || a.hg.seite >= 2) return;
@@ -5193,7 +5740,7 @@ if (location.search.includes('gestentest=1')) {
             const m = mitte(a);
             G.ton.spielen('druck');
             G.fx.partikel(m.x, m.y - 30, { n: 14, farben: ['gold', 'w'], v: 160, grav: 200, groesse: 5 });
-            Z()._melde(m.x, m.y - 100, r.qualitaet);
+            Z()._melde(m.x, m.y - 100, r.qualitaet, Z()._grund(r));
             Z()._schrittFertig(r.qualitaet);
           },
         });
@@ -5226,6 +5773,85 @@ if (location.search.includes('gestentest=1')) {
         c.beginPath(); c.arc(m.x + r + 70, m.y, 44, -Math.PI / 2, -Math.PI / 2 + Math.min(1, el / (f.dauer + f.toleranz)) * TAU); c.stroke();
         if (gut) { c.fillStyle = P().gold; c.font = '800 22px "M PLUS Rounded 1c", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('Loslassen!', m.x + r + 70, m.y - 64); }
       }
+    },
+  };
+
+  // ---------- Nori rösten: Blatt über die Flamme halten, loslassen, wenn es knusprig ist ----------
+  H.roesten = {
+    start(a) {
+      const f = K().roesten;
+      a.hinweis = 'Nori über die Flamme halten, golden loslassen';
+      a.hg = {};
+      const runde = () => G.gesten.start(a.zone, 'druecken', {
+        dauer: f.dauer, toleranz: f.toleranz, ruhig: 60,
+        onFertig: r => {
+          if (Z().aktiv !== a || Z()._daneben(r, a, runde)) return;
+          const m = mitte(a);
+          a.hg.fertig = true;
+          G.ton.spielen('wisch');
+          G.fx.partikel(m.x, m.y - 40, { n: 12, farben: ['gold', 'wasabi'], v: 140, grav: -40, groesse: 4 });
+          Z()._melde(m.x, m.y - 100, r.qualitaet, Z()._grund(r));
+          Z()._schrittFertig(r.qualitaet);
+        },
+      });
+      runde();
+    },
+    zeichnen(c, a, t) {
+      const m = mitte(a), g = Z()._live(), el = g ? Z()._gehalten(g) : 0, gar = a.hg && a.hg.fertig ? 1 : Math.min(1.5, el / K().roesten.dauer);
+      const y = m.y - 46 + Math.min(1, el * 5) * 26, s = Math.min(a.zone.h * 0.3, 96);
+      // Brenner mit Flammen, darüber das Blatt, das von Dunkel nach Grün glänzt
+      c.fillStyle = ton('nori', 0, 0.2); c.beginPath(); c.ellipse(m.x + 6, m.y + 92, 130, 18, 0, 0, TAU); c.fill();
+      c.fillStyle = ton('nori', 0.1); c.beginPath(); c.roundRect(m.x - 110, m.y + 62, 220, 26, 8); c.fill();
+      for (let i = 0; i < 7; i++) {
+        const x = m.x - 84 + i * 28, h = 26 + Math.sin(t * 9 + i * 1.7) * 6;
+        c.fillStyle = P().gold; c.beginPath(); c.moveTo(x - 9, m.y + 62); c.quadraticCurveTo(x - 8, m.y + 62 - h * 0.6, x, m.y + 62 - h); c.quadraticCurveTo(x + 8, m.y + 62 - h * 0.6, x + 9, m.y + 62); c.fill();
+      }
+      c.save(); c.translate(m.x, y); c.rotate(Math.sin(t * 5) * 0.02 * (el > 0 ? 1 : 0));
+      c.fillStyle = gar > 1.3 ? ton('holz', -0.55) : ton('nori', 0.02 + Math.min(1, gar) * 0.16);
+      c.beginPath(); c.roundRect(-s * 1.25, -s * 0.42, s * 2.5, s * 0.84, 5); c.fill();
+      c.strokeStyle = ton('wasabi', 0.1, 0.25 + 0.4 * Math.min(1, gar)); c.lineWidth = 2;
+      for (let i = -4; i <= 4; i++) { c.beginPath(); c.moveTo(i * s * 0.26, -s * 0.38); c.lineTo(i * s * 0.26 + 5, s * 0.38); c.stroke(); }
+      c.restore();
+    },
+  };
+
+  // ---------- Glasieren: süße Sojasauce mit dem Pinsel über die Rolle streichen ----------
+  H.glasieren = {
+    start(a) {
+      const n = K().glasieren.wischen;
+      a.hg = { qs: [] };
+      const runde = () => {
+        if (Z().aktiv !== a) return;
+        a.hinweis = 'Mit dem Pinsel über die Rolle streichen (' + (a.hg.qs.length + 1) + '/' + n + ')';
+        G.gesten.start(a.zone, 'wischen', {
+          richtung: a.hg.qs.length % 2 ? 'links' : 'rechts', min: 100, ziel: 280,
+          onFertig: r => {
+            if (Z().aktiv !== a || Z()._daneben(r, a, runde)) return;
+            a.hg.qs.push(r.qualitaet);
+            const p = Z()._endePunkt(r, a);
+            G.ton.spielen('wisch');
+            G.fx.partikel(p.x, p.y, { n: 8, farben: ['holz', 'gold'], v: 90, grav: 260, groesse: 4 });
+            Z()._melde(p.x, p.y - 30, r.qualitaet, Z()._grund(r));
+            if (a.hg.qs.length < n) runde(); else Z()._schrittFertig(Z().qualitaetMitteln(a.hg.qs));
+          },
+        });
+      };
+      runde();
+    },
+    zeichnen(c, a, t) {
+      const m = mitte(a), g = Z()._live(), n = a.hg ? a.hg.qs.length : 0, links = n % 2, weg = g ? Math.min(1, g.typ === 'druecken' ? Z()._gehalten(g) / g.opts.dauer : Math.abs(g.pfad[g.pfad.length - 1].x - g.pfad[0].x) / 280) : 0;
+      brett(c, m.x - 290, m.y - 70, 580, 170);
+      rolleLang(c, m.x, m.y, 400, 74);
+      for (let i = 0; i < 5; i++) stueck(c, 'avocado', m.x - 150 + i * 75, m.y - 22, 74, 0);
+      // Glanz der Glasur: fertige Striche ganz, der laufende so weit wie der Pinsel
+      const glanz = (k, y, l) => { c.strokeStyle = ton('holz', -0.35, 0.75); c.lineWidth = 12; c.lineCap = 'round'; c.beginPath(); const x0 = l ? m.x + 180 : m.x - 180; c.moveTo(x0, y); c.lineTo(x0 + (l ? -360 : 360) * k, y); c.stroke(); };
+      for (let i = 0; i < n; i++) glanz(1, m.y - 26 + i * 18, i % 2);
+      if (weg > 0) glanz(weg, m.y - 26 + n * 18, links);
+      const ph = g ? weg : (t * 0.5) % 1, x = (links ? m.x + 180 : m.x - 180) + (links ? -360 : 360) * ph, y = m.y - 26 + n * 18;
+      c.save(); c.translate(x, y); c.rotate(0.5); c.globalAlpha = g ? 1 : 0.75;
+      c.fillStyle = P().holz; c.beginPath(); c.roundRect(-6, -96, 12, 74, 5); c.fill();
+      c.fillStyle = ton('w', -0.1); c.beginPath(); c.moveTo(-11, -24); c.lineTo(11, -24); c.lineTo(5, 6); c.lineTo(-5, 6); c.closePath(); c.fill();
+      c.restore();
     },
   };
 
@@ -5330,6 +5956,7 @@ if (location.search.includes('gestentest=1')) {
   G.eingabe.ziehQuellen.push(p => {
     const a = Z().aktiv;
     if (!a || !a.hg || !a.hg.teile || G.stationen.aktiv !== 'mitte') return null;
+    if (G.save.einstellungen.einfach) return !G.drin(p, G.theke.abbruchKnopf()) && G.halten.ab() ? { ende: G.halten.auf, abbruch: G.halten.auf } : null;
     const t = a.hg.teile.find(s => !s.fertig && Math.hypot(p.x - s.x, p.y - s.y) < s.s * 0.8);
     if (!t) return null;
     a.hg.zieh = { teil: t, x: p.x, y: p.y };
@@ -5339,6 +5966,31 @@ if (location.search.includes('gestentest=1')) {
       abbruch: () => { a.hg.zieh = null; },
     };
   });
+
+  // Halten statt Ziehen, Wischen, Tippen: nächstes Stück gleitet zum Ziel, loslassen legt es ab. Liefert, was beim Loslassen passiert.
+  H.halten = function () {
+    const a = Z().aktiv, g = G.gesten.aktiv;
+    if (!a) return null;
+    if (g) {
+      const p = d => ({ x: a.zone.x + a.zone.w / 2, y: a.zone.y + a.zone.h / 2, t: performance.now(), id: 'halten', down: d });
+      G.gesten.halten(g);
+      G.gesten.update(p('start'));
+      return () => G.gesten.update(p('end'));
+    }
+    if (a.hg && a.hg.teile) {
+      const t = a.hg.teile.find(s => !s.fertig);
+      if (!t) return null;
+      const z = a.hg.zieh = { teil: t, x: t.x, y: t.y, seit: a.zeit };
+      return () => { if (a.hg.zieh === z) { a.hg.zieh = null; ablegenFertig(a, t, z.x, z.y); } };
+    }
+    return () => Z().tipp();
+  };
+  H.gleiten = function (a) {
+    const z = a.hg && a.hg.zieh;
+    if (!z || z.seit == null) return;
+    const k = Z()._easeOut((a.zeit - z.seit) / K().halten.dauer), t = z.teil;
+    z.x = t.x + (t.ziel.x - t.x) * k; z.y = t.y + (t.ziel.y - t.y) * k;
+  };
 
   // ---------- Mochi kneten (Kreise) und pudern (Wischer) ----------
   H.kneten = {
@@ -5355,7 +6007,7 @@ if (location.search.includes('gestentest=1')) {
             a.hg.qs.push(r.qualitaet); a.hg.form = a.hg.qs.length / n;
             G.ton.spielen('rollen');
             const p = Z()._endePunkt(r, a);
-            Z()._melde(p.x, p.y - 30, r.qualitaet);
+            Z()._melde(p.x, p.y - 30, r.qualitaet, Z()._grund(r));
             if (a.hg.qs.length < n) runde(); else Z()._schrittFertig(Z().qualitaetMitteln(a.hg.qs));
           },
         });
@@ -5387,7 +6039,7 @@ if (location.search.includes('gestentest=1')) {
             G.fx.partikel(m.x, m.y - 60, { n: 24, farben: ['w'], v: 120, grav: 180, groesse: 4, le: 0.9 });
             G.ton.spielen('wisch');
             const p = Z()._endePunkt(r, a);
-            Z()._melde(p.x, p.y - 30, r.qualitaet);
+            Z()._melde(p.x, p.y - 30, r.qualitaet, Z()._grund(r));
             if (a.hg.qs.length < n) runde(); else Z()._schrittFertig(Z().qualitaetMitteln(a.hg.qs));
           },
         });
@@ -5415,7 +6067,7 @@ G.krise = G.krise || {};
   k.effekte = { gaeste_x2: false, band_stopp: false, fisch_verdirbt_schneller: false, sonderwunsch: false };
   k.partikelListe = [];
   k._t = 0;
-  k._naechstes = 60 + Math.random() * 30;
+  k._naechstes = 60 + G.wuerfel() * 30;
   k._icons = [];
   k._ton = 0;
 
@@ -5459,7 +6111,10 @@ G.krise = G.krise || {};
     k.partikelListe = k.partikelListe.filter(p => p.t < p.le);
     if (k._zufall) {
       k._naechstes -= dt;
-      if (k._naechstes <= 0) { k._naechstes = 60 + Math.random() * 30; k.zufaellig(k._zufall); }
+      if (k._naechstes <= 0) {
+        if (/^(ansage|laeuft)$/.test(G.service.welle.stand)) k._naechstes = 5; // nie Andrang und Ereignis zugleich
+        else { k._naechstes = 60 + G.wuerfel() * 30; k.zufaellig(k._zufall); }
+      }
     }
   };
 
@@ -5474,7 +6129,7 @@ G.krise = G.krise || {};
   k.leeren = function () {
     k._ende();
     k.ansage = null; k.aktive = []; k._icons = []; k.partikelListe = []; k._zufall = 0;
-    k._naechstes = 60 + Math.random() * 30;
+    k._naechstes = 60 + G.wuerfel() * 30;
   };
 
   k.event = function (id) {
@@ -5501,7 +6156,7 @@ G.krise = G.krise || {};
     k._zufall = lv;
     if (k.eventAktiv) return false;
     const ids = G.levels.daten(lv).events;
-    return k.ansagen(ids[Math.floor(Math.random() * ids.length)]);
+    return k.ansagen(G.wuerfel.aus(ids));
   };
 
   k.partikel = function (c, x, y, farbe) {
@@ -5628,12 +6283,22 @@ G.levels.daten = function (nr) {
   return DATA.LEVELS[Math.max(1, Math.min(DATA.LEVELS.length, nr)) - 1];
 };
 
-// stil nur beim Fortsetzen einer gesicherten Schicht, sonst gilt die Wahl aus dem Shop
-G.levels.starten = function (nr, stil) {
+// Neuer Tag mit Tageskarte und Vorbereitung. Nur die allererste Schicht (Einführung) beginnt gleich im Service.
+G.levels.vorbereiten = function (nr) {
+  G.levels.starten(nr);
+  if (G.levels.aktuell === 1 && !G.levels.tutorialFertig) return;
+  G.service.phase = 'karte';
+  G.save.speichern();
+};
+
+// Schicht sofort im Service. stil nur beim Fortsetzen einer gesicherten Schicht, sonst gilt die Wahl aus dem Shop.
+// karte wird auf Gültigkeit geprüft, ohne Angabe gilt der Vorschlag zur Prognose.
+G.levels.starten = function (nr, stil, karte) {
   const L = G.levels;
   nr = Math.max(1, Math.min(DATA.LEVELS.length, Math.floor(nr || 1)));
   const d = L.daten(nr);
   if (G.endless) { G.endless.aktiv = false; G.endless.vorbei = false; }
+  G.service.saeen();
   G.schicht.leeren();
   L.aktuell = nr;
   L.stil = stil !== undefined ? stil : (G.shop && G.shop.stil) || null;
@@ -5642,6 +6307,10 @@ G.levels.starten = function (nr, stil) {
   L.letzte = null;
   L.verlorenStart = G.gaeste.verloren || 0;
   L.limit = G.gaeste.limit = Math.round(d.gaeste * ((L.stilDaten() || {}).gaeste || 1));
+  G.service.phase = 'service';
+  G.service.welle = { i: 0, stand: 'ruhig', rest: 0, noch: 0 };
+  G.service.prognose = G.service.vorhersagen(nr, L.limit);
+  G.karte.aktiv = karte ? G.karte.pruefen(karte, nr) : G.karte.vorschlag(nr);
   if (nr === 1 && !L.tutorialFertig) L.tutorialSchritt = 0;
   if (d.events.length) G.krise._zufall = nr; // Ereignisse kommen alle 60 bis 90 s
   G.state.szene = 'spiel';
@@ -5677,11 +6346,11 @@ G.levels.ziele = function () {
   const L = G.levels, d = L.daten(L.aktuell), Z = DATA.ZIELE, nr = L.aktuell, st = G.schicht.stat, n = L.limit || d.gaeste;
   const verloren = Math.max(0, (G.gaeste.verloren || 0) - (L.verlorenStart || 0));
   const auf50 = x => Math.max(50, Math.round(x / 50) * 50);
-  const frei = DATA.SUSHI.filter(s => s.frei <= nr), preis = frei.reduce((s, x) => s + x.preis, 0) / frei.length * ((L.stilDaten() || {}).preis || 1);
+  const e = G.auftrag.erwartet(nr); // Positionen und Umsatz je Gast nach der heutigen Karte
   const liste = [
     { art: 'gaeste', text: 'Gäste bedient', ist: G.gaeste.bedient, soll: Math.ceil(n * Z.geschafft_ab) },
-    nr % 2 ? { art: 'perfekt', text: 'Perfekte Teller', ist: st.perfekt, soll: Math.round(n * Z.perfekt_anteil) }
-      : { art: 'umsatz', text: 'Einnahmen in ¥', ist: st.einnahmen, soll: auf50(n * preis * Z.umsatz_anteil) },
+    nr % 2 ? { art: 'perfekt', text: 'Perfekte Teller', ist: st.perfekt, soll: Math.round(n * e.teller * Z.perfekt_anteil) }
+      : { art: 'umsatz', text: 'Einnahmen in ¥', ist: st.einnahmen, soll: auf50(n * e.umsatz * Z.umsatz_anteil) },
     [{ art: 'zeit', text: 'Schichtdauer', ist: G.state.zeit, soll: d.zielzeit, hoechstens: true },
       { art: 'verdorben', text: 'Teller verdorben', ist: st.verdorben, soll: 1 + Math.floor(nr / 10), hoechstens: true },
       { art: 'verloren', text: 'Gäste verärgert', ist: verloren, soll: 1 + Math.floor(nr / 8), hoechstens: true }][nr % 3],
@@ -5719,13 +6388,19 @@ G.levels.beenden = function () {
   // Bonus nur für neu gewonnene Sterne, damit Wiederholen kein Geldautomat ist
   const bonus = Math.max(0, sterne - prev) * (DATA.ZIELE.bonus[0] + DATA.ZIELE.bonus[1] * L.aktuell);
   G.gaeste.geld += bonus;
-  L.letzte = {
-    level: L.aktuell, sterne, ziele, bonus, stat: st, bedient: G.gaeste.bedient, limit: L.limit,
+  // Übriges wird weggeworfen. Bezahlt ist es schon, der Bon zeigt nur, was darin steckt.
+  const reste = G.bon.reste();
+  st.abfall += reste.wert;
+  const r = L.letzte = {
+    level: L.aktuell, sterne, ziele, bonus, stat: st, bedient: G.gaeste.bedient, limit: L.limit, reste, abfall: Math.round(st.abfall),
+    verloren: Math.max(0, G.gaeste.verloren - (L.verlorenStart || 0)), warte: G.gaeste.bedient ? st.warte / G.gaeste.bedient : 0,
     gewinn: st.einnahmen - st.zutaten - st.verluste + bonus,
     lieblingssorte: L.lieblingssorte(),
     zeit: G.state.zeit || 0,
     endlessJetzt: sterne > 0 && L.aktuell >= DATA.LEVELS.length,
   };
+  r.tipps = G.bon.tipps(r);
+  r.vergleich = G.bon.vergleichen(r);
   if (L.letzte.endlessJetzt) L.endlessFrei = true;
   if (L.aktuell === 1 && G.gaeste.bedient) L.tutorialFertig = true;
   G.state.szene = 'levelende';
@@ -5736,9 +6411,9 @@ G.levels.beenden = function () {
 G.levels.weiter = function (nochmal) {
   const L = G.levels;
   if (!L.letzte) return;
-  if (nochmal || !L.letzte.sterne) L.starten(L.aktuell);
+  if (nochmal || !L.letzte.sterne) L.vorbereiten(L.aktuell);
   else if (L.letzte.endlessJetzt) G.endless.starten();
-  else L.starten(L.aktuell + 1);
+  else L.vorbereiten(L.aktuell + 1);
 };
 
 // Wird von den Gesten/Zubereitung gemeldet: G.levels.geste('reis_formen', true)
@@ -5768,85 +6443,11 @@ G.levels.zeichnen = function (c) {
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   if (G.state.szene === 'levelende' && L.letzte) {
-    const r = L.letzte;
-    const ui = G.ui, P = G.grafik.P, ton = G.grafik.ton, jetzt = ui.uhr();
+    const r = L.letzte, jetzt = G.ui.uhr();
     if (L._endeVon !== r) { L._endeVon = r; L._endeT = jetzt; L._sternTon = 0; }
-    const seit = jetzt - L._endeT, ein = k => Math.min(1, Math.max(0, k));
-    const back = k => { const s = 2.2; k = ein(k) - 1; return k * k * ((s + 1) * k + s) + 1; };
-    const e = 1 - Math.pow(1 - ein(seit / 0.35), 3);
-    ui.schleier(c, 0.8 * e);
-    // Lichtstrahlen hinter der Tafel
-    c.save();
-    c.globalAlpha = 0.18 * e;
-    c.translate(G.W / 2, 200); c.rotate(jetzt * 0.15);
-    c.fillStyle = P.gold;
-    for (let i = 0; i < 12; i++) { c.rotate(Math.PI / 6); c.beginPath(); c.moveTo(0, 0); c.lineTo(-60, -700); c.lineTo(60, -700); c.fill(); }
-    c.restore();
-    c.save();
-    c.translate(G.W / 2, 320); c.scale(0.85 + 0.15 * back(seit / 0.45), 0.85 + 0.15 * back(seit / 0.45)); c.translate(-G.W / 2, -320);
-    c.globalAlpha = e;
-    ui.tafel(c, { x: G.W / 2 - 320, y: 70, w: 640, h: 500 });
-    c.fillStyle = P.lachs; c.font = ui.font(900, 18); c.fillText('お 疲 れ 様', G.W / 2, 104);
-    c.fillStyle = P.nori;
-    c.font = ui.font(900, 40);
-    c.fillText(r.sterne ? 'Level ' + r.level + ' geschafft!' : 'Noch nicht geschafft', G.W / 2, 140);
-    // Sterne: einer nach dem anderen, mit Überschwingen und Funken
-    for (let i = 0; i < 3; i++) {
-      const sx = G.W / 2 - 110 + i * 110, sy = 228 - (i === 1 ? 12 : 0);
-      const ks = (seit - 0.45 - i * 0.28) / 0.4;
-      const voll = i < r.sterne;
-      c.save(); c.translate(sx, sy);
-      ui.sternForm(c, 46, ton('nori', 0, 0.12), 3);
-      if (voll && ks > 0) {
-        const sk = back(ks);
-        c.scale(sk, sk); c.rotate((1 - ein(ks)) * -0.8);
-        const sg = c.createLinearGradient(0, -46, 0, 46);
-        sg.addColorStop(0, '#ffd75e'); sg.addColorStop(1, '#e89a00');
-        ui.sternForm(c, 46, sg);
-        c.strokeStyle = '#b06f00'; c.lineWidth = 3; c.stroke();
-        c.fillStyle = 'rgba(255,255,255,0.45)';
-        c.beginPath(); c.ellipse(-12, -14, 9, 16, -0.5, 0, Math.PI * 2); c.fill();
-        if (L._sternTon <= i) { L._sternTon = i + 1; if (G.fx) G.fx.partikel(sx, sy, { n: 14, farben: ['gold', 'w'], form: 'stern', v: 260, grav: 300, groesse: 7, le: 0.8 }); if (G.ton) G.ton.spielen('perfekt'); }
-      } else if (!voll) {
-        ui.sternForm(c, 46, '#d9d1bf');
-        c.strokeStyle = '#bdb3a0'; c.lineWidth = 3; c.stroke();
-      }
-      c.restore();
-    }
-    // Links die Kasse (zählt hoch), rechts die drei Tagesziele
-    const kz = ein((seit - 1.2) / 0.9), ez = 1 - Math.pow(1 - kz, 3), st = r.stat, yen = x => (x < 0 ? '−' : '') + Math.abs(Math.round(x * ez)) + ' ¥';
-    const x0 = G.W / 2 - 296, w1 = 280, x1 = G.W / 2 + 16;
-    const kopf = (t, x) => { c.textAlign = 'left'; c.fillStyle = P.holz; c.font = ui.font(900, 14); c.fillText(t, x + 4, 290); };
-    c.globalAlpha = e * ein((seit - 1) / 0.3);
-    kopf('Kasse', x0); kopf('Tagesziele', x1);
-    [['Einnahmen', st.einnahmen], ['davon Trinkgeld', st.trinkgeld], ['Zutaten', -st.zutaten], ['Verderb und Ärger', -st.verluste], ['Sternebonus', r.bonus], ['Gewinn', r.gewinn]].forEach((z, i) => {
-      const y = 316 + i * 27, summe = i === 5;
-      if (summe || i % 2 === 0) { c.fillStyle = summe ? ton('gold', 0.35, 0.8) : 'rgba(139,94,60,0.09)'; c.beginPath(); c.roundRect(x0, y - 13, w1, 26, 8); c.fill(); }
-      c.textAlign = 'left'; c.fillStyle = 'rgba(31,42,36,0.72)'; c.font = ui.font(summe ? 900 : 700, 16); c.fillText(z[0], x0 + 12, y + 1);
-      c.textAlign = 'right'; c.fillStyle = z[1] < 0 ? ton('lachs', -0.35) : P.nori; c.font = ui.font(summe ? 900 : 800, 17); c.fillText(yen(z[1]), x0 + w1 - 12, y + 1);
-    });
-    r.ziele.forEach((z, i) => {
-      const y = 322 + i * 40;
-      c.fillStyle = z.ok ? ton('wasabi', 0.75) : 'rgba(139,94,60,0.09)'; c.beginPath(); c.roundRect(x1, y - 18, w1, 36, 11); c.fill();
-      c.save(); c.translate(x1 + 20, y); ui.sternForm(c, 11, z.ok ? P.gold : '#c9bfab'); c.restore();
-      c.textAlign = 'left'; c.fillStyle = P.nori; c.font = ui.font(700, 16); c.fillText(z.text, x1 + 38, y + 1);
-      c.textAlign = 'right'; c.font = ui.font(900, 16); c.fillText(z.stand, x1 + w1 - 12, y + 1);
-    });
-    c.textAlign = 'left'; c.fillStyle = 'rgba(31,42,36,0.65)'; c.font = ui.font(700, 14);
-    const zt = Math.floor(r.zeit / 60) + ':' + String(Math.floor(r.zeit % 60)).padStart(2, '0');
-    c.fillText(r.bedient + ' von ' + r.limit + ' Gästen in ' + zt + ' Minuten', x1 + 4, 437);
-    c.fillText('Beliebt: ' + r.lieblingssorte, x1 + 4, 457);
-    c.textAlign = 'center';
-    if (r.endlessJetzt || !r.sterne || (r.level + 1 === DATA.STIL_AB_LEVEL && !G.shop.stil)) {
-      c.globalAlpha = e; c.fillStyle = ton('lachs', -0.25); c.font = ui.font(900, 16);
-      c.fillText(r.endlessJetzt ? 'Endless Run freigeschaltet!' : r.sterne ? 'Neu im Shop: Wähle deinen Küchenstil' : 'Bediene mindestens ' + r.ziele[0].soll + ' Gäste. Du schaffst das!', G.W / 2, 482);
-    }
-    const kb = ein((seit - 1.6) / 0.4), kn = L.endKnoepfe();
-    c.globalAlpha = e * kb;
-    if (kn.nochmal) ui.knopf(c, kn.nochmal, { farbe: '#e6d3b3', text: 'Nochmal', px: 19, radius: 27, textFarbe: P.nori });
-    ui.knopf(c, kn.shop, { farbe: '#5a3d28', text: 'Shop', px: 19, radius: 27, textFarbe: P.w });
-    ui.knopf(c, kn.weiter, { farbe: P.gold, text: r.endlessJetzt ? 'Endless Run' : r.sterne ? 'Nächstes Level' : 'Nochmal versuchen', px: 21, radius: 27, glanz: true });
-    c.restore();
+    const seit = jetzt - L._endeT;
+    if (L._sternTon < r.sterne && seit > 0.4 + L._sternTon * 0.18) { L._sternTon++; G.ton.spielen('perfekt'); }
+    G.bon.zeichnen(c, r, seit);
   } else if (G.state.szene === 'spiel' && L.aktuell === 1 && !L.tutorialFertig) {
     const s = L.TUTORIAL[L.tutorialSchritt];
     // Hinweis nur an der Essens-Theke, oben über der Arbeitsfläche. Während der Zubereitung
@@ -5880,9 +6481,10 @@ G.levels.zeichnen = function (c) {
 
 // Knöpfe der Zusammenfassung
 G.levels.endKnoepfe = function () {
-  const m = G.W / 2, y = 500, h = 54, ok = G.levels.letzte && G.levels.letzte.sterne > 0;
-  return ok ? { nochmal: { x: m - 296, y, w: 150, h }, shop: { x: m - 134, y, w: 150, h }, weiter: { x: m + 28, y, w: 268, h } }
-    : { shop: { x: m - 220, y, w: 150, h }, weiter: { x: m - 58, y, w: 278, h } };
+  const b = G.bon.flaeche(), h = Math.max(58, 44 / G.scale), y = b.y + b.h - h - 28, x = b.x + 34, w = 150, ok = G.levels.letzte && G.levels.letzte.sterne > 0;
+  const k = { shop: { x: ok ? x + w + 12 : x, y, w, h }, weiter: { x: b.x + b.w - 34 - 290, y, w: 290, h } };
+  if (ok) k.nochmal = { x, y, w, h };
+  return k;
 };
 G.levels.klick = function (p) {
   const k = G.levels.endKnoepfe();
@@ -5974,12 +6576,12 @@ G.map = {
         const g = gs.geduld / gs.geduldMax;
         c.strokeStyle = P[g > 0.5 ? 'wasabi' : g > 0.25 ? 'gold' : 'lachs']; c.lineWidth = 2.5; c.stroke();
       }
-      const cx = r.x + r.w * 0.38, by = r.y + r.h * 0.72, sg = Math.min(r.w * 0.28, r.h * 0.3);
+      const cx = r.x + r.w * 0.3, by = r.y + r.h * 0.72, sg = Math.min(r.w * 0.28, r.h * 0.3);
       if (gs) gr.gast(c, cx, by, sg, gs.farbe, gs.geduld / gs.geduldMax, gs.status === 'isst' ? 'isst' : 'wartet', t, gs.typ);
       c.fillStyle = ton('holz', 0.1); c.beginPath(); c.roundRect(r.x + 8, by, r.w - 16, r.h * 0.12, 6); c.fill();
       gr.schaelchen(c, r.x + r.w * 0.25, by + r.h * 0.2, 10, 'ingwer', tk.ingwer / DATA.TABLES.ingwer_max, t);
       gr.schaelchen(c, r.x + r.w * 0.55, by + r.h * 0.2, 10, 'wasabi', tk.wasabi / DATA.TABLES.wasabi_max, t);
-      if (gs && gs.status === 'wartet') gr.wunsch(c, r.x + r.w * 0.76, r.y + r.h * 0.3, Math.min(26, r.w * 0.16), gs.wunsch, gs.geduld / gs.geduldMax, t, cx, by - sg);
+      if (gs && gs.status === 'wartet') { const zn = G.auftrag.posten(gs).length, zw = Math.min(150, r.w * 0.48); G.service.zettel(c, { x: r.x + r.w - zw - 6, y: r.y + 12, w: zw, h: 8 + zn * 36 }, gs, i, t); }
       c.fillStyle = P.nori; c.font = '700 14px "M PLUS Rounded 1c", system-ui, sans-serif'; c.textAlign = 'left';
       c.fillText('Platz ' + (i + 1), r.x + 10, r.y + 14);
       c.textAlign = 'center';
@@ -6049,10 +6651,13 @@ G.map = {
 // Schlüssel 'kaiten-v1' in localStorage. Testmodus (?test=1) speichert nie und lädt nichts.
 (function () {
   const KEY = 'kaiten-v1';
-  const VERSION = 2; // 2: laufende Schicht und Küchenstil. Stände mit v 1 werden weiter gelesen.
+  // 2: laufende Schicht und Küchenstil. 3: Tageskarte, Vorbereitung, Bestellungen mit Positionen, Würfelstand.
+  // Stände mit v 1 und 2 werden weiter gelesen.
+  const VERSION = 3;
   const S = G.save = {};
 
-  S.einstellungen = { ton: true, hinweise: true };
+  const STANDARD = { ton: true, hinweise: true, einfach: false }; // einfach: Halten statt Wischen, Kreisen und Schneiden
+  S.einstellungen = Object.assign({}, STANDARD);
 
   function testModus() {
     try {
@@ -6085,6 +6690,7 @@ G.map = {
       endlessFrei: !!levels.endlessFrei,
       sterne: Array.isArray(levels.sterneProLevel) ? levels.sterneProLevel.slice() : [],
       einstellungen: Object.assign({}, S.einstellungen),
+      karte: G.karte.letzte, saat: G.service.naechsteSaat, bons: G.bon.alle,
       // laufende Schicht: Neuladen macht genau hier weiter (Endless läuft nur am Stück)
       schicht: /^(spiel|pause)$/.test(G.state.szene) && !G.endless.aktiv && !G.endless.vorbei ? G.schicht.sichern() : null,
     };
@@ -6149,7 +6755,10 @@ G.map = {
         G.abwasch.autoSprueher = !!s.abwasch.autoSprueher;
       }
       if (G.automaten && G.automaten.laden) G.automaten.laden();
-      if (s.einstellungen) S.einstellungen = Object.assign({ ton: true, hinweise: true }, s.einstellungen);
+      if (s.einstellungen) S.einstellungen = Object.assign({}, STANDARD, s.einstellungen);
+      if (s.karte && Array.isArray(s.karte.sushi)) G.karte.letzte = s.karte;
+      if (typeof s.saat === 'number' && s.saat > 0) G.service.naechsteSaat = s.saat;
+      if (s.bons && typeof s.bons === 'object') G.bon.alle = s.bons;
     } catch (e) {
       console.error('Stand konnte nicht angewendet werden', e);
       return null;
@@ -6383,35 +6992,79 @@ G.map = {
     fertig: null,   // { sushiId, qualitaet, t, gezogen }
     meldung: '', meldungT: 0,
     zeit: 0,
-    // Vorbereitetes: Reis im Fass und geschnittene Zutaten. Je Eintrag { n, q } (Anzahl, Qualität)
-    vorrat: { reis: { n: 0, q: 1 }, schnitt: {} },
+    // Vorbereitetes: Reis im Fass und geschnittene Zutaten, je Zutat eine Liste von Chargen { n, q, alter }, älteste zuerst.
+    // n Portionen, q Qualität beim Zubereiten, alter in Sekunden Service.
+    vorrat: { reis: [], schnitt: {} },
+    ZUTAT: { reis_schieben: 'Reis', schneiden_lachs: 'Lachs', schneiden_thun: 'Thunfisch', schneiden_gurke: 'Gurke', schneiden_avocado: 'Avocado' },
     _vorher: null,  // Vorrat vor der laufenden Zubereitung (für den Abbruch)
     _bezahlt: 0,
   };
 
   const VORRAT = () => (DATA.ZUBEREITUNG && DATA.ZUBEREITUNG.vorrat) || { reis: 1, schnitt: 1 };
-  function eintrag(id) {
-    if (id === 'reis_schieben') return T.vorrat.reis;
-    if (id.indexOf('schneiden_') === 0) {
-      const z = id.slice(10);
-      return T.vorrat.schnitt[z] || (T.vorrat.schnitt[z] = { n: 0, q: 1 });
-    }
-    return null;
-  }
-  // Schritt aus dem Vorrat nehmen (Qualität zurück) oder null, wenn neu gemacht werden muss
+  // Schritte, die man vorbereiten kann (nur Zutaten von heute zeigt vorbereitbar())
+  T.zutaten = () => Object.keys(T.ZUTAT);
+  T.vorbereitbar = () => T.zutaten().filter(id => G.karte.aktiv.sushi.some(s => G.karte.sorte(s).schritte.includes(id)));
+  T.chargen = id => (id === 'reis_schieben' ? T.vorrat.reis : id.indexOf('schneiden_') === 0 && T.vorrat.schnitt[id.slice(10)]) || [];
+  // Gespeicherten Vorrat lesen, auch das alte Format { n, q }. Unbrauchbar: null
+  T.vorratLesen = function (v) {
+    const liste = x => Array.isArray(x) ? (x.every(c => c && c.n > 0 && c.q >= 0) ? x.map(c => ({ n: c.n, q: c.q, alter: c.alter || 0 })) : null) : x && typeof x.n === 'number' ? (x.n > 0 ? [{ n: x.n, q: x.q, alter: 0 }] : []) : null;
+    if (!v || !v.schnitt) return null;
+    const out = { reis: liste(v.reis), schnitt: {} };
+    Object.keys(v.schnitt).forEach(z => { out.schnitt[z] = liste(v.schnitt[z]); });
+    return out.reis && Object.values(out.schnitt).every(Boolean) ? out : null;
+  };
+  T.menge = id => (id === 'reis_schieben' ? VORRAT().reis : VORRAT().schnitt) + ((G.levels.stilDaten() || {}).vorrat || 0);
+  T.portionswert = id => (DATA.KOSTEN[zutat(id)] || 0) / T.menge(id);
+  // Zutatenwert eines fertigen Tellers (für den Abfall auf dem Bon)
+  T.tellerwert = function (id) {
+    const s = DATA.SUSHI.find(x => x.id === id), d = DATA.DRINKS.find(x => x.id === id);
+    if (d) return G.getraenke.kosten(d.art);
+    return s ? s.schritte.reduce((n, x) => n + (T.ZUTAT[x] ? T.portionswert(x) : DATA.KOSTEN[zutat(x)] || 0), 0) : 0;
+  };
+  // Vorrat hält eine Weile und verliert dann langsam etwas Qualität
+  T.guete = c => { const A = DATA.ZUBEREITUNG.altern; return Math.max(0, c.q - A.verlust * Math.max(0, Math.min(1, (c.alter - A.frisch) / (A.alt - A.frisch)))); };
+  T.altern = function (dt) {
+    const langsam = 1 + ((G.shop && G.shop.kuehlung) || 0) * DATA.BAND.kuehlung_bonus;
+    [T.vorrat, T._vorher].forEach(v => { if (v) [v.reis].concat(Object.values(v.schnitt)).forEach(l => l.forEach(c => { c.alter += dt / langsam; })); });
+  };
+  // Älteste Portion aus dem Vorrat nehmen (Qualität zurück) oder null, wenn neu gemacht werden muss
   function ausVorrat(id) {
-    const e = eintrag(id);
-    if (!e || e.n <= 0) return null;
-    e.n--;
-    return e.q;
+    const l = T.chargen(id), c = l[0];
+    if (!c) return null;
+    const q = T.guete(c);
+    if (--c.n <= 0) l.shift();
+    return q;
   }
-  // Frisch gemachter Schritt füllt den Vorrat für die nächsten Stücke
-  function inVorrat(id, q) {
-    const e = eintrag(id);
-    if (!e) return;
-    const menge = (id === 'reis_schieben' ? VORRAT().reis : VORRAT().schnitt) + ((G.levels.stilDaten() || {}).vorrat || 0);
-    e.n = menge - 1; e.q = q;
+  // Frisch Gemachtes füllt den Vorrat. Im Service steckt die erste Portion schon im Teller, beim Vorbereiten bleibt die ganze Charge.
+  function inVorrat(id, q, ganz) {
+    if (!T.ZUTAT[id]) return;
+    const c = { n: T.menge(id) - (ganz === true ? 0 : 1), q, alter: 0 };
+    if (id === 'reis_schieben') T.vorrat.reis.push(c);
+    else { const z = id.slice(10); (T.vorrat.schnitt[z] = T.vorrat.schnitt[z] || []).push(c); }
   }
+
+  // ---- Vorbereitung vor dem Öffnen ----
+  // Eine Charge ansetzen: einmal bezahlen, mit der echten Geste (oder Maschine) zubereiten
+  T.vorbereiten = function (id) {
+    if (G.service.phase !== 'prep' || G.zubereitung.aktiv || !T.ZUTAT[id] || T.chargen(id).length >= DATA.ZUBEREITUNG.chargen) return false;
+    const k = DATA.KOSTEN[zutat(id)], w = G.layout.arbeit;
+    if (G.gaeste.geld - k < -DATA.WIRTSCHAFT.anschreiben) { meldung('Mehr schreibt der Lieferant heute nicht an'); return false; }
+    T._vorher = JSON.parse(JSON.stringify(T.vorrat));
+    T._bezahlt = G.kasse.zahlen(k);
+    G.fx.text(w.x + w.w / 2, w.y + w.h - 40, '−' + k + ' ¥', { farbe: 'lachs', groesse: 22, le: 1.2 });
+    const fertig = (schritt, q) => { inVorrat(schritt, q, true); T._vorher = null; T._bezahlt = 0; G.save.speichern(); };
+    if (G.automaten.fuerSchritt(id)) { fertig(id, DATA.MASCHINEN_QUALITAET); G.ton.spielen('fertig'); return true; }
+    G.zubereitung.starten(null, { zone: w, schritte: [id], onErgebnis: fertig, onFertig: () => G.ton.spielen('fertig') });
+    return true;
+  };
+  // Letzte Charge zurückgeben, solange noch nicht geöffnet ist. Dient auch zum Wiederholen einer misslungenen.
+  T.chargeZurueck = function (id) {
+    if (G.service.phase !== 'prep' || G.zubereitung.aktiv || !T.chargen(id).length) return false;
+    T.chargen(id).pop();
+    G.kasse.erstatten(DATA.KOSTEN[zutat(id)]);
+    G.save.speichern();
+    return true;
+  };
   // Zutat, die ein frisch gemachter Schritt verbraucht (Kosten aus DATA.KOSTEN)
   function zutat(id) {
     if (id === 'reis_schieben') return 'reis';
@@ -6424,13 +7077,13 @@ G.map = {
   // Was kostet diese Sorte gerade? (Vorrat ist schon bezahlt)
   T.kosten = function (sorte) {
     return sorte.schritte.reduce((s, id) => {
-      const e = eintrag(id), z = zutat(id);
-      return s + (z && !(e && e.n > 0) ? DATA.KOSTEN[z] || 0 : 0);
+      const z = zutat(id);
+      return s + (z && !T.chargen(id).length ? DATA.KOSTEN[z] || 0 : 0);
     }, 0);
   };
   // Gesten-Schritte einer Sorte: true = liegt im Vorrat oder eine Maschine macht ihn
   T.schrittInfo = function (sorte) {
-    return sorte.schritte.filter(id => G.zubereitung._typ(id)).map(id => { const e = eintrag(id); return !!(e && e.n > 0) || !!G.automaten.fuerSchritt(id); });
+    return sorte.schritte.filter(id => G.zubereitung._typ(id)).map(id => T.chargen(id).length > 0 || !!G.automaten.fuerSchritt(id));
   };
   // Vorrat oder Maschine: Qualität für den Schritt, sonst null (dann macht ihn der Spieler)
   function vorbereitet(id) {
@@ -6444,19 +7097,33 @@ G.map = {
     return null;
   }
 
+  // Was vorbereitet dasteht, mit der Frische der ältesten Charge (die wird zuerst verbraucht)
+  T.vorratsliste = function () {
+    const A = DATA.ZUBEREITUNG.altern;
+    return T.zutaten().map(id => {
+      const l = T.chargen(id);
+      if (!l.length) return null;
+      const frische = Math.max(0, Math.min(1, (A.alt - l[0].alter) / (A.alt - A.frisch)));
+      return { art: id === 'reis_schieben' ? 'reis' : id.slice(10), n: l.reduce((s, c) => s + c.n, 0), frische, wort: frische >= 1 ? 'frisch' : frische > 0 ? 'bald aufbrauchen' : 'nicht mehr frisch' };
+    }).filter(Boolean);
+  };
+
   // Vorrat als kleine Schalen unten links auf der Arbeitsfläche
   T.vorratZeichnen = function (c) {
     const w = G.layout.arbeit, ton = G.grafik.ton, P = G.grafik.P;
-    const liste = [];
-    if (T.vorrat.reis.n > 0) liste.push({ art: 'reis', n: T.vorrat.reis.n });
-    Object.keys(T.vorrat.schnitt).forEach(z => { if (T.vorrat.schnitt[z].n > 0) liste.push({ art: z, n: T.vorrat.schnitt[z].n }); });
     let x = w.x + 8;
     const y = w.y + w.h - 30;
     c.save();
     c.textAlign = 'left'; c.textBaseline = 'middle'; c.font = '800 17px "M PLUS Rounded 1c", system-ui, sans-serif';
-    liste.forEach(v => {
+    const vorrat = T.vorratsliste();
+    vorrat.forEach(v => {
+      const alt = v.frische < 1, wort = alt && vorrat.length <= 3; // bei vielen Zutaten reicht der Platz nur für den Balken
+      c.font = G.ui.font(700, 14);
+      const bw = 92 + (wort ? c.measureText(v.wort).width + 8 : 0);
       c.fillStyle = ton('nori', 0, 0.12);
-      c.beginPath(); c.roundRect(x, y - 20, 92, 40, 20); c.fill();
+      c.beginPath(); c.roundRect(x, y - 20, bw, 40, 20); c.fill();
+      if (wort) { c.fillStyle = ton('nori', 0, 0.8); c.fillText(v.wort, x + 84, y + 1); }
+      c.font = G.ui.font(800, 17);
       if (v.art === 'reis') {
         c.fillStyle = P.w; c.beginPath(); c.ellipse(x + 24, y + 2, 15, 9, 0, Math.PI, 0); c.ellipse(x + 24, y + 2, 15, 4, 0, 0, Math.PI); c.fill();
         c.strokeStyle = ton('holz', 0, 0.5); c.lineWidth = 1.5; c.stroke();
@@ -6467,7 +7134,8 @@ G.map = {
       }
       c.fillStyle = G.grafik.P.nori;
       c.fillText('× ' + v.n, x + 46, y + 1);
-      x += 100;
+      if (alt) { c.fillStyle = ton('nori', 0, 0.2); c.fillRect(x + 46, y + 12, 30, 3); c.fillStyle = v.frische > 0.3 ? P.gold : P.lachs; c.fillRect(x + 46, y + 12, 30 * v.frische, 3); }
+      x += bw + 8;
     });
     c.restore();
   };
@@ -6500,8 +7168,10 @@ G.map = {
     G.zubereitung.abbrechen();
   };
 
-  function lv() { return (G.levels && G.levels.aktuell) || 1; }
   function abbruchKnopf() { const a = G.layout.arbeit; return { x: a.x, y: a.y, w: 72, h: 72 }; }
+  T.abbruchKnopf = abbruchKnopf;
+  // Fertigen Teller auf den nächsten freien Platz legen (wie Antippen)
+  T.servieren = function () { const p = tellerPos(), h = T.ziehQuelle(p); if (h) h.ende(p, true); return !!h; };
   function brett() {
     const w = G.layout.arbeit;
     const bw = Math.min(w.w * 0.62, 560), bh = Math.min(w.h * 0.62, 190);
@@ -6517,13 +7187,15 @@ G.map = {
     if (G.gaeste) G.gaeste.tische.forEach(tk => {
       const gs = tk.gast;
       if (!gs || gs.status !== 'wartet') return;
-      const w = warten[gs.wunsch] || (warten[gs.wunsch] = { n: 0, geduld: 1 });
-      w.n++;
-      w.geduld = Math.min(w.geduld, gs.geduld / gs.geduldMax);
+      G.auftrag.posten(gs).forEach(p => {
+        if (p.da >= p.n) return;
+        const w = warten[p.was] || (warten[p.was] = { n: 0, geduld: 1, sekunden: Infinity });
+        w.n += p.n - p.da;
+        w.geduld = Math.min(w.geduld, gs.geduld / gs.geduldMax);
+        w.sekunden = Math.min(w.sekunden, gs.geduld / (gs.rate * G.abwasch.hygiene().faktor));
+      });
     });
-    return DATA.SUSHI.filter(s => s.frei <= lv())
-      .map((s, i) => ({ s, i, w: warten[s.id] || { n: 0, geduld: 1 } }))
-
+    return DATA.SUSHI.filter(s => G.karte.hat(s.id)).map((s, i) => ({ s, i, w: warten[s.id] || { n: 0, geduld: 1, sekunden: Infinity } }));
   };
 
   // Karten-Flächen aus Layout und Bestellungen (für Zeichnen und Tipp gleich, unabhängig vom letzten Bild)
@@ -6541,7 +7213,7 @@ G.map = {
   };
 
   T.starten = function (id) {
-    if (G.zubereitung.aktiv) return;
+    if (G.zubereitung.aktiv || G.service.phase !== 'service') return; // Teller erst, wenn geöffnet ist
     if (T.fertig) { meldung('Erst den Teller aufs Band ziehen'); return; }
     // Zutaten bezahlen (was nicht im Vorrat liegt)
     const sorte = DATA.SUSHI.find(s => s.id === id);
@@ -6571,7 +7243,7 @@ G.map = {
     const f = T.fertig;
     if (!f || f.gezogen) return;
     const tp = tellerPos();
-    const t = G.band.platziere(f.sushiId, 0, tp.x, f.qualitaet, f.bonus);
+    const t = G.band.platziere(f.sushiId, 0, tp.x, f.qualitaet, f.bonus, f.fuer);
     if (!t) { G.spaeter(0.8, T.autoServieren); return; }
     t.versteckt = true;
     T.fertig = null;
@@ -6594,6 +7266,7 @@ G.map = {
       else G.zubereitung.tipp(p);
       return;
     }
+    if (G.service.phase === 'prep') { G.service.klick(p); return; }
     for (const k of T.karten()) if (G.drin(p, k)) { T.starten(k.id); return; }
   };
 
@@ -6604,7 +7277,7 @@ G.map = {
     const tp = tellerPos();
     if (Math.hypot(p.x - tp.x, p.y - tp.y) > 100) return null;
     f.gezogen = true;
-    G.band.startDrag(f.sushiId, p.x, p.y, f.qualitaet, f.bonus);
+    G.band.startDrag(f.sushiId, p.x, p.y, f.qualitaet, f.bonus, f.fuer);
     const abgelegt = t => {
       T.fertig = null;
       if (t) {
@@ -6626,7 +7299,7 @@ G.map = {
         if (tipp) {
           // Antippen: Teller fliegt selbst auf den nächsten freien Platz
           G.band.dragAbbruch();
-          const t = G.band.platziere(f.sushiId, 0, tp.x, f.qualitaet, f.bonus);
+          const t = G.band.platziere(f.sushiId, 0, tp.x, f.qualitaet, f.bonus, f.fuer);
           if (!t) { f.gezogen = false; meldung('Band ist voll'); return; }
           t.versteckt = true;
           T.fertig = null;
@@ -6649,6 +7322,7 @@ G.map = {
   function qualiText(q) { return q >= 0.85 ? 'Perfekt' : q >= 0.6 ? 'Gut' : 'Okay'; }
 
   T.zeichnen = function (c) {
+    if (G.service.phase === 'prep') { G.service.prepZeichnen(c); meldungZeichnen(c); return; }
     const L = G.layout, a = L.auftrag;
     c.save();
     // Auftragsanzeige
@@ -6782,7 +7456,9 @@ G.map = {
           c.strokeStyle = 'rgba(43,29,20,' + a + ')'; c.lineWidth = 5; c.lineCap = 'round'; c.lineJoin = 'round';
           c.beginPath(); c.moveTo(tp.x - 16, yy + 8); c.lineTo(tp.x, yy - 4); c.lineTo(tp.x + 16, yy + 8); c.stroke();
         }
-        const hinweis = qualiText(f.qualitaet) + '! Nach oben aufs Band ziehen';
+        const sitz = G.auftrag.sitz(f.fuer);
+        if (sitz >= 0) G.service.marke(c, tp.x + 62, tp.y - 30, sitz, true, 14);
+        const hinweis = sitz >= 0 ? 'Für Platz ' + (sitz + 1) + ': aufs Band ziehen' : qualiText(f.qualitaet) + '! Aufs Band ziehen oder Gast antippen';
         c.font = ui.font(800, 19);
         const hw = c.measureText(hinweis).width + 36;
         c.fillStyle = 'rgba(31,42,36,0.85)';
@@ -6802,9 +7478,16 @@ G.map = {
       }
     }
     if (!G.zubereitung.aktiv) T.vorratZeichnen(c);
+    meldungZeichnen(c);
+    c.restore();
+  };
+  function meldungZeichnen(c) {
+    const ui = G.ui, P = G.grafik.P;
     if (T.meldungT > 0) {
-      const w = L.arbeit;
+      const w = G.layout.arbeit;
+      c.save();
       c.globalAlpha = Math.min(1, T.meldungT * 2);
+      c.textBaseline = 'middle';
       c.font = ui.font(800, 18);
       c.textAlign = 'center';
       const mw = c.measureText(T.meldung).width + 36, my = w.y + w.h - 18 - Math.max(0, (T.meldungT - 1.4)) * 40;
@@ -6812,10 +7495,9 @@ G.map = {
       c.beginPath(); c.roundRect(w.x + w.w / 2 - mw / 2, my - 17, mw, 34, 17); c.fill();
       c.fillStyle = P.w;
       c.fillText(T.meldung, w.x + w.w / 2, my + 1);
-      c.globalAlpha = 1;
+      c.restore();
     }
-    c.restore();
-  };
+  }
 
   // Wird nach der Zubereitung gezeichnet: Abbrechen-Knopf oben links auf der Arbeitsfläche
   T.ueberZeichnen = function (c) {
@@ -6966,12 +7648,12 @@ G.zubereitung._typ = function (id) {
 };
 
 G.zubereitung.starten = function (sushiId, opts = {}) {
-  const sorte = DATA.SUSHI.find(s => s.id === sushiId);
-  if (!sorte) { console.error('Unbekanntes Sushi: ' + sushiId); return null; }
+  const sorte = DATA.SUSHI.find(s => s.id === sushiId), alle = opts.schritte || (sorte && sorte.schritte); // schritte: nur Vorbereitung, kein Teller
+  if (!alle) { console.error('Unbekanntes Sushi: ' + sushiId); return null; }
   // opts.vorrat(id) liefert die Qualität eines schon vorbereiteten Schritts (wird übersprungen) oder null
   const vorrat = opts.vorrat || (() => null);
   const ergebnisse = [];
-  const schritte = sorte.schritte.filter(id => {
+  const schritte = alle.filter(id => {
     if (!G.zubereitung._typ(id)) return false;
     const q = vorrat(id);
     if (q == null) return true;
@@ -7036,16 +7718,26 @@ G.zubereitung._endePunkt = function (r, a) {
 };
 
 // Bewertung einer einzelnen Geste: Anzeige, Ton, Serie
-G.zubereitung._melde = function (x, y, q) {
-  G.fx.bewertung(x, y, q);
+G.zubereitung._melde = function (x, y, q, grund) {
+  G.fx.bewertung(x, y, q, grund);
   if (G.theke && G.theke.serieMelden) G.theke.serieMelden(q, x, y);
+};
+
+// Woran es lag, in einem Wort. Leer, wenn es passt.
+G.zubereitung._grund = function (r) {
+  const i = r.info || {};
+  if (r.qualitaet >= 0.85) return '';
+  if (r.typ === 'druecken') return r.grund === 'bewegt' ? 'Verwackelt' : i.abweichung < 0 ? 'Zu früh' : 'Zu lange';
+  if (r.typ === 'schnitt') return r.grund === 'zu_kurz' || i.abgedeckt < 0.7 ? 'Zu kurz' : i.seite > 0 ? 'Zu dick' : 'Zu dünn';
+  if (r.typ === 'wischen') return r.grund === 'richtung' ? 'Andersherum' : r.grund === 'zu_kurz' ? 'Zu kurz' : i.abwGrad > 25 ? 'Schräg' : i.gerade < 0.7 ? 'Krumm' : 'Zu kurz';
+  return r.grund === 'zu_kurz' || i.grad < 325 ? 'Nicht ganz herum' : i.grad > 430 ? 'Zu weit' : 'Eckig';
 };
 
 // „Daneben“: Geste zählt nicht. Anzeige, Serie bricht, dieselbe Geste startet neu. true = wiederholt
 G.zubereitung._daneben = function (r, a, nochmal) {
   if (r.qualitaet >= DATA.FEHLER.wiederholen_unter) return false;
   const p = G.zubereitung._endePunkt(r, a);
-  G.zubereitung._melde(p.x, p.y - 30, r.qualitaet);
+  G.zubereitung._melde(p.x, p.y - 30, r.qualitaet, G.zubereitung._grund(r));
   G.fx.text(p.x, p.y + 10, 'Nochmal!', { farbe: 'lachs', groesse: 22 });
   nochmal();
   return true;
@@ -7085,7 +7777,7 @@ G.zubereitung._schieben = function (n, qs) {
       const p = G.zubereitung._endePunkt(r, a), rechts = n % 2 === 0;
       G.ton.spielen('wisch');
       G.fx.partikel(p.x, p.y, { n: 12, farben: ['w'], form: 'korn', v: 260, winkel: rechts ? 0 : Math.PI, streu: 0.6, grav: 500, groesse: 4 });
-      G.zubereitung._melde(p.x, p.y - 30, r.qualitaet);
+      G.zubereitung._melde(p.x, p.y - 30, r.qualitaet, G.zubereitung._grund(r));
       if (qs.length < k.wischen) G.zubereitung._schieben(n + 1, qs);
       else G.zubereitung._schrittFertig(G.zubereitung.qualitaetMitteln(qs));
     },
@@ -7111,7 +7803,7 @@ G.zubereitung._formen = function () {
       G.ton.spielen('druck');
       G.fx.welle(pt.x, pt.y, { r0: 20, r1: 130, farbe: 'w', breite: 8, le: 0.45, ry: 0.55 });
       G.fx.partikel(pt.x, pt.y, { n: 10, farben: ['w'], form: 'korn', v: 200, grav: 500, groesse: 4 });
-      G.zubereitung._melde(pt.x, pt.y - 60, r.qualitaet);
+      G.zubereitung._melde(pt.x, pt.y - 60, r.qualitaet, G.zubereitung._grund(r));
       G.zubereitung._schrittFertig(r.qualitaet);
     },
   });
@@ -7156,7 +7848,7 @@ G.zubereitung._schneiden = function (zutat) {
         const linie = a.schnitte[a.schnittZaehler];
         linie.forEach((q, j) => { if (j % 2 === 0) G.fx.partikel(q.x, q.y, { n: 2, farben: [G.zubereitung._zutatFarbe(zutat), 'w'], v: 120, grav: 400, groesse: 4 }); });
         const p = G.zubereitung._endePunkt(r, a);
-        G.zubereitung._melde(p.x, p.y - 20, r.qualitaet);
+        G.zubereitung._melde(p.x, p.y - 20, r.qualitaet, G.zubereitung._grund(r));
         a.schnittZaehler++;
         if (a.schnittZaehler < a.schnitteGesamt) naechster();
         else G.zubereitung._schrittFertig(G.zubereitung.qualitaetMitteln(qs));
@@ -7186,7 +7878,7 @@ G.zubereitung._rollen = function (kegel) {
         a.quetsch = 1;
         const p = G.zubereitung._endePunkt(r, a);
         G.fx.partikel(a.zone.x + a.zone.w / 2, a.zone.y + a.zone.h / 2, { n: 10, farben: ['gold', 'w'], form: 'stern', v: 200, grav: 100, groesse: 5 });
-        G.zubereitung._melde(p.x, p.y - 30, r.qualitaet);
+        G.zubereitung._melde(p.x, p.y - 30, r.qualitaet, G.zubereitung._grund(r));
         if (qs.length < k.kreise) runde();
         else G.zubereitung._schrittFertig(G.zubereitung.qualitaetMitteln(qs));
       },
@@ -7202,6 +7894,7 @@ G.zubereitung.update = function (dt) {
   a.quetsch = Math.max(0, (a.quetsch || 0) - dt * 4);
   const h = G.handgriffe[G.zubereitung._typ(a.schritte[a.i] || '')];
   if (h && h.update) h.update(a, dt);
+  G.handgriffe.gleiten(a);
 };
 
 // Farbname der Zutat für Schnitt-Partikel
@@ -7212,10 +7905,28 @@ G.zubereitung._zutatFarbe = function (zutat) {
 // ---- Zeichnen: Szene je Schritt mit Live-Rückmeldung während der Geste ----
 G.zubereitung._easeOut = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
 
-// Laufende Geste: Finger liegt auf und es gibt einen Pfad
+// Laufende Geste: Finger (oder Leertaste) liegt auf und es gibt einen Pfad
 G.zubereitung._live = function () {
   const g = G.gesten.aktiv, z = G.eingabe.zeiger;
-  return g && z && z.empf.geste && g.pfad.length ? g : null;
+  return g && g.pfad.length && (G.halten.griff || (z && z.empf.geste)) ? g : null;
+};
+G.zubereitung._gehalten = g => (performance.now() - g.pfad[0].t) / 1000;
+// Ring um den Finger: füllt sich, golden heißt loslassen
+G.zubereitung._ring = function (c, g, t) {
+  const P = G.grafik.P, ton = G.grafik.ton, p = g.pfad[0], dauer = g.opts.dauer, tol = g.opts.toleranz, el = G.zubereitung._gehalten(g);
+  const gut = Math.abs(el - dauer) <= tol * 0.5, zuviel = el > dauer + tol * 0.5;
+  c.save();
+  c.lineCap = 'round';
+  c.strokeStyle = ton('nori', 0, 0.3); c.lineWidth = 12;
+  c.beginPath(); c.arc(p.x, p.y, 56, 0, Math.PI * 2); c.stroke();
+  c.strokeStyle = P[zuviel ? 'lachs' : gut ? 'gold' : 'w']; c.lineWidth = gut ? 12 + Math.sin(t * 30) * 2 : 9;
+  c.beginPath(); c.arc(p.x, p.y, 56, -Math.PI / 2, -Math.PI / 2 + Math.min(1, el / (dauer + tol)) * Math.PI * 2); c.stroke();
+  if (gut) {
+    c.font = G.ui.font(800, 24); c.textAlign = 'center';
+    c.lineWidth = 5; c.strokeStyle = P.nori; c.strokeText('Loslassen!', p.x, p.y - 78);
+    c.fillStyle = P.gold; c.fillText('Loslassen!', p.x, p.y - 78);
+  }
+  c.restore();
 };
 
 // Fass mit Reis (Hangiri): Holz mit zwei Goldreifen
@@ -7430,28 +8141,13 @@ G.zubereitung.zeichnen = function (c) {
     // Druck: Block wird gequetscht, Ring zeigt den richtigen Moment zum Loslassen
     const g = G.gesten.aktiv;
     let q = a.quetsch || 0, fest = a.festigkeit;
-    let ring = null;
-    if (live && g && g.typ === 'druecken') {
-      const p0 = live.pfad[0], dauer = g.opts.dauer, tol = g.opts.toleranz;
-      const el = (performance.now() - p0.t) / 1000;
-      fest = Math.max(0, Math.min(1, 0.5 + (el - dauer) / (2 * tol)));
-      q = Math.min(1, el / dauer) * 0.6;
-      ring = { x: p0.x, y: p0.y, k: Math.min(1, el / (dauer + tol)), gut: Math.abs(el - dauer) <= tol * 0.5, zuviel: el > dauer + tol * 0.5 };
+    if (live) {
+      const el = Z._gehalten(live);
+      fest = Math.max(0, Math.min(1, 0.5 + (el - live.opts.dauer) / (2 * live.opts.toleranz)));
+      q = Math.min(1, el / live.opts.dauer) * 0.6;
     }
     Z._reisblock(c, cx, cy + 10, fest, q);
-    if (ring) {
-      const f = ring.zuviel ? 'lachs' : ring.gut ? 'gold' : 'w';
-      c.lineCap = 'round';
-      c.strokeStyle = ton('nori', 0, 0.3); c.lineWidth = 12;
-      c.beginPath(); c.arc(ring.x, ring.y, 56, 0, Math.PI * 2); c.stroke();
-      c.strokeStyle = P[f]; c.lineWidth = ring.gut ? 12 + Math.sin(t * 30) * 2 : 9;
-      c.beginPath(); c.arc(ring.x, ring.y, 56, -Math.PI / 2, -Math.PI / 2 + ring.k * Math.PI * 2); c.stroke();
-      if (ring.gut) {
-        c.font = '800 24px "M PLUS Rounded 1c", system-ui, sans-serif'; c.textAlign = 'center';
-        c.lineWidth = 5; c.strokeStyle = P.nori; c.strokeText('Loslassen!', ring.x, ring.y - 78);
-        c.fillStyle = P.gold; c.fillText('Loslassen!', ring.x, ring.y - 78);
-      }
-    } else if (G.gesten.aktiv) {
+    if (!live && g) {
       // Zielpunkt zum Halten
       const pr = 1 + Math.sin(t * 4) * 0.08;
       c.strokeStyle = ton('nori', 0, 0.4); c.lineWidth = 3; c.setLineDash([6, 6]);
@@ -7498,14 +8194,18 @@ G.zubereitung.zeichnen = function (c) {
     }
   }
   c.restore();
+  // Frittieren hat seinen eigenen Ring neben dem Topf
+  if (live && live.typ === 'druecken' && typ !== 'frittieren') Z._ring(c, live, t);
 
   // Hinweis oben als Pille, Schritt-Punkte unten
+  const ein2 = G.save.einstellungen.einfach, zahl = (a.hinweis.match(/ \(\d+\/\d+\)$/) || [''])[0], halt = G.gesten.aktiv;
+  const hinweis = !ein2 || typ === 'formen' ? a.hinweis : halt && halt.echt ? 'Gedrückt halten, golden loslassen' + zahl : a.hg && a.hg.teile ? 'Gedrückt halten, das Stück gleitet ans Ziel' : a.hinweis;
   c.save();
   c.font = '700 22px "M PLUS Rounded 1c", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  const tw = c.measureText(a.hinweis).width + 40;
+  const tw = c.measureText(hinweis).width + 40;
   c.fillStyle = ton('nori', 0, 0.82);
   c.beginPath(); c.roundRect(cx - tw / 2, z.y + 8, tw, 42, 21); c.fill();
-  c.fillStyle = P.w; c.fillText(a.hinweis, cx, z.y + 30);
+  c.fillStyle = P.w; c.fillText(hinweis, cx, z.y + 30);
   const n = a.schritte.length;
   for (let i = 0; i < n; i++) {
     const x = cx + (i - (n - 1) / 2) * 30, y = z.y + z.h - 16;
@@ -7516,6 +8216,380 @@ G.zubereitung.zeichnen = function (c) {
   }
   c.restore();
 };
+
+// ---- serviceui.js ----
+// Ansichten für Tageskarte, Vorbereitung, Bestellzettel und Bon. Regeln stehen in service.js.
+// flaechen() liefert die Rechtecke, die gezeichnet UND angetippt werden.
+// Look: ruhiges Papier, große Schrift, feine kleine Texte, ein Akzent, Rasterpunkte wie gedruckt.
+(function () {
+  const K = G.karte, S = G.service, A = G.auftrag, T = G.theke, ui = G.ui;
+  const F = { tinte: '#1f2a24', leise: 'rgba(31,42,36,0.66)', linie: 'rgba(31,42,36,0.18)', akzent: '#c9472a', papier: '#f5eddd', blatt: '#fffdf7' };
+  const finger = () => Math.max(50, 44 / G.scale); // kleinste Trefferfläche: 44 px auf dem Bildschirm
+  const DRINK = { matcha: ['Matcha', 'matcha'], soft: ['Softdrinks', 'ramune'], tee: ['Tee', 'tee'] };
+
+  // ---- Bausteine ----
+  // o: { px, w (Gewicht), f (Farbe), a (Ausrichtung), max (Breite, darüber wird kleiner) }
+  function text(c, s, x, y, o) {
+    c.textAlign = o.a || 'left'; c.textBaseline = 'middle'; c.fillStyle = o.f || F.tinte;
+    if (o.max) ui.passend(c, s, o.max, o.w || 700, o.px, 10); else c.font = ui.font(o.w || 700, o.px);
+    c.fillText(s, x, y);
+    return c.measureText(s).width;
+  }
+  // Eine gemeinsame Schriftgröße, bei der alle Texte in die Breite passen
+  const gleichGross = (c, texte, w, px, max) => { c.font = ui.font(w, px); const b = Math.max(...texte.map(s => c.measureText(s).width)); return b > max ? Math.max(11, Math.floor(px * max / b)) : px; };
+  function umbruch(c, s, x, y, max, zeile, o) {
+    c.font = ui.font(o.w || 700, o.px);
+    let z = '';
+    for (const wort of s.split(' ')) {
+      if (z && c.measureText(z + ' ' + wort).width > max) { text(c, z, x, y, o); y += zeile; z = wort; } else z = z ? z + ' ' + wort : wort;
+    }
+    text(c, z, x, y, o);
+    return y + zeile;
+  }
+  const kasten = (c, r, rad, fuell, strich, dicke) => { c.beginPath(); c.roundRect(r.x, r.y, r.w, r.h, rad); if (fuell) { c.fillStyle = fuell; c.fill(); } if (strich) { c.strokeStyle = strich; c.lineWidth = dicke || 1; c.stroke(); } };
+  const scheibe = (c, x, y, rad, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, rad, 0, Math.PI * 2); c.fill(); };
+  // Rasterpunkte, die aus einer Ecke heraus kleiner werden (einmal gemalt, dann nur kopiert)
+  let raster = null;
+  function rasterBild() {
+    if (raster) return raster;
+    const cv = document.createElement('canvas'), n = 34, a = 11;
+    cv.width = cv.height = n * a;
+    const x = cv.getContext('2d');
+    x.fillStyle = F.akzent;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const k = 1 - Math.hypot(n - i, n - j) / n;
+      if (k > 0) { x.beginPath(); x.arc((i + 0.5 + (j % 2) / 2) * a, (j + 0.5) * a, k * a * 0.52, 0, Math.PI * 2); x.fill(); }
+    }
+    return (raster = cv);
+  }
+  function papier(c, r) {
+    c.save();
+    c.beginPath(); c.rect(r.x, r.y, r.w, r.h); c.clip();
+    c.fillStyle = F.papier; c.fillRect(r.x, r.y, r.w, r.h);
+    const s = Math.min(r.w, r.h) * 0.62;
+    c.globalAlpha = 0.16; c.drawImage(rasterBild(), r.x + r.w - s, r.y + r.h - s, s, s);
+    c.restore();
+  }
+  function knopf(c, r, s, haupt, aus) {
+    const d = ui.gedrueckt(r) ? 2 : 0;
+    c.save(); c.globalAlpha *= aus ? 0.35 : 1;
+    kasten(c, { x: r.x, y: r.y + d, w: r.w, h: r.h }, 14, haupt ? F.akzent : null, haupt ? null : F.linie, 1.5);
+    text(c, s, r.x + r.w / 2, r.y + r.h / 2 + d + 1, { px: haupt ? 23 : 17, w: haupt ? 900 : 800, f: haupt ? '#fff' : F.tinte, a: 'center', max: r.w - 20 });
+    c.restore();
+  }
+  // Nachfrage als drei Balken, daneben steht immer das Wort
+  function balken(c, x, y, stufe, f) {
+    const n = { niedrig: 1, mittel: 2, hoch: 3 }[stufe];
+    for (let i = 0; i < 3; i++) { c.fillStyle = i < n ? f || F.tinte : F.linie; c.fillRect(x + i * 7, y + 6 - (i + 1) * 5, 5, (i + 1) * 5); }
+  }
+  // Runde Platznummer: dieselbe Marke am Gast und auf dem reservierten Teller
+  S.marke = function (c, x, y, i, aktiv, rad) {
+    scheibe(c, x, y, rad + 2, '#fff'); scheibe(c, x, y, rad, aktiv ? F.akzent : F.tinte);
+    text(c, String(i + 1), x, y + 0.5, { px: Math.round(rad * 1.25), w: 900, f: '#fff', a: 'center' });
+  };
+
+  // ---- Tageskarte ----
+  K.dauer = id => K.sorte(id).schritte.reduce((s, x) => s + (DATA.HANDZEIT[G.zubereitung._typ(x)] || 2), 0);
+  const nachfrage = id => { const w = { niedrig: 1, mittel: 2, hoch: 3 }; return S.prognose.gruppen.filter(g => DATA.VORLIEBEN.find(v => v.id === g.id).sorten.includes(id)).map(g => g.nachfrage).sort((a, b) => w[b] - w[a])[0] || null; };
+  K.flaechen = function () {
+    const L = G.layout, nr = G.levels.aktuell, f = finger(), g = 12, x0 = L.rand.l + 22, x1 = G.W - L.rand.r - 22, y0 = L.hud.h + 20, y1 = G.H - L.rand.u - 8;
+    const lw = Math.min(300, G.W * 0.24), gx = x0 + lw + 34, gw = x1 - gx, gh = y1 - f - 18 - y0, ids = K.frei(nr);
+    const sp = ids.length <= 4 ? ids.length : ids.length <= 8 ? 4 : 5, ze = Math.ceil(ids.length / sp), w = (gw - g * (sp - 1)) / sp, h = Math.min(320, w * 1.7, (gh - g * (ze - 1)) / ze);
+    const oben = y0 + (gh - ze * h - (ze - 1) * g) / 2;
+    const gerichte = ids.map((id, i) => {
+      const r = { x: gx + (i % sp) * (w + g), y: oben + Math.floor(i / sp) * (h + g), w, h };
+      return { id, r, stern: { x: r.x + w - f, y: r.y, w: f, h: f } };
+    });
+    const arten = K.arten(nr), n = arten.length + 1, lb = K.letzte ? 158 : 0, dw = Math.min(150, (gw - lb - n * 10) / n);
+    return {
+      gerichte,
+      getraenke: arten.length ? [null].concat(arten).map((art, i) => ({ art, r: { x: gx + i * (dw + 10), y: y1 - f, w: dw, h: f } })) : [],
+      letzte: lb ? { x: x1 - lb, y: y1 - f, w: lb, h: f } : null,
+      fest: { x: x0, y: y1 - Math.max(f, 62), w: lw, h: Math.max(f, 62) },
+    };
+  };
+  K.klick = function (p) {
+    const f = K.flaechen(), an = r => { G.eingabe.knopf(r); return true; };
+    if (G.drin(p, f.fest)) { an(f.fest); return S.karteFest(); }
+    if (f.letzte && G.drin(p, f.letzte)) { an(f.letzte); return K.uebernehmen(); }
+    for (const k of f.getraenke) if (G.drin(p, k.r)) { an(k.r); return K.trinken(k.art); }
+    for (const k of f.gerichte) if (G.drin(p, k.r)) {
+      if (K.aktiv.sushi.includes(k.id) && G.drin(p, k.stern)) { an(k.stern); return K.empfehlen(K.aktiv.empfehlung === k.id ? null : k.id); }
+      if (K.umschalten(k.id)) return an(k.r);
+      G.fx.text(k.r.x + k.r.w / 2, k.r.y + k.r.h / 2, 'Höchstens ' + K.plaetze(G.levels.aktuell), { farbe: 'lachs', groesse: 22 });
+      G.ton.spielen('daneben');
+      return false;
+    }
+    return false;
+  };
+  const schritteText = id => K.sorte(id).schritte.length + ' Schritte · ' + Math.round(K.dauer(id)) + ' s';
+  function gericht(c, k, px) {
+    const s = K.sorte(k.id), r = k.r, an = K.aktiv.sushi.includes(k.id), emp = K.aktiv.empfehlung === k.id, cx = r.x + r.w / 2, unten = r.y + r.h, will = nachfrage(k.id);
+    kasten(c, r, 18, an ? F.blatt : 'rgba(255,253,247,0.35)', an ? F.tinte : F.linie, an ? 2 : 1.2);
+    c.save(); c.globalAlpha = an ? 1 : 0.5;
+    G.grafik.sushi(c, k.id, cx, r.y + (r.h - 92) * 0.54, Math.min(r.w * 0.66, (r.h - 92) * 0.86));
+    c.restore();
+    text(c, s.name, cx, unten - 82, { px: px.name, w: 900, a: 'center', f: an ? F.tinte : F.leise });
+    text(c, K.preis(k.id) + ' ¥', cx, unten - 59, { px: 18, w: 800, a: 'center', f: emp ? F.akzent : an ? F.tinte : F.leise });
+    text(c, schritteText(k.id), cx, unten - 37, { px: px.zeile, w: 600, a: 'center', f: F.leise });
+    if (will && !emp) {
+      c.font = ui.font(600, px.zeile);
+      const b = c.measureText('Nachfrage ' + will).width + 27;
+      balken(c, cx - b / 2, unten - 18, will);
+      text(c, 'Nachfrage ' + will, cx - b / 2 + 27, unten - 17, { px: px.zeile, w: 600, f: F.leise });
+    } else text(c, emp ? 'Empfehlung +10 %' : 'Ware ' + Math.round(T.tellerwert(k.id)) + ' ¥', cx, unten - 17, { px: px.zeile, w: emp ? 800 : 600, a: 'center', f: emp ? F.akzent : F.leise });
+    // Haken links, Stern für die Empfehlung rechts
+    const hx = r.x + 24, hy = r.y + 24;
+    if (an) {
+      scheibe(c, hx, hy, 12, F.tinte); c.strokeStyle = '#fff'; c.lineWidth = 2.6; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(hx - 5, hy); c.lineTo(hx - 1, hy + 4.5); c.lineTo(hx + 6, hy - 4); c.stroke();
+      c.save(); c.translate(r.x + r.w - 26, r.y + 25); ui.sternForm(c, 14, emp ? F.akzent : 'rgba(0,0,0,0)'); c.strokeStyle = emp ? F.akzent : F.leise; c.lineWidth = 1.8; c.stroke(); c.restore();
+    } else { c.strokeStyle = F.leise; c.lineWidth = 1.5; c.beginPath(); c.arc(hx, hy, 11, 0, Math.PI * 2); c.stroke(); }
+  }
+  // Was heute neu ist, in einem Satz
+  function neues(nr) {
+    const d = DATA.LEVELS[nr - 1], neu = d.sorten_neu.concat(d.getraenke_neu).map(id => K.sorte(id).name);
+    if (nr === DATA.AUFTRAG.getraenk_ab) return 'Neu: Manche Gäste möchten ein Getränk zum Essen. Trinkgeld gibt es, sobald alles da ist.';
+    if (nr === DATA.AUFTRAG.zweites_ab) return 'Neu: Manche Gäste bestellen zwei Teller. Serviere sie nacheinander.';
+    return neu.length ? 'Neu: ' + neu.join(' und ') : '';
+  }
+  K.zeichnen = function (c) {
+    const f = K.flaechen(), nr = G.levels.aktuell, x = f.fest.x, w = f.fest.w, anz = K.aktiv.sushi.length;
+    c.save();
+    papier(c, { x: 0, y: G.layout.hud.h, w: G.W, h: G.H - G.layout.hud.h });
+    let y = G.layout.hud.h + 50;
+    text(c, 'Was gibt', x, y, { px: 50, w: 900, max: w }); text(c, 'es heute?', x, y + 50, { px: 50, w: 900, max: w });
+    y += 104;
+    text(c, G.levels.limit + ' Gäste erwartet', x, y, { px: 15, w: 700, f: F.leise });
+    y += 32;
+    S.prognose.gruppen.forEach(g => {
+      const mag = DATA.VORLIEBEN.find(v => v.id === g.id).sorten.filter(id => K.frei(nr).includes(id)).map(id => K.sorte(id).name).join(', ');
+      balken(c, x, y, g.nachfrage, F.akzent);
+      text(c, g.name, x + 32, y, { px: 18, w: 800, max: w - 100 });
+      text(c, g.nachfrage, x + w, y, { px: 16, w: 700, f: F.leise, a: 'right' });
+      text(c, mag, x + 32, y + 20, { px: 15, w: 600, f: F.leise, max: w - 32 });
+      y += 50;
+    });
+    S.prognose.wellen.forEach(v => { text(c, v.name, x, y, { px: 16, w: 800 }); text(c, v.gaeste + ' Gäste auf einmal', x + w, y, { px: 15, w: 600, f: F.leise, a: 'right' }); y += 26; });
+    const n = neues(nr);
+    if (n) umbruch(c, n, x, y + 12, w, 20, { px: 15, w: 700, f: F.akzent });
+    const kw = f.gerichte[0].r.w, px = { name: gleichGross(c, f.gerichte.map(k => K.sorte(k.id).name), 900, 23, kw - 18), zeile: gleichGross(c, f.gerichte.map(k => schritteText(k.id)).concat('Nachfrage niedrig ooo'), 600, 17, kw - 16) };
+    f.gerichte.forEach(k => gericht(c, k, px));
+    f.getraenke.forEach(k => {
+      const an = K.aktiv.getraenk === k.art;
+      kasten(c, k.r, 14, an ? F.blatt : null, an ? F.tinte : F.linie, an ? 2 : 1.2);
+      if (k.art) G.grafik.getraenk(c, DRINK[k.art][1], k.r.x + 24, k.r.y + k.r.h / 2, 30);
+      text(c, k.art ? DRINK[k.art][0] : 'Kein Getränk', k.r.x + k.r.w / 2 + (k.art ? 14 : 0), k.r.y + k.r.h / 2 + 1, { px: 16, w: an ? 900 : 700, a: 'center', max: k.r.w - (k.art ? 50 : 16), f: an ? F.tinte : F.leise });
+    });
+    if (f.letzte) knopf(c, f.letzte, 'Letzte Karte');
+    const fehlt = DATA.KARTE.min - anz;
+    knopf(c, f.fest, fehlt > 0 ? (fehlt === 1 ? 'Noch ein Gericht' : 'Noch ' + fehlt + ' Gerichte') : 'Karte festlegen', fehlt <= 0);
+    text(c, anz + ' von höchstens ' + K.plaetze(nr) + ' Gerichten', x + w / 2, f.fest.y - 16, { px: 15, w: 600, f: F.leise, a: 'center' });
+    c.restore();
+  };
+
+  // ---- Vorbereitung ----
+  S.flaechen = function () {
+    const b = G.layout.station, f = finger(), ids = T.vorbereitbar(), g = 12, n = ids.length, w = Math.min(230, (b.w - g * (n - 1)) / n), y = b.y + 42, h = Math.min(260, b.h - 42 - f - 12), x = b.x + (b.w - n * w - (n - 1) * g) / 2, ky = b.y + b.h - f;
+    return {
+      chargen: ids.map((id, i) => { const r = { x: x + i * (w + g), y, w, h }; return { id, r, weg: { x: r.x + w - f, y: r.y, w: f, h: f } }; }),
+      zurueck: { x: b.x, y: ky, w: 168, h: f }, leeren: { x: b.x + 180, y: ky, w: 168, h: f }, oeffnen: { x: b.x + b.w - 270, y: ky, w: 270, h: f },
+    };
+  };
+  S.klick = function (p) {
+    const f = S.flaechen(), an = r => G.eingabe.knopf(r);
+    if (G.drin(p, f.oeffnen)) { an(f.oeffnen); return S.oeffnen(); }
+    if (G.drin(p, f.zurueck)) { an(f.zurueck); return S.zurueckZurKarte(); }
+    if (G.drin(p, f.leeren)) { an(f.leeren); return S.zuruecksetzen(); }
+    for (const k of f.chargen) if (G.drin(p, k.r)) {
+      const n = T.chargen(k.id).length;
+      if (n && G.drin(p, k.weg)) { an(k.weg); return T.chargeZurueck(k.id); }
+      if (n < DATA.ZUBEREITUNG.chargen) { an(k.r); return T.vorbereiten(k.id); }
+    }
+    return false;
+  };
+  function zutatBild(c, id, x, y, s) {
+    c.save(); c.translate(x, y);
+    if (id === 'reis_schieben') {
+      c.fillStyle = '#e9ddc4'; c.beginPath(); c.ellipse(0, 0, s * 0.5, s * 0.3, 0, Math.PI, 0); c.fill();
+      c.fillStyle = '#fff'; c.beginPath(); c.ellipse(0, -1, s * 0.45, s * 0.27, 0, Math.PI, 0); c.fill();
+      c.fillStyle = G.grafik.P.holz; c.beginPath(); c.moveTo(-s * 0.58, 0); c.lineTo(s * 0.58, 0); c.quadraticCurveTo(s * 0.5, s * 0.38, 0, s * 0.38); c.quadraticCurveTo(-s * 0.5, s * 0.38, -s * 0.58, 0); c.fill();
+    } else {
+      const f = { schneiden_lachs: '#f08a5d', schneiden_thun: '#a8343a', schneiden_gurke: '#7fb069', schneiden_avocado: '#a9c36e' }[id];
+      for (let i = 0; i < 4; i++) {
+        c.save(); c.translate((i - 1.5) * s * 0.26, Math.abs(i - 1.5) * 2); c.rotate(-0.12);
+        c.fillStyle = f; c.beginPath(); c.roundRect(-s * 0.15, -s * 0.3, s * 0.3, s * 0.6, s * 0.09); c.fill();
+        c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-s * 0.08, s * 0.16); c.lineTo(s * 0.08, -s * 0.16); c.stroke();
+        c.restore();
+      }
+    }
+    c.restore();
+  }
+  const guetewort = q => q >= DATA.SERIE.perfekt_ab ? 'Perfekt' : q >= 0.6 ? 'Gut' : 'Okay';
+  S.prepZeichnen = function (c) {
+    const f = S.flaechen(), b = G.layout.station, aktiv = G.zubereitung.aktiv, anz = f.chargen.reduce((n, k) => n + T.chargen(k.id).length, 0);
+    c.save();
+    if (aktiv) {
+      const a = G.layout.auftrag, id = aktiv.schritte[0];
+      kasten(c, a, 16, F.blatt);
+      zutatBild(c, id, a.x + a.w / 2, a.y + 70, 84);
+      text(c, T.ZUTAT[id], a.x + a.w / 2, a.y + 134, { px: 28, w: 900, a: 'center', max: a.w - 20 });
+      text(c, T.menge(id) + ' Portionen', a.x + a.w / 2, a.y + 162, { px: 15, w: 700, a: 'center', f: F.leise });
+      umbruch(c, 'Nicht zufrieden? Danach zurückgeben und neu machen, ohne Verlust.', a.x + 16, a.y + 204, a.w - 32, 20, { px: 16, w: 600, f: F.leise });
+      c.restore();
+      return;
+    }
+    const tw = text(c, 'Vorbereiten', b.x, b.y + 18, { px: 31, w: 900 });
+    text(c, 'Eine Charge reicht für mehrere Teller. Alles freiwillig.', b.x + tw + 18, b.y + 21, { px: 16, w: 600, f: 'rgba(31,42,36,0.78)', max: b.w - tw - 24 });
+    f.chargen.forEach(k => {
+      const r = k.r, ch = T.chargen(k.id), voll = ch.length >= DATA.ZUBEREITUNG.chargen, cx = r.x + r.w / 2, d = !voll && ui.gedrueckt(r) ? 2 : 0;
+      ui.schatten(c, 12, 4, 0.16); kasten(c, { x: r.x, y: r.y + d, w: r.w, h: r.h }, 18, F.blatt); ui.ohneSchatten(c);
+      zutatBild(c, k.id, cx, r.y + d + (r.h - 92) * 0.54, Math.min(84, (r.h - 92) * 0.72));
+      text(c, T.ZUTAT[k.id], cx, r.y + d + r.h - 84, { px: 22, w: 900, a: 'center', max: r.w - 16 });
+      text(c, voll ? 'Mehr passt nicht' : T.menge(k.id) + ' Portionen für ' + DATA.KOSTEN[k.id === 'reis_schieben' ? 'reis' : k.id.slice(10)] + ' ¥', cx, r.y + d + r.h - 59, { px: 16, w: 600, a: 'center', f: F.leise, max: r.w - 14 });
+      const pw = (r.w - 44) / 2;
+      for (let i = 0; i < DATA.ZUBEREITUNG.chargen; i++) {
+        const px = r.x + 16 + i * (pw + 12), py = r.y + d + r.h - 42;
+        kasten(c, { x: px, y: py, w: pw, h: 28 }, 9, ch[i] ? F.tinte : null, ch[i] ? null : F.linie, 1.5);
+        text(c, ch[i] ? guetewort(ch[i].q) : i === ch.length ? '+' : '', px + pw / 2, py + 15, { px: ch[i] ? 15 : 20, w: 800, a: 'center', f: ch[i] ? '#fff' : F.akzent });
+      }
+      if (ch.length) { const mx = r.x + r.w - 25, my = r.y + d + 25; c.strokeStyle = F.leise; c.lineWidth = 1.6; c.beginPath(); c.arc(mx, my, 13, 0, Math.PI * 2); c.stroke(); c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(mx - 6, my); c.lineTo(mx + 6, my); c.stroke(); }
+    });
+    kasten(c, f.zurueck, 14, 'rgba(255,253,247,0.75)'); knopf(c, f.zurueck, 'Karte ändern');
+    kasten(c, f.leeren, 14, 'rgba(255,253,247,0.75)'); knopf(c, f.leeren, 'Zurücksetzen', false, !anz);
+    knopf(c, f.oeffnen, anz ? 'Öffnen' : 'Direkt öffnen', true);
+    c.restore();
+  };
+  // Solange noch geschlossen ist, liegt die Prognose als Zettel auf dem Band
+  S.vorschauZeichnen = function (c) {
+    const b = G.layout.band, w = Math.min(860, G.W - 60), x = (G.W - w) / 2, y = b.y + b.h / 2, h = Math.min(66, b.h - 20);
+    c.save();
+    ui.schatten(c, 12, 4, 0.3); kasten(c, { x, y: y - h / 2, w, h }, 10, F.papier); ui.ohneSchatten(c);
+    const wellen = S.prognose.wellen.map(v => v.name + ' mit ' + v.gaeste + ' Gästen').join('   ·   '), d = wellen ? 13 : 0;
+    text(c, 'Heute', x + 24, y + 1, { px: 26, w: 900 });
+    text(c, S.prognose.gruppen.map(g => g.name + ' ' + g.nachfrage).join('   ·   '), x + 122, y + 1 - d, { px: 18, w: 800, max: w - 146 });
+    if (wellen) text(c, wellen, x + 122, y + 1 + d, { px: 16, w: 600, f: F.leise, max: w - 146 });
+    c.restore();
+  };
+
+  // ---- Bestellzettel am Gast: alle Positionen mit Bild, Anzahl und Stand ----
+  S.zettel = function (c, r, gs, i, t) {
+    const posten = A.posten(gs), k = Math.max(0, gs.geduld / gs.geduldMax), knapp = k < 0.25, breit = r.w >= 100, voll = r.w >= 150, tx = r.x + (voll ? 52 : 45), P = G.grafik.P, zh = (r.h - 8) / posten.length;
+    const res = posten.reduce((n, p) => n + A.reserviert(gs, p.was), 0);
+    c.save();
+    if (knapp && !G.fx.ruhig()) c.translate(Math.sin(t * 14) * 1.2, 0);
+    ui.schatten(c, 8, 3, 0.28); kasten(c, r, 10, F.blatt); ui.ohneSchatten(c);
+    kasten(c, r, 10, null, res ? F.akzent : gs.sonder ? P.gold : F.linie, res || gs.sonder ? 2.2 : 1);
+    posten.forEach((p, j) => {
+      const da = p.da >= p.n, my = r.y + 2 + zh * (j + 0.5), ix = r.x + (voll ? 26 : breit ? 23 : r.w * 0.38), gr = Math.min(zh * 0.98, breit ? (voll ? 42 : 36) : r.w * 0.62), n = p.n - p.da;
+      if (j) { c.strokeStyle = F.linie; c.lineWidth = 1; c.beginPath(); c.moveTo(r.x + 8, r.y + 2 + zh * j); c.lineTo(r.x + r.w - 8, r.y + 2 + zh * j); c.stroke(); }
+      c.save(); c.globalAlpha = da ? 0.35 : 1;
+      if (!G.grafik.sushi(c, p.was, ix, my + 1, gr, null, true)) G.grafik.getraenk(c, p.was, ix, my, gr * 0.92);
+      c.restore();
+      const unterwegs = A.reserviert(gs, p.was) ? A.kommt(gs, i, p.was) : null, stand = da ? 'serviert' : unterwegs != null ? (unterwegs < 0 ? 'liegt bereit' : 'kommt in ' + Math.ceil(unterwegs) + ' s') : n > 1 ? 'noch ' + n : p.n > 1 ? 'noch 1' : 'offen';
+      if (breit) {
+        text(c, voll ? K.sorte(p.was).name : DATA.KURZ[p.was], tx, my - 8, { px: voll ? 16 : 14, w: 800, max: r.x + r.w - tx - 5, f: da ? F.leise : F.tinte });
+        text(c, voll ? stand : stand.replace('kommt ', ''), tx, my + 9, { px: 14, w: 700, max: r.x + r.w - tx - 5, f: unterwegs != null && !da ? F.akzent : F.leise });
+      } else {
+        const x = r.x + r.w - 5;
+        if (da) text(c, '✓', x, my, { px: 17, w: 900, a: 'right' });
+        else if (n > 1) text(c, n + '×', x, my - (unterwegs != null ? 8 : 0), { px: 16, w: 900, a: 'right' });
+        if (!da && unterwegs != null) text(c, unterwegs < 0 ? 'da' : Math.ceil(unterwegs) + ' s', x, my + (n > 1 ? 9 : 0), { px: 12, w: 800, a: 'right', f: F.akzent });
+      }
+    });
+    // Geduld: Balken unten, bei wenig Zeit dazu ein Ausrufezeichen
+    const bx = r.x + 7, bw = r.w - 14, by = r.y + r.h - 6;
+    c.fillStyle = F.linie; c.fillRect(bx, by, bw, 3); c.fillStyle = k > 0.5 ? P.wasabi : k > 0.25 ? P.gold : F.akzent; c.fillRect(bx, by, bw * k, 3);
+    if (knapp) { scheibe(c, r.x + r.w - 2, r.y + 4, 9, F.akzent); text(c, '!', r.x + r.w - 2, r.y + 4.5, { px: 14, w: 900, f: '#fff', a: 'center' }); }
+    if (gs.sonder) { kasten(c, { x: r.x + r.w - 40, y: r.y - 5, w: 40, h: 18 }, 9, P.gold); text(c, 'VIP', r.x + r.w - 20, r.y + 4.5, { px: 12, w: 900, a: 'center' }); }
+    S.marke(c, r.x + 1, r.y + 7, i, res > 0, 9);
+    c.restore();
+  };
+  // Sekunden, bis der reservierte Teller da ist. −1: liegt noch auf Brett oder Tresen
+  A.kommt = function (gs, i, id) {
+    const auf = G.band.teller.filter(t => t.fuer === gs.nr && t.inhalt === id).map(t => G.band.ankunft(t, i));
+    return auf.length ? Math.min(...auf) : -1;
+  };
+
+  // ---- Kopfleiste: wo im Tagesablauf, angesagter Andrang. true, wenn der Balken „bedient“ dafür Platz macht ----
+  S.hud = function (c, x, y) {
+    const w = S.welle, p = S.prognose.wellen[w.i], hell = '#f7f1e3';
+    if (G.state.szene === 'levelende') return false;
+    if (S.phase !== 'service') {
+      [['karte', 'Karte'], ['prep', 'Vorbereiten'], ['service', 'Service']].forEach(([id, s]) => { x += text(c, s, x, y + 1, { px: 16, w: S.phase === id ? 900 : 600, f: S.phase === id ? hell : 'rgba(247,241,227,0.45)' }) + 22; });
+      return true;
+    }
+    if (!p || w.stand === 'ruhig') return false;
+    const s = w.stand === 'ansage' ? p.name + ' in ' + Math.ceil(w.rest) + ' s, ' + p.gaeste + ' Gäste' : w.stand === 'laeuft' ? p.name + ', ' + (w.noch > 0 ? 'noch ' + w.noch + ' kommen' : 'alle da') : 'Kurz durchatmen';
+    c.font = ui.font(800, 17);
+    const ruhe = w.stand === 'pause', bw = Math.min(c.measureText(s).width + 32, 300);
+    kasten(c, { x, y: y - 17, w: bw, h: 34 }, 17, ruhe ? 'rgba(247,241,227,0.14)' : F.akzent);
+    text(c, s, x + bw / 2, y + 1, { px: 17, w: 800, a: 'center', f: '#fff', max: bw - 24 });
+    return true;
+  };
+
+  // ---- Bon ----
+  G.bon.flaeche = () => { const w = Math.min(1010, G.W - 56), h = 548; return { x: (G.W - w) / 2, y: (G.H - h) / 2 + 6, w, h }; };
+  const yen = (x, plus) => (x < 0 ? '−' : plus && x > 0 ? '+' : '') + String(Math.abs(Math.round(x))).replace(/\B(?=(\d{3})+$)/g, '.') + ' ¥';
+  G.bon.zeichnen = function (c, r, seit) {
+    const b = G.bon.flaeche(), st = r.stat, ein = k => Math.min(1, Math.max(0, k)), e = 1 - Math.pow(1 - ein(seit / 0.3), 3), zk = 1 - Math.pow(1 - ein((seit - 0.2) / 0.7), 3), kn = G.levels.endKnoepfe();
+    ui.schleier(c, 0.78 * e);
+    c.save();
+    c.globalAlpha = e; if (!G.fx.ruhig()) c.translate(0, 26 * (1 - e));
+    // Kassenzettel mit gezackter Unterkante
+    ui.schatten(c, 36, 14, 0.4);
+    c.fillStyle = F.papier; c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(b.x + b.w, b.y); c.lineTo(b.x + b.w, b.y + b.h - 8);
+    const n = Math.round(b.w / 16), zw = b.w / n;
+    for (let i = 0; i < n; i++) { c.lineTo(b.x + b.w - (i + 0.5) * zw, b.y + b.h); c.lineTo(b.x + b.w - (i + 1) * zw, b.y + b.h - 8); }
+    c.closePath(); c.fill(); ui.ohneSchatten(c);
+    papier(c, { x: b.x, y: b.y, w: b.w, h: b.h - 9 });
+    const l = b.x + 34, sw = (b.w - 68 - 72) / 3, m = l + sw + 36, re = m + sw + 36;
+    // Links: das Ergebnis als Blickfang
+    text(c, 'Level ' + r.level, l, b.y + 40, { px: 15, w: 700, f: F.leise });
+    text(c, r.sterne ? 'Geschafft' : 'Noch nicht geschafft', l, b.y + 72, { px: 30, w: 900, max: sw });
+    for (let i = 0; i < 3; i++) { c.save(); c.translate(l + 20 + i * 50, b.y + 126); const k = i < r.sterne ? ein((seit - 0.4 - i * 0.18) / 0.25) : 0; ui.sternForm(c, 20, 'rgba(0,0,0,0)'); c.strokeStyle = F.leise; c.lineWidth = 1.6; c.stroke(); if (k > 0) { c.scale(k, k); ui.sternForm(c, 21, F.akzent); } c.restore(); }
+    text(c, yen(r.gewinn * zk), l - 3, b.y + 216, { px: 74, w: 900, max: sw + 10 });
+    text(c, 'Gewinn heute', l, b.y + 264, { px: 17, w: 700, f: F.leise });
+    const v = r.vergleich;
+    if (v) umbruch(c, v.gewinn === 0 && v.bedient === 0 ? 'Genau wie beim letzten Mal' : 'Zum letzten Mal: ' + yen(v.gewinn, true) + ' und ' + (v.bedient > 0 ? '+' : v.bedient < 0 ? '−' : '±') + Math.abs(v.bedient) + (Math.abs(v.bedient) === 1 ? ' Gast' : ' Gäste'), l, b.y + 296, sw, 20, { px: 15, w: 700, f: F.tinte });
+    const zt = Math.floor(r.zeit / 60) + ':' + String(Math.floor(r.zeit % 60)).padStart(2, '0');
+    text(c, 'Beliebt: ' + r.lieblingssorte, l, b.y + 352, { px: 14, w: 600, f: F.leise, max: sw });
+    text(c, zt + ' Minuten geöffnet', l, b.y + 374, { px: 14, w: 600, f: F.leise, max: sw });
+    // Mitte: der Bon
+    const zeile = (s, w, y, o) => { o = o || {}; text(c, s, m + (o.ein ? 14 : 0), y, { px: o.px || 16, w: o.w || 700, f: o.ein ? F.leise : F.tinte }); text(c, w, m + sw, y, { px: o.px || 16, w: o.w || 800, a: 'right', f: o.ein ? F.leise : F.tinte }); };
+    const strich = y => { c.strokeStyle = F.leise; c.lineWidth = 1.2; c.setLineDash([3, 5]); c.beginPath(); c.moveTo(m, y); c.lineTo(m + sw, y); c.stroke(); c.setLineDash([]); };
+    let y = b.y + 40;
+    zeile('Gäste versorgt', r.bedient + ' von ' + r.limit, y);
+    zeile('nur halb versorgt gegangen', String(st.teilweise), y += 25, { ein: true, px: 14, w: 600 });
+    zeile('ohne Essen gegangen', String(r.verloren - st.teilweise), y += 23, { ein: true, px: 14, w: 600 });
+    zeile('gewartet im Schnitt', r.bedient ? Math.round(r.warte) + ' s' : '–', y += 23, { ein: true, px: 14, w: 600 });
+    strich(y += 23);
+    zeile('Speisen und Getränke', yen(st.einnahmen - st.trinkgeld), y += 25);
+    zeile('Trinkgeld', yen(st.trinkgeld), y += 28);
+    zeile('Zutaten', yen(-st.zutaten), y += 28);
+    zeile('davon weggeworfen', yen(-r.abfall), y += 24, { ein: true, px: 14, w: 600 });
+    zeile('Verderb und Ärger', yen(-st.verluste), y += 27);
+    if (r.bonus) zeile('Bonus für neue Sterne', yen(r.bonus), y += 28);
+    strich(y += 23);
+    zeile('Gewinn', yen(r.gewinn), y += 27, { px: 20, w: 900 });
+    // Rechts: Ziele und was morgen hilft
+    text(c, 'Tagesziele', re, b.y + 40, { px: 15, w: 700, f: F.leise });
+    r.ziele.forEach((z, i) => {
+      const zy = b.y + 72 + i * 32;
+      c.save(); c.translate(re + 9, zy); ui.sternForm(c, 9, z.ok ? F.akzent : 'rgba(0,0,0,0)'); c.strokeStyle = z.ok ? F.akzent : F.leise; c.lineWidth = 1.4; c.stroke(); c.restore();
+      const zb = text(c, z.stand, re + sw, zy, { px: 16, w: 800, a: 'right' });
+      text(c, z.text, re + 28, zy, { px: 16, w: 700, max: sw - 40 - zb });
+    });
+    text(c, 'Für morgen', re, b.y + 190, { px: 15, w: 700, f: F.leise });
+    let ty = b.y + 220;
+    r.tipps.forEach(s => { ty = umbruch(c, s, re, ty, sw, 23, { px: 17, w: 800 }) + 12; });
+    const neu = r.endlessJetzt ? 'Endless Run ist jetzt frei.' : !r.sterne ? 'Zum Weiterkommen reichen ' + r.ziele[0].soll + ' versorgte Gäste.' : r.level + 1 === DATA.STIL_AB_LEVEL && !G.shop.stil ? 'Neu im Shop: dein Küchenstil.' : '';
+    if (neu) umbruch(c, neu, re, ty + 2, sw, 22, { px: 16, w: 800, f: F.akzent });
+    if (kn.nochmal) knopf(c, kn.nochmal, 'Nochmal');
+    knopf(c, kn.shop, 'Shop');
+    knopf(c, kn.weiter, r.endlessJetzt ? 'Endless Run' : r.sterne ? 'Nächste Karte' : 'Nochmal versuchen', true);
+    c.restore();
+  };
+})();
 
 </script>
 <script src="visuals-james.js"></script>

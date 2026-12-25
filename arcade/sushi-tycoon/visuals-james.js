@@ -20,9 +20,13 @@
     const waiting=Object.create(null);
     for(const t of G.gaeste.tische||[]){
       const g=t.gast;if(!g||g.status!=='wartet')continue;
-      const a=waiting[g.wunsch]||(waiting[g.wunsch]={n:0,ratio:1,seconds:Infinity});
-      a.n++;a.ratio=Math.min(a.ratio,g.geduld/g.geduldMax);
-      if(g.rate>0)a.seconds=Math.min(a.seconds,Math.max(0,Math.ceil(g.geduld/(g.rate*G.abwasch.hygiene().faktor))));
+      // Every open item of a guest counts, not only the first one.
+      for(const p of G.auftrag.posten(g)){
+        if(p.da>=p.n)continue;
+        const a=waiting[p.was]||(waiting[p.was]={n:0,ratio:1,seconds:Infinity});
+        a.n+=p.n-p.da;a.ratio=Math.min(a.ratio,g.geduld/g.geduldMax);
+        if(g.rate>0)a.seconds=Math.min(a.seconds,Math.max(0,Math.ceil(g.geduld/(g.rate*G.abwasch.hygiene().faktor))));
+      }
     }
     const supply=Object.create(null);
     for(const t of G.band.teller||[]) if(t.inhalt) supply[t.inhalt]=(supply[t.inhalt]||0)+1;
@@ -31,6 +35,7 @@
   const oldTheke=G.theke.zeichnen;
   G.theke.zeichnen=function(c){
     oldTheke.call(this,c);
+    if(G.service.phase!=='service')return; // prep screen has no order tickets
     const a=G.layout.auftrag, {waiting,supply}=orders(), cards=this.karten(), cooking=G.zubereitung.aktiv?.sushiId,
       total=cards.reduce((n,k)=>n+(waiting[k.id]?.n||0),0);
     c.save();
@@ -38,7 +43,7 @@
     block(c,a.x+5,a.y+4,a.w-10,32,'#163a33',9);
     label(c,'BESTELLZETTEL',a.x+14,a.y+20,a.w-82,14,900,P.cream);
     block(c,a.x+a.w-66,a.y+9,56,22,'#60422c',11);
-    label(c,total+(total===1?' Gast':' Gäste'),a.x+a.w-38,a.y+20,50,12,800,P.cream,'center');
+    label(c,total+' offen',a.x+a.w-38,a.y+20,50,12,800,P.cream,'center');
     for(const k of cards){
       const o=k.o,s=o.s, w=waiting[s.id]||{n:0,ratio:1,seconds:Infinity},
         b=supply[s.id]||0, active=cooking===s.id, ready=G.theke.fertig?.sushiId===s.id, pending=active||ready ? 1 : 0, missing=Math.max(0,w.n-b-pending), compact=k.kachel,
@@ -197,7 +202,7 @@
   G.stationen.werkzeugeZeichnen=function(c){
     oldTabs.call(this,c);
     const hygiene=G.abwasch.hygiene(), tab=G.layout.tabs.links, dr=G.layout.tabs.rechts;
-    const drinkOrders=G.gaeste.tische.reduce((n,t)=>n+(t.gast?.status==='wartet'&&DATA.DRINKS.some(d=>d.id===t.gast.wunsch)?1:0),0);
+    const drinkOrders=G.gaeste.tische.reduce((n,t)=>n+(t.gast?.status==='wartet'?G.auftrag.posten(t.gast).reduce((s,p)=>s+(DATA.DRINKS.some(d=>d.id===p.was)?p.n-p.da:0),0):0),0);
     c.save();
     function badge(r,num,color){
       if(!num)return;
