@@ -1,0 +1,16 @@
+{
+  "name": "Götterhand",
+  "short_name": "Götterhand",
+  "description": "Kartenspiel der griechischen Mythologie, allein oder zusammen auf mehreren Handys",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d1c",
+  "theme_color": "#090d1c",
+  "icons": [
+    { "src": "symbole/symbol-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "symbole/symbol-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "symbole/symbol-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
